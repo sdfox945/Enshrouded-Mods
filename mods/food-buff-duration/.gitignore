@@ -1,0 +1,38 @@
+# Build, test, and packaging output
+bin/
+obj/
+artifacts/
+dist/
+TestResults/
+*.pdb
+*.zip
+*.kiln
+
+# Local SDK packages, game data, and server runs
+.nuget/
+packages/
+*.nupkg
+*.snupkg
+kiln/
+savegame/
+steamapps/
+enshrouded_server.json
+enshrouded_server_*.dat
+enshrouded_server.exe
+food-buff-duration-server.json
+logs/
+*.log
+*.dmp
+
+# Local tooling and machine-specific settings
+.vs/
+.vscode/
+.idea/
+.cache/
+*.user
+*.suo
+*.local
+.env
+.env.*
+*.tmp
+*.bak

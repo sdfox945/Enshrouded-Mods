@@ -1,0 +1,17 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.18">
+  <PropertyGroup>
+    <KilnModId>food-buff-duration</KilnModId>
+    <KilnModName>Food Buff Duration</KilnModName>
+    <Version>0.1.0</Version>
+    <Description>Set a dedicated world's food buff duration multiplier beyond the game's 2× limit.</Description>
+    <KilnSide>server</KilnSide>
+    <KilnClients>none</KilnClients>
+    <KilnServices>Settings;Testing</KilnServices>
+    <KilnGameIds>false</KilnGameIds>
+    <!-- The .NET 10 GitHub Source Link provider rejects this repository's SHA-256 commit IDs. -->
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+  <ItemGroup>
+    <KilnDependency Include="kiln" Version=">=0.2.0-dev.32.18" />
+  </ItemGroup>
+</Project>

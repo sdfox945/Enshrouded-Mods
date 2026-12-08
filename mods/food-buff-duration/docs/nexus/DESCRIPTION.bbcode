@@ -1,0 +1,36 @@
+Adjust how long food buffs last in your dedicated world. The multiplier defaults to 4x normal duration and can go up to 10x. At 4x, a food buff that normally lasts 20 minutes lasts 80 minutes.
+
+[b][color=#79AFC4]Requires Kiln | Dedicated server | Applies when players eat[/color][/b]
+
+[b][color=#D5AD66]Features[/color][/b]
+[list]
+[*]Set the world's food buff duration to 0.5x–10x its normal value.
+[*]Save changes while the server is running. The new value applies the next time players eat.
+[/list]
+
+[b][color=#D5AD66]Requirements[/color][/b]
+Install [url=https://frostdev.io/kiln/wiki]Kiln[/url] 0.2.0-dev.32.18 or newer on the dedicated server. The manifest requires only the server to install the mod.
+
+[b][color=#D5AD66]Installation[/color][/b]
+[list=1]
+[*]Stop the dedicated server.
+[*]Extract the archive into the server's [b]kiln/mods[/b] directory. The manifest should be at [b]kiln/mods/food-buff-duration/kiln.mod.json[/b].
+[*]Start the server. Kiln creates the config on first load.
+[/list]
+
+[b][color=#D5AD66]Configuration[/color][/b]
+Set [b]multiplier[/b] in [b]kiln/config/food-buff-duration-server.json[/b], or in the profile's custom config directory if it uses one. The default is 4 and the supported range is 0.5 to 10. For example, enter 6.25 for 6.25x normal food buff duration. Kiln clamps out-of-range numbers. Save the file and eat again to use the new value.
+
+[b][color=#D5AD66]Multiplayer and Testing[/color][/b]
+Built for dedicated servers. The mod declares no client installation requirement. The server-side setting, live edits, restart, and unload were tested on Windows with Kiln 0.2.0-dev.32.25 and Enshrouded build 1317040. Food timers in a joined client, player-hosted multiplayer, and single-player are unverified.
+
+[b][color=#D5AD66]Uninstalling[/color][/b]
+Stop the server and remove the [b]food-buff-duration[/b] folder from [b]kiln/mods[/b]. If you unload it while the server is running, it restores the previous value when its own multiplier is still active.
+
+[b][color=#D5AD66]Support[/color][/b]
+When reporting an issue, include your mod, Kiln, and game versions, the multiplier, steps to reproduce, and relevant Kiln log excerpts.
+
+[b][color=#D5AD66]Credits[/color][/b]
+Kelaren. Thanks to Keen Games and the Kiln development team. AI assistance was used in development, testing, and documentation.
+
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]More Enshrouded mods by Kelaren[/url]

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>1.0.9</Version>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <KilnAssembly Include="Api;Client;Content;Map;Markers;Network;Time;Players;Quests;Spawn;World;Ui" />
+    <Reference Include="@(KilnAssembly->'$(KilnHostDir)/Kiln.%(Identity).dll')" Private="false" />
+    <None Update="kiln.mod.json;kiln.programs.json;mod-icon.png;art/**/*.rgba" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,1 @@
+A configurable Enshrouded minimap for Kiln with native terrain and exploration fog, quest and chest markers, and optional multiplayer tracking.

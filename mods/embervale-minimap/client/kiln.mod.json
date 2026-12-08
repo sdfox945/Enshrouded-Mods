@@ -1,0 +1,11 @@
+{
+  "id": "kiln-fog-minimap",
+  "name": "Embervale Minimap",
+  "version": "1.0.9",
+  "apiVersion": "0.2.42",
+  "entryAssembly": "EmbervaleMinimap.dll",
+  "side": "client",
+  "clients": "none",
+  "license": "MIT",
+  "description": "A configurable minimap with Enshrouded’s terrain, exploration fog, map markers, and optional multiplayer player tracking."
+}

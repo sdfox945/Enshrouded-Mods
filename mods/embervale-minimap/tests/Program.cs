@@ -1,0 +1,712 @@
+// SPDX-License-Identifier: MIT
+using Kiln;
+using EmbervaleMinimap;
+using System.Diagnostics;
+using System.Numerics;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using MapView = EmbervaleMinimap.MapView;
+
+const int size = FogMapRaster.TextureSide;
+const int atlasSide = FogMapRaster.AtlasSide;
+if (args.Length is < 2 or > 4)
+    throw new ArgumentException("Pass the local terrain atlas, fixture directory, optional game marker catalog, and optional client support DLL.");
+var terrain = File.ReadAllBytes(args[0]);
+var output = args[1];
+Directory.CreateDirectory(output);
+var fixtureKiln = Path.GetFullPath(Path.Combine(output, "kiln"));
+Environment.SetEnvironmentVariable("KILN_ROOT", fixtureKiln);
+
+using (var declarations = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "kiln.programs.json"))))
+{
+    var survivorQuery = declarations.RootElement.GetProperty("programs").GetProperty("minimap_survivors");
+    Check(survivorQuery.GetProperty("world").GetString() == "client" &&
+          survivorQuery.TryGetProperty("flags", out var flags) && flags.ValueKind == JsonValueKind.Array &&
+          !flags.EnumerateArray().Any(flag => flag.GetString() is "system" or "hostOnly"),
+        "The survivor query must declare client entity flags explicitly or Kiln rejects both minimap programs.");
+}
+Console.WriteLine("PASS: the client survivor declaration uses entity-query flags.");
+
+var fog = new byte[atlasSide * atlasSide];
+// Pixel (96,96) lands exactly on the centre of a texel with this origin.
+var sampleCenter = new Vector2(4002, 2006);
+var window = new FogWindow(0, 0, atlasSide, atlasSide, fog);
+int Pixel(int x, int y) => (y * size + x) * 4;
+int Texel(int x, int y) => y * atlasSide + x;
+static void Check(bool condition, string message)
+{
+    if (!condition) throw new InvalidOperationException(message);
+}
+byte[] Draw(Vector2 center)
+{
+    var image = new byte[size * size * 4];
+    FogMapRaster.Draw(center, window, terrain, image);
+    return image;
+}
+
+var hidden = Draw(sampleCenter);
+var center = Pixel(96, 96);
+Check(hidden.AsSpan(center, 4).SequenceEqual(new byte[] { 22, 22, 22, 255 }), "Hidden fog exposed terrain.");
+Check(hidden[3] == 0 && hidden[Pixel(size - 1, size - 1) + 3] == 0, "Round corners are not transparent.");
+
+const int centerX = 500, centerY = 1029;
+int atlasIndex = (centerY * atlasSide + centerX) * 4;
+fog[Texel(centerX, centerY)] = 255;
+var visible = Draw(sampleCenter);
+Check(visible.AsSpan(center, 3).SequenceEqual(terrain.AsSpan(atlasIndex, 3)), "Terrain and row-major fog coordinates do not align.");
+Check(visible.AsSpan(Pixel(96, 94), 3).SequenceEqual(hidden.AsSpan(Pixel(96, 94), 3)), "Fog is visible on the wrong row.");
+fog[Texel(centerX, centerY)] = 128;
+var partial = Draw(sampleCenter);
+for (int c = 0; c < 3; c++)
+    Check(Math.Abs(partial[center + c] - (22 + (terrain[atlasIndex + c] - 22) * (128f / 255))) <= 0.501,
+        "The fog edge does not blend with terrain coverage.");
+
+Array.Fill(fog, (byte)255);
+var edge = Draw(new(3, sampleCenter.Y));
+Check(edge.AsSpan(Pixel(80, 95), 3).SequenceEqual(hidden.AsSpan(Pixel(80, 95), 3)),
+    "The west edge repeats terrain outside the map.");
+Array.Clear(fog);
+
+void Reveal(int x0, int y0, int radius)
+{
+    for (int y = y0 - radius; y <= y0 + radius; y++)
+    for (int x = x0 - radius; x <= x0 + radius; x++)
+    {
+        float distance = MathF.Sqrt((x - x0) * (x - x0) + (y - y0) * (y - y0));
+        byte coverage = (byte)Math.Clamp((radius - distance) * (255 / 4f), 0, 255);
+        int index = Texel(x, y);
+        fog[index] = Math.Max(fog[index], coverage);
+    }
+}
+
+Reveal(centerX - 12, centerY + 8, 22);
+var before = Draw(sampleCenter);
+Reveal(centerX + 14, centerY - 4, 23);
+var after = Draw(sampleCenter);
+int changed = 0;
+for (int i = 0; i < before.Length; i += 4)
+    if (!before.AsSpan(i, 4).SequenceEqual(after.AsSpan(i, 4))) ++changed;
+Check(changed > 1000, "The new exploration did not uncover a useful area of the original terrain.");
+File.WriteAllBytes(Path.Combine(output, "before.rgba"), before);
+File.WriteAllBytes(Path.Combine(output, "after.rgba"), after);
+File.WriteAllBytes(Path.Combine(output, "after.png"), PngImage.Encode(after, size, size));
+var cropped = new FogWindow(10, 20, 2, 2, [1, 2, 3, 4]);
+Check(cropped.At(10, 20) == 1 && cropped.At(11, 21) == 4 && cropped.At(10, 22) == 0 && cropped.At(9, 20) == 0,
+    "A cropped Kiln fog read is offset or leaks past the window.");
+Console.WriteLine($"PASS: game terrain, cropped row-major fog, soft edges, clipping and exploration ({changed:N0} changed pixels).");
+
+var square = new MapView(MinimapShape.Square, 384, MathF.PI / 2);
+var squarePixels = new byte[after.Length];
+FogMapRaster.Draw(sampleCenter, window, terrain, squarePixels, square);
+Check(squarePixels[3] == 255 && squarePixels[Pixel(size - 1, size - 1) + 3] == 255, "Square terrain has transparent corners.");
+var east = square.Project(192, 0);
+Check(MathF.Abs(east.X) < 0.001 && MathF.Abs(east.Y + 0.5f) < 0.001, "Camera east does not rotate to the top.");
+foreach (var shape in Enum.GetValues<MinimapShape>())
+foreach (float yaw in new[] { 0, MathF.PI / 2, MathF.PI, -MathF.PI / 2 })
+{
+    float facing = MapView.CharacterHeading(Quaternion.CreateFromAxisAngle(Vector3.UnitY, yaw));
+    var northUp = new MapView(shape, 100, 0);
+    var cameraUp = northUp with { Heading = 7 * MathF.PI / 4 };
+    foreach (var view in new[] { northUp, cameraUp })
+    {
+        var target = view.Project(100 * MathF.Sin(yaw), 100 * MathF.Cos(yaw));
+        float rotation = view.PlayerArrowRotation(ArrowFacing.Character, facing, cameraUp.Heading);
+        Check(MathF.Abs(rotation) <= MathF.PI && MathF.Abs(MathF.Sin(rotation) - target.X) < 0.001f &&
+              MathF.Abs(-MathF.Cos(rotation) - target.Y) < 0.001f,
+            $"The {shape} player arrow does not point toward the mapped direction of travel.");
+    }
+}
+Check(float.IsNaN(MapView.CharacterHeading(default)) &&
+      float.IsNaN(MapView.CharacterHeading(Quaternion.CreateFromAxisAngle(Vector3.UnitX, MathF.PI / 2))),
+    "An invalid or vertical orientation produced a compass direction.");
+Console.WriteLine("PASS: character facing in both map modes and shapes, heading wraparound, and unavailable heading.");
+
+Check(new MinimapSettings().PlayerArrowFacing == ArrowFacing.Character,
+    "The default arrow no longer follows the character.");
+foreach (var shape in Enum.GetValues<MinimapShape>())
+{
+    var northUp = new MapView(shape, 100, 0);
+    const float cameraHeading = 7 * MathF.PI / 4;
+    const float characterHeading = MathF.PI / 2;
+    var cameraUp = northUp with { Heading = cameraHeading };
+    Check(MathF.Abs(northUp.PlayerArrowRotation(ArrowFacing.Camera, float.NaN, cameraHeading) + MathF.PI / 4) < 0.001f &&
+          cameraUp.PlayerArrowRotation(ArrowFacing.Camera, characterHeading, cameraHeading) == 0,
+        $"The {shape} camera-facing arrow does not rotate on North-up or point straight up on Camera-up.");
+    Check(northUp.PlayerArrowRotation(ArrowFacing.Camera, characterHeading, float.NaN) == characterHeading &&
+          float.IsNaN(northUp.PlayerArrowRotation(ArrowFacing.Camera, float.NaN, float.NaN)),
+        "The arrow did not fall back correctly when the camera became unavailable.");
+}
+Console.WriteLine("PASS: camera-facing arrows on both map shapes, with character-facing fallback.");
+
+var source = new byte[FogMapRaster.SourceSide * FogMapRaster.SourceSide * 4];
+FogMapRaster.DrawSource(sampleCenter, window, terrain, source, square.Radius);
+FogMapRaster.Draw(sampleCenter, window, terrain, squarePixels, square with { Heading = 0 });
+int pad = (FogMapRaster.SourceSide - size) / 2;
+for (int row = 0; row < size; row++)
+    Check(source.AsSpan(4 * ((row + pad) * FogMapRaster.SourceSide + pad), 4 * size)
+            .SequenceEqual(squarePixels.AsSpan(4 * row * size, 4 * size)),
+        "The cached terrain changes the north-up map or its fog coverage.");
+
+Span<Vector2> vertices = stackalloc Vector2[96], uv = stackalloc Vector2[96];
+var centerOnScreen = new Vector2(221, 143);
+foreach (var shape in Enum.GetValues<MinimapShape>())
+{
+    Vector2 lastSample = default;
+    for (int frame = 0; frame <= 720; frame++)
+    {
+        var view = new MapView(shape, square.Radius, frame * MathF.Tau / 720);
+        view.ProjectTerrain(centerOnScreen, 96, vertices, uv);
+        for (int i = 0; i < view.Outline.Length; i++)
+        {
+            Check(uv[i].X is >= 0 and <= 1 && uv[i].Y is >= 0 and <= 1,
+                $"The {shape} map samples outside the padded texture.");
+            float metresPerUv = 2 * view.Radius * FogMapRaster.SourceSide / size;
+            var offset = (uv[i] - new Vector2(0.5f)) * metresPerUv;
+            var drawn = view.Project(offset.X, -offset.Y);
+            Check(Vector2.Distance(vertices[i], centerOnScreen + new Vector2(drawn.X, drawn.Y) * 96) < 0.001f,
+                $"The {shape} terrain rotation disagrees with marker projection.");
+        }
+        Check(frame == 0 || Vector2.Distance(uv[0], lastSample) is > 0.001f and < 0.01f,
+            $"The {shape} map has a dead step or jumps between half-degree camera headings.");
+        lastSample = uv[0];
+    }
+}
+Console.WriteLine("PASS: cached fog coverage, round and square texture bounds, marker alignment and continuous half-degree rotation.");
+
+long step = Stopwatch.Frequency / 60;
+var previousPose = new MapPose(new Vector2(4000, 2000), 0, step);
+var nextPose = new MapPose(new Vector2(4000.5f, 2000.25f), 0, 2 * step);
+Check(Vector2.Distance(nextPose.CenterAt(previousPose, 2 * step + step / 2), new(4000.25f, 2000.125f)) < 0.001f,
+    "A render frame between game steps did not interpolate the character's position.");
+Check(nextPose.CenterAt(previousPose, 4 * step) == nextPose.Center &&
+      (nextPose with { Center = new(9000, 1500) }).CenterAt(previousPose, 2 * step) == new Vector2(9000, 1500),
+    "A delayed frame overshot the player, or the camera interpolated across a teleport.");
+foreach (var shape in Enum.GetValues<MinimapShape>())
+foreach (float heading in new[] { 0, MathF.PI / 4 })
+{
+    var view = new MapView(shape, 40, heading);
+    var origin = new Vector2(4000, 2000);
+    var wanted = origin + new Vector2(10, -10);
+    Check(view.CoveredCenter(wanted, origin) == wanted, "At minimum zoom a running player outran the cached terrain.");
+    foreach (var offset in new[] { wanted - origin, view.CoveredCenter(origin + new Vector2(1000, -1000), origin) - origin })
+    {
+        view.ProjectTerrain(centerOnScreen, 96, vertices, uv, offset);
+        for (int i = 0; i < view.Outline.Length; i++)
+        {
+            Check(uv[i].X is >= 0 and <= 1 && uv[i].Y is >= 0 and <= 1, "Moving the map sampled beyond its cache.");
+            var mapMetres = (uv[i] - new Vector2(0.5f)) * (2 * view.Radius * FogMapRaster.SourceSide / size);
+            var projected = view.Project(mapMetres.X - offset.X, -mapMetres.Y - offset.Y);
+            Check(Vector2.Distance(vertices[i], centerOnScreen + 96 * new Vector2(projected.X, projected.Y)) < 0.001f,
+                "A marker moved out of alignment with the scrolling terrain.");
+        }
+    }
+}
+Console.WriteLine("PASS: interpolated movement, rotation at minimum zoom, cache bounds and fixed marker alignment.");
+Check(!MapAnnotations.OnMap(square, 1600, 0, out var arrow, clamp: true) && MathF.Abs(arrow.Y + 0.86f) < 0.001,
+    "Off-map arrows do not clamp to the correct rotated edge.");
+var smaller = new MapView(MinimapShape.Square, 192, 0).Project(96, 0);
+Check(MathF.Abs(smaller.X - 0.5f) < 0.001, "Zoom does not scale map projections.");
+
+var defaults = new MinimapSettings();
+var topRight = MapLayout.Fit(defaults, 2560, 1440, 1, true);
+var followsHud = new MinimapSettings { Size = 350 };
+var fullHud = MapLayout.Fit(followsHud, 2560, 1440, 1, true);
+var reducedHud = MapLayout.Fit(followsHud, 2560, 1440, 0.8f, true);
+Check(followsHud.FollowKilnHudScale && reducedHud.Side == 280 &&
+      reducedHud.MarkerSize(20, 1) == fullHud.MarkerSize(20, 1) * 0.8f &&
+      reducedHud.LabelSize(1) == fullHud.LabelSize(1) * 0.8f,
+    "The default minimap settings no longer follow Kiln's HUD scale.");
+followsHud.FollowKilnHudScale = false;
+var independentHud = MapLayout.Fit(followsHud, 2560, 1440, 0.8f, true);
+Check(independentHud == fullHud && independentHud == MapLayout.Fit(followsHud, 2560, 1440, 1.25f, true) &&
+      independentHud.MarkerSize(20, 1.45f) == fullHud.MarkerSize(20, 1.45f) &&
+      independentHud.LabelSize(1.5f) == fullHud.LabelSize(1.5f),
+    "Independent sizing changed the minimap layout, markers, or labels with Kiln's HUD scale.");
+followsHud.Size = 250;
+const float displayScale4k = 1.5f;
+var independent4k = MapLayout.Fit(followsHud, 3840, 2160, displayScale4k * 0.8f, true, displayScale4k);
+Check(independent4k.Side == 375 && independent4k.Scale == displayScale4k &&
+      independent4k == MapLayout.Fit(followsHud, 3840, 2160, displayScale4k * 1.25f, true, displayScale4k),
+    "Independent sizing at 4K discarded display scaling or picked up Kiln's size setting.");
+followsHud.FollowKilnHudScale = true;
+Check(independent4k == MapLayout.Fit(followsHud, 3840, 2160, displayScale4k, true, displayScale4k),
+    "Independent sizing should match the minimap's footprint at 100% Kiln HUD scale.");
+Console.WriteLine("PASS: independent sizing preserves display DPI and strips Kiln's HUD size multiplier.");
+Check(topRight.Top > 118 && Math.Abs(topRight.Left + topRight.Side + 22 - 2560) < 0.01,
+    "The default minimap crosses the measured quest tracker area or loses its right inset.");
+foreach (var corner in Enum.GetValues<MinimapCorner>())
+{
+    var layout = MapLayout.Fit(new() { Corner = corner, Size = 480, HorizontalInset = 500, VerticalInset = 500 },
+        800, 450, 2, true);
+    Check(layout.Left >= 0 && layout.Top >= 0 && layout.Left + layout.Side <= 800 &&
+        layout.Top + layout.Side * (1 + 52 / 384f) + 4 <= 450.001f,
+        $"Configured {corner} layout puts pixels outside the viewport.");
+}
+Check(MapAnnotations.For(0x3a761350, true).Sprite == 21 &&
+      MapAnnotations.For(0xc52e92e5, false).Sprite == 33, "Custom pin and quest art are mapped incorrectly.");
+
+var smith = new SurvivorMarker(3100.25f, 2800.1f, 101, Guid.Empty);
+var hunter = new SurvivorMarker(3101.0f, 2800.0f, 102, Guid.Empty);
+SurvivorMarker[] survivors = [hunter, smith];
+Check(MapAnnotations.FindSurvivor(0, 3100, 2800, survivors) == smith,
+    "The native placeholder did not select the nearest survivor's dialogue name.");
+Check(MapAnnotations.FindSurvivor(0, 4000, 2800, survivors) is null &&
+      MapAnnotations.FindSurvivor(0xa447cba3, 3100, 2800, survivors) is null,
+    "An unrelated or named native marker was classified as a survivor.");
+Check(MapAnnotations.FindSurvivor(0, 3100, 2800, [smith, smith with { DialogueName = 102 }]) is { DialogueName: 0 },
+    "An ambiguous native marker acquired an arbitrary survivor's name.");
+var unknownMarker = MapAnnotations.For(0, false);
+Check(MapAnnotations.UnknownMarkerLabel(0, unknownMarker, "Marker 00000000") == "Point of interest" &&
+      MapAnnotations.UnknownMarkerLabel(0, unknownMarker, "Native landmark") == "Native landmark",
+    "Native marker fallback labels are not readable.");
+Console.WriteLine("PASS: survivor matching and NPC names, ambiguous positions, and native marker fallback labels.");
+
+var npcOptions = new MinimapSettings();
+var npcLayout = new MapLayout(0, 0, 220);
+const int survivorSprite = MapAnnotations.SurvivorSprite;
+float defaultNpcSize = npcOptions.SizeOfMarker(survivorSprite, npcLayout);
+float normalMarkerSize = npcOptions.SizeOfMarker(11, npcLayout);
+Check(npcOptions.ShowsMarker(survivorSprite) && defaultNpcSize < normalMarkerSize,
+    "Survivors must be shown by default with a smaller icon.");
+npcOptions.NpcIconScalePercent = 150;
+Check(npcOptions.SizeOfMarker(survivorSprite, npcLayout) > defaultNpcSize &&
+      npcOptions.SizeOfMarker(11, npcLayout) == normalMarkerSize,
+    "Changing the NPC scale affected another marker or failed to resize the survivor.");
+npcOptions.ShowNpcs = false;
+Check(!npcOptions.ShowsMarker(survivorSprite) && npcOptions.ShowsMarker(11),
+    "The NPC toggle hid a landmark or left an NPC visible.");
+npcOptions.ShowNpcs = true;
+npcOptions.ShowLandmarks = false;
+Check(npcOptions.ShowsMarker(survivorSprite) && !npcOptions.ShowsMarker(11),
+    "The landmark toggle also hid NPCs.");
+Console.WriteLine("PASS: default survivor size and independent NPC icon scale and visibility.");
+Console.WriteLine("PASS: square, camera heading, off-map arrow, zoom, all four anchors, quest tracker clearance and pin styling.");
+
+foreach (var shape in Enum.GetValues<MinimapShape>())
+{
+    var small = MapLayout.Fit(new() { Shape = shape, Size = 220 }, 2560, 1440, 1, true);
+    var large = MapLayout.Fit(new() { Shape = shape, Size = 310 }, 2560, 1440, 1, true);
+    float smallFont = EnvironmentPlateLayout.PreferredTextSize(small.Side);
+    float largeFont = EnvironmentPlateLayout.PreferredTextSize(large.Side);
+    var smallPlate = EnvironmentPlateLayout.Fit(small.Side, 7 * smallFont, true);
+    var largePlate = EnvironmentPlateLayout.Fit(large.Side, 7 * largeFont, true);
+    Check(smallPlate.TextSize > 18 && largePlate.TextSize > smallPlate.TextSize * 1.4f &&
+        largePlate.WeatherRadius > smallPlate.WeatherRadius * 1.4f,
+        $"The {shape} readout is too small or stops scaling with the minimap.");
+
+    const float longLabelWidth = 500;
+    var fitted = EnvironmentPlateLayout.Fit(large.Side, longLabelWidth, true);
+    float left = fitted.WeatherOffset - fitted.WeatherRadius;
+    float right = fitted.TextOffset + longLabelWidth * (fitted.TextSize / largeFont) / 2;
+    Check(MathF.Abs(left + right) < 0.01f && right - left <= large.Side * 0.82f + 0.01f,
+        $"The {shape} readout is not centered inside the frame's bevels.");
+    Check(EnvironmentPlateLayout.Fit(large.Side, largeFont * 4, false).TextOffset == 0,
+        "The clock should be centered when the weather is hidden.");
+}
+Console.WriteLine("PASS: time, weather and icon scale with both map shapes and fit the frame.");
+
+Check(defaults.MarkerScale == 1 && defaults.TextScale == 1 && defaults.LabelScale == 1,
+    "Existing configurations should keep their 100% scales.");
+foreach (var shape in Enum.GetValues<MinimapShape>())
+{
+    var box = new MapLayout(20, 30, 275);
+    var scaled = new MinimapSettings { Shape = shape, MarkerScalePercent = 175, TextScalePercent = 150, LabelScalePercent = 125 };
+    float marker = box.MarkerSize(23, scaled.MarkerScale);
+    float font = box.LabelSize(scaled.LabelScale);
+    Check(MathF.Abs(marker - 40.25f) < 0.001f && MathF.Abs(font - 15) < 0.001f,
+        "The marker and label controls are not independent.");
+    float plate = EnvironmentPlateLayout.PlateHeight(box.Side, scaled.TextScale);
+    float targetText = EnvironmentPlateLayout.PreferredTextSize(box.Side, scaled.TextScale);
+    Check(MathF.Abs(plate / EnvironmentPlateLayout.PlateHeight(box.Side, 1) - 1.5f) < 0.001f &&
+          MathF.Abs(targetText / EnvironmentPlateLayout.PreferredTextSize(box.Side) - 1.5f) < 0.001f,
+        "The time and weather controls do not scale the panel and text together.");
+    var fitted = EnvironmentPlateLayout.Fit(box.Side, targetText * 16, true, scaled.TextScale);
+    Check(fitted.TextSize < targetText && fitted.TextSize > 0 && fitted.WeatherRadius * 2 < plate,
+        "Long weather text must fit the enlarged plate.");
+
+    var rim = new System.Numerics.Vector2(0.82f, 0.8f);
+    var markerCenter = box.MarkerCenter(rim, marker, shape);
+    var toCenter = markerCenter - new System.Numerics.Vector2(box.Left + box.Side / 2, box.Top + box.Side / 2);
+    float occupied = shape == MinimapShape.Round ? toCenter.Length() + marker * MathF.Sqrt(2) / 2
+        : MathF.Max(MathF.Abs(toCenter.X), MathF.Abs(toCenter.Y)) + marker / 2;
+    Check(occupied <= box.Side / 2, $"The enlarged {shape} marker overlaps the frame.");
+
+    scaled.Corner = MinimapCorner.BottomRight;
+    scaled.TextScalePercent = 200;
+    scaled.VerticalInset = 500;
+    var docked = MapLayout.Fit(scaled, 800, 450, 2, true);
+    Check(docked.Top >= 0 && docked.Top + docked.Side + 4 +
+        EnvironmentPlateLayout.PlateHeight(docked.Side, scaled.TextScale) <= 450.001f,
+        $"The enlarged {shape} plate escapes the viewport.");
+}
+Console.WriteLine("PASS: independent icon, readout and label scales, including large markers and bottom anchors.");
+
+var request = new RosterRequest(19, "Odaïn", true);
+var writer = new NetWriter();
+request.Encode(writer);
+var reader = new NetReader(writer.WrittenSpan);
+Check(RosterRequest.Decode(ref reader) == request, "The server cannot read the character and waypoint preference.");
+
+writer.Clear();
+new RosterReply(19, [new(new(1600, 2700), "Odaïn", new MapPoint(2200, 2800))],
+    new MapPoint(1800, 2600), 1234, 5).Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+var roster = RosterReply.Decode(ref reader);
+Check(roster.Sequence == 19 && roster.LocalWaypoint == new MapPoint(1800, 2600) &&
+    roster.Minute == 1234 && roster.Weather == 5 && roster.Players is [{ Name: "Odaïn", Waypoint: not null }],
+    "The client cannot decode the roster, environment and waypoint fields.");
+writer.Clear();
+writer.UInt64(1).Int16(0).Byte(0).Bool(false).Byte(17);
+reader = new NetReader(writer.WrittenSpan);
+try
+{
+    RosterReply.Decode(ref reader);
+    throw new InvalidOperationException("The roster accepted more players than Enshrouded supports.");
+}
+catch (FormatException) { }
+Check(MinimapRoster.SafeName(new string('雪', 70)).Length == 40 && MinimapRoster.SafeName("O\ndaïn") == "Odaïn",
+    "Roster labels are not bounded or sanitized.");
+Console.WriteLine("PASS: roster request, labels, supported player limit, private waypoint preference, positions and environment wire format.");
+
+#if EMBERVALE_KILN_PACKAGE
+Check(MinimapRoster.SelectCharacterName(" Odain\n", "Guest alias") == "Odain" &&
+      MinimapRoster.SelectCharacterName("Odain", "") == "Odain" &&
+      MinimapRoster.SelectCharacterName(null, "Guest alias") == "Guest alias" &&
+      MinimapRoster.SelectCharacterName("\n", "") == "",
+    "The packaged relay must prefer the sanitized game name and fall back when it cannot read one.");
+Console.WriteLine("PASS: game-supplied character names take priority, including for a guest with no Embervale profile.");
+#endif
+
+var guest = new Player { State = PlayerState.InGame };
+Check(!MinimapRoster.ReadyForMarker(guest with { State = PlayerState.Joining }, localHost: false) &&
+      !MinimapRoster.ReadyForMarker(guest with { State = PlayerState.Leaving }, localHost: false),
+    "Players entering or leaving the roster must have a logged-in game entity to appear.");
+Check(MinimapRoster.ReadyForMarker(guest, localHost: false),
+    "A logged-in guest must remain visible when Kiln cannot read readiness.");
+if (typeof(Player).GetProperty("IsInGameplayKnown") is { } known &&
+    typeof(Player).GetProperty("IsInGameplay") is { } ready)
+{
+    known.SetValue(guest, true);
+    ready.SetValue(guest, false);
+    Check(!MinimapRoster.ReadyForMarker(guest, localHost: false),
+        "A logged-in guest still loading should have no minimap marker.");
+    Check(MinimapRoster.ReadyForMarker(guest, localHost: true),
+        "The hosted world's local player must remain visible to guests.");
+    ready.SetValue(guest, true);
+    Check(MinimapRoster.ReadyForMarker(guest, localHost: false),
+        "The guest's marker must appear once the game reports readiness.");
+    Console.WriteLine("PASS: roster hides a known loading guest, includes a ready guest or local host, and falls back for unknown state.");
+}
+else
+{
+    Console.WriteLine("PASS: the roster uses its logged-in fallback on older Kiln.");
+}
+
+var chestOptions = new MinimapSettings();
+Check(chestOptions.ShowsChest(ChestKind.Gold) && chestOptions.ShowsChest(ChestKind.Silver) &&
+      chestOptions.ShowsChest(ChestKind.Wood) && chestOptions.ChestRange == 100,
+    "Each world loot chest type must default to on at 100 m.");
+chestOptions.ShowGoldChests = false;
+Check(!chestOptions.ShowsChest(ChestKind.Gold) && chestOptions.ShowsChest(ChestKind.Silver) &&
+      chestOptions.ShowsChest(ChestKind.Wood) && chestOptions.ChestRange == 100,
+    "Turning off gold chests affected another type.");
+chestOptions.ShowSilverChests = false;
+Check(!chestOptions.ShowsChest(ChestKind.Silver) && chestOptions.ShowsChest(ChestKind.Wood),
+    "Turning off silver chests affected wooden chests.");
+chestOptions.ShowWoodenChests = false;
+Check(!chestOptions.ShowsChest(ChestKind.Wood) && chestOptions.ChestRange == 0 && chestOptions.ShowsMarker(21),
+    "Turning off all chest types must suspend status polling and leave custom chest pins enabled.");
+chestOptions.ShowGoldChests = true;
+chestOptions.WorldLootChestRangeMetres = int.MaxValue;
+Check(chestOptions.ChestRange == WorldLootChest.MaximumRange, "Out-of-bounds chest range was not clamped.");
+
+var catalogPath = Path.Combine(output, "chest-catalog.json");
+File.WriteAllText(catalogPath, """
+    {"cats":[{"id":"chest-gold"},"chest-silver",{"id":"chest-wood"},{"id":"pearl-clam"},{"id":"storage"}],
+     "points":[[0,4002,2006,150,null],[1,4002,2006,158,"Silver Chest"],[2,4004,2008,151,"Wooden Chest"],
+               [3,4002,2006,148,"Pearl Clam"],[4,4002,2006,153,"Base Chest"],[2,null,2006,150,"Bad row"]]}
+    """);
+var catalog = new MapAnnotations(catalogPath);
+var chestRows = catalog.NearbyChests(sampleCenter, 100).ToArray();
+Check(chestRows.Select(row => row.Label).SequenceEqual(["Gold Chest", "Silver Chest", "Wooden Chest"]),
+    "The catalog did not isolate the three world loot chest types.");
+var gold = chestRows[0].Chest!.Value;
+Check(WorldLootChest.ElevationDirection(gold.Height - 147d) == 1 &&
+      WorldLootChest.ElevationDirection(gold.Height - 153d) == -1 &&
+      WorldLootChest.ElevationDirection(gold.Height - 147.01d) == 0 &&
+      WorldLootChest.ElevationDirection(gold.Height - 152.99d) == 0,
+    "The elevation arrows must point the right way and appear at exactly three metres.");
+Check(WorldLootChest.ElevationLabel(gold.Height - 137.75d) == "12 m above" &&
+      WorldLootChest.ElevationLabel(gold.Height - 161.5d) == "12 m below" &&
+      WorldLootChest.ElevationLabel(gold.Height - 148.75d) == "1 m above" &&
+      WorldLootChest.ElevationLabel(gold.Height - 150.25d) == "Same height",
+    "Held elevation labels must show signed, rounded metres, including differences under the arrow threshold.");
+Console.WriteLine("PASS: chest elevation direction, 3 m arrow boundary, and rounded height labels.");
+Array.Clear(fog);
+Check(!MapAnnotations.ShowChest(gold, sampleCenter, 100, window), "A world loot chest revealed unexplored terrain.");
+fog[Texel(centerX, centerY)] = 255;
+Check(MapAnnotations.ShowChest(gold, sampleCenter + new Vector2(60, 80), 100, window) &&
+      !MapAnnotations.ShowChest(gold, sampleCenter + new Vector2(60, 81), 100, window) &&
+      !MapAnnotations.ShowChest(gold, sampleCenter, 0, window),
+    "Chest visibility did not honor the horizontal 100 m boundary and toggle.");
+Check(WorldLootChest.FromTemplate("LootChest_Random_Gold_Level10") == ChestKind.Gold &&
+      WorldLootChest.FromTemplate("StorageChest_Wood") == 0 &&
+      WorldLootChest.FromTemplate("LootChest_Random_Shell") == 0, "Relay chest classification included another container type.");
+
+var chestRequest = new ChestStatusRequest(23, 100);
+writer.Clear();
+chestRequest.Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+Check(ChestStatusRequest.Decode(ref reader) == chestRequest, "The chest request did not preserve the configured range.");
+writer.Clear();
+new ChestStatusReply(23, [gold with { Height = 150.04f, Point = new(4002.03f, 2005.96f) }]).Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+var chestStatus = ChestStatusReply.Decode(ref reader);
+Check(chestStatus.Sequence == 23 && MapAnnotations.IsLooted(gold, chestStatus.Looted) &&
+      !MapAnnotations.IsLooted(gold with { Height = 158 }, chestStatus.Looted) &&
+      !MapAnnotations.IsLooted(chestRows[1].Chest!.Value, chestStatus.Looted),
+    "Loot-state matching dimmed a different chest or did not tolerate catalog rounding.");
+writer.Clear();
+new ChestStatusReply(24, []).Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+Check(!MapAnnotations.IsLooted(gold, ChestStatusReply.Decode(ref reader).Looted),
+    "The chest stayed dim after its looted status cleared.");
+writer.Clear();
+writer.UInt64(25).UInt16(WorldLootChest.MaximumRange + 1);
+reader = new NetReader(writer.WrittenSpan);
+try
+{
+    ChestStatusRequest.Decode(ref reader);
+    throw new InvalidOperationException("The relay accepted an oversized chest range.");
+}
+catch (FormatException) { }
+writer.Clear();
+writer.UInt64(25).Byte(ChestStatusReply.MaxRows + 1);
+reader = new NetReader(writer.WrittenSpan);
+try
+{
+    ChestStatusReply.Decode(ref reader);
+    throw new InvalidOperationException("The client accepted an oversized chest response.");
+}
+catch (FormatException) { }
+Console.WriteLine("PASS: world chest catalog, default toggle, range, fog, loot-state round trip, and emptied/respawn display rules.");
+
+writer.Clear();
+new QuestMarkerReply(27, new() { [0xb9803e6a] = QuestMarkerKind.Main, [0xa08b4ed2] = QuestMarkerKind.Side,
+    [0x1e202ad0] = QuestMarkerKind.Shared }).Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+var questMarkers = QuestMarkerReply.Decode(ref reader);
+Check(questMarkers.Sequence == 27 && questMarkers.Markers[0xb9803e6a] == QuestMarkerKind.Main &&
+      questMarkers.Markers[0xa08b4ed2] == QuestMarkerKind.Side && questMarkers.Markers[0x1e202ad0] == QuestMarkerKind.Shared,
+    "The quest relay did not preserve marker IDs and categories.");
+var questIcon = MapAnnotations.For(0xc52e92e5, custom: false);
+var templeIcon = MapAnnotations.For(0xb824ea45, custom: false);
+var villageIcon = MapAnnotations.For(0xb5d01766, custom: false);
+Check(MapAnnotations.QuestPresentation(questIcon, MapGameMarkerVisibility.Completed, QuestMarkerKind.Main) is null &&
+      MapAnnotations.QuestPresentation(templeIcon, MapGameMarkerVisibility.Completed, QuestMarkerKind.Main) == QuestMarkerKind.None &&
+      MapAnnotations.QuestPresentation(questIcon, MapGameMarkerVisibility.Visible, QuestMarkerKind.Side) == QuestMarkerKind.Side &&
+      MapAnnotations.QuestPresentation(questIcon, MapGameMarkerVisibility.Hint, QuestMarkerKind.None) == QuestMarkerKind.None &&
+      MapAnnotations.QuestPresentation(villageIcon, MapGameMarkerVisibility.Visible, QuestMarkerKind.Main) == QuestMarkerKind.None &&
+      !new Annotation(5137.9f, 4146.8f, villageIcon, "Pikemead's Reach", null, Quest: QuestMarkerKind.Main).IsQuest,
+    "Only native objectives may draw a quest icon and its off-screen arrow. A journal reference must keep the landmark's icon.");
+var unexplored = new FogWindow(0, 0, 1, 1, [0]);
+var temple = new Annotation(500, 500, templeIcon, "Hidden Temple", null, NativeVisibility: MapGameMarkerVisibility.Visible);
+Check(templeIcon.Category == "dungeon" && temple.ShowWithFog(unexplored, showQuestObjectives: false) &&
+      !(temple with { NativeVisibility = MapGameMarkerVisibility.Hint }).ShowWithFog(unexplored, showQuestObjectives: false),
+    "An officially visible temple must show as a dungeon without exposing unexplored hints.");
+
+var earlierObjective = new JournalStep(0, 11, 0, 0, 201, KnowledgeQuery.IsSet(101), KnowledgeQuery.IsSet(102), 0, 0);
+var finalStep = earlierObjective with { Index = 1, EntryId = 12, MapMarkerTag = 0, Done = KnowledgeQuery.IsSet(103) };
+var mainQuest = new JournalQuest(0, 1, 0, default, default, true, false, false, 0, [earlierObjective, finalStep], 0, [], []);
+var sideQuest = mainQuest with { EntryId = 2, IsMain = false,
+    Steps = [earlierObjective with { Done = KnowledgeQuery.IsSet(104) }] };
+var beforeComplete = QuestMarkers.Collect([mainQuest, sideQuest], _ => false, q => q.Id == 101);
+var afterComplete = QuestMarkers.Collect([mainQuest, sideQuest], _ => false, q => q.Id is 101 or 103);
+var afterBoth = QuestMarkers.Collect([mainQuest, sideQuest], _ => false, q => q.Id is 101 or 103 or 104);
+Check(beforeComplete.GetValueOrDefault(201u) == QuestMarkerKind.Shared &&
+      afterComplete.GetValueOrDefault(201u) == QuestMarkerKind.Side && afterBoth.Count == 0,
+    "A completed quest must stop promoting its older marker before rewards, while another active quest may share the site.");
+Console.WriteLine("PASS: completed quest icons retire and visible dungeon markers remain readable.");
+var questColors = new MinimapSettings { MainQuestColor = "#12ab45", SideQuestColor = "not a color" };
+Check(questColors.QuestColor(QuestMarkerKind.Main) == new Color(18, 171, 69) &&
+      questColors.QuestColor(QuestMarkerKind.Side) == new MinimapSettings().QuestColor(QuestMarkerKind.Side) &&
+      questColors.QuestColor(QuestMarkerKind.Shared) is null,
+    "Quest colors did not honor the selected color, invalid-value fallback, or shared objective.");
+var arrows = new MinimapSettings { MarkerScalePercent = 65, OffMapArrowScalePercent = 135, ShowQuestOffMapArrows = false };
+Check(!arrows.QuestArrows && arrows.PlayerArrows && arrows.WaypointArrows &&
+      arrows.MarkerScale == 0.65f && arrows.OffMapArrowScale == 1.35f,
+    "Off-screen arrow settings should be independent of marker scale and one another.");
+arrows.ShowOffMapArrows = false;
+Check(!arrows.QuestArrows && !arrows.PlayerArrows && !arrows.WaypointArrows,
+    "The off-screen arrow master switch did not hide every supported arrow group.");
+
+Check(Path.GetFullPath(Config.Directory) == Path.Combine(fixtureKiln, "config"), "Config checks must use the fixture directory.");
+Directory.CreateDirectory(Config.Directory);
+var oldConfig = Path.Combine(Config.Directory, "chest-upgrade-client.json");
+File.WriteAllText(oldConfig, """
+    {
+      // Use an older profile's settings.
+      "showWorldLootChests": false,
+      "worldLootChestRangeMetres": 150,
+      "showNpcs": false,
+    }
+    """);
+ChestConfigUpgrade.Apply(oldConfig);
+var migrated = Config.Register<MinimapSettings>(ConfigKind.Client, "chest-upgrade");
+var togglePaths = migrated.Schema()["entries"]!.AsArray()
+    .Where(row => row!["type"]!.GetValue<string>() == "bool").Select(row => row!["path"]!.GetValue<string>()).ToArray();
+Check(new[] { "showGoldChests", "showSilverChests", "showWoodenChests" }.All(togglePaths.Contains) &&
+      !togglePaths.Contains("showWorldLootChests") && !File.ReadAllText(oldConfig).Contains("showWorldLootChests"),
+    "Kiln did not expose only the separate chest switches.");
+Check(migrated.Value.ChestRange == 0 && migrated.Value.WorldLootChestRangeMetres == 150 && !migrated.Value.ShowNpcs,
+    "The migration did not preserve the previous combined off setting and unrelated preferences.");
+Check(migrated.TrySet("showSilverChests", true, out _), "Kiln could not save an individual chest switch.");
+Check(migrated.TrySet("mainQuestColor", "#13579B", out _) && migrated.TrySet("sideQuestColor", "#E7C123", out _),
+    "Kiln could not save the configured quest colors.");
+Check(migrated.TrySet("localWaypointColor", "#F59FFF", out _) && migrated.TrySet("teamWaypointColor", "#3C9756", out _) &&
+      migrated.TrySet("showWaypointOffMapArrows", false, out _) && migrated.TrySet("offMapArrowScalePercent", 145, out _),
+    "Kiln could not save the waypoint colors or arrow controls.");
+ChestConfigUpgrade.Apply(oldConfig);
+migrated.Reload();
+Check(!migrated.Value.ShowGoldChests && migrated.Value.ShowSilverChests && !migrated.Value.ShowWoodenChests &&
+      migrated.Value.ChestRange == 150, "A separate chest choice did not survive saving and reloading.");
+Check(migrated.Value.QuestColor(QuestMarkerKind.Main) == new Color(19, 87, 155) &&
+      migrated.Value.QuestColor(QuestMarkerKind.Side) == new Color(231, 193, 35),
+    "The configured quest colors did not survive saving and reloading.");
+Check(migrated.Value.WaypointColor(true) == new Color(245, 159, 255) &&
+      migrated.Value.WaypointColor(false) == new Color(60, 151, 86) &&
+      !migrated.Value.WaypointArrows && migrated.Value.PlayerArrows && migrated.Value.OffMapArrowScale == 1.45f,
+    "The waypoint colors or independent arrow controls did not survive saving and reloading.");
+Console.WriteLine("PASS: quest marker categories on the relay, configurable colors, and saved color reload.");
+
+var mixedConfig = Path.Combine(Config.Directory, "chest-upgrade-mixed-client.json");
+File.WriteAllText(mixedConfig, """{"ShowWorldLootChests": "on", "ShowGoldChests": false}""");
+ChestConfigUpgrade.Apply(mixedConfig);
+var mixed = Config.Register<MinimapSettings>(ConfigKind.Client, "chest-upgrade-mixed");
+Check(!mixed.Value.ShowGoldChests && mixed.Value.ShowSilverChests && mixed.Value.ShowWoodenChests,
+    "The migration overwrote a new toggle or lost a legacy boolean string.");
+Console.WriteLine("PASS: independent Kiln chest toggles, upgrade from the combined switch, and saved settings reload.");
+
+var groupedPath = Path.Combine(fixtureKiln, "grouped-client.json");
+var oldSettings = """
+    {
+      // Keep my HUD preferences.
+      "shape": "Square",
+      "size": 350,
+      "showNpcs": false,
+      "mainQuestColor": "#A331DF",
+      "futureOption": { "keep": true },
+    }
+    """;
+File.WriteAllText(groupedPath, oldSettings);
+var grouped = new MinimapPreferences(groupedPath);
+grouped.Poll(1000);
+Check(grouped.Value.Shape == MinimapShape.Square && grouped.Value.Size == 350 && !grouped.Value.ShowNpcs &&
+      grouped.Value.MainQuestColor == "#A331DF" && grouped.Value.FollowKilnHudScale,
+    "An existing profile lost preferences or failed to default to following Kiln's HUD scale.");
+Check(grouped.TrySet("size", 354, out _) && grouped.TrySet("sideQuestColor", "#5600BE", out _) &&
+      grouped.TrySet("followKilnHudScale", false, out _),
+    "The grouped page could not change an existing value and add a missing one.");
+string editedSettings = File.ReadAllText(groupedPath);
+Check(editedSettings.Contains("// Keep my HUD preferences.") && editedSettings.Contains("\"futureOption\": { \"keep\": true }") &&
+      editedSettings.Contains("\"mainQuestColor\": \"#A331DF\""),
+    "Editing through grouped settings changed existing comments or unrelated configuration.");
+var reopened = new MinimapPreferences(groupedPath);
+reopened.Poll(1000);
+Check(reopened.Value.Size == 354 && reopened.Value.SideQuestColor == "#5600BE" && !reopened.Value.ShowNpcs &&
+      !reopened.Value.FollowKilnHudScale &&
+      !reopened.TrySet("size", 9999, out _) && File.ReadAllText(groupedPath) == editedSettings,
+    "A grouped settings edit did not persist or range validation wrote an invalid value.");
+Check(!reopened.TryApply([new("size", 400), new("markerScalePercent", 999)], out _, out _) &&
+      File.ReadAllText(groupedPath) == editedSettings && reopened.Value.Size == 354,
+    "A failed settings batch saved only part of its changes.");
+Check(reopened.TryApply([new("size", 220), new("shape", MinimapShape.Round)], out var undoSettings, out _) &&
+      reopened.Value.Size == 220 && reopened.Value.Shape == MinimapShape.Round &&
+      reopened.TryApply(undoSettings, out _, out _) && reopened.Value.Size == 354 &&
+      reopened.Value.Shape == MinimapShape.Square && reopened.Value.SideQuestColor == "#5600BE",
+    "A reset and undo did not restore the original values.");
+const string invalidPreferences = """{"size":""";
+File.WriteAllText(groupedPath, invalidPreferences);
+reopened.Poll(3000);
+Check(reopened.Error is not null && reopened.Value.Size == 354 && !reopened.TrySet("size", 400, out _) &&
+      File.ReadAllText(groupedPath) == invalidPreferences, "Invalid JSON caused the saved file or last good settings to be overwritten.");
+Console.WriteLine("PASS: grouped settings reuse existing JSONC, preserve other settings, and reject an invalid file.");
+
+if (args.Length >= 3)
+{
+    var extracted = new MapAnnotations(args[2]);
+    using var doc = JsonDocument.Parse(File.ReadAllBytes(args[2]));
+    var categories = doc.RootElement.GetProperty("cats");
+    var points = doc.RootElement.GetProperty("points");
+    foreach (var kind in new[] { ChestKind.Gold, ChestKind.Silver, ChestKind.Wood })
+    {
+        int index = Enumerable.Range(0, categories.GetArrayLength()).Single(i =>
+            WorldLootChest.FromCategory(categories[i].ValueKind == JsonValueKind.Object
+                ? categories[i].GetProperty("id").GetString() : categories[i].GetString()) == kind);
+        var sample = points.EnumerateArray().First(point => point[0].GetInt32() == index);
+        Check(extracted.NearbyChests(new(sample[1].GetSingle(), sample[2].GetSingle()), 1)
+            .Any(row => row.Chest?.Kind == kind), $"The extracted Kiln catalog did not load the sampled {kind} chest.");
+    }
+    Console.WriteLine("PASS: all three chest types loaded from the installed Kiln game-art catalog.");
+}
+
+var flat = new ushort[atlasSide * atlasSide];
+Array.Fill(flat, (ushort)Math.Round(850d * ushort.MaxValue / 4096));
+var neutral = WorldMapTerrain.Render(flat, []);
+Check(neutral.AsSpan(0, 4).SequenceEqual(new byte[] { 140, 135, 115, 255 }),
+    "Flat ground should match the brightness and gray-beige color sampled in the World map reference.");
+var fine = new byte[FogMapRaster.AtlasBytes];
+Array.Fill(fine, (byte)128);
+fine[0] = 250;
+var detailed = WorldMapTerrain.Render(flat, fine);
+Check(!detailed.AsSpan(0, 3).SequenceEqual(neutral.AsSpan(0, 3)) &&
+      detailed.AsSpan(40 * 4, 3).SequenceEqual(neutral.AsSpan(40 * 4, 3)),
+    "Detail heights should only affect their area and adjacent shading.");
+Array.Clear(fog);
+var hiddenNewPalette = new byte[size * size * 4];
+FogMapRaster.Draw(sampleCenter, window, detailed, hiddenNewPalette);
+Check(hiddenNewPalette.AsSpan(center, 4).SequenceEqual(new byte[] { 22, 22, 22, 255 }),
+    "The brighter terrain became visible through unexplored fog.");
+fog[Texel(centerX, centerY)] = 128;
+FogMapRaster.Draw(sampleCenter, window, detailed, hiddenNewPalette);
+Check(hiddenNewPalette[center] == 81,
+    "The brighter terrain did not use the game's partial fog coverage.");
+Console.WriteLine("PASS: reference terrain color, fine heights, and native fog over the lighter palette.");
+
+var icons = new[] { "chest-gold.rgba", "chest-silver.rgba", "chest-wood.rgba" }
+    .Select(name => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, name))).ToArray();
+Check(icons.All(icon => icon.Length == 64 * 64 * 4 && icon[3] == 0 && icon[(32 * 64 + 32) * 4 + 3] == 255),
+    "Each chest should have a transparent surround and an opaque interior.");
+static int PixelsWith(byte[] icon, Func<byte, byte, byte, bool> colored) => Enumerable.Range(0, 64 * 64)
+    .Count(i => icon[i * 4 + 3] == 255 && colored(icon[i * 4], icon[i * 4 + 1], icon[i * 4 + 2]));
+Check(PixelsWith(icons[0], (r, g, b) => r > 210 && g > 165 && b < 160) > 350 &&
+      PixelsWith(icons[1], (r, g, b) => b > r + 18 && b > 155 && g > 130) > 350 &&
+      PixelsWith(icons[2], (r, g, b) => r > g + 45 && g > b + 20 && g < 150) > 350,
+    "The chest sprites do not have clearly differentiated brass, silver, and wood palettes.");
+Console.WriteLine("PASS: separate transparent chest sprites with distinct gold, silver, and wood palettes.");
+
+if (args.Length == 4)
+{
+    var dll = NativeLibrary.Load(Path.GetFullPath(args[3]));
+    try
+    {
+        string map = Directory.GetParent(Path.GetDirectoryName(Path.GetFullPath(args[2]))!)!.FullName;
+        Environment.SetEnvironmentVariable("KILN_DATA_DIR", Directory.GetParent(Directory.GetParent(map)!.FullName)!.FullName);
+        var timer = Stopwatch.StartNew();
+        var atlas = GameTerrain.Load(output);
+        Check(atlas is { Pixels.Length: FogMapRaster.AtlasBytes, Source: "Kiln's local base and detail height textures" } &&
+              atlas.Catalog == args[2], "The production loader did not use the extracted base and native-decoded detail heights.");
+        var old = ClientDetails.ReadMapTiles(Path.Combine(map, "tiles", "3"));
+        Check(old is not null, "The older shaded tile fallback could not decode the actual cache.");
+        var location = new Vector2(3641.4f, 1407.2f); // Longkeep in the extracted catalog.
+        var comparison = new byte[size * size * 4];
+        var view = new MapView(MinimapShape.Square, 225, 0);
+        Array.Fill(fog, (byte)255);
+        FogMapRaster.Draw(location, window, old, comparison, view);
+        File.WriteAllBytes(Path.Combine(output, "longkeep-old-tiles.png"), PngImage.Encode(comparison, size, size));
+        FogMapRaster.Draw(location, window, atlas!.Pixels, comparison, view);
+        File.WriteAllBytes(Path.Combine(output, "longkeep-world-map-palette.png"), PngImage.Encode(comparison, size, size));
+        Console.WriteLine($"PASS: production atlas loaded from installed base and detail heights in {timer.Elapsed.TotalSeconds:F2} s, including preview render.");
+    }
+    finally { NativeLibrary.Free(dll); }
+}

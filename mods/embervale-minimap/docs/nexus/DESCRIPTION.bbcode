@@ -1,0 +1,66 @@
+[b]Embervale Minimap[/b]
+
+Embervale Minimap adds a customizable minimap to Enshrouded through Kiln. It renders the game's terrain with a lighter World map–style palette and subtle contours, then applies your character's existing exploration fog. Choose a round or square Flame Altar frame, keep north at the top, or rotate the map with your camera.
+
+[b]World Loot Chests[/b]
+
+[list]
+[*]See gold, silver, and wooden world loot chests in explored terrain. Each type has its own icon. Use [b]Show Gold Chests[/b], [b]Show Silver Chests[/b], and [b]Show Wooden Chests[/b] to control each type independently. All three are enabled by default.[/*]
+[*]Set [b]World Loot Chest Range Metres[/b] to choose how close you need to be. The range defaults to [b]100 m[/b], is adjustable from [b]25–300 m[/b], and is measured horizontally regardless of minimap zoom.[/*]
+[*]Chest icons dim when the game reports them empty and brighten again when they refill. In dedicated multiplayer, live dimming requires server relay 1.0.5 or newer.[/*]
+[*]A small arrow points up or down when a chest is at least [b]3 m[/b] above or below you. Hold [b]Home[/b] to see the height difference in whole metres, for example [i]Gold Chest · 12 m below[/i].[/*]
+[/list]
+
+[b]Other Features[/b]
+
+[list]
+[*]Adjust the minimap's position, size, zoom, marker size, and label size. Choose whether the player arrow follows your character or your camera.[/*]
+[*]See world landmarks, quest objectives, and personal pins. Custom pins keep their chosen icon and color.[/*]
+[*]Hold the marker-label key to show location names, custom pin labels, and survivor names when available. Survivor markers have their own visibility toggle and icon scale.[/*]
+[*]Optionally display the in-game time and local weather.[/*]
+[*]In multiplayer, see other players' character names, distances, and direction arrows when they're outside the minimap's range.[/*]
+[*]The minimap automatically hides when game menus cover the HUD.[/*]
+[/list]
+
+[b]Installation[/b]
+
+1. In Kiln, select your Enshrouded profile and import [b]Embervale-Minimap-1.0.9-Client.zip[/b] through [b]Play → Add mods[/b].
+2. Enable [b]Embervale Minimap[/b] and [b]Embervale Minimap Client Support[/b]. Both are included in the client ZIP.
+3. Let Kiln finish extracting the map art under [b]Settings → Game art[/b].
+4. Launch Enshrouded through Kiln. Minimap options are under [b]Mods → Embervale Minimap → Config[/b].
+
+[b]Default Controls[/b]
+
+[list]
+[*][b]F6[/b] — Show or hide the minimap[/*]
+[*][b]Page Up[/b] — Zoom in[/*]
+[*][b]Page Down[/b] — Zoom out[/*]
+[*][b]Hold Home[/b] — Show marker labels and chest height differences[/*]
+[/list]
+
+You can rebind all four controls under [b]Keys[/b] in Kiln.
+
+[b]Multiplayer[/b]
+
+Each player who wants the minimap installs the client ZIP. Hosted co-op uses the host's built-in relay. For dedicated-server player tracking and live chest dimming, import the optional [b]Embervale-Minimap-1.0.7-Dedicated-Server.zip[/b] through [b]Servers → your server → Mods → Add mods[/b] and restart the server.
+
+On [b]Kiln 0.2.0-dev.32.17 or newer[/b], the 1.0.9 co-op host and 1.0.7 dedicated-server relay show guests once their game finishes loading, when Kiln can read that state. On older Kiln versions, player markers use the regular login state.
+
+Client Support reads the active character name automatically. Players whose character names are unavailable appear with a generic player label.
+
+[b]Compatibility[/b]
+
+[list]
+[*][b]Minimum Kiln[/b] — 0.2.0-dev.32.14 (mod API 0.2.42)[/*]
+[*][b]Recommended Kiln[/b] — 0.2.0-dev.32.20, the runtime used for isolated client and dedicated-server checks.[/*]
+[*][b]Target game builds[/b] — Windows x64, Steam client build 27093864 and Steam dedicated-server build 27094742.[/*]
+[/list]
+
+[url=https://www.nexusmods.com/enshrouded/mods/301]Get Kiln on Nexus[/url]
+[url=https://github.com/frostdev-ops/kiln/releases]Get Kiln on GitHub[/url]
+
+[b]Credits[/b]
+
+Thanks to the Kiln contributors, to elxokker for the original Enshrouded Minimap, and to Aerox912 for maintaining the fork that informed our prototype. Miguel Oppermann (s0t7x) developed Shroudtopia and is named in the upstream MIT copyright notice. License notices are included in the downloads.
+
+Development used AI assistance, and the custom HUD artwork and mod icon were generated with AI.

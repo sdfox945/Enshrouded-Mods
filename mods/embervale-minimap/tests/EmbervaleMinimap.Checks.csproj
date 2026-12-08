@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../client/FogMapRaster.cs;../client/MinimapSettings.cs;../client/MapAnnotations.cs;../client/MinimapRoster.cs;../client/PngImage.cs;../client/WorldLootChest.cs;../client/WorldLootChestRelay.cs;../client/ChestConfigUpgrade.cs;../client/QuestMarkers.cs" />
+    <Compile Include="../client/WorldMapTerrain.cs;../client/GameTerrain.cs;../client/ClientDetails.cs;../client/MinimapPreferences.cs" />
+    <None Include="../client/art/chest-*.rgba" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../client/kiln.programs.json" Link="kiln.programs.json" CopyToOutputDirectory="PreserveNewest" />
+    <KilnAssembly Include="Api;Client;Content;Map;Markers;Network;Time;Players;Quests;Spawn;World;Ui" />
+    <Reference Include="@(KilnAssembly->'$(KilnHostDir)/Kiln.%(Identity).dll')" />
+  </ItemGroup>
+</Project>

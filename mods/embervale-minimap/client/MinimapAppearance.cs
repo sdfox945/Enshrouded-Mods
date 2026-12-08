@@ -1,0 +1,325 @@
+// SPDX-License-Identifier: MIT
+#if EMBERVALE_KILN_PACKAGE
+#pragma warning disable KILNX033 // Kiln's in-game settings sections, widgets and stepper.
+using Kiln;
+
+namespace EmbervaleMinimap;
+
+internal sealed class MinimapAppearance : IDisposable
+{
+    private const int Colors = 4;
+    private static readonly string[] Groups = ["Layout", "Markers", "Multiplayer", "Off-screen arrows", "Colors"];
+    private static readonly (string Path, string Label)[][] Fields =
+    [
+        [("shape", "Shape"), ("corner", "HUD position"), ("orientation", "Map orientation"),
+         ("playerArrowFacing", "Player arrow facing"), ("followKilnHudScale", "Follow Kiln HUD scale"),
+         ("size", "Minimap size"), ("radiusMetres", "Zoom radius"),
+         ("horizontalInset", "Horizontal inset"), ("verticalInset", "Vertical inset"),
+         ("reserveQuestTrackerSpace", "Reserve quest tracker space"), ("showTime", "Show time"),
+         ("showWeather", "Show weather"), ("textScalePercent", "Time and weather scale")],
+        [("markerScalePercent", "Marker scale"), ("labelScalePercent", "Label scale"),
+         ("npcIconScalePercent", "NPC icon scale"), ("showMarkerLabels", "Always show labels"),
+         ("showQuestObjectives", "Show quest objectives"), ("showLandmarks", "Show landmarks"),
+         ("showAltars", "Show Flame Altars"), ("showSpires", "Show Ancient Spires"), ("showPings", "Show pings"),
+         ("showCustomPins", "Show custom pins"), ("showNpcs", "Show NPCs"),
+         ("showGoldChests", "Show gold chests"), ("showSilverChests", "Show silver chests"),
+         ("showWoodenChests", "Show wooden chests"), ("worldLootChestRangeMetres", "Chest range")],
+        [("showPlayers", "Show other players"), ("showPlayerNames", "Show character names"),
+         ("showPlayerDistance", "Show player distances"), ("showLocalWaypoint", "Show my waypoint"),
+         ("showTeamWaypoints", "Show shared waypoints"), ("shareWaypoint", "Share my waypoint")],
+        [("showOffMapArrows", "Show off-screen arrows"), ("showQuestOffMapArrows", "Quest arrows"),
+         ("showPlayerOffMapArrows", "Player arrows"), ("showWaypointOffMapArrows", "Waypoint arrows"),
+         ("offMapArrowScalePercent", "Off-screen arrow scale")]
+    ];
+
+    private static readonly string[] ColorNames = ["Main quests", "Side quests", "My waypoint", "Shared waypoints"];
+    private static readonly string[] ColorPaths = ["mainQuestColor", "sideQuestColor", "localWaypointColor", "teamWaypointColor"];
+
+    private readonly ModContext _context;
+    private readonly MinimapPreferences _preferences;
+    private readonly MinimapArtwork _art;
+    private readonly UiKit _kit = new();
+    private readonly IDisposable _page;
+    private int _group, _colorChoice, _loadedColor = -1;
+    private float _hue, _saturation, _value;
+    private UiImage? _preview;
+    private (int Sprite, Color Color, float Scale) _previewKey;
+    private string _characterName = "";
+    private bool _editingName;
+    private string? _error;
+    private KeyValuePair<string, object>[] _undo = [];
+    private bool _confirmReset;
+    private int _reloadColor;
+
+    public MinimapAppearance(ModContext context, MinimapPreferences preferences, MinimapArtwork art)
+    {
+        _context = context;
+        _preferences = preferences;
+        _art = art;
+        _page = Ui.AddConfigPage(context.Info.Id, Draw);
+    }
+
+    private void Draw(UiDraw ui)
+    {
+        var kit = _kit.Begin(ui);
+        // Keep left-bearing glyphs inside Kiln's settings scroll region.
+        float left = ui.Cursor.ScreenX + kit.U(10);
+        DrawTabs(ui, kit, left, Groups, "section", ref _group);
+        kit.At(left, ui.Cursor.ScreenY);
+        DrawActions(ui);
+        if ((Volatile.Read(ref _error) ?? _preferences.Error) is { Length: > 0 } error)
+        {
+            kit.At(left, ui.Cursor.ScreenY);
+            ui.TextWrapped(error);
+        }
+        ui.Separator();
+        var settings = _preferences.Value;
+        if (_group == Colors)
+        {
+            DrawColors(ui, kit, left, settings);
+            return;
+        }
+        _loadedColor = -1;
+
+        foreach (var (path, label) in Fields[_group])
+        {
+            kit.At(left, ui.Cursor.ScreenY);
+            var entry = MinimapPreferences.Fields[path];
+            switch (entry.Property.GetValue(settings))
+            {
+                case bool enabled:
+                    bool disabled = _group == 3 && path != "showOffMapArrows" && !settings.ShowOffMapArrows;
+                    if (ui.Toggle(label, ref enabled, new UiWidgetOptions { Disabled = disabled })) Save(path, enabled);
+                    break;
+                case int number:
+                    DrawStepper(kit, entry, label, number);
+                    break;
+                case Enum choice:
+                    int index = Array.IndexOf(Enum.GetNames(choice.GetType()), choice.ToString());
+                    if (ui.Dropdown(label, ref index, EnumLabels[path]) && (uint)index < EnumLabels[path].Length)
+                        Save(path, Enum.GetValues(choice.GetType()).GetValue(index)!);
+                    break;
+            }
+        }
+        if (_group != 2) { _editingName = false; return; }
+        if (!_editingName) _characterName = settings.CharacterName;
+        kit.At(left, ui.Cursor.ScreenY);
+        ui.TextBox("Character name fallback", ref _characterName, "Use the game's character name", maxBytes: 128);
+        var widget = ui.LastWidget;
+        _editingName = widget.Active;
+        if (widget.Submitted) Save("characterName", _characterName.Trim());
+    }
+
+    private void DrawActions(UiDraw ui)
+    {
+        var compact = new UiWidgetOptions { Compact = true };
+        if (_confirmReset)
+        {
+            if (ui.ActionButton("Keep settings", options: compact)) _confirmReset = false;
+            ui.SameLine();
+            if (ui.ActionButton("Confirm Embervale reset", UiButtonKind.Secondary, compact))
+            {
+                SaveChanges(MinimapPreferences.Fields.Values.Select(field =>
+                    new KeyValuePair<string, object>(field.Path, field.Default)), refreshColor: true);
+                _confirmReset = false;
+            }
+            return;
+        }
+        var undo = Volatile.Read(ref _undo);
+        if (ui.ActionButton("Undo Embervale change", UiButtonKind.Secondary,
+                new UiWidgetOptions { Compact = true, Disabled = undo.Length == 0 }))
+            SaveChanges(undo, refreshColor: true, undoing: true);
+        ui.SameLine();
+        if (ui.ActionButton("Reset Embervale settings", UiButtonKind.Secondary, compact)) _confirmReset = true;
+    }
+
+    private static readonly Dictionary<string, string[]> EnumLabels = new()
+    {
+        ["shape"] = ["Round", "Square"],
+        ["corner"] = ["Top right", "Top left", "Bottom right", "Bottom left"],
+        ["orientation"] = ["North-up", "Camera-up"],
+        ["playerArrowFacing"] = ["Character", "Camera"]
+    };
+
+    private static void DrawTabs(UiDraw ui, UiKit kit, float left, string[] labels, string id, ref int selected)
+    {
+        using var scope = ui.Id(id);
+        kit.At(left, ui.Cursor.ScreenY);
+        float available = kit.ContentArea.Width;
+        float row = 0;
+        for (int i = 0; i < labels.Length; i++)
+        {
+            float width = kit.Measure(labels[i], GameTextStyle.UiButton).Width + kit.U(38);
+            float gap = kit.U(12);
+            if (row > 0 && row + gap + width <= available)
+            {
+                ui.SameLine();
+                row += gap;
+            }
+            else
+            {
+                kit.At(left, ui.Cursor.ScreenY);
+                row = 0;
+            }
+            if (ui.ActionButton(labels[i], i == selected ? UiButtonKind.Primary : UiButtonKind.Secondary,
+                new UiWidgetOptions { Compact = true, Selected = i == selected, Width = width / kit.Scale }))
+                selected = i;
+            row += width;
+        }
+    }
+
+    private void DrawStepper(UiKit kit, MinimapPreferences.Field entry, string label, long value)
+    {
+        var area = kit.ContentArea;
+        string unit = entry.Path.EndsWith("Percent", StringComparison.Ordinal) ? "%" :
+            entry.Path.EndsWith("Metres", StringComparison.Ordinal) ? " m" : "";
+        string text = $"{value}{unit}";
+        var range = entry.Range!;
+        var options = new UiStepperOptions { Compact = true, PlateWidth = 72, Step = (long)(range.Step ?? 1), Text = text };
+        float width = kit.StepperWidth(text, options);
+        float labelHeight = kit.U(42) * kit.TextGrow;
+        kit.Text(area.X, area.Y + kit.U(8), label, GameTextStyle.UiControl);
+        float labelWidth = kit.Measure(label, GameTextStyle.UiControl).Width + kit.U(16);
+        bool wrap = area.Width < width + labelWidth;
+        float x = wrap ? area.X : area.X + labelWidth;
+        float y = wrap ? area.Y + labelHeight : area.Y;
+        if (kit.Stepper(entry.Path, x, y, ref value, (long)range.Min, (long)range.Max, options))
+            Save(entry.Path, (int)value);
+        kit.At(area.X, y + MathF.Max(labelHeight, kit.LastStepper.Height) + kit.U(8));
+    }
+
+    private void DrawColors(UiDraw ui, UiKit kit, float left, MinimapSettings settings)
+    {
+        DrawTabs(ui, kit, left, ColorNames, "color", ref _colorChoice);
+        var path = ColorPaths[_colorChoice];
+        var field = MinimapPreferences.Fields[path];
+        var defaultColor = MinimapSettings.ParseColor((string)field.Default, Color.White);
+        var saved = MinimapSettings.ParseColor(field.Property.GetValue(settings) as string, defaultColor);
+        if (Interlocked.Exchange(ref _reloadColor, 0) != 0 || _loadedColor != _colorChoice)
+        {
+            _loadedColor = _colorChoice;
+            SetColor(saved);
+        }
+
+        kit.At(left, ui.Cursor.ScreenY);
+        var area = kit.ContentArea;
+        float width = MathF.Min(kit.U(390), area.Width);
+        float height = kit.U(124);
+        var palette = new UiRect(area.X, area.Y, width, height);
+        var hue = new UiRect(area.X, area.Y + height + kit.U(8), width, kit.U(24));
+        PickColors(ui, kit, palette, hue);
+        kit.At(left, hue.Y + hue.Height + kit.U(12));
+        ui.ValueSlider("Hue", ref _hue, 0, 360, 1, "%.0f°");
+        kit.At(left, ui.Cursor.ScreenY);
+        ui.ValueSlider("Saturation", ref _saturation, 0, 100, 1, "%.0f%%");
+        kit.At(left, ui.Cursor.ScreenY);
+        ui.ValueSlider("Brightness", ref _value, 0, 100, 1, "%.0f%%");
+
+        Color color = FromHsv(_hue, _saturation, _value);
+        string hex = ToHex(color);
+        int sprite = _colorChoice switch { 2 => 14, 3 => 15, _ => MapAnnotations.QuestSprite };
+        var previewKey = (sprite, color, settings.OffMapArrowScale);
+        if (_preview is null || _previewKey != previewKey)
+        {
+            _preview?.Dispose();
+            _preview = _art.MarkerPreview(sprite, color, previewKey.Item3);
+            _previewKey = previewKey;
+        }
+        kit.At(left, ui.Cursor.ScreenY);
+        ui.Text($"Icon and off-screen arrow  {hex}");
+        if (_preview is { } preview)
+        {
+            kit.At(left, ui.Cursor.ScreenY);
+            ui.Image(preview, kit.U(144), kit.U(72));
+        }
+        kit.At(left, ui.Cursor.ScreenY);
+        if (ui.ActionButton("Apply color", options: new UiWidgetOptions { Disabled = color == saved })) Save(path, hex);
+        ui.SameLine();
+        if (ui.ActionButton("Revert", UiButtonKind.Secondary)) SetColor(saved);
+        ui.SameLine();
+        if (ui.ActionButton("Default", UiButtonKind.Secondary))
+            SetColor(defaultColor);
+    }
+
+    private void PickColors(UiDraw ui, UiKit kit, UiRect palette, UiRect hue)
+    {
+        bool dragging = ui.ButtonHeld();
+        var hueHit = kit.Hit("##embervale-hue", hue.X, hue.Y, hue.X + hue.Width, hue.Y + hue.Height).Item;
+        if (dragging && hueHit.Active && ui.Pointer is { } h)
+            _hue = 360 * Math.Clamp((h.X - hue.X) / hue.Width, 0, 1);
+        var fieldHit = kit.Hit("##embervale-palette", palette.X, palette.Y, palette.X + palette.Width, palette.Y + palette.Height).Item;
+        if (dragging && fieldHit.Active && ui.Pointer is { } point)
+        {
+            _saturation = 100 * Math.Clamp((point.X - palette.X) / palette.Width, 0, 1);
+            _value = 100 * (1 - Math.Clamp((point.Y - palette.Y) / palette.Height, 0, 1));
+        }
+
+        const int columns = 32, rows = 18;
+        for (int x = 0; x < columns; x++)
+        {
+            float hx = hue.X + x * hue.Width / columns;
+            kit.Rect(hx, hue.Y, hue.X + (x + 1) * hue.Width / columns, hue.Y + hue.Height, FromHsv(x * 360f / columns, 100, 100));
+            for (int y = 0; y < rows; y++)
+                kit.Rect(palette.X + x * palette.Width / columns, palette.Y + y * palette.Height / rows,
+                    palette.X + (x + 1) * palette.Width / columns, palette.Y + (y + 1) * palette.Height / rows,
+                    FromHsv(_hue, x * 100f / (columns - 1), (rows - 1 - y) * 100f / (rows - 1)));
+        }
+        float markX = palette.X + palette.Width * _saturation / 100;
+        float markY = palette.Y + palette.Height * (1 - _value / 100);
+        float markHeight = kit.U(4);
+        kit.Rect(markX - markHeight, markY - markHeight, markX + markHeight, markY + markHeight, Color.Black, kit.U(3));
+        kit.Rect(markX - markHeight, markY - markHeight, markX + markHeight, markY + markHeight, Color.White, kit.U(1));
+        float hueX = hue.X + hue.Width * _hue / 360;
+        kit.Rect(hueX - kit.U(2), hue.Y, hueX + kit.U(2), hue.Y + hue.Height, Color.White, kit.U(1));
+    }
+
+    private void SetColor(Color color)
+    {
+        float r = color.R / 255f, g = color.G / 255f, b = color.B / 255f;
+        float max = MathF.Max(r, MathF.Max(g, b)), delta = max - MathF.Min(r, MathF.Min(g, b));
+        float sector = delta <= 0 ? 0 : max == r ? (g - b) / delta : max == g ? 2 + (b - r) / delta : 4 + (r - g) / delta;
+        _hue = (sector * 60 + 360) % 360;
+        _saturation = max == 0 ? 0 : 100 * delta / max;
+        _value = 100 * max;
+    }
+
+    private static Color FromHsv(float hue, float saturation, float value)
+    {
+        float h = hue % 360 / 60;
+        float v = value / 100, c = v * saturation / 100;
+        float x = c * (1 - MathF.Abs(h % 2 - 1)), m = v - c;
+        var (r, g, b) = (int)h switch
+        {
+            0 => (c, x, 0f), 1 => (x, c, 0f), 2 => (0f, c, x),
+            3 => (0f, x, c), 4 => (x, 0f, c), _ => (c, 0f, x)
+        };
+        static byte Channel(float amount) => (byte)Math.Clamp(MathF.Round(amount * 255), 0, 255);
+        return new Color(Channel(r + m), Channel(g + m), Channel(b + m));
+    }
+
+    private static string ToHex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+
+    private void Save(string path, object value) => SaveChanges([new(path, value)]);
+
+    private void SaveChanges(IEnumerable<KeyValuePair<string, object>> edits, bool refreshColor = false, bool undoing = false)
+    {
+        _context.Scheduler.Post(() =>
+        {
+            if (!_preferences.TryApply(edits, out var undo, out var reason))
+            {
+                Volatile.Write(ref _error, reason);
+                return;
+            }
+            if (undoing || undo.Length != 0) Volatile.Write(ref _undo, undoing ? [] : undo);
+            if (refreshColor) Volatile.Write(ref _reloadColor, 1);
+            Volatile.Write(ref _error, null);
+        });
+    }
+
+    public void Dispose()
+    {
+        _page.Dispose();
+        _preview?.Dispose();
+    }
+}
+#endif

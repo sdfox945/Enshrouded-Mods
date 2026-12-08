@@ -1,0 +1,11 @@
+{
+  "id": "embervale-minimap-server",
+  "name": "Embervale Minimap Server Relay",
+  "version": "1.0.7",
+  "apiVersion": "0.2.42",
+  "entryAssembly": "EmbervaleMinimap.Server.dll",
+  "side": "server",
+  "clients": "none",
+  "license": "MIT",
+  "description": "Optional dedicated-server relay for player markers and world loot chest status in Embervale Minimap."
+}

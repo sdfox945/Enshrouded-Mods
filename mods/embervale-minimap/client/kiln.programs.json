@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "programs": {
+    "minimap_facing": {
+      "world": "client",
+      "otherRead": ["RenderTransform"]
+    },
+    "minimap_survivors": {
+      "world": "client",
+      "flags": [],
+      "read": ["ClientActiveNpcState", "RenderTransform"],
+      "tplOptional": ["NpcDialog", "LocaTagComponent"]
+    }
+  }
+}

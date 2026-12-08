@@ -1,0 +1,194 @@
+// SPDX-License-Identifier: MIT
+using System.Numerics;
+using System.Globalization;
+using Kiln;
+
+namespace EmbervaleMinimap;
+
+public enum MinimapShape { Round, Square }
+public enum MinimapCorner { TopRight, TopLeft, BottomRight, BottomLeft }
+public enum MinimapOrientation { NorthUp, CameraUp }
+public enum ArrowFacing { Character, Camera }
+
+public sealed class MinimapSettings
+{
+    public MinimapShape Shape { get; set; } = MinimapShape.Round;
+    public MinimapCorner Corner { get; set; } = MinimapCorner.TopRight;
+    public MinimapOrientation Orientation { get; set; } = MinimapOrientation.NorthUp;
+    [Comment("Choose which way the center arrow points. This works independently of map orientation.")]
+    public ArrowFacing PlayerArrowFacing { get; set; } = ArrowFacing.Character;
+    [Comment("Follow Kiln's HUD size. Display scaling still applies when this is off.")]
+    public bool FollowKilnHudScale { get; set; } = true;
+    [Range(96, 480, 4)] public int Size { get; set; } = 220;
+    [Comment("Size of landmarks, pins and player pointers as a percentage."), Range(50, 200, 5)]
+    public int MarkerScalePercent { get; set; } = 100;
+    [Comment("Size of NPC icons as a percentage. Their names use Label Scale."), Range(50, 200, 5)]
+    public int NpcIconScalePercent { get; set; } = 100;
+    [Comment("Size of time and weather text and the weather icon as a percentage."), Range(50, 200, 5)]
+    public int TextScalePercent { get; set; } = 100;
+    [Comment("Size of map marker labels, player names and distance text as a percentage."), Range(50, 200, 5)]
+    public int LabelScalePercent { get; set; } = 100;
+    [Comment("Size of off-screen arrows as a percentage."), Range(50, 200, 5)]
+    public int OffMapArrowScalePercent { get; set; } = 100;
+    [Range(0, 500)] public int HorizontalInset { get; set; } = 22;
+    [Range(0, 500)] public int VerticalInset { get; set; } = 22;
+    [Comment("Leave room for the vanilla quest tracker when the minimap is in the top-right corner.")]
+    public bool ReserveQuestTrackerSpace { get; set; } = true;
+    [Range(40, 1200, 5)] public int RadiusMetres { get; set; } = 225;
+    public bool ShowTime { get; set; } = true;
+    public bool ShowWeather { get; set; } = true;
+    public bool ShowMarkerLabels { get; set; }
+    public bool ShowLandmarks { get; set; } = true;
+    public bool ShowAltars { get; set; } = true;
+    public bool ShowSpires { get; set; } = true;
+    public bool ShowCustomPins { get; set; } = true;
+    public bool ShowPings { get; set; } = true;
+    public bool ShowQuestObjectives { get; set; } = true;
+    [Comment("Main quest icons and off-screen arrows. Use the picker in Embervale's grouped settings.")]
+    public string MainQuestColor { get; set; } = DefaultMainQuestColor;
+    [Comment("Side quest icons and off-screen arrows. Use the picker in Embervale's grouped settings.")]
+    public string SideQuestColor { get; set; } = DefaultSideQuestColor;
+    [Comment("Show survivor icons and labels on the minimap.")]
+    public bool ShowNpcs { get; set; } = true;
+    [Comment("Show gold world loot chests in explored areas.")]
+    public bool ShowGoldChests { get; set; } = true;
+    [Comment("Show silver world loot chests in explored areas.")]
+    public bool ShowSilverChests { get; set; } = true;
+    [Comment("Show wooden world loot chests in explored areas.")]
+    public bool ShowWoodenChests { get; set; } = true;
+    [Comment("World loot chest visibility distance in metres, independent of minimap zoom."),
+        Range(WorldLootChest.MinimumRange, WorldLootChest.MaximumRange, 5)]
+    public int WorldLootChestRangeMetres { get; set; } = 100;
+    public bool ShowPlayers { get; set; } = true;
+    public bool ShowPlayerNames { get; set; } = true;
+    public bool ShowPlayerDistance { get; set; } = true;
+    [Comment("Master switch for off-screen arrows.")]
+    public bool ShowOffMapArrows { get; set; } = true;
+    public bool ShowQuestOffMapArrows { get; set; } = true;
+    public bool ShowPlayerOffMapArrows { get; set; } = true;
+    public bool ShowWaypointOffMapArrows { get; set; } = true;
+    public bool ShowLocalWaypoint { get; set; } = true;
+    public bool ShowTeamWaypoints { get; set; } = true;
+    [Comment("Your waypoint icon and off-screen arrow. Use the picker in Embervale's grouped settings.")]
+    public string LocalWaypointColor { get; set; } = "#ECC36F";
+    [Comment("Other players' waypoint icons and off-screen arrows. Use the picker in Embervale's grouped settings.")]
+    public string TeamWaypointColor { get; set; } = "#64DDCD";
+    public bool ShareWaypoint { get; set; } = true;
+    [Comment("Character name shared with the party when no name is available from the game.")]
+    public string CharacterName { get; set; } = "";
+
+    internal float MarkerScale => Math.Clamp(MarkerScalePercent, 50, 200) / 100f;
+    internal float TextScale => Math.Clamp(TextScalePercent, 50, 200) / 100f;
+    internal float LabelScale => Math.Clamp(LabelScalePercent, 50, 200) / 100f;
+    internal float OffMapArrowScale => Math.Clamp(OffMapArrowScalePercent, 50, 200) / 100f;
+    internal bool QuestArrows => ShowOffMapArrows && ShowQuestOffMapArrows;
+    internal bool PlayerArrows => ShowOffMapArrows && ShowPlayerOffMapArrows;
+    internal bool WaypointArrows => ShowOffMapArrows && ShowWaypointOffMapArrows;
+    internal int ChestRange => ShowGoldChests || ShowSilverChests || ShowWoodenChests
+        ? Math.Clamp(WorldLootChestRangeMetres, WorldLootChest.MinimumRange, WorldLootChest.MaximumRange) : 0;
+
+    internal bool ShowsChest(ChestKind kind) => kind switch
+    {
+        ChestKind.Gold => ShowGoldChests,
+        ChestKind.Silver => ShowSilverChests,
+        ChestKind.Wood => ShowWoodenChests,
+        _ => false
+    };
+
+    internal bool ShowsMarker(int sprite) => sprite switch
+    {
+        0 => ShowLandmarks && ShowAltars,
+        2 => ShowLandmarks && ShowSpires,
+        16 => ShowPings,
+        >= 20 and <= 29 => ShowCustomPins,
+        MapAnnotations.QuestSprite => ShowQuestObjectives,
+        MapAnnotations.SurvivorSprite => ShowNpcs,
+        _ => ShowLandmarks
+    };
+
+    internal float SizeOfMarker(int sprite, MapLayout layout) =>
+        sprite == MapAnnotations.SurvivorSprite
+            ? layout.MarkerSize(12, Math.Clamp(NpcIconScalePercent, 50, 200) / 100f)
+            : layout.MarkerSize(sprite == MapAnnotations.QuestSprite ? 23 : 18, MarkerScale);
+
+    private const string DefaultMainQuestColor = "#FFC76B";
+    private const string DefaultSideQuestColor = "#8BCBFF";
+    internal static readonly Color DefaultQuestTint = new(248, 217, 142);
+
+    internal Color? QuestColor(QuestMarkerKind kind) => kind switch
+    {
+        QuestMarkerKind.Main => ParseColor(MainQuestColor, new Color(255, 199, 107)),
+        QuestMarkerKind.Side => ParseColor(SideQuestColor, new Color(139, 203, 255)),
+        _ => null
+    };
+
+    internal Color WaypointColor(bool local) => local
+        ? ParseColor(LocalWaypointColor, new Color(236, 195, 111))
+        : ParseColor(TeamWaypointColor, new Color(100, 221, 205));
+
+    internal static Color ParseColor(string? text, Color fallback)
+    {
+        var hex = text.AsSpan().Trim();
+        if (!hex.IsEmpty && hex[0] == '#') hex = hex[1..];
+        return hex.Length == 6 && uint.TryParse(hex, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out uint rgb)
+            ? new Color((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb) : fallback;
+    }
+}
+
+internal readonly record struct MapLayout(float Left, float Top, float Side, float Scale = 1)
+{
+    public static MapLayout Fit(MinimapSettings settings, float width, float height, float hudScale, bool showPlate,
+        float displayScale = 1)
+    {
+        float scale = settings.FollowKilnHudScale ? hudScale : displayScale;
+        if (!float.IsFinite(scale) || scale <= 0) scale = 1;
+        bool top = settings.Corner is MinimapCorner.TopRight or MinimapCorner.TopLeft;
+        bool right = settings.Corner is MinimapCorner.TopRight or MinimapCorner.BottomRight;
+        float reserve = top && right && settings.ReserveQuestTrackerSpace
+            ? MathF.Min(height * 0.25f, MathF.Max(150 * scale, height * 0.14f)) : 0;
+        float plate = showPlate ? 1 + EnvironmentPlateLayout.PlateHeight(1, settings.TextScale) : 1;
+        float gap = showPlate ? MathF.Min(2 * scale, (height - reserve) * 0.05f) : 0;
+        float size = MathF.Min(settings.Size * scale, MathF.Min(width, (height - reserve - gap) / plate) * 0.8f);
+        float horizontal = Math.Clamp(settings.HorizontalInset * scale, 0, width - size);
+        float vertical = Math.Clamp(settings.VerticalInset * scale, 0, height - size * plate - gap - reserve);
+        return new(right ? width - size - horizontal : horizontal,
+            top ? reserve + vertical : height - size * plate - gap - vertical, size, scale);
+    }
+
+    public float MarkerSize(float nominal, float markerScale) =>
+        MathF.Min(nominal * Scale * markerScale, Side * 0.4f);
+
+    public float LabelSize(float labelScale) => MathF.Min(12 * Scale * labelScale, Side * 0.23f);
+
+    public Vector2 MarkerCenter(Vector2 offset, float size, MinimapShape shape)
+    {
+        // Fit the sprite's full rectangle inside the frame, including the corners of a round map.
+        float extent = shape == MinimapShape.Round ? offset.Length() : MathF.Max(MathF.Abs(offset.X), MathF.Abs(offset.Y));
+        float diagonal = shape == MinimapShape.Round ? MathF.Sqrt(2) : 1;
+        float edge = MathF.Max(0, 0.98f - diagonal * size / Side);
+        if (extent > edge) offset *= edge / extent;
+        return new(Left + (offset.X + 1) * Side / 2, Top + (offset.Y + 1) * Side / 2);
+    }
+}
+
+internal readonly record struct EnvironmentPlateLayout(float TextSize, float TextOffset, float WeatherOffset, float WeatherRadius)
+{
+    public const float HeightRatio = 52f / 384;
+
+    public static float PlateHeight(float mapSide, float textScale) => mapSide * HeightRatio * MathF.Max(1, textScale);
+
+    public static float PreferredTextSize(float mapSide, float textScale = 1) => mapSide * HeightRatio * 0.68f * textScale;
+
+    // Text and the optional icon form a single centered group inside the plate's bevels.
+    public static EnvironmentPlateLayout Fit(float mapSide, float measuredTextWidth, bool showWeather, float textScale = 1)
+    {
+        float height = mapSide * HeightRatio * textScale;
+        float radius = showWeather ? height * 0.24f : 0;
+        float gap = showWeather ? height * 0.17f : 0;
+        float iconWidth = 2 * radius + gap;
+        float groupWidth = measuredTextWidth + iconWidth;
+        float factor = groupWidth > 0 ? MathF.Min(1, mapSide * 0.82f / groupWidth) : 1;
+        return new(PreferredTextSize(mapSide, textScale) * factor, iconWidth * factor / 2,
+            (radius - groupWidth / 2) * factor, radius * factor);
+    }
+}

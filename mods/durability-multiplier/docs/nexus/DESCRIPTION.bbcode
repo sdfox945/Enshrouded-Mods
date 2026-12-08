@@ -1,0 +1,46 @@
+Make your tools and weapons last longer between repairs. Durability Multiplier doubles their maximum durability by default, and the server operator can tune the multiplier.
+
+[b][color=#D5AD66]Features[/color][/b]
+[list]
+[*]Applies to durable tools and weapons in online players' inventories, including gear they already owned and gear they acquire during play.
+[*]Checks eligible gear after players acquire it or join, with periodic inventory checks to catch missed updates.
+[*]Keeps the item's current wear percentage when its maximum changes.
+[*]Supports multipliers from 1× to 100×, including decimals.
+[*]Runs automatically on the server and uses a single settings file.
+[/list]
+
+[b][color=#D5AD66]Requirements[/color][/b]
+[url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] on the server. Version 1.0.1 requires Kiln 0.2.0-dev.32.11 or newer (mod API 0.2.39). Use a Kiln release that supports your version of Enshrouded.
+
+[b][color=#D5AD66]Installation[/color][/b]
+[list=1]
+[*]Download [b]durability-multiplier-1.0.1.zip[/b] and import it into the Kiln Library.
+[*]Enable Durability Multiplier in your dedicated-server profile and start the server.
+[*]Check [b]kiln/logs/kiln.log[/b] for the mod's load line and the active multiplier.
+[/list]
+For a manual install, extract the included [b]durability-multiplier[/b] folder to the server's [b]kiln/mods[/b] folder while the server is stopped. Start the server normally afterward.
+
+[b][color=#D5AD66]Configuration[/color][/b]
+After the first load, edit [b]kiln/config/durability-multiplier.json[/b].
+
+[code]{
+  "durabilityMultiplier": 2
+}[/code]
+
+Kiln picks up the setting while the server runs. Set it to [b]1[/b] to restore the game's maximum as gear is processed. Before removing the mod, set it to 1 and let players bring affected gear into their inventories so the server can clear the saved overrides.
+
+[b][color=#D5AD66]Upgrade to 1.0.1[/color][/b]
+Import the new ZIP and select 1.0.1 in the existing Kiln profile entry. If you install manually, replace the old mod folder while the server is stopped. Keep [b]kiln/config/durability-multiplier.json[/b] and the world's Kiln data. Enable one version and start the server.
+
+[b][color=#D5AD66]Multiplayer[/color][/b]
+Install the ZIP on the server. Joining players can use their usual client setup. The server's multiplier applies to their eligible gear.
+
+[b][color=#D5AD66]Compatibility and testing[/color][/b]
+Isolated Windows dedicated-server tests passed on Kiln 0.2.0-dev.32.20 and 0.2.0-dev.32.23 with Enshrouded build 1317040. They covered scan scheduling, scaling existing and newly granted axes, pickaxes, swords and bows, durability loss, and restoration to the boosted maximum through the server repair API. The release ZIP also retained a custom 3× setting at startup.
+
+Live joined-client acquisition, durability display, Workbench interaction, hosted solo play, and two-player co-op still need a play check.
+
+[b][color=#D5AD66]Credits and disclosure[/color][/b]
+[url=https://github.com/frostdev-ops/kiln]Kiln[/url] is developed by Frostdev and the Kiln contributors. Its core is [url=https://github.com/frostdev-ops/kiln/blob/main/LICENSE]MIT-licensed[/url]. Enshrouded is a trademark of Keen Games GmbH.
+
+OpenAI Codex generated the mod code and helped prepare this listing. OpenAI ImageGen created the packaged Kiln icon and the Nexus banner.

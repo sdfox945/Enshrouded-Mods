@@ -1,0 +1,29 @@
+Durability Multiplier 1.0.0 release verification
+December 3, 2026
+
+Builds
+• Enshrouded game data build 1317040 on both the installed client and dedicated server.
+• Client executable SHA-256 12360f808cd3116e4169269e7f8ffd012cdb37ed38956c8dbfebf3bc0bb4bc33.
+• Dedicated-server executable SHA-256 3eda8e4e573afc5cea38620d1cc00edfc9944ccab1dc2a9fe8360dfe7c3ed956.
+• Tested on an isolated Windows dedicated server using Kiln 0.2.0-dev.32.15+20261203.b0e24c2, mod API 0.2.43.
+• The public ZIP was built using Kiln SDK 0.2.0-dev.31.33 and declares mod API 0.2.30. The release uses the existing managed APIs and keeps the gameplay source identical to 0.1.0.
+
+Package and upgrade
+• The published ZIP candidate imported through kilnctl into a disposable Kiln library. A profile upgraded from 0.1.0 selected a single active 1.0.0 entry under the same mod ID.
+• The final archive loaded on a new dedicated-server process with zero faults, kept the existing 3× test setting, and created a fresh 2× config when tested without an existing one.
+• Release build and Kiln lint passed with zero warnings and zero errors. Ten reloads passed with zero failed reloads and zero leaked contexts.
+• The archive contains one managed mod DLL, its manifest, the icon, install instructions, and notices. The prior 0.1.0 ZIP and source checkpoint are preserved.
+
+Gameplay
+• Two in-server fixtures passed on the same dedicated test server using the release gameplay source. They used real item instances granted into a storage inventory.
+• Existing and newly granted axes, pickaxes, swords, and bows scaled at 2×. Changing to 1.5× used the original maximum, repeat scans avoided stacking, and 1× restored the original maximum.
+• The game debited durability on the 3× test items. Worn gear retained its wear percentage during scaling and the server repair API restored it to the boosted maximum. One pickaxe went from 516/540 to 540/540 during the repair check.
+• The server advertised zero required client mods in the isolated test. This verifies the package declaration at startup.
+
+Artwork
+• Kiln dev.32.15's launcher icon resolver selected the release candidate's mod-icon.png from the imported 1.0.0 entry. It read the PNG as 256 × 256, 8-bit RGBA, sRGB. The 0.1.0 library entry selected the default emblem.
+• The 1300 × 372 banner was visually checked at its final size. Both assets were generated with built-in OpenAI ImageGen.
+
+Remaining play checks
+• Joined-client durability numbers or bars, live Workbench repair, hosted solo play, and two-player co-op.
+• The launcher test confirmed file selection through its resolver. Visual rendering of the imported icon in the running launcher or in-game menu remains unchecked.

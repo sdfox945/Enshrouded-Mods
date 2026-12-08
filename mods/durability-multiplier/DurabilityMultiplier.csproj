@@ -1,0 +1,25 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.18">
+  <PropertyGroup>
+    <KilnModId>durability-multiplier</KilnModId>
+    <KilnModName>Durability Multiplier</KilnModName>
+    <Version>1.0.1</Version>
+    <KilnApiVersion>0.2.39</KilnApiVersion>
+    <Description>Configurable maximum durability for tools and weapons.</Description>
+    <KilnSide>server</KilnSide>
+    <KilnClients>none</KilnClients>
+    <KilnServices>Items;Players;Saves</KilnServices>
+    <KilnGameIds>None</KilnGameIds>
+    <KilnPackExclude>assets/cooked/**;*.pdb</KilnPackExclude>
+    <!-- The .NET 10.0.404 Source Link provider rejects this repository's SHA-256 commit IDs. -->
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="mod-icon.png;README.md;THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(DurabilityLabTests)' == 'true'">
+    <KilnServices>$(KilnServices);Testing;Spawn</KilnServices>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DurabilityLabTests)' != 'true'">
+    <Compile Remove="tests/DurabilityMultiplier.Lab.cs" />
+  </ItemGroup>
+</Project>

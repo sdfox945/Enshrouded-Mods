@@ -1,0 +1,20 @@
+Durability Multiplier
+
+Kiln
+Frostdev and the Kiln contributors develop Kiln, the Enshrouded mod
+framework and SDK used by this mod. Kiln's core is MIT-licensed.
+Source and license
+https://github.com/frostdev-ops/kiln
+https://github.com/frostdev-ops/kiln/blob/main/LICENSE
+
+The mod archive requires a separate Kiln installation. Its code uses
+Kiln's public managed APIs, and the artwork is original to this release.
+
+Artwork
+The packaged icon and Nexus banner retain Kelaren's asset permissions on
+the original Nexus Mods listing, including the restrictions on use in
+sold files. Both images were generated with OpenAI ImageGen.
+https://www.nexusmods.com/enshrouded/mods/476
+
+Enshrouded is a trademark of Keen Games GmbH. Durability Multiplier is
+an unofficial mod.

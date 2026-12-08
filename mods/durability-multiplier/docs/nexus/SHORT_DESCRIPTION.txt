@@ -1,0 +1,1 @@
+Configurable tool and weapon durability for Enshrouded dedicated servers. Doubles maximum durability by default and keeps each item's wear percentage when scaled. Requires Kiln.

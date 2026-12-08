@@ -1,0 +1,33 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.25">
+  <!-- A Kiln mod. Build: the output folder is the mod folder (LootOverhaul.dll + generated kiln.mod.json).
+         dotnet build -t:KilnDeploy -p:KilnServer=<server folder> [-p:KilnReload=true]   copy into <server>/kiln/mods/<id>
+         dotnet build -t:KilnPack                                                       <id>-<version>.kiln
+       Every property is documented in Kiln.Sdk's Sdk/Kiln.Mod.targets and docs/kiln/modding/mdk.md.
+       mod-icon.png is the mod's icon in Kiln's menus and the launcher (a placeholder: replace it with a 256 x 256 PNG of
+       your own, docs/kiln/modding/mod-icons.md). -->
+  <PropertyGroup>
+    <KilnModId>loot-overhaul</KilnModId>
+    <KilnModName>Loot Overhaul</KilnModName>
+    <Version>0.5.0</Version>
+    <Description>Improve selected loot and craft the Ember Crucible at Oswald’s workshop to upgrade or reforge gear.</Description>
+    <!-- <PackageLicenseExpression>MIT</PackageLicenseExpression>   the licence others may use it under (kiln.mod.json "license") -->
+    <!-- Kiln service assemblies this mod uses (they ship with Kiln, never with the mod). -->
+    <KilnServices>Blocks;Chat;Client;Combat;Content;Creatures;Gameplay;Items;Network;Permissions;Players;Quests;Registry;Spawn;Ui;World</KilnServices>
+    <KilnSide>both</KilnSide>
+    <KilnClients>mod</KilnClients>
+    <KilnPackExclude>assets/cooked/**;**/*.pdb</KilnPackExclude>
+    <!-- Kiln features it needs (kiln.mod.json "features"; Kiln does not load it where one is off): tasks.pool for Kiln
+         tasks (Context.Tasks, docs/kiln/modding/tasks.md). -->
+    <!-- <KilnFeatures>tasks.pool</KilnFeatures> -->
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="models/**/*;vfx/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Other mods this one needs:
+  <ItemGroup>
+    <KilnDependency Include="some-mod" Version="^1.0" />
+    <KilnDependency Include="nice-to-have" Version="*" Optional="true" />
+  </ItemGroup>
+  -->
+</Project>

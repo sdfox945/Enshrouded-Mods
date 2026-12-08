@@ -1,0 +1,14 @@
+{
+  "format": 1,
+  "id": "ember-crucible-native",
+  "version": "0.2.0",
+  "name": "Ember Crucible Reforging",
+  "side": "both",
+  "phase": "boot",
+  "dlls": [
+    "ember-crucible-native.dll"
+  ],
+  "init": "kiln_native_init",
+  "kiln": ">=0.2.0-dev.32.18",
+  "gate": 1
+}

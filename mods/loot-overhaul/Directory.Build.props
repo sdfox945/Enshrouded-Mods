@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- The .NET 10 GitHub SourceLink provider rejects the repository's SHA-256 Git revisions. -->
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+</Project>

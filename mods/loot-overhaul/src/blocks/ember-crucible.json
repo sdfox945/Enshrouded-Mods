@@ -1,0 +1,37 @@
+{
+  "format": 1,
+  "vfx": {
+    "crucible-fire": {
+      "particles": [
+        {
+          "rate": 22, "lifetime": [0.20, 0.56], "speed": [0.05, 0.25], "spread": "sphere",
+          "shape": { "disc": 0.18 }, "acceleration": [0, 1.5, 0],
+          "size": { "keys": [[0, 0.08], [0.35, 0.21], [1, 0.02]] },
+          "color": ["#ffdb70", "#ff7623", "#e12b0e"], "alpha": { "linear": [0.67, 0] },
+          "intensity": 2, "texture": "vfx/crucible-ember.png", "blend": "additive"
+        },
+        {
+          "rate": 10, "lifetime": [0.50, 1.15], "shape": { "disc": 0.18 }, "speed": [0.08, 0.30],
+          "spread": "sphere", "acceleration": [0, 0.75, 0], "drag": 0.28,
+          "size": { "linear": [0.046, 0.008] }, "color": ["#fff0aa", "#ffa53a", "#e44512"],
+          "alpha": { "linear": [1, 0] }, "intensity": 2.1, "texture": "vfx/crucible-ember.png", "blend": "additive"
+        }
+      ],
+      "light": { "color": "#ff8d42", "radius": 3, "brightness": 1.4, "flicker": 0.26 }
+    }
+  },
+  "props": {
+    "ember-crucible": {
+      "name": "Ember Crucible",
+      "description": "Oswald’s forge for upgrading and reforging adventuring gear.",
+      "visual": { "model": "models/ember-crucible.glb", "vfx": { "name": "crucible-fire", "offset": [0, 0.93, 0] } },
+      "collider": { "center": [0, 0.45, 0], "size": [1.13, 0.90, 1.13] },
+      "placement": { "on": "floor", "inBase": true },
+      "recipe": {
+        "station": "0x41bf48ce",
+        "needs": { "Material_T4_Iron_Bar": 10, "Material_T2_Copper_Bar": 8, "Material_T1_Charcoal": 6 }
+      },
+      "onInteract": { "prompt": "Use Ember Crucible", "plays": "toggle" }
+    }
+  }
+}

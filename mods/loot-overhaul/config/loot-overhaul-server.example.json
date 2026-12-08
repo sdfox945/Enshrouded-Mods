@@ -1,0 +1,49 @@
+{
+  "enabled": true,
+  "chestQuality": 100,
+  "bossQuality": 100,
+  "enemyQuality": 100,
+  "hollowHallGoldChests": {
+    "enabled": true,
+    "rareWeight": 5,
+    "epicWeight": 10,
+    "legendaryWeight": 85
+  },
+  "silverChests": {
+    "enabled": true,
+    "epicMultiplier": 1.5,
+    "legendaryMultiplier": 1.5
+  },
+  "eliteEnemies": {
+    "enabled": true,
+    "epicMultiplier": 1.5,
+    "legendaryMultiplier": 3
+  },
+  "foggerBoss": {
+    "enabled": true,
+    "epicWeight": 20,
+    "legendaryWeight": 80
+  },
+  "tierOdds": {
+    "woodenChests": [],
+    "silverChests": [],
+    "goldChests": [],
+    "weakEnemies": [],
+    "regularEnemies": [],
+    "toughEnemies": [],
+    "eliteEnemies": [],
+    "bosses": [],
+    "sharedGoldAndBoss": []
+  },
+  "bonusRewards": {
+    "enabled": false,
+    "woodenChests": [0, 1],
+    "silverChests": [0, 1],
+    "goldChests": [0, 1],
+    "weakEnemies": [0, 1],
+    "regularEnemies": [0, 1],
+    "toughEnemies": [0, 1],
+    "eliteEnemies": [0, 1],
+    "bosses": [0, 1]
+  }
+}

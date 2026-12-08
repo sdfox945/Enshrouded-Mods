@@ -1,0 +1,41 @@
+Tune the gear you find in Enshrouded. Set the rarity odds for different kinds of chests and enemies, add personal bonus gear that favors your build, and improve the gear you keep at the Ember Crucible.
+
+[b]Requires Kiln | Client and server | Windows x64 native companion[/b]
+
+[b][color=#D5AD66]Features[/color][/b]
+[list]
+[*]Set separate Common through Legendary odds for wooden, silver, and gold chests and for enemy difficulty tiers and bosses.
+[*]Choose a chance and piece count for optional personal bonus gear. Skill points spent on Warrior, Mage, or Ranger skills influence what you receive.
+[*]Craft the Ember Crucible with Oswald Anders and open its Gear Bench. Raise eligible gear rarity or pay Iron Bars and Runes to reforge supported gear to a higher level.
+[/list]
+
+[b][color=#D5AD66]Requirements and installation[/color][/b]
+Use [url=https://frostdev.io/kiln/]Kiln[/url] 0.2.0-dev.32.25 or newer. Full functionality requires the Windows x64 Ember Crucible native companion, version 0.2.0. Use matching mod files on the host or dedicated server and on every joining client.
+
+[list=1]
+[*]Stop the game or server before replacing the mod.
+[*]Install [b]loot-overhaul-0.5.0.kiln[/b] in Kiln's active mod folder. Move the earlier package or loose mod folder outside the active mod folder when upgrading.
+[*]Install or retain the Ember Crucible native companion in [b]kiln/native/ember-crucible-native[/b].
+[*]Keep your existing [b]loot-overhaul-server.json[/b] in the active server or profile configuration folder. Start the server and matching clients.
+[/list]
+
+The client cooks the Crucible model from its own game installation. Use the Kiln dev kit's [b]kiln cook[/b] command if the launcher has not cooked the installed package.
+
+[b][color=#D5AD66]Configuration[/color][/b]
+As the host or a server admin, open [b]Insert → Server → Loot Overhaul[/b]. Enter five whole rarity percentages, use [b]Review total[/b], and apply a total of 100%. [b]Use current balance[/b] restores a tier's inherited settings. The [b]Shared Gold & Boss[/b] page controls the loot tables that those sources share.
+
+[b]Personal bonus gear[/b] starts off. For example, a Boss setting of 100% and two pieces grants a two-piece bundle to each qualifying nearby contributor. At 25%, the entire bundle has one chance in four. Each piece rolls rarity separately. If your backpack is full, make space and use [b]/lootbonus claim[/b] during the same server session and mod load.
+
+Changes apply to future loot rolls. The server saves them in [b]loot-overhaul-server.json[/b].
+
+[b][color=#D5AD66]Compatibility and testing[/color][/b]
+Version 0.5.0 was tested on Windows with Kiln dev.32.25 and Enshrouded data build 1317040. Tests covered dedicated-server configuration, the loot catalog, hot reload, and client model cooking. Personal rewards from real chest openings and kills, and a complete live reforge, remain to be verified.
+
+The server console command [b]/lootforge status[/b] reports Crucible recipe and native companion readiness. If Kiln reports a recipe allocation failure on startup, check this status after restarting the server.
+
+[b][color=#D5AD66]Support and credits[/color][/b]
+When reporting an issue, include the mod, Kiln, and game versions, how you installed it, which world type you use, and the relevant steps and log lines with private information removed. If the mod works well for you, an endorsement is appreciated.
+
+Maintained by Kelaren. Thanks to Keen Games for Enshrouded and the Kiln team for the modding framework. AI assisted development and documentation.
+
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]More Enshrouded mods by Kelaren[/url]

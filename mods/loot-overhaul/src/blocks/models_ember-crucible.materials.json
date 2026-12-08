@@ -1,0 +1,84 @@
+{
+  "format": 1,
+  "comment": "Made by tools/modelcook from ember-crucible.glb. Change the glTF and cook again, or copy a block to a file of your own and name it in the recipe.",
+  "materials": {
+    "models_ember-crucible.iron": {
+      "tint": "#65696c",
+      "roughness": 0.77,
+      "metallic": 1,
+      "kind": "metal",
+      "doubleSided": true
+    },
+    "models_ember-crucible.basalt": {
+      "tint": "#615a57",
+      "roughness": 0.77,
+      "metallic": 1,
+      "kind": "metal",
+      "doubleSided": true
+    },
+    "models_ember-crucible.stone_edge": {
+      "tint": "#81766c",
+      "roughness": 0.77,
+      "metallic": 1,
+      "kind": "metal",
+      "doubleSided": true
+    },
+    "models_ember-crucible.iron_edge": {
+      "tint": "#908d86",
+      "roughness": 0.77,
+      "metallic": 1,
+      "kind": "metal",
+      "doubleSided": true
+    },
+    "models_ember-crucible.copper": {
+      "tint": "#d3894d",
+      "roughness": 0.77,
+      "metallic": 1,
+      "kind": "metal",
+      "doubleSided": true
+    },
+    "models_ember-crucible.copper_edge": {
+      "tint": "#ecac69",
+      "roughness": 0.77,
+      "metallic": 1,
+      "kind": "metal",
+      "doubleSided": true
+    },
+    "models_ember-crucible.coal": {
+      "tint": "#9e481d",
+      "roughness": 0.77,
+      "metallic": 1,
+      "kind": "metal",
+      "doubleSided": true
+    },
+    "models_ember-crucible.cloth": {
+      "tint": "#844d45",
+      "roughness": 0.77,
+      "metallic": 1,
+      "kind": "metal",
+      "doubleSided": true
+    },
+    "models_ember-crucible.ember": {
+      "tint": "#ff9e35",
+      "roughness": 0.77,
+      "metallic": 1,
+      "emissive": {
+        "color": "#ff9e35",
+        "strength": 1
+      },
+      "kind": "emissive",
+      "doubleSided": true
+    },
+    "models_ember-crucible.ember_core": {
+      "tint": "#ffdd7c",
+      "roughness": 0.77,
+      "metallic": 1,
+      "emissive": {
+        "color": "#ffdd7c",
+        "strength": 1
+      },
+      "kind": "emissive",
+      "doubleSided": true
+    }
+  }
+}

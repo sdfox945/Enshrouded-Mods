@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "kind": "icon",
+      "guid": "ae3a93fa-879c-5298-abec-2cbd11d798c9",
+      "file": "icons/ember-crucible.png"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "918b6383-37e0-5f1d-b1ef-9ee1f96c9cd3",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible.blob"
+        }
+      ]
+    }
+  ]
+}

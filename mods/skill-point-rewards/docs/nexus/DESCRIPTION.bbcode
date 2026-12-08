@@ -1,0 +1,45 @@
+[b][color=#D5AD66]Set your own skill point rewards[/color][/b]
+
+Skill Point Rewards lets you choose how many points Enshrouded gives for leveling up, clearing a standalone Shroud Root, and clearing an Elixir Well. Each source has its own setting, and the defaults match the base game.
+
+[list]
+[*][b]Level-ups[/b] pay 2 points per level by default. Set [b]pointsPerLevel[/b] from 0 to 100.
+[*][b]Standalone Shroud Roots[/b] pay 1 point per first clear by default. Set [b]pointsPerShroudRoot[/b] from 0 to 255.
+[*][b]Elixir Wells[/b] pay 3 points per first clear by default. Set [b]pointsPerElixirWell[/b] from 0 to 255.
+[/list]
+
+The Cold Heights well shares its reward across three numbered roots. A 5-point well pays 2, 2, and 1 across those roots. World clears award points once per character.
+
+[b][color=#D5AD66]Check rewards at the Flame Altar[/color][/b]
+
+Choose [b]Skill Point Rewards[/b] at the Flame Altar to see the applied rewards, the Cold Heights split, and any saved changes waiting for a restart. In multiplayer the panel also shows the server's applied rewards and whether they match yours. If a location differs, the panel identifies the first differing location. Close the panel using the X or Escape.
+
+[b][color=#D5AD66]Requirements and installation[/color][/b]
+
+Use [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] 0.2.0-dev.32.23 or newer. The target game version is Enshrouded 1.0.2.3 (game data build 1317040).
+
+[list=1]
+[*]Close Enshrouded or stop the dedicated server before changing its mods.
+[*]For the client or a hosted game, use Manual Download and import [b]Skill-Point-Rewards-1.1.1.zip[/b] through Play → Add mods in the Kiln Launcher. Enable Skill Point Rewards in your profile.
+[*]On a drop-in dedicated server, extract the ZIP's [b]skill-point-rewards[/b] folder into [b]kiln/mods[/b]. The manifest should be at [b]kiln/mods/skill-point-rewards/kiln.mod.json[/b].
+[*]If you received the standalone [b].kiln[/b] file, import it through Add mods or place it directly in the dedicated server's [b]kiln/mods[/b].
+[*]Start once to create [b]skill-point-rewards.json[/b] in your Kiln profile's config folder. Drop-in dedicated servers use [b]kiln/config[/b].
+[/list]
+
+[b][color=#D5AD66]Settings and multiplayer[/color][/b]
+
+Edit the settings in Kiln or in the JSON file. Use [b]locationOverrides[/b] to set an individual location by its exact knowledge ID, such as [b]game:knowledge_00ec3c3e=7[/b]. Use [b]cold-heights=8[/b] to set the whole three-root well to eight points. Overrides accept 0 to 255. Use [b]rewardNotifications[/b] on the host or server for optional private chat receipts when points are earned. Receipts are off by default and can be toggled without a restart.
+
+The host and everyone joining need the same mod release. Match the reward settings, including location overrides, and restart the host and clients after editing them. The Flame Altar comparison lets you check the values that each side applied. No hotkeys are needed.
+
+Reward totals use your current level and recorded clears. Lowering the total below what a character has already spent can reset their skill tree at the next login.
+
+[b][color=#D5AD66]Upgrading[/color][/b]
+
+Keep your existing [b]skill-point-rewards.json[/b]. In a managed Kiln profile, import 1.1.1 and select it for the existing Skill Point Rewards entry. On a drop-in setup, stop the game or server and move the old mod folder or package outside [b]kiln/mods[/b] before adding 1.1.1. Keep one active copy. Kiln gives a folder precedence over a standalone .kiln file with the same mod ID.
+
+[b][color=#D5AD66]Credits and AI disclosure[/color][/b]
+
+Enshrouded is developed by [url=https://enshrouded.com/]Keen Games[/url]. [url=https://github.com/frostdev-ops/kiln]Kiln[/url] is developed by Frostdev and the Kiln contributors and is distributed separately under its [url=https://github.com/frostdev-ops/kiln/blob/main/LICENSE]MIT license[/url].
+
+OpenAI Codex was used to generate and revise the C# implementation and tests from the author's design, and to draft the listing and changelog. OpenAI ImageGen generated the packaged icon and Nexus banner.

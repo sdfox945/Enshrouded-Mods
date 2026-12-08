@@ -1,0 +1,51 @@
+Skill Point Rewards 1.1.1
+
+The .kiln package requires Kiln 0.2.0-dev.32.23 or newer.
+Targeted game version is Enshrouded 1.0.2.3 (game data build 1317040).
+The package covers clients, hosted worlds and dedicated servers.
+
+Install
+Close the game and stop the server before changing its mods.
+In the Kiln Launcher, select the desired profile and import the .kiln file through
+Play > Add mods. Enable Skill Point Rewards in the profile.
+For a dedicated server using drop-in mods, place the .kiln file in kiln/mods.
+A folder takes precedence over a file with the same mod ID. Keep one active copy.
+
+Settings
+Start once to create skill-point-rewards.json in the active Kiln profile's
+config folder. A drop-in dedicated server uses kiln/config.
+
+  pointsPerLevel       2 by default (0 to 100)
+  pointsPerShroudRoot  1 by default (0 to 255)
+  pointsPerElixirWell  3 by default (0 to 255)
+
+The Cold Heights well splits its total across its three numbered roots.
+For example, a setting of 5 pays 2, 2 and 1 respectively.
+No hotkeys are needed.
+
+Choose Skill Point Rewards at the Flame Altar to see applied rewards, pending
+edits and, when connected to a compatible server, a comparison with its values.
+Set rewardNotifications to true on the server for optional private chat
+receipts. It is off by default and can be changed without restarting.
+Use locationOverrides for specific locations. For example,
+"game:knowledge_00ec3c3e=7" sets one root and "cold-heights=8" sets that
+whole well. Use values from 0 to 255 and restart to apply.
+
+Multiplayer
+Install the same package on the server or host and on every joining client.
+Match the three settings on all sides and restart each process after edits.
+The game recalculates totals using existing levels and clears. Lowering the
+total below a character's spent points can reset their skill tree on login.
+
+Upgrade
+Keep skill-point-rewards.json. The mod ID and config keys are the same.
+In Kiln, select 1.1.1 for the existing Skill Point Rewards entry.
+For drop-in installs, move the old mod folder or package outside kiln/mods
+before placing the new .kiln file there.
+
+Credits
+Enshrouded by Keen Games.
+Kiln by Frostdev and the Kiln contributors (MIT).
+https://github.com/frostdev-ops/kiln
+OpenAI Codex was used for the mod code. The packaged icon was generated
+with OpenAI ImageGen.

@@ -1,0 +1,24 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.15">
+  <PropertyGroup>
+    <KilnModId>skill-point-rewards</KilnModId>
+    <KilnModName>Skill Point Rewards</KilnModName>
+    <Version>1.1.1</Version>
+    <Description>Configure skill points from levels, Shroud Roots, and Elixir Wells.</Description>
+    <KilnSide>both</KilnSide>
+    <KilnClients>mod</KilnClients>
+    <KilnServices>Registry;Ui;Client;Network;Players;Quests;Chat</KilnServices>
+    <KilnIcon>mod-icon.png</KilnIcon>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <!-- Kiln's typed registry authoring is experimental. -->
+    <NoWarn>$(NoWarn);KILNX031</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="INSTALL.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(SkillPointLabTests)' == 'true'">
+    <KilnServices>$(KilnServices);Testing</KilnServices>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(SkillPointLabTests)' != 'true'">
+    <Compile Remove="SkillPointRewardsTests.cs" />
+  </ItemGroup>
+</Project>

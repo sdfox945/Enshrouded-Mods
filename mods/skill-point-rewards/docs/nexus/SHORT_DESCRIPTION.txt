@@ -1,0 +1,1 @@
+Configure skill point rewards for level-ups, Shroud Roots, and Elixir Wells. Check your active rewards and compare them with the server from a compact Flame Altar menu. Requires Kiln.

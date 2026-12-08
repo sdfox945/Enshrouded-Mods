@@ -1,0 +1,43 @@
+[size=4][b]Set your own skill point rewards[/b][/size]
+
+Skill Point Rewards lets you change how many skill points Enshrouded gives for leveling up, clearing a standalone Shroud Root, and clearing an Elixir Well. Each source has its own setting. The defaults match the base game.
+
+[list]
+[*][b]Level-ups[/b] — 2 per level by default. Set [b]pointsPerLevel[/b] from 0 to 100.
+[*][b]Standalone Shroud Roots[/b] — 1 per first clear by default. Set [b]pointsPerShroudRoot[/b] from 0 to 255.
+[*][b]Elixir Wells[/b] — 3 per first clear by default. Set [b]pointsPerElixirWell[/b] from 0 to 255.
+[/list]
+
+The Cold Heights well shares its reward across three numbered roots. A 5-point well pays 2, 2, and 1 across those roots. World clears still award points once per character.
+
+[size=4][b]Requirements[/b][/size]
+
+Install [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url]. This release targets Kiln 0.2.0-dev.32.14 (mod API 0.2.42) and Enshrouded 1.0.2.3 (game data build 1317040). The same ZIP is used by clients, hosts, and dedicated servers. See the [url=https://frostdev.io/kiln/download]official Kiln download page[/url] for its runtime and launcher.
+
+[size=4][b]Install and configure[/b][/size]
+
+[list]
+[*]Close Enshrouded and stop your server before changing its mods.
+[*]Manually download Skill-Point-Rewards-1.0.0.zip. In the Kiln Launcher, choose your Enshrouded profile and import the ZIP using Play → Add mods. Enable Skill Point Rewards.
+[*]For a drop-in dedicated server, extract the [b]skill-point-rewards[/b] folder from the same ZIP into the server's [b]kiln/mods[/b] folder.
+[*]Start once to create [b]skill-point-rewards.json[/b] in the active profile's Kiln config folder. Drop-in dedicated servers use [b]kiln/config[/b].
+[*]Edit the three values in the Kiln config editor or the JSON file, then restart the game or server. There are no hotkeys.
+[/list]
+
+On a multiplayer server the host and every joining player need the same release and matching settings. The server sets the progression rules. Each client loads its copy when Enshrouded starts. Copy new settings to the clients and restart all affected processes after changes.
+
+Reward totals are calculated using your current level and recorded clears. Lowering the total below what a character has already spent can reset their skill tree at the next login. If you also use a mod or admin setting that changes skill point rewards, pick which one controls each reward.
+
+[size=4][b]Upgrade from a test build[/b][/size]
+
+Keep your existing [b]skill-point-rewards.json[/b]. The mod ID and settings keys carry over. In Kiln's library, import the new ZIP and select 1.0.0 on the existing Skill Point Rewards entry. On a drop-in server, move a backup of the old mod folder outside [b]kiln/mods[/b] and replace that folder with the one from this ZIP. Keep one active copy in each installation.
+
+[size=4][b]Testing[/b][/size]
+
+Version 1.0.0 was checked on an isolated Windows dedicated server with Enshrouded 1.0.2.3 and Kiln 0.2.0-dev.32.14. The release ZIP passed startup and reward-table checks with the defaults, custom values, and all rewards set to zero. A live two-player session and the client reward notifications still need an in-game check.
+
+[size=4][b]Credits and disclosure[/b][/size]
+
+Enshrouded is developed by [url=https://enshrouded.com/]Keen Games[/url]. [url=https://github.com/frostdev-ops/kiln]Kiln[/url] is developed by Frostdev and the Kiln contributors and is distributed separately under its [url=https://github.com/frostdev-ops/kiln/blob/v0.2.0-dev.32.14/LICENSE]MIT license[/url].
+
+OpenAI Codex was used to generate and revise the C# implementation and tests from the author's design, and to draft this listing. Built-in OpenAI ImageGen generated the packaged mod icon and Nexus page banner.

@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "vfx": {
+    "scrap-glow": {
+      "light": {
+        "color": "#ffbb78",
+        "radius": 5,
+        "brightness": 1.1,
+        "lifetime": 0
+      }
+    },
+    "copper-glow": {
+      "light": {
+        "color": "#ffcc8a",
+        "radius": 8,
+        "brightness": 2.3,
+        "lifetime": 0
+      }
+    },
+    "globe-glow": {
+      "light": {
+        "color": "#fff0d5",
+        "radius": 11,
+        "brightness": 3.1,
+        "lifetime": 0
+      }
+    }
+  }
+}

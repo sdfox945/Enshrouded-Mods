@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "mod": "belt-lantern",
+  "tool": "modelcook",
+  "out": "cooked",
+  "steps": [
+    {
+      "op": "model", "gltf": "src/b1.glb", "guid": "561e2954-c558-49c7-8be6-af61f2d26000",
+      "mode": "new", "name": "belt_lantern", "stem": "belt_lantern",
+      "materialMap": { "iron": "b1.iron", "trim": "b1.trim", "glass": "b1.glass" }
+    },
+    {
+      "op": "model", "gltf": "src/b1.glb", "guid": "bc53befb-267f-42e7-bb4f-e4d5a8298dba",
+      "mode": "new", "name": "belt_lantern_scrap_lit", "stem": "belt_lantern_scrap_lit",
+      "materialMap": { "iron": "b1.iron", "trim": "b1.trim", "glass": "b1.glow" }
+    },
+    {
+      "op": "model", "gltf": "src/b2.glb", "guid": "f7005390-8702-4486-a8b5-5b6f847220f6",
+      "mode": "new", "name": "belt_lantern_copper", "stem": "belt_lantern_copper",
+      "materialMap": { "iron": "b2.iron", "trim": "b2.trim", "glass": "b2.glass" }
+    },
+    {
+      "op": "model", "gltf": "src/b2.glb", "guid": "93700c68-727f-48ce-af60-498bea159847",
+      "mode": "new", "name": "belt_lantern_copper_lit", "stem": "belt_lantern_copper_lit",
+      "materialMap": { "iron": "b2.iron", "trim": "b2.trim", "glass": "b2.glow" }
+    },
+    {
+      "op": "model", "gltf": "src/b3.glb", "guid": "76599ee2-4039-43f0-8225-a0997a3850da",
+      "mode": "new", "name": "belt_lantern_globe", "stem": "belt_lantern_globe",
+      "materialMap": { "iron": "b3.iron", "trim": "b3.trim", "glass": "b3.glass" }
+    },
+    {
+      "op": "model", "gltf": "src/b3.glb", "guid": "d8c4677f-bdf7-45fc-b7f1-f9ad48f2cf61",
+      "mode": "new", "name": "belt_lantern_globe_lit", "stem": "belt_lantern_globe_lit",
+      "materialMap": { "iron": "b3.iron", "trim": "b3.trim", "glass": "b3.glow" }
+    },
+    {
+      "op": "model", "gltf": "src/clip.glb", "guid": "637fad5e-f2bb-456e-a6ca-b39b7d2f1521",
+      "mode": "new", "name": "belt_lantern_clip", "stem": "belt_lantern_clip",
+      "materialMap": { "iron": "b1.iron" }
+    }
+  ]
+}

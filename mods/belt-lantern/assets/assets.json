@@ -1,0 +1,131 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "kind": "blob",
+      "file": "cooked/belt_lantern.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "561e2954-c558-49c7-8be6-af61f2d26000",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/belt_lantern.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/belt_lantern.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/belt_lantern_scrap_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "bc53befb-267f-42e7-bb4f-e4d5a8298dba",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/belt_lantern_scrap_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/belt_lantern_scrap_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/belt_lantern_copper.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "f7005390-8702-4486-a8b5-5b6f847220f6",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/belt_lantern_copper.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/belt_lantern_copper.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/belt_lantern_copper_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "93700c68-727f-48ce-af60-498bea159847",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/belt_lantern_copper_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/belt_lantern_copper_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/belt_lantern_globe.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "76599ee2-4039-43f0-8225-a0997a3850da",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/belt_lantern_globe.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/belt_lantern_globe.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/belt_lantern_globe_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "d8c4677f-bdf7-45fc-b7f1-f9ad48f2cf61",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/belt_lantern_globe_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/belt_lantern_globe_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/belt_lantern_clip.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "637fad5e-f2bb-456e-a6ca-b39b7d2f1521",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/belt_lantern_clip.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/belt_lantern_clip.blob"
+        }
+      ]
+    }
+  ]
+}

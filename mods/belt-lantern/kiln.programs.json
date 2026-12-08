@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "programs": {
+    "belt_lantern_pose": {
+      "world": "client",
+      "flags": [],
+      "with": ["VisualEquipment"],
+      "write": ["SlotAttachment"],
+      "otherRead": ["RenderTransform"]
+    }
+  }
+}

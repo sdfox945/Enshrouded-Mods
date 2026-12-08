@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "comment": "Player knowledge for the existing lantern item and recipe IDs. Loaded before the game starts tracking new items.",
+  "knowledge": {
+    "scrap-lantern": { "id": "0x099a6f48", "track": "pickup", "scope": "player" },
+    "copper-lantern": { "id": "0xe4a53fe1", "track": "pickup", "scope": "player" },
+    "globe-lantern": { "id": "0x9d7b7e1e", "track": "pickup", "scope": "player" },
+    "scrap-recipe": { "id": "0x60bfc418", "track": "craft", "scope": "player" },
+    "copper-recipe": { "id": "0xf279d4f1", "track": "craft", "scope": "player" },
+    "globe-recipe": { "id": "0x7b070869", "track": "craft", "scope": "player" }
+  }
+}

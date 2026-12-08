@@ -1,0 +1,123 @@
+{
+  "format": 1,
+  "items": {
+    "add": [
+      {
+        "guid": "934ef7ef-dd4e-4489-9da8-856625470919",
+        "name": "BeltLantern_TravelLantern",
+        "base": "Material_T1_Resin",
+        "displayName": "Scrap Belt Lantern",
+        "description": "A dim, hands-free light behind smoky glass. Equip it in your Lantern slot. Used to craft a Copper Storm Lantern.",
+        "icon": "assets/src/b1.png",
+        "fields": { "maxStackSize": 1 }
+      },
+      {
+        "guid": "4eec9401-80c7-4e9d-9616-64afe91933d5",
+        "name": "BeltLantern_CopperStormLantern",
+        "base": "Material_T1_Resin",
+        "displayName": "Copper Storm Lantern",
+        "description": "A shielded amber light with a wider reach. Equip it in your Lantern slot. Used to craft a Frosted Globe Lantern.",
+        "icon": "assets/src/b2.png",
+        "fields": { "maxStackSize": 1 }
+      },
+      {
+        "guid": "99d8c219-5ce6-4d34-8ed1-15eafafc1f1f",
+        "name": "BeltLantern_FrostedGlobeLantern",
+        "base": "Material_T1_Resin",
+        "displayName": "Frosted Globe Lantern",
+        "description": "An ectoplasm-lit globe in a steel cage. Equip it in your Lantern slot for the brightest light and longest reach.",
+        "icon": "assets/src/b3.png",
+        "fields": { "maxStackSize": 1 }
+      }
+    ]
+  },
+  "recipes": {
+    "add": [
+      {
+        "guid": "2056b87d-091b-4be3-8a43-dee4b94316d9",
+        "name": "BeltLantern_TravelLantern_Recipe",
+        "station": "hand",
+        "inputs": [
+          { "item": "Material_T1_Metal_Scraps", "count": 3 },
+          { "item": "Material_T1_Resin", "count": 2 }
+        ],
+        "outputs": [{ "item": "BeltLantern_TravelLantern", "count": 1 }]
+      },
+      {
+        "guid": "3961d059-6eb3-44f4-aa24-63ba4068a560",
+        "name": "BeltLantern_CopperStormLantern_Recipe",
+        "station": "0x4da88f73",
+        "inputs": [
+          { "item": "BeltLantern_TravelLantern", "count": 1 },
+          { "item": "Material_T2_Copper_Bar", "count": 3 },
+          { "item": "Material_T1_Resin", "count": 2 }
+        ],
+        "outputs": [{ "item": "BeltLantern_CopperStormLantern", "count": 1 }]
+      },
+      {
+        "guid": "ccbdfd0c-6781-4891-b9e3-a543b1e60008",
+        "name": "BeltLantern_FrostedGlobeLantern_Recipe",
+        "station": "0xc86873f9",
+        "inputs": [
+          { "item": "BeltLantern_CopperStormLantern", "count": 1 },
+          { "item": "Material_T4_Iron_Bar", "count": 4 },
+          { "item": "Material_T4_Glass", "count": 2 },
+          { "item": "Material_T1_KryptCrystal", "count": 1 }
+        ],
+        "outputs": [{ "item": "BeltLantern_FrostedGlobeLantern", "count": 1 }]
+      }
+    ]
+  },
+  "templates": {
+    "add": [
+      {
+        "guid": "8b52e364-9e72-4f4a-bf05-8586f002590a",
+        "name": "BeltLantern_HipModel",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "561e2954-c558-49c7-8be6-af61f2d26000",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "e9e6d6a5-aa83-4d3a-8151-654d71efd823",
+        "name": "BeltLantern_BeltClip",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "637fad5e-f2bb-456e-a6ca-b39b7d2f1521",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "2c78fe45-6ea5-4bc8-a716-eefc7999b1e6",
+        "name": "BeltLantern_Scrap_Lit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": { "ModelResource.model": "bc53befb-267f-42e7-bb4f-e4d5a8298dba", "SlotAttachment.attachmentSlot": "Pelvis" }
+      },
+      {
+        "guid": "dcb10173-025d-4dae-b6af-a911fe778b44",
+        "name": "BeltLantern_Copper_Unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": { "ModelResource.model": "f7005390-8702-4486-a8b5-5b6f847220f6", "SlotAttachment.attachmentSlot": "Pelvis" }
+      },
+      {
+        "guid": "54e1cd93-9d43-4d21-9472-1b193c7e1e43",
+        "name": "BeltLantern_Copper_Lit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": { "ModelResource.model": "93700c68-727f-48ce-af60-498bea159847", "SlotAttachment.attachmentSlot": "Pelvis" }
+      },
+      {
+        "guid": "adfbabff-203e-4b0c-a589-08559fe004d8",
+        "name": "BeltLantern_Globe_Unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": { "ModelResource.model": "76599ee2-4039-43f0-8225-a0997a3850da", "SlotAttachment.attachmentSlot": "Pelvis" }
+      },
+      {
+        "guid": "c0a67a9d-fe28-409a-8c2f-0db21c125751",
+        "name": "BeltLantern_Globe_Lit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": { "ModelResource.model": "d8c4677f-bdf7-45fc-b7f1-f9ad48f2cf61", "SlotAttachment.attachmentSlot": "Pelvis" }
+      }
+    ]
+  }
+}

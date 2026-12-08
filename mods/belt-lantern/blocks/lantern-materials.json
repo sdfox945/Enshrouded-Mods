@@ -1,0 +1,107 @@
+{
+  "format": 1,
+  "materials": {
+    "b1.iron": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b1.iron.png",
+      "normal": "assets/src/textures/b1.iron-normal.png",
+      "roughness": 0.63,
+      "metallic": 0.73
+    },
+    "b1.trim": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b1.trim.png",
+      "normal": "assets/src/textures/b1.trim-normal.png",
+      "roughness": 0.63,
+      "metallic": 0.73
+    },
+    "b1.glass": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b1.glass.png",
+      "normal": "assets/src/textures/b1.glass-normal.png",
+      "roughness": 0.46,
+      "metallic": 0.03
+    },
+    "b1.glow": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b1.glass.png",
+      "normal": "assets/src/textures/b1.glass-normal.png",
+      "roughness": 0.46,
+      "metallic": 0.03,
+      "emissive": {
+        "map": "assets/src/textures/b1.emissive.png",
+        "color": "#ffa446",
+        "strength": 0.65,
+        "exposure": 0.7
+      }
+    },
+    "b2.iron": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b2.iron.png",
+      "normal": "assets/src/textures/b2.iron-normal.png",
+      "roughness": 0.46,
+      "metallic": 0.73
+    },
+    "b2.trim": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b2.trim.png",
+      "normal": "assets/src/textures/b2.trim-normal.png",
+      "roughness": 0.46,
+      "metallic": 0.73
+    },
+    "b2.glass": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b2.glass.png",
+      "normal": "assets/src/textures/b2.glass-normal.png",
+      "roughness": 0.32,
+      "metallic": 0.03
+    },
+    "b2.glow": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b2.glass.png",
+      "normal": "assets/src/textures/b2.glass-normal.png",
+      "roughness": 0.32,
+      "metallic": 0.03,
+      "emissive": {
+        "map": "assets/src/textures/b2.emissive.png",
+        "color": "#ffd289",
+        "strength": 1.25,
+        "exposure": 0.7
+      }
+    },
+    "b3.iron": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b3.iron.png",
+      "normal": "assets/src/textures/b3.iron-normal.png",
+      "roughness": 0.32,
+      "metallic": 0.73
+    },
+    "b3.trim": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b3.trim.png",
+      "normal": "assets/src/textures/b3.trim-normal.png",
+      "roughness": 0.32,
+      "metallic": 0.73
+    },
+    "b3.glass": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b3.glass.png",
+      "normal": "assets/src/textures/b3.glass-normal.png",
+      "roughness": 0.37,
+      "metallic": 0.03
+    },
+    "b3.glow": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b3.glass.png",
+      "normal": "assets/src/textures/b3.glass-normal.png",
+      "roughness": 0.37,
+      "metallic": 0.03,
+      "emissive": {
+        "map": "assets/src/textures/b3.emissive.png",
+        "color": "#fff2dc",
+        "strength": 1.7,
+        "exposure": 0.7
+      }
+    }
+  }
+}

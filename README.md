@@ -12,3 +12,4 @@ Source and documentation for Kelaren's Enshrouded mods.
 | [Chest Storage Sizes (Kiln)](mods/chest-storage-sizes) | 1.0.1 | Kiln client and host or dedicated server | Configure all 12 regular and Magic chest types with 8–128 slot sliders. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/474) |
 | [Backpack Upgrade Sizes (Kiln)](mods/backpack-upgrade-sizes) | 0.1.0 | Kiln client and host or dedicated server | Set the extra inventory slots for each current and legacy backpack. |
 | [Vein Mining](mods/vein-mining) | 0.6.0 | Kiln client and host or dedicated server | Mine connected deposits or carve tunnels and stairs. |
+| [Belt Lantern (Kiln)](mods/belt-lantern) | 0.2.1 | Kiln client and dedicated server | Wear a hands-free belt lantern with a dedicated backpack slot and three craftable tiers. |

@@ -47,15 +47,16 @@ The disposable client accepted the models and pose program during bootstrap and 
 
 ## Build and package
 
-Use the .NET 10 SDK. From this directory, create `.kiln-feed` and place `Kiln.Sdk.0.2.0-dev.32.18.nupkg` and `Kiln.Api.0.2.0-dev.32.18.nupkg` in it. Both packages are available in the [Kiln dev.32.18 release assets](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.18). The project pins that SDK and declares mod API 0.2.46.
+For development builds, use the current runtime and pinned SDK in the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md). Published downloads retain their own requirements.
+
+Use the .NET 10 SDK. From this directory, create `.kiln-feed` and place `Kiln.Sdk.0.2.0-dev.32.28.nupkg` and `Kiln.Api.0.2.0-dev.32.28.nupkg` in it. Both packages are available in the [Kiln dev.32.18 release assets](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28). The project pins that SDK and declares mod API 0.2.50.
 
 ```sh
 dotnet build -c Release
 dotnet build -c Release -t:KilnPack -p:KilnPackageOutputPath=dist
-python scripts/pack_kiln.py dist/belt-lantern-0.2.1.zip
 ```
 
-The build writes the mod and its generated manifest to `bin/Release/net10.0/`. `KilnPack` writes the folder ZIP. The Python 3 script copies the same files into a new `.kiln` with the manifest at its root. Move a previous generated `.kiln` aside before rerunning the conversion. Client cooking uses `assets/cook.json` and the included model, texture, and icon sources.
+The build writes the generated manifest to the release output. KilnPack creates the installable .kiln and a ZIP wrapper for distribution. Client cooking reads assets/cook.json and the included model, texture and icon sources. The old folder ZIP converter is retained for historical inputs.
 
 To regenerate the source art, install Pillow and run `python tools/build_model.py`. To run the five `[KilnTest]` tests, install one archive on a private Kiln test server and run `test belt-lantern` from its Kiln console after startup. For asset checks on dev.32.25, run `kiln cook <package> --game <client-lab>` and repeat with `--check`.
 

@@ -16,7 +16,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $clientVersion = '1.1.7'
 $relayVersion = '1.1.6'
-$sdk = '0.2.0-dev.32.25'
+$sdk = '0.2.0-dev.32.28'
 $feed = (Resolve-Path -LiteralPath $KilnSdkFeed).Path
 $hostDir = (Resolve-Path -LiteralPath $KilnHostDir).Path
 $output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
@@ -53,7 +53,7 @@ $projectTemplate = @'
     <KilnModName>{3}</KilnModName>
     <Description>{4}</Description>
     <KilnSide>{5}</KilnSide>
-    <KilnApiVersion Condition="'$(KilnSide)' == 'server'">0.2.47</KilnApiVersion>
+    <KilnApiVersion Condition="'$(KilnSide)' == 'server'">0.2.50</KilnApiVersion>
     <KilnClients>none</KilnClients>
     <KilnServices>{6}</KilnServices>
     <KilnGameIds>false</KilnGameIds>

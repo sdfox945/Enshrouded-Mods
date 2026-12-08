@@ -1,4 +1,4 @@
-<Project Sdk="Kiln.Sdk/0.2.0-dev.32.18">
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.28">
   <!-- A Kiln mod. Build: the output folder is the mod folder (VeinMining.dll + generated kiln.mod.json).
          dotnet build -t:KilnDeploy -p:KilnServer=<server folder> [-p:KilnReload=true]   copy into <server>/kiln/mods/<id>
          dotnet build -t:KilnPack                                                       <id>-<version>.zip
@@ -38,4 +38,7 @@
     <KilnDependency Include="nice-to-have" Version="*" Optional="true" />
   </ItemGroup>
   -->
+  <ItemGroup>
+    <None Include="../../../../LICENSE" Link="SOFTWARE-LICENSE-MIT.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

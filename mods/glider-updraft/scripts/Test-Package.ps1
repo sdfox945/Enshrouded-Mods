@@ -8,21 +8,29 @@ $properties = $project.Project.PropertyGroup
 $id = $properties.KilnModId
 $version = $properties.Version
 if (!$Archive) {
-    $Archive = Join-Path $root "dist/$id-$version.zip"
+    $Archive = Join-Path $root "dist/$id-$version.kiln"
 }
 $archivePath = (Resolve-Path -LiteralPath $Archive).Path
 $package = [IO.Compression.ZipFile]::OpenRead($archivePath)
 
 try {
-    $manifestPath = "$id/kiln.mod.json"
-    $entryAssembly = "$id/GliderUpdraft.dll"
-    $optionalSymbols = "$id/GliderUpdraft.pdb"
-    $expected = @($manifestPath, $entryAssembly, $optionalSymbols)
+    $manifestPath = 'kiln.mod.json'
+    $entryAssembly = 'GliderUpdraft.dll'
+    $licensePath = 'SOFTWARE-LICENSE-MIT.txt'
+    $expected = @($manifestPath, $entryAssembly, $licensePath, 'GliderUpdraft.pdb')
     $files = @($package.Entries | Where-Object Name)
     if (@($files | Where-Object FullName -CNotIn $expected).Count -gt 0 -or
         @($files | Group-Object FullName | Where-Object Count -gt 1).Count -gt 0 -or
-        !$package.GetEntry($entryAssembly) -or !$package.GetEntry($manifestPath)) {
+        !$package.GetEntry($entryAssembly) -or !$package.GetEntry($manifestPath) -or !$package.GetEntry($licensePath)) {
         throw "Unexpected archive layout in $archivePath"
+    }
+
+    $licenseReader = [IO.StreamReader]::new($package.GetEntry($licensePath).Open())
+    try {
+        $expectedLicense = Get-Content -Raw -LiteralPath (Join-Path $root '../../LICENSE')
+        if ($licenseReader.ReadToEnd() -cne $expectedLicense) { throw 'The packaged software license differs from the repository license.' }
+    } finally {
+        $licenseReader.Dispose()
     }
 
     $reader = [IO.StreamReader]::new($package.GetEntry($manifestPath).Open())

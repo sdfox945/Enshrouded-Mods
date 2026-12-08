@@ -1,4 +1,4 @@
-<Project Sdk="Kiln.Sdk/0.2.0-dev.32.15">
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.28">
   <PropertyGroup>
     <KilnModId>skill-point-rewards</KilnModId>
     <KilnModName>Skill Point Rewards</KilnModName>
@@ -20,5 +20,8 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(SkillPointLabTests)' != 'true'">
     <Compile Remove="SkillPointRewardsTests.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../../LICENSE" Link="SOFTWARE-LICENSE-MIT.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

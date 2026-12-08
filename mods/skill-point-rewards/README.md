@@ -46,7 +46,9 @@ Enshrouded recomputes totals for existing characters using their current level a
 
 ## Build and test
 
-Use the .NET 10 SDK and PowerShell 7. Create `.kiln-feed` next to this README, then place `Kiln.Sdk.0.2.0-dev.32.15.nupkg` and `Kiln.Api.0.2.0-dev.32.15.nupkg` from the pinned Kiln release in that folder. The project's NuGet configuration resolves the Kiln packages from this feed. [Kiln SDK downloads and checksums](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.15)
+For development builds, use the current runtime and pinned SDK in the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md). Published downloads retain their own requirements.
+
+Use the .NET 10 SDK and PowerShell 7. Create `.kiln-feed` next to this README, then place `Kiln.Sdk.0.2.0-dev.32.28.nupkg` and `Kiln.Api.0.2.0-dev.32.28.nupkg` from the pinned Kiln release in that folder. The project's NuGet configuration resolves the Kiln packages from this feed. [Kiln SDK downloads and checksums](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28)
 
 From the mod directory run:
 
@@ -55,7 +57,7 @@ pwsh -File scripts/build.ps1
 pwsh -File scripts/build.ps1 -Package
 ```
 
-The first command builds the mod into `artifacts/build`. The second also writes the standalone `.kiln`, a folder ZIP for Nexus, and SHA-256 checksums into `artifacts/release/<version>`. Git excludes the SDK downloads and generated output.
+The first command builds the mod into `artifacts/build`. The second also writes the standalone `.kiln`, a folder ZIP for Nexus, and SHA-256 checksums into `artifacts/release/<version>`. Use -ArtifactsDirectory for a separate output root. Git excludes the SDK downloads and generated output.
 
 To build the in-game integration tests, run `pwsh -File scripts/build.ps1 -IncludeLabTests`. Copy `artifacts/lab-build` into an isolated server's `kiln/mods/skill-point-rewards` folder, start the lab server with its own world and settings, point the Kiln CLI at that server, then run `kiln test skill-point-rewards`. The tests compare the registry configuration with the rewards the game uses and check overrides, Cold Heights splits, and the comparison protocol.
 

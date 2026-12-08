@@ -30,7 +30,9 @@ Open **Enemy HUD Legend** from the in-game pause menu for all eight damage symbo
 
 ## Build
 
-Use PowerShell, the .NET 10 SDK, and the pinned `Kiln.Api` and `Kiln.Sdk` **0.2.0-dev.32.23** NuGet packages from the [Kiln developer kit](https://frostdev.io/kiln/wiki/dev-kit). Put those two `.nupkg` files in a local folder and pass its path as `-SdkFeed`.
+For development builds, use the current runtime and pinned SDK in the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md). Published downloads retain their own requirements.
+
+Use PowerShell, the .NET 10 SDK, and the pinned `Kiln.Api` and `Kiln.Sdk` **0.2.0-dev.32.28** NuGet packages from the [Kiln developer kit](https://frostdev.io/kiln/wiki/dev-kit). Put those two `.nupkg` files in a local folder and pass its path as `-SdkFeed`.
 
 ```powershell
 ./scripts/build.ps1 -SdkFeed 'path/to/kiln-feed'

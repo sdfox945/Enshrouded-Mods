@@ -1,6 +1,6 @@
 # Embervale Minimap — .kiln edition
 
-The Windows x64 **1.1.7 client** requires **Kiln 0.2.0-dev.32.25** or newer (mod API 0.2.49). The **1.1.6 server relay** supports Kiln dev.32.23 and later (mod API 0.2.47). Both downloads use single-file `.kiln` packages inside their ZIPs. The 1.1.1 client is available for Kiln dev.32.23 and dev.32.24. Use the classic 1.0.9 client and 1.0.7 relay on Kiln dev.32.14 through dev.32.22.
+The maintained Windows x64 edition contains the 1.1.7 client, Client Support 1.0.9 and the 1.1.6 relay. Current development targets Kiln dev.32.29 and Mod API 0.2.50. Install the appropriate ZIP wrapper, which contains the packaged mod and any required companion. Older published files retain their own documented requirements.
 
 ## Client installation
 
@@ -20,10 +20,10 @@ A hosted co-op world uses the relay built into the client's package. For a dedic
 
 The relay refreshes quest categories from the journal. The client applies these colors to native quest markers. Places mentioned in the journal keep their own landmark icons. Game-visible landmarks such as Hidden Temples can appear over terrain fog. The fog still covers unexplored terrain, and chests still require exploration.
 
-The new relay prefers the character name that the game supplies to Kiln. It uses the client-supplied name or a generic player label when the game name is unavailable. Guest markers still wait for gameplay readiness when Kiln can read it. The existing roster and chest-status protocols let classic and packaged releases play together.
+The new relay prefers the character name that the game supplies to Kiln. It uses the client-supplied name or a generic player label when the game name is unavailable. Guest markers still wait for gameplay readiness when Kiln can read it. The roster and chest-status protocols keep their existing identifiers.
 
 ## Build
 
-Run **Build-Kiln-Edition.ps1 -ClientOnly** in an x64 Developer PowerShell with **-KilnSdkFeed** pointing to the official dev.32.25 **Kiln.Sdk** and **Kiln.Api** NuGet packages, **-KilnHostDir** pointing to the dev.32.25 runtime's `kiln/host` directory, and **-KilnNativeAbi** pointing to the Kiln source's `native/core/abi` directory. The script packs the managed mod with `KilnPack` and compiles Client Support 1.0.9 from the included C++ source.
+Run **Build-Kiln-Edition.ps1 -ClientOnly** in an x64 Developer PowerShell with **-KilnSdkFeed** pointing to the official dev.32.28 **Kiln.Sdk** and **Kiln.Api** NuGet packages, **-KilnHostDir** pointing to the dev.32.29 runtime's `kiln/host` directory, and **-KilnNativeAbi** pointing to the Kiln source's `native/core/abi` directory. The script packs the managed mod with `KilnPack` and compiles Client Support 1.0.9 from the included C++ source.
 
-To build both packages, omit **-ClientOnly** and set **-KilnServerHostDir** to the dev.32.23 runtime's `kiln/host` directory. See the [project README](../README.md) for the dependency links and automated checks.
+To build both packages, omit **-ClientOnly**. The relay uses the same pinned runtime host by default. See the [project README](../README.md) for the dependency links and automated checks.

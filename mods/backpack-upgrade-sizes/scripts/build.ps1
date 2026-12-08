@@ -1,6 +1,7 @@
 param(
     [Parameter(Mandatory)] [string]$Feed,
     [string]$Dotnet = 'dotnet',
+    [string]$ArtifactsDirectory,
     [switch]$Package,
     [switch]$LabTests
 )
@@ -11,21 +12,26 @@ if ($Package -and $LabTests) {
 }
 
 $project = Split-Path -Parent $PSScriptRoot
+$artifacts = if ($ArtifactsDirectory) {
+    $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ArtifactsDirectory)
+} else {
+    $project
+}
 $previousFeed = $env:KILN_FEED
 $env:KILN_FEED = (Resolve-Path -LiteralPath $Feed).Path
 Push-Location -LiteralPath $project
 try {
     $testSwitch = if ($LabTests) { 'true' } else { 'false' }
-    $buildOutput = if ($LabTests) { 'bin/lab-tests' } else { 'bin/release-mod' }
+    $buildOutput = if ($LabTests) { Join-Path $artifacts 'bin/lab-tests' } else { Join-Path $artifacts 'bin/release-mod' }
     & $Dotnet build BackpackUpgradeSizes.csproj -c Release "-p:BackpackLabTests=$testSwitch" `
         -p:EnableSourceControlManagerQueries=false -o $buildOutput
     if ($LASTEXITCODE -ne 0) { throw "dotnet build exited with $LASTEXITCODE." }
 
     if ($Package) {
-        $output = Join-Path $project $buildOutput
+        $output = $buildOutput
         $manifest = Get-Content -LiteralPath (Join-Path $output 'kiln.mod.json') -Raw | ConvertFrom-Json
         if ($manifest.id -ne 'backpack-upgrade-sizes') { throw 'Unexpected package manifest ID.' }
-        $dist = Join-Path $project 'dist'
+        $dist = Join-Path $artifacts 'dist'
         New-Item -ItemType Directory -Path $dist -Force | Out-Null
         $archive = Join-Path $dist "$($manifest.id)-$($manifest.version).zip"
         $staging = Join-Path $dist "$($manifest.id)-$($manifest.version).zip.tmp"

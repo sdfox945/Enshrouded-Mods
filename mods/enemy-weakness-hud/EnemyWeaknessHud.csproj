@@ -1,4 +1,4 @@
-<Project Sdk="Kiln.Sdk/0.2.0-dev.32.23">
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.28">
   <PropertyGroup>
     <KilnModId>enemy-weakness-hud</KilnModId>
     <KilnModName>Enemy Weakness HUD</KilnModName>
@@ -23,5 +23,8 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(EnemyHudLabTests)' != 'true'">
     <Compile Remove="tests/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../LICENSE" Link="SOFTWARE-LICENSE-MIT.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

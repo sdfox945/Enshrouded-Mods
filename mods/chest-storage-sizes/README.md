@@ -10,7 +10,7 @@ Use [Kiln](https://frostdev.io/kiln/download) with a supported Enshrouded build.
 
 ## Install and configure
 
-1. Import the Chest Storage Sizes ZIP into Kiln Launcher and enable **Chest Storage Sizes** in the active profile. For a drop-in dedicated server install, extract the `chest-storage-sizes` folder into that server's `kiln/mods` directory. The manifest should be at `kiln/mods/chest-storage-sizes/kiln.mod.json`.
+1. Import the Chest Storage Sizes ZIP into Kiln Launcher and enable **Chest Storage Sizes** in the active profile. For a drop-in dedicated server install, place the intact `.kiln` file from the current development ZIP into `kiln/mods`. If using an older folder-layout ZIP, extract the `chest-storage-sizes` folder there.
 2. Start once to generate `chest-storage-sizes.json` in the active Kiln config directory. Dedicated servers using drop-in folders write it under `kiln/config`.
 3. Use the sliders in Kiln's settings or edit `chest-storage-sizes.json` with the server and clients stopped. Each slider moves from 8 to 128 in steps of eight slots. Typed values must follow the same limits. For example, set `"small": 48` and `"smallMagic": 64` to give those two chest types different capacities. Slider changes take effect after restarting the game or server.
 4. For multiplayer, install the same mod version and format on the host and on every joining client. Copy the host's edited config to each client's active Kiln config directory before launching. Kiln compares the changes both sides loaded at startup. Restart the game and the server after changing settings.
@@ -50,15 +50,16 @@ The [Kiln contributors](https://github.com/frostdev-ops/kiln) develop the mod fr
 
 ## Build and test
 
-Use the .NET 10 SDK. Put `Kiln.Sdk.0.2.0-dev.31.33.nupkg` and `Kiln.Api.0.2.0-dev.31.33.nupkg` from the [pinned Kiln release](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.31.33) in the local `.kiln-feed` directory next to the project. Then, from this directory:
+For development builds, use the current runtime and pinned SDK in the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md). Published downloads retain their own requirements.
+
+Use the .NET 10 SDK. Put `Kiln.Sdk.0.2.0-dev.32.28.nupkg` and `Kiln.Api.0.2.0-dev.32.28.nupkg` from the [pinned Kiln release](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28) in the local `.kiln-feed` directory next to the project. Then, from this directory:
 
 ```powershell
 dotnet build -c Release
 dotnet build -c Release -t:KilnPack -p:KilnPackageOutputPath=dist/
-./scripts/Package-Kiln.ps1 ./dist/chest-storage-sizes-1.0.1.zip
 ```
 
-The first packaging command creates the main folder-layout ZIP. The script uses that ZIP's exact payload to create a standalone `.kiln` and the optional Nexus upload ZIP. It prints SHA-256 hashes for all three files.
+KilnPack produces the installable .kiln and its release ZIP wrapper. The earlier folder ZIP converter remains for historical packages.
 
 For the dedicated-server tests, deploy with `dotnet build -t:KilnDeploy -p:ChestStorageLabTests=true -p:KilnServer=<lab-folder>`. Start a disposable world and run `kiln test chest-storage-sizes GameInitializesAllChestCapacities`. The save tests are a two-step check documented in [ChestStorageSizesTests.cs](tests/ChestStorageSizesTests.cs). Restart the server to apply boot changes. Release builds use the default `ChestStorageLabTests` setting.
 

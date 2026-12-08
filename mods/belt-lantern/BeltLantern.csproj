@@ -1,4 +1,4 @@
-<Project Sdk="Kiln.Sdk/0.2.0-dev.32.18">
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.28">
   <PropertyGroup>
     <!-- The .NET 10 GitHub Source Link provider rejects this repository's SHA-256 revisions. -->
     <EnableSourceLink>false</EnableSourceLink>
@@ -10,4 +10,7 @@
     <KilnClients>mod</KilnClients>
     <KilnServices>Blocks;Client;Content;Game;Items;Network;Players;Spawn;Ui;Vfx;World;Testing</KilnServices>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../LICENSE" Link="SOFTWARE-LICENSE-MIT.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

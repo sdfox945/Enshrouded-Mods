@@ -2,13 +2,13 @@
 
 Embervale Minimap adds a configurable HUD map to Enshrouded through Kiln. It renders the game's terrain and your character's existing exploration fog in a round or square Flame Altar frame. [Nexus Mods listing](https://www.nexusmods.com/enshrouded/mods/473)
 
-| Component | Current source | Minimum Kiln for this package |
+| Component | Current source | Current development target |
 | --- | --- | --- |
-| Embervale Minimap | 1.1.7 | dev.32.25 (mod API 0.2.49) |
+| Embervale Minimap | 1.1.7 | dev.32.29 (mod API 0.2.50) |
 | Embervale Minimap Client Support | 1.0.9, included in the client ZIP | Installed with the client |
-| Embervale Minimap Server Relay | 1.1.6 | dev.32.23 (mod API 0.2.47) |
+| Embervale Minimap Server Relay | 1.1.6 | dev.32.29 (mod API 0.2.50) |
 
-The table describes this source tree. The Nexus listing also carries earlier builds. See the [changelog](CHANGELOG.md) for their history.
+This table describes the maintained packaged edition. The classic line is historical. See the [changelog](CHANGELOG.md) for older versions and the relevant Nexus Files entry for each published package’s requirements.
 
 ## Features
 
@@ -43,13 +43,13 @@ Build on Windows x64 using PowerShell 7, the .NET 10 SDK, the x64 MSVC tools and
 
 | Input | Source |
 | --- | --- |
-| Client runtime assemblies and `Kiln.Sdk` / `Kiln.Api` NuGet packages | [Kiln dev.32.25](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.25) |
-| Server runtime assemblies | [Kiln dev.32.23](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.23) |
-| Native headers | `native/core/abi` in the [Kiln dev.32.25 source](https://github.com/frostdev-ops/kiln/tree/v0.2.0-dev.32.25/native/core/abi) |
+| Kiln SDK and API NuGet packages | [Kiln dev.32.28 MDK](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28) |
+| Client and relay host assemblies | [Kiln dev.32.29 runtime](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.29) |
+| Native headers | `native/core/abi` in the [Kiln dev.32.29 source](https://github.com/frostdev-ops/kiln/tree/v0.2.0-dev.32.29/native/core/abi) |
 
 ```powershell
-./Build-Kiln-Edition.ps1 -KilnSdkFeed <local-nuget-feed> -KilnHostDir <dev32.25-kiln-host> -KilnServerHostDir <dev32.23-kiln-host> -KilnNativeAbi <kiln-native-abi>
-./scripts/Test.ps1 -KilnHostDir <dev32.25-kiln-host>
+./Build-Kiln-Edition.ps1 -KilnSdkFeed <local-nuget-feed> -KilnHostDir <dev32.29-kiln-host> -KilnNativeAbi <kiln-native-abi>
+./scripts/Test.ps1 -KilnHostDir <dev32.29-kiln-host>
 ```
 
 The build writes separate client and server ZIPs to `dist/kiln-1.1.7`. Add `-ClientOnly` to build the client. The installed Kiln runtimes supply the framework assemblies and game data.
@@ -58,4 +58,4 @@ The test script uses a synthetic atlas and writes its fixtures to `.out/`. Pass 
 
 ## Credits and license
 
-Embervale Minimap is by Kelaren and is distributed under the [MIT License](LICENSE.txt). See [third-party notices](THIRD-PARTY-NOTICES.txt) for Kiln, the original minimap and its fork, and the prototype's ShroudForge and Shroudtopia attribution. Development used AI assistance. The HUD artwork and listing media were generated with AI. [Nexus publishing materials](docs/nexus/RELEASE_CHECKLIST.md)
+Embervale Minimap is by Kelaren. Its software uses the [MIT License](LICENSE.txt). See [third-party notices](THIRD-PARTY-NOTICES.txt) for Kiln, the original minimap and its fork, and the prototype's ShroudForge and Shroudtopia attribution. Development used AI assistance. The HUD artwork and listing media were generated with AI. [Nexus publishing materials](docs/nexus/RELEASE_CHECKLIST.md)

@@ -1,4 +1,4 @@
-<Project Sdk="Kiln.Sdk/0.2.0-dev.32.18">
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.28">
   <PropertyGroup>
     <KilnModId>food-buff-duration</KilnModId>
     <KilnModName>Food Buff Duration</KilnModName>
@@ -12,6 +12,9 @@
     <EnableSourceLink>false</EnableSourceLink>
   </PropertyGroup>
   <ItemGroup>
-    <KilnDependency Include="kiln" Version=">=0.2.0-dev.32.18" />
+    <KilnDependency Include="kiln" Version=">=0.2.0-dev.32.28" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../../LICENSE" Link="SOFTWARE-LICENSE-MIT.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

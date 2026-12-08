@@ -82,20 +82,22 @@ Loot Overhaul requires [Kiln](https://frostdev.io/kiln/) 0.2.0-dev.32.25 or newe
 
 ## Build and test
 
-Run from this mod's directory in PowerShell 7. Building the full mod requires the .NET 10 SDK and Visual Studio Build Tools with the Windows x64 C++ toolchain. The build script fetches the pinned Kiln API and SDK packages from the [official dev.32.25 release](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.25), checks their published SHA-256 values, and keeps them in this mod's `.deps` folder. Use `-SdkAssetDirectory` to point to local copies of the same verified packages.
+For development builds, use the current runtime and pinned SDK in the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md). Published downloads retain their own requirements.
+
+Run from this mod's directory in PowerShell 7. Building the full mod requires the .NET 10 SDK and Visual Studio Build Tools with the Windows x64 C++ toolchain. The build script fetches the pinned Kiln API and SDK packages from the [official dev.32.28 release](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28), checks their published SHA-256 values, and keeps them in this mod's `.deps` folder. Use `-SdkAssetDirectory` to point to local copies of the same verified packages.
 
 ```powershell
 ./scripts/build.ps1
-./scripts/build.ps1 -TestHostDirectory 'C:/path/to/private-dev32.25-install/kiln/host'
+./scripts/build.ps1 -TestHostDirectory 'C:/path/to/dev32.29-runtime/kiln/host'
 ```
 
-The build produces `artifacts/loot-overhaul-0.5.0.kiln` and `artifacts/kiln/native/ember-crucible-native/`. Use `-ManagedOnly` to build the `.kiln` on its own when the matching native companion is already available. The test option runs the [bonus gear selection checks](tests/bonus/Program.cs) using the specified Kiln runtime assemblies and the [native reforge bridge checks](tests/crucible-bridge-test.cpp) with a simulated item service. Neither test starts the game. Use the packages from the same build on the server and clients.
+The build produces `artifacts/loot-overhaul-0.5.0.kiln` and `artifacts/kiln/native/ember-crucible-native/`. Use -ArtifactsDirectory to choose a separate output folder. Use `-ManagedOnly` to build the `.kiln` on its own when the matching native companion is already available. The test option runs the [bonus gear selection checks](tests/bonus/Program.cs) using the specified Kiln runtime assemblies and the [native reforge bridge checks](tests/crucible-bridge-test.cpp) with a simulated item service. Neither test starts the game. Use the packages from the same build on the server and clients.
 
 The asset inputs in `src/models`, `src/vfx`, and `src/assets/icons` are the mod's distributable files. The [model generator](src/tools/make_crucible_model.py) regenerates the source mesh and ember sprite with Python 3. Kiln cooks the mesh against a local Enshrouded client. The resulting `.bin` and `.blob` stay in the local cook output.
 
 ## Compatibility and verification
 
-Version 0.5.0 was checked on Windows with Kiln `0.2.0-dev.32.25` (mod API `0.2.49`) and Enshrouded data build `1317040`. The dedicated lab verified per-tier settings, persistence, the game gear catalog, and ten hot reloads. Client asset cooking and package lint passed. An earlier 0.3.0 live client joined a matching dedicated server and navigated the settings UI. Real-client delivery of personal rewards and a completed live reforge remain to be verified.
+Version 0.5.0 was checked on Windows with Kiln `0.2.0-dev.32.28` (mod API `0.2.49`) and Enshrouded data build `1317040`. The dedicated lab verified per-tier settings, persistence, the game gear catalog, and ten hot reloads. Client asset cooking and package lint passed. An earlier 0.3.0 live client joined a matching dedicated server and navigated the settings UI. Real-client delivery of personal rewards and a completed live reforge remain to be verified.
 
 Kiln has occasionally reported a native memory allocation failure while registering the Crucible recipe on startup. A restart cleared it in earlier lab checks. The server status command above reports whether the recipe registered on the current boot. Gold chests and some enemies use shared loot tables, as described in the settings section. Personal reward claims waiting for space are held for the current server session and mod load.
 

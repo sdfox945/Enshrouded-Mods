@@ -4,13 +4,18 @@ param(
     [string]$DotNet = 'dotnet',
     [string]$SdkAssetDirectory,
     [string]$TestHostDirectory,
+    [string]$ArtifactsDirectory,
     [switch]$ManagedOnly
 )
 
 $ErrorActionPreference = 'Stop'
 $mod = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $mod 'src'
-$artifacts = Join-Path $mod 'artifacts'
+$artifacts = if ($ArtifactsDirectory) {
+    $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ArtifactsDirectory)
+} else {
+    Join-Path $mod 'artifacts'
+}
 $staging = Join-Path $artifacts ('staging-' + [Guid]::NewGuid().ToString('N'))
 $priorPackages = $env:NUGET_PACKAGES
 $dependencies = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'kiln-dependencies.json') -Raw | ConvertFrom-Json

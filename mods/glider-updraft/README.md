@@ -5,7 +5,7 @@ A Kiln mod for Enshrouded dedicated servers. Version **1.2.0** gives server admi
 ## Install on a dedicated server
 
 1. Install Kiln **0.2.0-dev.32.18 or newer** on the server.
-2. With the server stopped, extract the release ZIP into the server's `kiln/mods` folder. The manifest should be at `kiln/mods/glider-updraft/kiln.mod.json`.
+2. With the server stopped, place the intact `.kiln` from the current development ZIP into `kiln/mods`. Older folder-layout ZIPs use `kiln/mods/glider-updraft/kiln.mod.json`.
 3. Start the server. Joining players need compatible Kiln clients. Install the mod itself on the server.
 
 Edit **Servers → your server → Configs** in the Kiln Launcher, or edit `kiln/config/glider-updraft-server.json`. Kiln creates the file on first load and reloads changes while the server runs. In-game changes save to the same file. A [default config example](config/glider-updraft-server.example.json) is available for provisioning.
@@ -53,7 +53,9 @@ The charge timer uses Enshrouded's world settings. The Updraft controls here app
 
 ## Build and package
 
-Install the .NET 10 SDK and PowerShell 7. Download the `Kiln.Sdk` and `Kiln.Api` NuGet packages for `0.2.0-dev.32.18` from the [Kiln release](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.18) and put them in one local folder. Run these commands from this mod's directory.
+For development builds, use the current runtime and pinned SDK in the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md). Published downloads retain their own requirements.
+
+Install the .NET 10 SDK and PowerShell 7. Download the `Kiln.Sdk` and `Kiln.Api` NuGet packages for `0.2.0-dev.32.28` from the [Kiln release](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28) and put them in one local folder. Run these commands from this mod's directory.
 
 ```powershell
 $env:KILN_FEED = 'C:\path\to\kiln-mdk\nuget'
@@ -61,7 +63,7 @@ dotnet build ./src/GliderUpdraft.csproj -c Release -t:KilnPack -p:KilnPackageOut
 ./scripts/Test-Package.ps1
 ```
 
-The SDK generates the manifest from [GliderUpdraft.csproj](src/GliderUpdraft.csproj), then packages the mod as `dist/glider-updraft-1.2.0.zip`. [FlightSettings.cs](src/FlightSettings.cs) defines the config defaults, ranges, and help text.
+The SDK generates the manifest from [GliderUpdraft.csproj](src/GliderUpdraft.csproj), then writes the installable glider-updraft-1.2.0.kiln and a release ZIP wrapper. The package test inspects the .kiln and checks its software license. [FlightSettings.cs](src/FlightSettings.cs) defines the config defaults, ranges, and help text.
 
 ## Compatibility and testing
 

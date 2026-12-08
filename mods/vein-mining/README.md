@@ -6,12 +6,12 @@ Vein Mining is one Kiln package for Enshrouded. Whole Vein mode follows face-con
 
 ## Requirements
 
-Install [Kiln](https://frostdev.io/kiln/wiki/install) for your Enshrouded build. The mod declares Kiln mod API `0.2.46` and compiles against MDK `0.2.0-dev.32.18`. Terrain editing also depends on the capabilities available for the installed game build. Dedicated-server validation used Kiln `0.2.0-dev.32.25`.
+Install [Kiln](https://frostdev.io/kiln/wiki/install) for your Enshrouded build. Current source uses SDK dev.32.28 and Mod API 0.2.50. See the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md) for the runtime target. Terrain editing requires the corresponding runtime capabilities.
 
 ## Install
 
 - **Solo or hosting from the game:** Import the Vein Mining ZIP into your Kiln profile, then open your world.
-- **Dedicated server:** Install the same ZIP on the server so its `kiln/mods/vein-mining` folder contains `kiln.mod.json`. Import that ZIP into each player's Kiln profile for hotkeys, the mode picker, and the target hint. Players can also use `/vein` from an unmodded client.
+- **Dedicated server:** Place the intact `.kiln` from the current development ZIP in the server's `kiln/mods` folder. Older folder-layout ZIPs put the manifest at `kiln/mods/vein-mining/kiln.mod.json`. Import the matching package into each player's Kiln profile for hotkeys, the mode picker and the target hint. Players can also use `/vein` from an unmodded client.
 - **Joining a friend's world:** The host installs the ZIP. Install the same ZIP in your own Kiln profile to use the hotkey and HUD.
 
 When upgrading, replace the previous Vein Mining version and disable or remove the separate **Vein Mining Keys** add-on. Existing server settings and saved keybinds carry over. The first client launch copies the old add-on's preferences if the combined client config is missing.
@@ -89,7 +89,7 @@ dotnet build src/VeinMining/VeinMining.csproj -c Release
 dotnet build src/VeinMining/VeinMining.csproj -c Release -t:KilnPack -p:KilnPackageOutputPath=../../dist
 ```
 
-`NuGet.Config` pins the official [Kiln MDK feed](https://frostdev.io/kiln/downloads/0.2.0-dev.32.18/sdk/feed/index.json). The package is written to `dist/vein-mining-0.6.0.zip`. The `src/VeinMiningKeys` project is retained for maintaining the historical standalone add-on. Ship the combined package from `src/VeinMining` for new installations.
+NuGet.Config pins the [official dev.32.28 feed](https://frostdev.io/kiln/downloads/0.2.0-dev.32.28/sdk/feed/index.json). KilnPack produces a .kiln and release ZIP wrapper in dist/. The historical standalone Keys 0.4.1 implementation has been retired from active development. Its source and the combined mod’s preference migration are preserved.
 
 Kiln generates the configuration files and their schema from the typed settings in the source. The [server defaults](config/vein-mining-server.example.json) and [client defaults](config/vein-mining-client.example.json) are available as provisioning examples.
 

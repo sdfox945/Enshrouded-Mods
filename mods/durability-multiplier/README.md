@@ -8,7 +8,7 @@ A server-side Enshrouded mod that raises the maximum durability of tools and wea
 
 Install [Kiln](https://www.nexusmods.com/enshrouded/mods/301) on the dedicated server. Version 1.0.1 requires Kiln dev.32.11 or newer (mod API 0.2.39) and a Kiln runtime that supports your Enshrouded build.
 
-1. Import `durability-multiplier-1.0.1.zip` into the Kiln library and enable it in the server profile. For a manual install, extract the included `durability-multiplier` folder into the server's `kiln/mods` folder.
+1. Import the Durability Multiplier ZIP into the Kiln library and enable it in the server profile. For manual installation of the current development package, place the intact `.kiln` file from the ZIP in `kiln/mods`. Older folder-layout ZIPs contain a `durability-multiplier` directory to extract there.
 2. Start the server and find `Durability Multiplier` in the Kiln mod list or the server's Kiln log. Joining players can play without this mod on their clients.
 
 To upgrade, enable 1.0.1 in the same profile entry. For a manual install, replace the existing `kiln/mods/durability-multiplier` folder while the server is stopped. Keep `kiln/config/durability-multiplier.json` and the world's Kiln data. Use a single active copy.
@@ -35,7 +35,9 @@ Joined-client acquisition and durability display, Workbench interaction, hosted 
 
 ## Build and test
 
-Build from this directory with the .NET 10 SDK and the [Kiln 0.2.0-dev.32.18 tooling](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.18). The project pins that SDK and the matching NuGet feed. Use that version of the CLI to create the documented folder-layout ZIP.
+For development builds, use the current runtime and pinned SDK in the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md). Published downloads retain their own requirements.
+
+Build from this directory with the .NET 10 SDK and the [Kiln 0.2.0-dev.32.28 tooling](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28). The project pins that SDK and the matching NuGet feed. This SDK builds the installable .kiln and its release ZIP wrapper. For a network-free restore, populate the build’s NuGet cache from the exact matching local API and SDK packages before running the build.
 
 ```sh
 kiln build -c Release

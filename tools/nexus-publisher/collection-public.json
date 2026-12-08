@@ -1,0 +1,147 @@
+{
+  "game_domain": "enshrouded",
+  "game_id": "5811",
+  "observed": "2026-12-08",
+  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated read-only inventory on 2026-12-08",
+  "mods": [
+    {
+      "slug": "backpack-upgrade-sizes",
+      "name": "Backpack Upgrade Sizes",
+      "status": "publication unverified"
+    },
+    {
+      "slug": "belt-lantern",
+      "name": "Belt Lantern",
+      "status": "publication unverified"
+    },
+    {
+      "slug": "chest-storage-sizes",
+      "name": "Chest Storage Sizes (Kiln)",
+      "status": "published listing verified",
+      "public_id": "474",
+      "mod_id": "24958054957530",
+      "displayed_version": "1.0.1",
+      "main_file_game_id": "3409",
+      "main_file_version_id": "24958054960465",
+      "url": "https://www.nexusmods.com/enshrouded/mods/474",
+      "main_update_chain_id": "8517468",
+      "active_files": [
+        {
+          "name": "Chest Storage Sizes 1.0.1",
+          "version": "1.0.1",
+          "category": "main",
+          "update_chain_id": "8517468",
+          "public_file_id": "3409",
+          "global_version_id": "24958054960465"
+        }
+      ]
+    },
+    {
+      "slug": "durability-multiplier",
+      "name": "Durability Multiplier (Kiln)",
+      "status": "published listing verified",
+      "public_id": "476",
+      "mod_id": "24958054957532",
+      "displayed_version": "1.0.1",
+      "main_file_game_id": "3412",
+      "main_file_version_id": "24958054960468",
+      "url": "https://www.nexusmods.com/enshrouded/mods/476",
+      "main_update_chain_id": "8517570",
+      "active_files": [
+        {
+          "name": "Durability Multiplier 1.0.1",
+          "version": "1.0.1",
+          "category": "main",
+          "update_chain_id": "8517570",
+          "public_file_id": "3412",
+          "global_version_id": "24958054960468"
+        }
+      ]
+    },
+    {
+      "slug": "embervale-minimap",
+      "name": "Embervale Minimap (Kiln)",
+      "status": "published listing verified",
+      "public_id": "473",
+      "mod_id": "24958054957529",
+      "displayed_version": "1.0.9",
+      "main_file_game_id": "3375",
+      "main_file_version_id": "24958054960431",
+      "url": "https://www.nexusmods.com/enshrouded/mods/473",
+      "main_update_chain_id": "8529630",
+      "active_files": [
+        {
+          "name": "Embervale Minimap 1.0.9 Client",
+          "version": "1.0.9",
+          "category": "main",
+          "update_chain_id": "8529630",
+          "public_file_id": "3375",
+          "global_version_id": "24958054960431"
+        },
+        {
+          "name": "Embervale Minimap 1.0.7 Dedicated Server",
+          "version": "1.0.7",
+          "category": "optional",
+          "update_chain_id": "8517315",
+          "public_file_id": "3376",
+          "global_version_id": "24958054960432"
+        },
+        {
+          "name": "Embervale Minimap 1.0.7 Client",
+          "version": "1.0.7",
+          "category": "miscellaneous",
+          "update_chain_id": "8517306",
+          "public_file_id": "3320",
+          "global_version_id": "24958054960376"
+        }
+      ]
+    },
+    {
+      "slug": "enemy-weakness-hud",
+      "name": "Enemy Weakness HUD",
+      "status": "publication unverified"
+    },
+    {
+      "slug": "food-buff-duration",
+      "name": "Food Buff Duration",
+      "status": "publication unverified"
+    },
+    {
+      "slug": "glider-updraft",
+      "name": "Glider & Updraft",
+      "status": "publication unverified"
+    },
+    {
+      "slug": "loot-overhaul",
+      "name": "Loot Overhaul",
+      "status": "publication unverified"
+    },
+    {
+      "slug": "skill-point-rewards",
+      "name": "Skill Point Rewards (Kiln)",
+      "status": "published listing verified",
+      "public_id": "475",
+      "mod_id": "24958054957531",
+      "displayed_version": "1.0.0",
+      "main_file_game_id": "3238",
+      "main_file_version_id": "24958054960294",
+      "url": "https://www.nexusmods.com/enshrouded/mods/475",
+      "main_update_chain_id": "8517528",
+      "active_files": [
+        {
+          "name": "Skill Point Rewards 1.0.0",
+          "version": "1.0.0",
+          "category": "main",
+          "update_chain_id": "8517528",
+          "public_file_id": "3238",
+          "global_version_id": "24958054960294"
+        }
+      ]
+    },
+    {
+      "slug": "vein-mining",
+      "name": "Vein Mining",
+      "status": "publication unverified"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "glider": {
+    "acceleration": 1,
+    "forwardDrag": 1,
+    "sidewaysDrag": 1,
+    "verticalDrag": 1,
+    "turnSpeed": 1,
+    "pitchSpeed": 1,
+    "bankSpeed": 1
+  },
+  "tier1": {
+    "acceleration": 1,
+    "forwardDrag": 1,
+    "sidewaysDrag": 1,
+    "verticalDrag": 1,
+    "turnSpeed": 1,
+    "pitchSpeed": 1,
+    "bankSpeed": 1
+  },
+  "tier2": {
+    "acceleration": 1,
+    "forwardDrag": 1,
+    "sidewaysDrag": 1,
+    "verticalDrag": 1,
+    "turnSpeed": 1,
+    "pitchSpeed": 1,
+    "bankSpeed": 1
+  },
+  "tier3": {
+    "acceleration": 1,
+    "forwardDrag": 1,
+    "sidewaysDrag": 1,
+    "verticalDrag": 1,
+    "turnSpeed": 1,
+    "pitchSpeed": 1,
+    "bankSpeed": 1
+  },
+  "tier4": {
+    "acceleration": 1,
+    "forwardDrag": 1,
+    "sidewaysDrag": 1,
+    "verticalDrag": 1,
+    "turnSpeed": 1,
+    "pitchSpeed": 1,
+    "bankSpeed": 1
+  },
+  "updraft": {
+    "lift": 1,
+    "duration": 1,
+    "manaCost": 1
+  },
+  "assists": {
+    "unlimitedGliding": false,
+    "sink": 1,
+    "upwardSteering": false,
+    "climbAngle": 60,
+    "sprintBoost": false,
+    "boostDelaySeconds": 0.6,
+    "boostThrust": 15,
+    "boostSpeed": 35,
+    "boostClimb": 15,
+    "boostCoast": 8,
+    "boostLift": 0
+  }
+}

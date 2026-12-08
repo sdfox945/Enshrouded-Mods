@@ -1,0 +1,56 @@
+Tune how the four vanilla gliders handle and how the learned Updraft skill behaves. Use shared settings for a small change across all gliders, or adjust a tier individually. The default settings preserve normal gameplay.
+
+[b][color=#79AFC4]Requires Kiln on the server and on joining clients | Install this mod on the dedicated server[/color][/b]
+
+[b][color=#D5AD66]Features[/color][/b]
+[list]
+[*]Tune acceleration, forward, sideways, and vertical drag, turn speed, pitch response, and banking.
+[*]Set Updraft lift, push duration, and mana cost. New settings apply the next time the skill is used.
+[*]Optionally change glide stamina and gravity, enable upward steering, or configure Sprint Boost and its per-glide delay.
+[*]Edit settings live in the in-game admin window, with chat commands, or in the server config.
+[/list]
+
+[b][color=#D5AD66]Requirements[/color][/b]
+Install [url=https://frostdev.io/kiln/wiki]Kiln[/url] 0.2.0-dev.32.18 or newer on the dedicated server. Joining players need a compatible Kiln client. The mod itself is installed on the server.
+
+[b][color=#D5AD66]Installation[/color][/b]
+[list=1]
+[*]Stop the dedicated server.
+[*]Extract the ZIP into the server's [b]kiln/mods[/b] folder so the manifest is at [b]kiln/mods/glider-updraft/kiln.mod.json[/b].
+[*]Start the server. Kiln creates the settings file when the mod loads.
+[/list]
+
+[b][color=#D5AD66]Configuration[/color][/b]
+Admins can open [b]Kiln menu > Server > Glider & Updraft[/b]. Pick a section and a setting, then save a value or restore its default. The window uses the same permission as [b]/glide[/b]. If another admin edits the setting first, the window shows the newer value.
+
+The launcher and [b]kiln/config/glider-updraft-server.json[/b] provide the same controls. The number 1 keeps a game's original multiplier. Shared glider multipliers combine with tier-specific multipliers.
+
+[b][color=#D5AD66]Commands[/color][/b]
+[list]
+[*][b]/glide status[/b] shows settings that differ from their defaults.
+[*][b]/glide list updraft[/b] lists current Updraft settings.
+[*][b]/glide set glider.verticalDrag 1.25[/b] increases vertical drag for each vanilla glider by 25%.
+[*][b]/glide reset glider.verticalDrag[/b] restores that setting.
+[/list]
+
+[b][color=#D5AD66]Multiplayer and Testing[/color][/b]
+The server applies the tuning and sends the changes through Kiln. Version 1.2.0 was tested on a disposable Windows dedicated server with Kiln 0.2.0-dev.32.25 and Enshrouded dedicated server build 27094742. Simulated clients verified admin access, live edits, and handling of conflicting edits. Ten hot reloads completed with zero leaked mod contexts. Joined-client flight feel and visual presentation remain open checks.
+
+[b][color=#D5AD66]Important Notes[/color][/b]
+Updraft lift, duration, and cost apply to the learned skill. Use Enshrouded's world settings for the charge timer. Sprint Boost and Upward Steering are optional, and Kiln's server rules govern those assists. For a familiar flight style with modest tuning, use the glider and Updraft multipliers.
+
+[b][color=#D5AD66]Updating and Uninstalling[/color][/b]
+With the server stopped, replace the existing glider-updraft mod folder. Keep the separate server config to preserve your settings. To uninstall, stop the server and remove [b]kiln/mods/glider-updraft[/b].
+
+[b][color=#D5AD66]Support[/color][/b]
+Use the Bugs or Posts tab to report a problem. Include your mod, game, and Kiln versions, installation method, relevant settings, steps to reproduce, and a short Kiln log excerpt with personal details removed.
+
+[b][color=#D5AD66]Credits[/color][/b]
+Glider & Updraft is by Kelaren. Thanks to Keen Games and the Kiln development team. AI assistance was used in development, testing, and documentation.
+
+[b][color=#D5AD66]More Mods by Kelaren[/color][/b]
+[list]
+[*][url=https://www.nexusmods.com/enshrouded/mods/475]Skill Point Rewards (Kiln)[/url] lets you configure skill point rewards.
+[*][url=https://www.nexusmods.com/enshrouded/mods/473]Embervale Minimap (Kiln)[/url] adds an in-game minimap.
+[/list]
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Kelaren's Enshrouded mods[/url]

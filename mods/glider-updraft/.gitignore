@@ -1,0 +1,42 @@
+# Build, test, and packaging output
+bin/
+obj/
+artifacts/
+dist/
+TestResults/
+*.dll
+*.exe
+*.pdb
+*.zip
+*.kiln
+
+# Local SDK packages, game data, and server runs
+.nuget/
+packages/
+*.nupkg
+*.snupkg
+kiln/
+savegame/
+steamapps/
+enshrouded_server.json
+glider-updraft-server.json
+*.dat
+*.kfc
+*.kfc_resources
+logs/
+*.log
+*.dmp
+
+# Local tooling and machine-specific settings
+.vs/
+.vscode/
+.idea/
+.cache/
+__pycache__/
+*.user
+*.suo
+*.local
+.env
+.env.*
+*.tmp
+*.bak

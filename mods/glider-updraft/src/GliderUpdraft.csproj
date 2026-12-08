@@ -1,0 +1,18 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.18">
+  <PropertyGroup>
+    <KilnModId>glider-updraft</KilnModId>
+    <KilnModName>Glider &amp; Updraft</KilnModName>
+    <Version>1.2.0</Version>
+    <Description>Dedicated-server settings and admin commands for gliding and the Updraft skill.</Description>
+    <KilnSide>server</KilnSide>
+    <KilnClients>kiln</KilnClients>
+    <KilnServices>Chat;Players;Registry;Rules;Stations</KilnServices>
+    <KilnGameIds>false</KilnGameIds>
+    <!-- The central repository uses SHA-256 Git object IDs, which the bundled GitHub SourceLink task rejects. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <NoWarn>$(NoWarn);KILNX031</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <KilnDependency Include="kiln" Version=">=0.2.0-dev.32.18" />
+  </ItemGroup>
+</Project>

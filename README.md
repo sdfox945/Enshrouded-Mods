@@ -14,3 +14,4 @@ Source and documentation for Kelaren's Enshrouded mods.
 | [Vein Mining](mods/vein-mining) | 0.6.0 | Kiln client and host or dedicated server | Mine connected deposits or carve tunnels and stairs. |
 | [Belt Lantern (Kiln)](mods/belt-lantern) | 0.2.1 | Kiln client and dedicated server | Wear a hands-free belt lantern with a dedicated backpack slot and three craftable tiers. |
 | [Loot Overhaul](mods/loot-overhaul) | 0.5.0 | Kiln client and host or dedicated server, Windows x64 companion | Tune loot odds by tier, earn optional build-biased bonus gear, and upgrade or reforge gear at the Ember Crucible. |
+| [Glider & Updraft (Kiln)](mods/glider-updraft) | 1.2.0 | Kiln dedicated server and Kiln clients | Tune glider handling and Updraft from an in-game server settings window. |

@@ -1,0 +1,1 @@
+Tune glider handling and Updraft on Kiln dedicated servers. Change shared or per-tier settings through the in-game admin window or chat commands.

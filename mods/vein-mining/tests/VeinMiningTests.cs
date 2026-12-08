@@ -1,0 +1,387 @@
+using Kiln;
+using Kiln.Testing;
+
+namespace VeinMining;
+
+public static class VeinMiningTests
+{
+    [KilnTest]
+    public static async Task MaterialPickerFindsSupportedLootAndPersistsIndividualRules()
+    {
+        var materials = await Content.LoadVoxelMaterialsAsync();
+        var matches = VeinMiningAdminPanel.FindMaterials(materials, "archaic vii");
+        if (matches.Count != 1 || matches[0].Name != "Archaic Essence VII")
+            throw new InvalidOperationException("The material picker should find a single essence tier by name.");
+
+        var copper = VeinMiningAdminPanel.FindMaterials(materials, "copper").Single();
+        var gold = VeinMiningAdminPanel.FindMaterials(materials, "gold coins").Single();
+        if (gold.Item.Value != 0x995ab3e1 || gold.Pickaxe != VeinMaterialGroup.OptIn ||
+            gold.Sieve != VeinMaterialGroup.Unsupported ||
+            VeinMiningAdminPanel.FindMaterials(materials, gold.Item.ToString()).Single() != gold ||
+            !VeinMiningAdminPanel.FindMaterials(materials, "Springlands Dirt")
+                .Any(match => match.Pickaxe == VeinMaterialGroup.OptIn))
+            throw new InvalidOperationException("The picker must find additional mineable terrain by name and loot ID.");
+
+        var coinTerrain = materials.First(row => row.LootItem == gold.Item && VeinEligibility.HasTerrainLoot(row));
+        if (VeinEligibility.GroupOf(coinTerrain with { CellId = 128 }, sieve: false) != VeinMaterialGroup.Unsupported ||
+            VeinEligibility.GroupOf(coinTerrain with { Hardness = "Unbreakable" }, sieve: false) != VeinMaterialGroup.Unsupported ||
+            VeinEligibility.GroupOf(coinTerrain with { LootItem = default }, sieve: false) != VeinMaterialGroup.Unsupported)
+            throw new InvalidOperationException("Opt-in requires breakable terrain that yields loot.");
+
+        if (Config.Find("vein-mining-server") is not ModConfig<VeinMiningConfig> config)
+            throw new InvalidOperationException("Vein Mining's server config is unavailable.");
+
+        var before = config.Value.MaterialOverrides.ToArray();
+        double radius = config.Value.RadiusMeters;
+        try
+        {
+            if (!config.TrySet("materialOverrides", config.Value.WithMaterialRule(copper.Item, VeinMaterialRule.Disabled), out var error))
+                throw new InvalidOperationException(error);
+            if (config.Value.Includes(copper.Item, copper.Pickaxe) || config.Value.Includes(copper.Item, copper.Sieve) ||
+                config.Value.RadiusMeters != radius)
+                throw new InvalidOperationException("A disabled material must be excluded without changing other settings.");
+            if (!File.ReadAllText(config.FilePath).Contains($"{copper.Item.Value:x8}=disabled", StringComparison.Ordinal))
+                throw new InvalidOperationException("The material override was not saved.");
+
+            if (!config.TrySet("materialOverrides", config.Value.WithMaterialRule(copper.Item, VeinMaterialRule.Group), out error))
+                throw new InvalidOperationException(error);
+            if (config.Value.RuleFor(copper.Item) != VeinMaterialRule.Group ||
+                config.Value.Includes(copper.Item, copper.Pickaxe) != config.Value.Includes(copper.Pickaxe))
+                throw new InvalidOperationException("Following the group should restore normal eligibility.");
+
+            if (new VeinMiningConfig().Includes(gold.Item, gold.Pickaxe))
+                throw new InvalidOperationException("Additional terrain must be off by default.");
+            if (!config.TrySet("materialOverrides", config.Value.WithMaterialRule(gold.Item, VeinMaterialRule.Enabled), out error))
+                throw new InvalidOperationException(error);
+            if (!config.Value.Includes(gold.Item, gold.Pickaxe) || config.Value.Includes(gold.Item, gold.Sieve) ||
+                !File.ReadAllText(config.FilePath).Contains("995ab3e1=enabled", StringComparison.Ordinal))
+                throw new InvalidOperationException("An opted-in material must work for the pickaxe only and be saved.");
+            if (!config.TrySet("materialOverrides", config.Value.WithMaterialRule(gold.Item, VeinMaterialRule.Group), out error))
+                throw new InvalidOperationException(error);
+            if (config.Value.Includes(gold.Item, gold.Pickaxe))
+                throw new InvalidOperationException("Restoring the default must turn off additional terrain.");
+        }
+        finally
+        {
+            if (!config.TrySet("materialOverrides", before, out var error))
+                throw new InvalidOperationException($"Could not restore the original overrides. {error}");
+        }
+    }
+
+    [KilnTest]
+    public static void LongExcavationSettingsReachTheNewCaps()
+    {
+        if (Config.Find("vein-mining-server") is not ModConfig<VeinMiningConfig> config)
+            throw new InvalidOperationException("Vein Mining's server config is unavailable.");
+
+        double tunnelLength = config.Value.TunnelLengthMeters;
+        int stairSteps = config.Value.StairSteps;
+        try
+        {
+            if (!config.TrySet("tunnelLengthMeters", 32d, out var error) ||
+                !config.TrySet("stairSteps", 32, out error))
+                throw new InvalidOperationException(error);
+            if (config.Value.TunnelLengthMeters != 32 || config.Value.StairSteps != 32)
+                throw new InvalidOperationException("Both excavation settings must accept 32.");
+
+            var forward = new CellPos(1, 0, 0);
+            foreach (var mode in new[] { MiningMode.Tunnel, MiningMode.StairUp, MiningMode.StairDown })
+            {
+                var cut = ExcavationShape.Slices(mode, new CellPos(0, 0, 0), forward, 0.5,
+                    config.Value.TunnelLengthMeters, config.Value.StairSteps).ToArray();
+                int rise = cut[^1].Floor.Y - cut[0].Floor.Y;
+                int expectedRise = mode == MiningMode.Tunnel ? 0 : mode == MiningMode.StairUp ? 31 : -31;
+                if (cut.Length != 64 || cut[^1].Floor.X != 63 || rise != expectedRise)
+                    throw new InvalidOperationException($"The longer {mode} shape has incorrect reach or grade.");
+            }
+        }
+        finally
+        {
+            bool tunnelRestored = config.TrySet("tunnelLengthMeters", tunnelLength, out var tunnelError);
+            bool stairsRestored = config.TrySet("stairSteps", stairSteps, out var stairsError);
+            if (!tunnelRestored || !stairsRestored)
+                throw new InvalidOperationException($"Could not restore the original excavation settings. {tunnelError} {stairsError}");
+        }
+    }
+
+    [KilnTest]
+    public static void ExplicitMaterialEnableDoesNotBypassToolSupport()
+    {
+        var copper = new ItemId(731732847);
+        var settings = new VeinMiningConfig { IncludeUnderwaterMaterials = false };
+        settings.MaterialOverrides = settings.WithMaterialRule(copper, VeinMaterialRule.Enabled);
+        if (!settings.Includes(copper, VeinMaterialGroup.Underwater) ||
+            settings.Includes(copper, VeinMaterialGroup.Unsupported) ||
+            VeinMiningAdminPanel.MayEdit(EntityId.None))
+            throw new InvalidOperationException("Overrides must respect tool support and the panel must require a player.");
+    }
+
+    [KilnTest]
+    public static void HoldExpiresAndToolSwitchClearsLatchedMining()
+    {
+        var state = new VeinMiningMod.MiningState { Latched = true, HoldUntil = 1000 };
+        state.ObserveTool(known: true, miningTool: true);
+        state.ObserveTool(known: false, miningTool: false);
+        if (!state.Latched)
+            throw new InvalidOperationException("An unknown tool sample disabled the toggle.");
+
+        state.ObserveTool(known: true, miningTool: false);
+        if (state.Latched || !state.ToolDisarmed || !state.StrikeDuringPress || !state.Active(999) || state.Active(1000))
+            throw new InvalidOperationException("Switching tools did not clear the toggle while preserving the timed hold.");
+
+        state.ObserveTool(known: true, miningTool: true);
+        if (state.Active(1001))
+            throw new InvalidOperationException("Re-equipping a pickaxe rearmed the toggle.");
+    }
+
+    [KilnTest]
+    public static void MiningGesturesAndAllowedModesRoundTrip()
+    {
+        var gesture = new MiningGesture(MiningGestureAction.Hold, 42, MiningMode.StairDown);
+        var writer = new NetWriter();
+        gesture.Encode(writer);
+        var reader = new NetReader(writer.WrittenSpan);
+        if (MiningGesture.Decode(ref reader) != gesture)
+            throw new InvalidOperationException("The mode and held key did not survive serialization.");
+        var allowed = new MiningModeState(MiningMode.Vein, 0b_0011);
+        if (!allowed.Allows(MiningMode.Tunnel) || allowed.Allows(MiningMode.StairDown) || allowed.Allows((MiningMode)255))
+            throw new InvalidOperationException("The mode picker accepted an unavailable mode.");
+    }
+
+    [KilnTest]
+    public static void ExcavationShapesPreserveFloorsAndWearScalesWithFill()
+    {
+        var strike = new CellPos(100, 100, 100);
+        var forward = ExcavationShape.CardinalDirection(1, -0.1);
+        var tunnel = ExcavationShape.Slices(MiningMode.Tunnel, strike, forward, 0.5, 4, 4).ToArray();
+        var stairsUp = ExcavationShape.Slices(MiningMode.StairUp, strike, forward, 0.5, 4, 4).ToArray();
+        var stairsDown = ExcavationShape.Slices(MiningMode.StairDown, strike, forward, 0.5, 4, 4).ToArray();
+        if (tunnel.Length != 8 || tunnel.Any(slice => slice.Floor.Y != 98 || slice.Box.SizeY != 6) ||
+            stairsUp[^1].Floor.Y != 101 || stairsDown[^1].Floor.Y != 95 || stairsUp[^1].Floor.X != 107)
+            throw new InvalidOperationException("The excavation floor or step dimensions are incorrect.");
+
+        var settings = new VeinMiningConfig();
+        if (settings.ExtraWear(16 * 255) != 0)
+            throw new InvalidOperationException("Extra wear must start off.");
+        settings.ExtraWearMultiplier = 0.5;
+        if (settings.ExtraWear(16 * 255) != 1)
+            throw new InvalidOperationException("Half-rate wear was not applied.");
+        settings.ExtraWearMultiplier = 2;
+        if (settings.ExtraWear(16 * 255) != 4)
+            throw new InvalidOperationException("Double-rate wear was not applied.");
+    }
+
+    [KilnTest]
+    public static void LiveSettingsCommandRequiresAdmin()
+    {
+        var source = CommandSource.Remote("vein settings permissions test", admin: false);
+        var result = Commands.Execute(source, "veinsettings quarryMaxExtraCells 1");
+        if (!result.Found || !result.Denied)
+            throw new InvalidOperationException("Vein Mining settings must reject a non-admin caller.");
+    }
+
+    [KilnTest]
+    public static void WholeVeinCrossesRadiusLimitAndStopsAtCapOrGap()
+    {
+        const byte ore = 26;
+        var grid = new VoxelGrid(0.5, new WorldPosition(0, 0, 0), 96, 96, 16, 6) { BlockEdge = 8 };
+        var seed = new CellPos(1, 8, 8);
+        var sample = new CellBox(1, 8, 8, 1, 1, 1);
+        int reads = 0;
+
+        Voxel[]? Read(CellBox box)
+        {
+            reads++;
+            var cells = new Voxel[(int)box.Count];
+            for (int x = Math.Max(2, box.X); x < box.End.X; x++)
+            {
+                var cell = new CellPos(x, 8, 8);
+                if (box.Contains(cell) && (x <= 30 || x is >= 32 and <= 40))
+                    cells[VeinSelection.Index(box, cell)] = Voxel.Of(ore);
+            }
+            return cells;
+        }
+
+        WholeVeinScan Scan(int limit)
+        {
+            var scan = new WholeVeinScan(grid, seed, sample, [Voxel.Of(ore)], ore, limit);
+            for (int tick = 0; tick < 200; tick++)
+            {
+                int before = reads;
+                bool done = scan.Advance(Read, 1, 12);
+                if (reads - before > 1)
+                    throw new InvalidOperationException("The discovery slice exceeded its read budget.");
+                if (done)
+                    return scan;
+            }
+            throw new InvalidOperationException("Discovery did not converge.");
+        }
+
+        var whole = Scan(64);
+        if (whole.Count != 29 || whole.ReachedLimit || !whole.Writes.Any(block => block.Box.X == 24))
+            throw new InvalidOperationException("Whole mode lost distant cells or jumped an air gap.");
+
+        var capped = Scan(10);
+        if (capped.Count != 10 || !capped.ReachedLimit || capped.Writes.Sum(block => block.Count) != 10)
+            throw new InvalidOperationException("Whole mode ignored its cap.");
+    }
+
+    [KilnTest]
+    public static async Task MaterialGroupsUseTheirOwnLimitsAndMatchTerrainLoot()
+    {
+        var settings = new VeinMiningConfig();
+        if (settings.LimitsFor(VeinMaterialGroup.Ore) != new VeinLimits(true, 2.5, 4096) ||
+            settings.LimitsFor(VeinMaterialGroup.Quarry) != new VeinLimits(false, 2.5, 64))
+            throw new InvalidOperationException("The default ore and quarry profiles should be independent.");
+
+        settings.QuarryWholeVeinEnabled = true;
+        settings.QuarryMaxExtraCells = 32;
+        settings.IncludeGemDeposits = false;
+        if (settings.LimitsFor(VeinMaterialGroup.Quarry) != new VeinLimits(true, 2.5, 32) ||
+            settings.LimitsFor(VeinMaterialGroup.Ore).MaxExtraCells != 4096 || settings.Includes(VeinMaterialGroup.Gems))
+            throw new InvalidOperationException("A group or quarry setting affected the wrong profile.");
+
+        var catalog = await Content.LoadVoxelMaterialsAsync();
+        if (catalog.Get(1) is not { } dirt || catalog.Get(2) is not { } stone || catalog.Get(26) is not { } copper ||
+            catalog.Get(32) is not { } growth || !VeinEligibility.IsExcavatable(dirt) || !VeinEligibility.IsExcavatable(stone) ||
+            VeinEligibility.IsExcavatable(copper) || VeinEligibility.IsExcavatable(growth))
+            throw new InvalidOperationException("Excavation must allow ordinary ground and preserve ore and growth deposits.");
+
+        (uint Id, VeinMaterialGroup Group, bool Sieve)[] expected =
+        [
+            (3152907053, VeinMaterialGroup.Crafting, false), (1925006089, VeinMaterialGroup.Crafting, false),
+            (1862351329, VeinMaterialGroup.Crafting, false), (1564406835, VeinMaterialGroup.Common, false),
+            (2179075323, VeinMaterialGroup.Crafting, false), (1782638906, VeinMaterialGroup.Crafting, false),
+            (1323406480, VeinMaterialGroup.Crafting, false), (3928746815, VeinMaterialGroup.Crafting, false),
+            (3561488499, VeinMaterialGroup.Crafting, false), (3844432901, VeinMaterialGroup.Crafting, false),
+            (417655603, VeinMaterialGroup.Crafting, false), (2135602472, VeinMaterialGroup.Crafting, false),
+            (1586398842, VeinMaterialGroup.Common, false), (2348656032, VeinMaterialGroup.Common, false),
+            (2819734894, VeinMaterialGroup.Common, false), (3044860358, VeinMaterialGroup.Gems, false),
+            (1997243371, VeinMaterialGroup.Gems, false), (3376734441, VeinMaterialGroup.Gems, false),
+            (1476017101, VeinMaterialGroup.Gems, false), (2530601241, VeinMaterialGroup.Quarry, false),
+            (3865976041, VeinMaterialGroup.Quarry, false), (3445636557, VeinMaterialGroup.Quarry, false),
+            (1401630464, VeinMaterialGroup.Quarry, false), (1068232992, VeinMaterialGroup.Underwater, true),
+            (1476017101, VeinMaterialGroup.Underwater, true),
+        ];
+        foreach (var (id, group, sieve) in expected)
+        {
+            var item = new ItemId(id);
+            if (VeinEligibility.GroupOf(item, sieve) != group ||
+                !catalog.WithLootItem(item).Any(row => row.CellId < 128 && row.ExchangeRate > 0))
+                throw new InvalidOperationException($"No matching terrain loot found for {Items.DisplayNameIn(item, "en-us")} ({id}).");
+        }
+
+        if (!VeinEligibility.IsMiningSieve(new ItemId(2261499623)))
+            throw new InvalidOperationException("The Mining Sieve is not recognized.");
+    }
+
+    [KilnTest]
+    public static void BonusExperienceRespectsToggleYieldAndWorldMultiplier()
+    {
+        var settings = new VeinMiningConfig();
+        if (settings.BonusExperience(12, 1) != 0)
+            throw new InvalidOperationException("Bonus XP is on by default.");
+
+        settings.AwardBonusXp = true;
+        settings.BonusXpPerOre = 2;
+        if (settings.BonusExperience(12, 0.5) != 12 || settings.BonusExperience(3, 0.25) != 1 ||
+            settings.BonusExperience(12, 0) != 0 || settings.BonusExperience(0, 2) != 0)
+            throw new InvalidOperationException("Bonus XP must scale once by the amount paid and the world multiplier.");
+
+        if (!Settings.Available || !Capabilities.Is("settings.ready") ||
+            Settings.Get("experienceMiningFactor") is not double multiplier || !double.IsFinite(multiplier))
+            throw new InvalidOperationException("The server's mining XP multiplier is unavailable.");
+    }
+
+    [KilnTest]
+    public static void PreviewStateRoundTrips()
+    {
+        foreach (var expected in new[] { new VeinPreviewState(true, "Copper Ore"), new VeinPreviewState(false, "") })
+        {
+            var writer = new NetWriter();
+            expected.Encode(writer);
+            var reader = new NetReader(writer.WrittenSpan);
+            if (VeinPreviewState.Decode(ref reader) != expected)
+                throw new InvalidOperationException("Preview state changed during transport encoding.");
+        }
+    }
+
+    [KilnTest]
+    public static async Task CatalogIdentifiesCopperOreAndPickaxes()
+    {
+        var catalog = await Content.LoadVoxelMaterialsAsync();
+        if (!catalog.Available)
+            throw new InvalidOperationException(catalog.Reason);
+
+        // Stable loot IDs verified in the game catalog. The dedicated lab has no item table when nobody is joined.
+        foreach (var (id, name) in new[] { (731732847u, "Copper Ore"), (3749540900u, "Tin Ore"), (3222775602u, "Silver Ore") })
+        {
+            var item = new ItemId(id);
+            if (!VeinEligibility.IsOre(item) ||
+                !catalog.WithLootItem(item).Any(row => row.DisplayName == name && row.ExchangeRate > 0))
+                throw new InvalidOperationException($"The game catalog did not identify {name} as mineable.");
+        }
+
+        if (!VeinEligibility.IsPickaxe(new ItemId(256634933), null, out var nameOfTool) || nameOfTool != "Scrappy Pickaxe")
+            throw new InvalidOperationException("The game catalog did not identify the scrap pickaxe.");
+    }
+
+    [KilnTest]
+    public static void SurfaceAndImpactCanSelectAdjacentOre()
+    {
+        var box = new CellBox(0, 0, 0, 5, 1, 1);
+        const byte ore = 12;
+        Voxel[] before = [Voxel.Air, Voxel.Of(ore), Voxel.Of(ore), Voxel.Air, Voxel.Of(ore)];
+        Voxel[] after = [Voxel.Air, Voxel.Of(ore), Voxel.Air, Voxel.Air, Voxel.Air];
+        var aimed = VeinSelection.FindSurfaceCell(box, before, ore, 0.65, cell => Math.Abs(cell.X * 0.5 - 0.2));
+        if (aimed != new CellPos(1, 0, 0))
+            throw new InvalidOperationException("The air cell hid the adjacent solid ore.");
+
+        var struck = VeinSelection.FindStruckCell(box, before, after, aimed.Value, ore, 3,
+            cell => Math.Abs(cell.X * 0.5 - 2));
+        if (struck != new CellPos(2, 0, 0))
+            throw new InvalidOperationException("The adjacent ore strike was missed or crossed an air gap.");
+    }
+
+    [KilnTest]
+    public static void SelectionUsesConfirmedStrikeAndConnectedOre()
+    {
+        var box = new CellBox(0, 0, 0, 6, 4, 3);
+        CellPos seed = new(1, 1, 1);
+        const byte ore = 12;
+        var before = new Voxel[(int)box.Count];
+        before[VeinSelection.Index(box, seed)] = Voxel.Of(ore);
+        var removedNeighbor = new CellPos(2, 1, 1);
+        before[VeinSelection.Index(box, removedNeighbor)] = Voxel.Of(ore);
+        var connected = new CellPos(3, 1, 1);
+        before[VeinSelection.Index(box, connected)] = Voxel.Of(ore, 240);
+        var touching = new CellPos(4, 1, 1);
+        before[VeinSelection.Index(box, touching)] = Voxel.Of(ore);
+        var wrongMaterial = new CellPos(3, 2, 1);
+        before[VeinSelection.Index(box, wrongMaterial)] = Voxel.Of(13);
+        var diagonal = new CellPos(3, 2, 2);
+        before[VeinSelection.Index(box, diagonal)] = Voxel.Of(ore);
+        var building = new CellPos(3, 1, 0);
+        before[VeinSelection.Index(box, building)] = Voxel.Of(128, 0);
+
+        var withoutStrike = VeinSelection.Find(box, before, seed, box, before, ore, 128, 5);
+        if (withoutStrike.Indices.Count != 0)
+            throw new InvalidOperationException("An unchanged strike cell yielded extra ore.");
+
+        var after = (Voxel[])before.Clone();
+        after[VeinSelection.Index(box, seed)] = Voxel.Air;
+        after[VeinSelection.Index(box, removedNeighbor)] = Voxel.Of(ore, 0);
+        var selection = VeinSelection.Find(box, after, seed, box, before, ore, 128, 5);
+        int[] expected = [VeinSelection.Index(box, connected), VeinSelection.Index(box, touching)];
+        if (!selection.Indices.SequenceEqual(expected) || selection.Fill != 495)
+            throw new InvalidOperationException("The selection crossed a material boundary or paid for empty cells.");
+
+        var limited = VeinSelection.Find(box, after, seed, box, before, ore, 1, 5);
+        if (limited.Indices.Count != 1 || limited.Fill != 240)
+            throw new InvalidOperationException("The cell limit was ignored.");
+
+        var bounded = VeinSelection.Find(box, after, seed, box, before, ore, 128, 2);
+        if (bounded.Indices.Count != 1 || bounded.Fill != 240)
+            throw new InvalidOperationException("Connected cells beyond the radius were selected.");
+    }
+}

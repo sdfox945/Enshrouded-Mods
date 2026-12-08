@@ -1,0 +1,41 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.18">
+  <!-- A Kiln mod. Build: the output folder is the mod folder (VeinMining.dll + generated kiln.mod.json).
+         dotnet build -t:KilnDeploy -p:KilnServer=<server folder> [-p:KilnReload=true]   copy into <server>/kiln/mods/<id>
+         dotnet build -t:KilnPack                                                       <id>-<version>.zip
+       Every property is documented in Kiln.Sdk's Sdk/Kiln.Mod.targets and docs/kiln/modding/mdk.md. -->
+  <PropertyGroup>
+    <KilnModId>vein-mining</KilnModId>
+    <KilnModName>Vein Mining</KilnModName>
+    <Version>0.6.0</Version>
+    <Authors>Kelaren</Authors>
+    <!-- The .NET 10 GitHub Source Link provider rejects this repository's SHA-256 commit IDs. -->
+    <EnableSourceLink>false</EnableSourceLink>
+    <KilnGameIds>None</KilnGameIds>
+    <Description>Mine connected deposits or cut tunnels and stairs in solo, hosted, or dedicated worlds.</Description>
+    <!-- <PackageLicenseExpression>MIT</PackageLicenseExpression>   the licence others may use it under (kiln.mod.json "license") -->
+    <!-- Kiln service assemblies this mod uses (they ship with Kiln, never with the mod). -->
+    <KilnSide>both</KilnSide>
+    <KilnClients>none</KilnClients>
+    <KilnServices>Players;Gameplay;Build;Content;Queries;Items;Chat;Network;Client;Settings;Stations;Ui</KilnServices>
+    <!-- Kiln features it needs (kiln.mod.json "features"; Kiln does not load it where one is off): tasks.pool for Kiln
+         tasks (Context.Tasks, docs/kiln/modding/tasks.md). -->
+    <!-- <KilnFeatures>tasks.pool</KilnFeatures> -->
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(VeinMiningLabTests)' == 'true'">
+    <KilnServices>$(KilnServices);Testing</KilnServices>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(VeinMiningLabTests)' == 'true'">
+    <Compile Include="../../tests/VeinMiningTests.cs" Link="VeinMiningTests.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../VeinMiningKeys/VeinModePicker.cs" Link="VeinModePicker.cs" />
+    <KilnIncompatible Include="vein-mining-keys" Version="*" />
+    <None Include="../../README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Other mods this one needs:
+  <ItemGroup>
+    <KilnDependency Include="some-mod" Version="^1.0" />
+    <KilnDependency Include="nice-to-have" Version="*" Optional="true" />
+  </ItemGroup>
+  -->
+</Project>

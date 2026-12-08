@@ -1,0 +1,6 @@
+{
+  "activation": "Toggle",
+  "showCrosshairHint": true,
+  "modePickerPosition": "BelowCrosshair",
+  "modePickerSizePercent": 125
+}

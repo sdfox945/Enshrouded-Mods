@@ -1,0 +1,108 @@
+# Vein Mining
+
+Version **0.6.0** · By **Kelaren** · [Changelog](CHANGELOG.md)
+
+Vein Mining is one Kiln package for Enshrouded. Whole Vein mode follows face-connected cells of the same terrain material until it reaches the end of the loaded deposit or the cell cap. One swing starts the chain. Large chains discover and write cells over several server ticks. Quarry deposits use a separate, smaller profile.
+
+## Requirements
+
+Install [Kiln](https://frostdev.io/kiln/wiki/install) for your Enshrouded build. The mod declares Kiln mod API `0.2.46` and compiles against MDK `0.2.0-dev.32.18`. Terrain editing also depends on the capabilities available for the installed game build. Dedicated-server validation used Kiln `0.2.0-dev.32.25`.
+
+## Install
+
+- **Solo or hosting from the game:** Import the Vein Mining ZIP into your Kiln profile, then open your world.
+- **Dedicated server:** Install the same ZIP on the server so its `kiln/mods/vein-mining` folder contains `kiln.mod.json`. Import that ZIP into each player's Kiln profile for hotkeys, the mode picker, and the target hint. Players can also use `/vein` from an unmodded client.
+- **Joining a friend's world:** The host installs the ZIP. Install the same ZIP in your own Kiln profile to use the hotkey and HUD.
+
+When upgrading, replace the previous Vein Mining version and disable or remove the separate **Vein Mining Keys** add-on. Existing server settings and saved keybinds carry over. The first client launch copies the old add-on's preferences if the combined client config is missing.
+
+## Controls
+
+Use backtick (left of **1**) for mining and the mode picker. Rebind it in **Kiln → Keys → Vein Mining**. The client setting `activation` selects **Toggle** or **Hold**.
+
+- **Toggle** uses a quick tap to latch mining on or off. Holding the same key arms mining for the press and opens the picker. Scroll to select a mode while held. Switching away from a pickaxe or Mining Sieve clears the latch. Switching back requires rearming.
+- **Hold** arms mining while the key is down. Scroll while held to change mode, and swing to use it. A swing already accepted by the server can finish after release.
+
+The picker shows **Vein**, **Tunnel**, **Stair Up**, and **Stair Down** as enabled by the world host. The mouse wheel cycles modes only during the hold. The eligible target appears in pale green below the crosshair. Type `/vein` to toggle mining or `/vein status` to see the selected mode, target, and result of the last strike.
+
+Kiln's server matches the aim sample to a completed strike and checks that a connected target cell actually lost material. Claims and player bases are protected. Extra materials use the game's terrain exchange rate, rounded down to whole items. The initial swing accounts for normal tool wear and XP. The bonus cut uses the game's normal terrain save rules.
+
+Tunnel and stair modes carve ordinary terrain in the nearest cardinal direction. They leave a supporting floor and headroom, and stop at an unsupported floor or at a deposit or other excluded terrain. The server scans longer cuts across several ticks. Excavation itself gives no extra items or XP. The normal pickaxe swing still yields its usual rewards.
+
+## Settings
+
+As the world host or a server admin, open **Kiln → Server → Vein Mining Settings** to edit live settings when Kiln's server windows are available. Choose **Individual materials**, type a name or loot ID, press **Search**, select a result, and choose **Enable selected material**, **Disable selected material**, or **Restore default**. Use **Previous materials** and **Next materials** to browse longer lists.
+
+The picker includes additional mineable terrain from the world's game catalog, such as Gold Coins. These entries show **Off (opt-in)** until an admin enables them. Opt-in materials use the pickaxe and the standard Vein limits. Existing material group settings determine their members' defaults. **Restore default** removes the individual override, so an opt-in material turns off again. Changes are saved on the host and apply on the next swing. A rule applies to eligible terrain variants that yield the same item. These controls apply to Vein mode.
+
+On first load, Kiln generates `kiln/config/vein-mining-server.json`. You can also edit that file, use the running server's **Configs** page in Kilnwarden or the Kiln Launcher, or enter these commands as a server admin:
+
+- `/veinsettings` lists the current server settings.
+- `/veinsettings wholeVeinMaxExtraCells` shows one setting and its description.
+- `/veinsettings wholeVeinMaxExtraCells 2048` saves the change and applies it to the next chain.
+
+These settings apply while the server is running. Kiln's **Reload** action reloads the mod itself and clears its per-session player toggles. Use a mod reload or restart when loading the new mod version.
+
+| Setting | Default | Effect |
+| --- | ---: | --- |
+| `wholeVeinEnabled` | true | Follow the deposit beyond the radius, up to the whole-vein cap |
+| `wholeVeinMaxExtraCells` | 4096 | Non-quarry Whole Vein cap, from 1 to 16,384 cells |
+| `radiusMeters` | 2.5 | Chain radius around the struck ore cell, from 0.5 to 8 meters |
+| `maxExtraCells` | 128 | Non-quarry cap in radius mode, from 1 to 512 cells |
+| `maxStrikeDistanceMeters` | 5 | Maximum distance from player to strike for the mod to chain, from 1 to 12 meters |
+| `awardBonusXp` | false | Whether extra items awarded by the chain earn mining XP |
+| `bonusXpPerOre` | 1 | Base bonus XP per extra material item, from 1 to 100 |
+| `includeCraftingDeposits` | true | Luminous Growth, Lump of Clay, Amber, Active Mycelium, and mineable Archaic Essence I–VII |
+| `includeCommonDeposits` | true | Salt, Flintstone, Coal, and Sulfur |
+| `includeGemDeposits` | true | Lapislazuli, Amethyst, Obsidian, and Aquamarine mined with a pickaxe |
+| `includeUnderwaterMaterials` | true | Underwater Luminous Growth, plus Aquamarine and metal ore mined with the Mining Sieve |
+| `includeQuarryMaterials` | true | Red Marble, Granite, Limestone, and Sandstone |
+| `materialOverrides` | empty | Per-material Vein rules, managed through **Individual materials** |
+| `quarryWholeVeinEnabled` | false | Follow the full loaded deposit for quarry materials, up to the quarry cell cap |
+| `quarryRadiusMeters` | 2.5 | Quarry radius, from 0.5 to 8 meters, while quarry Whole Vein is off |
+| `quarryMaxExtraCells` | 64 | Quarry cap per swing in either mode, from 1 to 4,096 cells |
+| `enableTunnel` | true | Show Tunnel in the mode picker |
+| `enableStairs` | true | Show Stair Up and Stair Down in the mode picker |
+| `tunnelLengthMeters` | 4 | Maximum tunnel length, from 1 to 32 meters |
+| `stairSteps` | 4 | Maximum number of uphill or downhill steps, from 1 to 32 |
+| `extraWearMultiplier` | 0 | Scale optional wear for the extra cut, from 0 to 8 |
+| `cellsPerDurability` | 8 | Estimated full terrain cells per durability unit at 1× wear, from 1 to 64 |
+
+At positive wear multipliers, the server takes durability from the exact tool used for the strike. The estimate uses the filled volume of the extra cells, and the tool's ordinary initial debit still applies. The chain limits the cut to batches the tool can afford without breaking. The world can waive durability use according to its own settings.
+
+The game still controls pickaxe reach. When bonus XP is enabled, the mod multiplies the number of extra items actually awarded by `bonusXpPerOre` and the world's mining XP multiplier, then rounds down to whole XP. A world with mining XP set to zero grants zero bonus XP.
+
+Open **Kiln → Settings → Vein Mining** to move and resize the mode picker. The changes apply the next time you hold the mining key.
+
+- **Mode Picker Position** offers Below Crosshair plus eight positions around the screen. Below Crosshair is the default.
+- **Mode Picker Size Percent** ranges from 75% to 200% and defaults to 125%. The selected mode has a gold background.
+- **Show Crosshair Hint** independently controls the pale green target text below the crosshair.
+
+The mod saves these preferences in `vein-mining-client.json` in the active Kiln profile's config folder.
+
+## Build and package
+
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and run these commands from `mods/vein-mining`.
+
+```sh
+dotnet build src/VeinMining/VeinMining.csproj -c Release
+dotnet build src/VeinMining/VeinMining.csproj -c Release -t:KilnPack -p:KilnPackageOutputPath=../../dist
+```
+
+`NuGet.Config` pins the official [Kiln MDK feed](https://frostdev.io/kiln/downloads/0.2.0-dev.32.18/sdk/feed/index.json). The package is written to `dist/vein-mining-0.6.0.zip`. The `src/VeinMiningKeys` project is retained for maintaining the historical standalone add-on. Ship the combined package from `src/VeinMining` for new installations.
+
+Kiln generates the configuration files and their schema from the typed settings in the source. The [server defaults](config/vein-mining-server.example.json) and [client defaults](config/vein-mining-client.example.json) are available as provisioning examples.
+
+## Validation and limitations
+
+The 0.6.0 development build passed 14 automated tests on a private dedicated server before and after ten mod reloads, and the release ZIP loaded on that server. Simulated client checks covered Hold, Toggle, mode selection, world changes, and routing controls to a joined server. Real solo and player-hosted co-op gameplay still need verification.
+
+To include the automated tests, build with `dotnet build src/VeinMining/VeinMining.csproj -c Debug -p:VeinMiningLabTests=true`. Deploy that test build to a disposable server, then run `kiln test vein-mining --server <lab-server-folder>`. Package the standard Release build for distribution.
+
+For a clean in-game test, use a disposable world and a Kiln profile without XHL Vein Mining or the legacy Vein Mining Keys add-on installed.
+
+Use a continuous copper deposit, a pickaxe at ordinary reach, and space in the backpack. Compare one swing with `/vein` off and one with it on. Check the hint when aiming at ore and stone, and compare XP with the bonus both off and on. Try stairs against solid dirt or stone. The individual material picker applies to Vein mode. Excavation has its own terrain and floor checks.
+
+## Credits and license
+
+Vein Mining is maintained by Kelaren, with AI assistance in development, testing, and documentation. Enshrouded is developed by Keen Games. The mod uses the [Kiln modding framework](https://github.com/frostdev-ops/kiln). See the [repository license](../../LICENSE).

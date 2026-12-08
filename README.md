@@ -11,3 +11,4 @@ Source and documentation for Kelaren's Enshrouded mods.
 | [Embervale Minimap](mods/embervale-minimap) | 1.1.7 client / 1.1.6 relay | Kiln client with optional dedicated-server relay | Configurable minimap with native terrain, exploration fog, and multiplayer markers. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/473) |
 | [Chest Storage Sizes (Kiln)](mods/chest-storage-sizes) | 1.0.1 | Kiln client and host or dedicated server | Configure all 12 regular and Magic chest types with 8–128 slot sliders. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/474) |
 | [Backpack Upgrade Sizes (Kiln)](mods/backpack-upgrade-sizes) | 0.1.0 | Kiln client and host or dedicated server | Set the extra inventory slots for each current and legacy backpack. |
+| [Vein Mining](mods/vein-mining) | 0.6.0 | Kiln client and host or dedicated server | Mine connected deposits or carve tunnels and stairs. |

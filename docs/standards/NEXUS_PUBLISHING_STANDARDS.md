@@ -101,6 +101,32 @@ Explain update, config preservation/migration, safe removal, restart, and rollba
 
 Direct users to the Nexus Bugs or Posts tab as applicable. Request mod/game/Kiln versions, environment, installation method, relevant sanitized settings, reproduction steps, and useful sanitized log excerpts. Do not solicit endorsements or donations; a brief thank-you is appropriate if desired and permitted by current Nexus rules. Do not request credentials or private server information.
 
+### Community Feedback & Mod Requests
+
+Use the following text verbatim immediately after Support and before License & Source Code. Send enhancement ideas to Posts. Keep reproducible technical problems in Support or Bugs.
+
+```bbcode
+[b][color=#D5AD66]Community Feedback & Mod Requests[/color][/b]
+
+I'm always looking for ways to improve my mods and enhance the Enshrouded experience. Community feedback, suggestions, and new ideas are always welcome!
+
+If you have an idea for any of the following, feel free to share it in the Posts section:
+
+[list]
+[*]New features or enhancements.
+[*]Gameplay and quality-of-life improvements.
+[*]Additional customization options.
+[*]User interface and usability improvements.
+[*]Ideas for entirely new Enshrouded mods.
+[/list]
+
+If you have a specific mod idea that you'd like to see developed, I'd love to hear about it. Please describe what you have in mind and how it would improve your gameplay experience.
+
+While I can't guarantee every suggestion will be implemented, I'll consider ideas based on their feasibility, available Kiln capabilities, and overall benefit to the community.
+
+[b][color=#79AFC4]Thank you for sharing your ideas and helping shape the future of my mods![/color][/b]
+```
+
 ### License & Source Code
 
 Link to the verified public GitHub mod directory and the root license. Explain the actual software license, separate artwork terms, and relevant third-party exceptions. Follow root `AGENTS.md` licensing instructions; do not label a mixed-license package simply as all MIT. If licensing scope or asset provenance is unresolved, flag it for author review before publication. Do not create or change license terms in a release description. Identify the mod as unofficial and not endorsed by Keen Games.
@@ -185,6 +211,7 @@ Before representing a release as ready, check and record evidence for applicable
 - [ ] Installation and configuration steps, multiplayer rules, controls, migrations, and uninstall behavior are accurate.
 - [ ] Build/test results and versions are supported by evidence; untested scenarios and meaningful risks are disclosed.
 - [ ] No unreleased features, unsupported promises, internal notes, secrets, prohibited assets, or unintended lab/build artifacts are included.
+- [ ] The standard Community Feedback & Mod Requests section appears exactly once after Support and before License & Source Code. Technical support and enhancement suggestions have their correct destinations.
 - [ ] MIT and any separate artwork/third-party licenses are accurately scoped; applicable license notices and credits/source links are included in the repository, descriptions, and archives as required.
 - [ ] AI disclosures, tags, fork/AI-use permissions, categories, dependencies, and other Nexus metadata are prepared accurately and conflicts flagged.
 - [ ] Short/file description lengths, BBCode, links, and actual editor preview are verified or explicitly pending author verification.
@@ -201,3 +228,12 @@ Use checked items only for verified evidence, leave unresolved items unchecked, 
 - Retain the latest successfully tested and published stable logical release plus up to three earlier eligible stable versions per mod. Only the newest stable is actively maintained by default. Keep each retained version's compatible managed, native, relay and required optional components and notices together. Packaging variants and retired editions do not create separate retention slots. Keep all eligible versions when fewer than four exist.
 - After authorized stable promotion, reconcile the retained files with their Nexus file identifiers and archive hashes. Check that proposed older files are outside the window, no longer dependencies and free of unresolved ownership, publication or recovery questions. Preserve release metadata and checksums. Present a separate approval for the proposed local and Nexus retirement actions unless that exact cleanup scope was already authorized.
 - Keep the newest stable as the primary Nexus download and its retained predecessors available for rollback where supported. In Nexus [submission management](https://help.nexusmods.com/article/71-how-do-i-edit-or-remove-content-that-ive-submitted), confirm the exact mod and file entries and the current archive action before an authorized change. Verify the remaining download and rollback links, then update the release inventory and log. An archive action does not imply permanent deletion or authorize removal of source, history, research, backups or validation evidence.
+
+## 12. API-assisted publishing and testing
+
+- Prepare every logical release through the [shared Nexus publisher](../../tools/nexus-publisher/README.md). Record exact component versions, archive sizes and SHA-256, published baseline, source texts, compatibility evidence and decisions in the private release manifest.
+- Run a local dry run first, then obtain authenticated read-only preflight where possible. Review the full plan and approve its digest for that target, version, archive set and text. Byte changes to the manifest or archives and changes to text, evidence or remote state require renewed review. Use the [API publishing guide](NEXUS_API_PUBLISHING.md) for exact permissions, supported operations and manual alternatives.
+- Treat a description-only update as its own plan for the verified current public version. Preserve the published compatibility and actual available download options. Review the existing live copy, change only required description fields and do not attach a package, append a changelog, change versions or archive a file.
+- When authorized, upload only the approved bytes. Experimental writes require a separate explicit opt-in. Verify the required files, scan state, download availability and exact public changes before considering the release live and stable. Journal uncertain or partial outcomes and reconcile via authorized reads before retry. An upload acceptance is insufficient.
+- Plan the four-version rollback window after verified stable promotion. The upload workflow keeps automatic predecessor archival off. Obtain separate approval for manual archival and local storage cleanup. Do not mistake display names or inner manifest hashes for an outer archive hash.
+- Use the [testing standard](TESTING_STANDARDS.md) for shared resource locking and current runtime qualification. Verify launcher import, upgrade/replacement, isolated client bootstrap, relevant UI and native components, joined-client and real multiplayer behavior, configuration/save persistence, uninstall and rollback as applicable. Keep unsupported or unverified scenarios explicit.

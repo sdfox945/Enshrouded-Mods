@@ -1,0 +1,1 @@
+See enemy health, stun buildup, damage weaknesses, resistances, and immunities in a configurable Kiln HUD.

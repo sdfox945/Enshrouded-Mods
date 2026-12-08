@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kelaren Nexus release manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mode",
+    "channel",
+    "slug",
+    "mod_name",
+    "version",
+    "target",
+    "packages",
+    "text",
+    "compatibility",
+    "gates",
+    "author_decisions",
+    "retention_versions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "mode": {
+      "enum": [
+        "release",
+        "description-only"
+      ]
+    },
+    "channel": {
+      "enum": [
+        "draft",
+        "stable"
+      ]
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "mod_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9.-]{1,50}$"
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "game_domain",
+        "game_id",
+        "public_id",
+        "mod_id"
+      ],
+      "properties": {
+        "game_domain": {
+          "const": "enshrouded"
+        },
+        "game_id": {
+          "const": "5811"
+        },
+        "public_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$"
+        },
+        "mod_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$"
+        }
+      }
+    },
+    "packages": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/package"
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "summary": {
+          "$ref": "#/$defs/path"
+        },
+        "description": {
+          "$ref": "#/$defs/path"
+        },
+        "changelog": {
+          "$ref": "#/$defs/path"
+        }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "game",
+        "kiln",
+        "scope"
+      ],
+      "properties": {
+        "game": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kiln": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_commit": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "build",
+          "package_inspection",
+          "applicable_runtime_tests",
+          "launcher_import_and_upgrade",
+          "client_and_multiplayer_scope",
+          "persistence_and_rollback",
+          "software_license",
+          "asset_and_third_party_rights",
+          "ai_and_permissions",
+          "published_baseline",
+          "published_copy_review"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "passed",
+              "pending",
+              "not_applicable"
+            ]
+          },
+          "evidence": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "author_decisions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "retention_versions": {
+      "const": 4
+    },
+    "download_check": {
+      "type": "boolean"
+    },
+    "update_displayed_version": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "description-only"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "packages": {
+            "maxItems": 0
+          },
+          "text": {
+            "minProperties": 1,
+            "not": {
+              "required": [
+                "changelog"
+              ]
+            }
+          },
+          "update_displayed_version": {
+            "const": false
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "packages": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "channel": {
+            "const": "stable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "packages": {
+            "items": {
+              "if": {
+                "properties": {
+                  "strategy": {
+                    "const": "update"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "file_id",
+                  "previous_version_id"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 380,
+      "description": "Relative to the private manifest directory. Runtime validation also checks traversal, existence and hashes."
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "size_bytes",
+        "sha256",
+        "version",
+        "name",
+        "category",
+        "strategy",
+        "components",
+        "required_notices",
+        "installation_scope"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4294967296
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.-]{1,50}$"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9 _'().-]{1,50}$"
+        },
+        "category": {
+          "enum": [
+            "main",
+            "optional",
+            "miscellaneous"
+          ]
+        },
+        "strategy": {
+          "enum": [
+            "new",
+            "update"
+          ]
+        },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]{1,100}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9.-]{1,50}$"
+              }
+            }
+          }
+        },
+        "required_notices": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_. -]{1,100}$"
+          }
+        },
+        "installation_scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 255
+        },
+        "file_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$"
+        },
+        "previous_version_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,100}$"
+        },
+        "primary": {
+          "type": "boolean"
+        },
+        "allow_mod_manager": {
+          "type": "boolean"
+        },
+        "requirements_popup": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "const": "new"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "file_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "previous_version_id"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "primary"
+            ],
+            "properties": {
+              "primary": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "category": {
+                "const": "main"
+              }
+            }
+          }
+        }
+      ],
+      "dependentRequired": {
+        "file_id": [
+          "previous_version_id"
+        ],
+        "previous_version_id": [
+          "file_id"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.23">
+  <PropertyGroup>
+    <KilnModId>enemy-weakness-hud</KilnModId>
+    <KilnModName>Enemy Weakness HUD</KilnModName>
+    <Version>0.2.2</Version>
+    <Authors>Kelaren</Authors>
+    <Description>Inspect live enemy weaknesses, resistances and immunities before and during combat.</Description>
+    <KilnSide>both</KilnSide>
+    <!-- Let Kiln offer this both-side package for the client profile without declaring it mandatory for joining. -->
+    <KilnIcon>mod-icon.png</KilnIcon>
+    <KilnServices>Creatures;Players;Combat;Spawn;World;Game;Queries;Content;Network;Client;Ui;Stations;Chat</KilnServices>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.lab/**;.kiln-sdk/**;dist/**</DefaultItemExcludes>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="mod-icon.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="assets/enemy-hud-legend.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="assets/combat-symbols.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(EnemyHudLabTests)' == 'true'">
+    <KilnServices>$(KilnServices);Testing</KilnServices>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(EnemyHudLabTests)' != 'true'">
+    <Compile Remove="tests/**/*.cs" />
+  </ItemGroup>
+</Project>

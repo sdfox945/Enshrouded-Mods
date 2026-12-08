@@ -1,0 +1,305 @@
+using Kiln;
+
+namespace EnemyWeaknessHud;
+
+internal sealed class EnemyServer(ModConfig<ServerSettings> config)
+{
+    private const int TrackedPerPlayer = 24;
+    private const int MinimumRequestInterval = 100;
+    private const int AimScanInterval = 750;
+    private const int FightAfterDamageMilliseconds = 2500;
+    private static readonly float[] NoDamageReadings = Enumerable.Repeat(float.NaN, EnemyReading.DamageTypes).ToArray();
+    private readonly Dictionary<EntityId, PlayerSession> _players = [];
+    private readonly Dictionary<Guid, bool> _destructibleSpawnerTemplates = [];
+
+    internal void Clear()
+    {
+        _players.Clear();
+        _destructibleSpawnerTemplates.Clear();
+    }
+    internal void Forget(EntityId player) => _players.Remove(player);
+
+    internal bool TryRequest(EntityId player, InspectRequest request, out EnemySnapshot snapshot)
+    {
+        snapshot = default!;
+        if (player.IsNone || Lifecycle.Phase != ServerPhase.Running)
+            return false;
+
+        if (!_players.TryGetValue(player, out var session))
+            _players.Add(player, session = new());
+        long now = Environment.TickCount64;
+        if (now < session.NextRequest)
+            return false;
+        session.NextRequest = now + MinimumRequestInterval;
+        snapshot = Read(player, request, session, now);
+        return true;
+    }
+
+    internal void OnDamage(EntityDamagedEvent hit)
+    {
+        Remember(hit.Attacker, hit.Target, damage: true);
+        Remember(hit.Target, hit.Attacker, damage: true);
+    }
+
+    internal void OnTarget(CreatureTargetEvent change) => Remember(change.Target, change.Entity);
+
+    private void Remember(EntityId player, EntityId other, bool damage = false)
+    {
+        if (player == other || other.IsNone || !_players.TryGetValue(player, out var session))
+            return;
+        long now = Environment.TickCount64;
+        session.Remember(other, now);
+        if (damage)
+            session.DamageCombatUntil = now + FightAfterDamageMilliseconds;
+    }
+
+    private EnemySnapshot Read(EntityId player, InspectRequest request, PlayerSession session, long now)
+    {
+        bool fighting = now < session.DamageCombatUntil ||
+            (PlayerStates.Available && PlayerStates.Check(player, PlayerStateId.InCombat) == true);
+        var empty = new EnemySnapshot(request.Session, request.Sequence, request.Aim, fighting, null, []);
+        var settings = config.Value;
+        if (!settings.Enabled || !Creatures.Available || !Capabilities.Is("kiln.world") ||
+            !World.TryGetPosition(player, out var origin))
+            return empty;
+
+        try
+        {
+            bool overheadAllowed = request.Overhead && settings.AllowOverheadStrip;
+            bool crosshairAllowed = request.Crosshair && settings.AllowCrosshairPanel;
+            if (!overheadAllowed && !crosshairAllowed)
+                return empty;
+
+            var aim = ReadAimed(player, request.Aim, origin, settings);
+            if (aim is null && (crosshairAllowed || (overheadAllowed && RangedAim.IsActive(player))))
+                aim = FindCameraTarget(player, origin, settings, session, now);
+            List<EnemyReading> overhead = [];
+            if (overheadAllowed)
+            {
+                if (aim is not null)
+                {
+                    overhead.Add(aim);
+                    if (fighting)
+                        session.Remember(aim.Entity, now);
+                }
+
+                foreach (var (entity, seen) in session.Recent.OrderByDescending(pair => pair.Value).ToArray())
+                {
+                    if (entity == aim?.Entity)
+                        continue;
+                    bool expired = now - seen > settings.RecentCombatSeconds * 1000L;
+                    if (expired && (!fighting || !StillTargets(entity, player)))
+                    {
+                        session.Recent.Remove(entity);
+                        continue;
+                    }
+                    if (overhead.Count < settings.MaxOverheadEnemies && ReadTarget(player, entity, origin, settings) is { } reading)
+                        overhead.Add(reading);
+                }
+            }
+
+            return empty with { Crosshair = crosshairAllowed && aim is { IsSpawner: false } ? aim : null, Overhead = overhead.ToArray() };
+        }
+        catch (KilnUnavailableException)
+        {
+            return empty;
+        }
+    }
+
+    private EnemyReading? FindCameraTarget(EntityId player, WorldPosition origin, ServerSettings settings, PlayerSession session, long now)
+    {
+        if (!Capabilities.Is("players.aim") ||
+            PlayerStates.AimOf(player) is not { } camera || !(camera.Origin.DistanceTo(origin) <= 25) ||
+            !Capabilities.Is("kiln.spawn"))
+            return null;
+
+        if (now >= session.NextAimScan || session.ScanOrigin.DistanceTo(origin) > 12 ||
+            session.ScanRange != settings.MaxDistanceMeters)
+        {
+            session.AimCandidates = Creatures.Near(origin, settings.MaxDistanceMeters);
+            session.NextAimScan = now + AimScanInterval;
+            session.ScanRange = settings.MaxDistanceMeters;
+            session.ScanOrigin = origin;
+        }
+
+        return ReadCameraTarget(player, origin, camera, session.AimCandidates, settings);
+    }
+
+    internal EnemyReading? ReadCameraTarget(EntityId player, WorldPosition origin, PlayerAim camera,
+        IReadOnlyList<EntityId> candidates, ServerSettings settings)
+    {
+        if (!Capabilities.Is("kiln.world"))
+            return null;
+
+        List<(EntityId Entity, double Score, double Distance)> matches = [];
+        foreach (var entity in candidates)
+        {
+            if (!World.TryGetPosition(entity, out var position))
+                continue;
+            double distance = origin.DistanceTo(position);
+            if (distance > settings.MaxDistanceMeters)
+                continue;
+            double score = RangedAim.Score(camera, position);
+            if (double.IsFinite(score))
+                matches.Add((entity, score, distance));
+        }
+
+        foreach (var match in matches.OrderBy(match => match.Score).ThenBy(match => match.Distance).Take(4))
+        {
+            if (ReadTarget(player, match.Entity, origin, settings) is { } reading)
+                return reading;
+        }
+        return null;
+    }
+
+    private static bool StillTargets(EntityId entity, EntityId player)
+    {
+        if (!Creatures.Available)
+            return false;
+        var creature = Creatures.Of(entity);
+        return creature.Exists && creature.Target == player;
+    }
+
+    private EnemyReading? ReadAimed(EntityId player, EntityId candidate, WorldPosition origin, ServerSettings settings)
+    {
+        for (int level = 0; level < 3 && !candidate.IsNone; level++)
+        {
+            if (ReadTarget(player, candidate, origin, settings) is { } reading)
+                return reading;
+            if (!Capabilities.Is("kiln.spawn") || Spawn.Inspect(candidate) is not { } discovered)
+                break;
+            candidate = discovered.Parent;
+        }
+        return null;
+    }
+
+    private EnemyReading? ReadTarget(EntityId player, EntityId entity, WorldPosition origin, ServerSettings settings)
+    {
+        if (!Creatures.Available || entity.IsNone || entity == player || !Capabilities.Is("kiln.world") ||
+            !World.TryGetPosition(entity, out var position))
+            return null;
+
+        double distance = origin.DistanceTo(position);
+        if (!double.IsFinite(distance) || distance > settings.MaxDistanceMeters)
+            return null;
+
+        var creature = Creatures.Of(entity);
+        if (!creature.Exists || creature.Inspect() is not { Health: > 0, HealthMax: > 0, Dead: false } info ||
+            !CanRead(info, settings.IncludeWildlife))
+            return settings.IncludeDestructibleSpawners ? ReadSpawner(player, entity, position, (float)distance, settings) : null;
+
+        var template = creature.Template;
+        if (template?.Flags.HasFlag(CreatureFlags.Weakspot) == true)
+            return null;
+
+        float scale = float.IsFinite(info.Scale) && info.Scale > 0 ? Math.Clamp(info.Scale, 0.4f, 4f) : 1f;
+        bool boss = template?.Flags.HasFlag(CreatureFlags.BossHealthBar) == true;
+        double height = (boss ? 3.0 : 1.9) * scale;
+        if (!CanSee(player, entity, height * 0.6, settings))
+            return null;
+
+        var resistance = creature.Resistance;
+        float physical = resistance[DamageKind.Physical];
+        // Kiln returns storage slots. The derived Magical slot may be unset until the game evaluates it.
+        float magical = resistance[DamageKind.MagicalBase] * resistance[DamageKind.MagicalMultiplier] +
+            resistance[DamageKind.MagicalAdder];
+        float[] factors =
+        [
+            physical * resistance[DamageKind.Cut], physical * resistance[DamageKind.Pierce],
+            physical * resistance[DamageKind.Blunt], resistance[DamageKind.Poison],
+            magical * resistance[DamageKind.Fire], magical * resistance[DamageKind.Ice],
+            magical * resistance[DamageKind.Fog], magical * resistance[DamageKind.Lightning],
+        ];
+        for (int i = 0; i < factors.Length; i++)
+        {
+            if (!float.IsFinite(factors[i]) || factors[i] < 0)
+                factors[i] = float.NaN;
+        }
+
+        string name = string.IsNullOrWhiteSpace(template?.DisplayName) ? "Enemy" : template.DisplayName;
+        if (name.Length > 48)
+            name = string.Concat(name.EnumerateRunes().Take(48));
+        return new(entity, name, position with { Y = position.Y + height }, (float)distance,
+            Math.Clamp((float)info.Health / info.HealthMax, 0f, 1f), ReadStun(entity), factors);
+    }
+
+    private static bool CanSee(EntityId player, EntityId entity, double offset, ServerSettings settings) =>
+        !settings.RequireVoxelVisibility || (Capabilities.Is("queries.line_of_sight") &&
+            Queries.VoxelLineOfSight(player, entity,
+                new VoxelSightOptions { FromOffset = new(0, 1.55, 0), ToOffset = new(0, offset, 0) })
+            is { Ok: true, Visible: true });
+
+    private EnemyReading? ReadSpawner(EntityId player, EntityId entity, WorldPosition position, float distance, ServerSettings settings)
+    {
+        if (!Combat.Available || !Capabilities.Is("kiln.spawn") ||
+            Spawn.Inspect(entity) is not { Template: Guid template, TemplateName: { } name } ||
+            !IsDestructibleSpawner(template, name))
+            return null;
+
+        var health = Combat.GetHealth(entity);
+        if (health is { Dead: true } or { Current: <= 0 } || !CanSee(player, entity, 0.85, settings))
+            return null;
+
+        // Destructible templates can gain their Health component on the first hit.
+        float fraction = health is { Max: > 0 } live ? Math.Clamp((float)live.Current / live.Max, 0f, 1f) : 1f;
+        return new(entity, "Enemy Spawner", position with { Y = position.Y + 1.55 }, distance, fraction,
+            float.NaN, NoDamageReadings, IsSpawner: true);
+    }
+
+    private bool IsDestructibleSpawner(Guid template, string name)
+    {
+        if (_destructibleSpawnerTemplates.TryGetValue(template, out bool destructible))
+            return destructible;
+
+        // The game keeps Destructible on the template even before an instance has a Health component.
+        const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
+        bool spawner = (name.StartsWith("Spawnpoint", comparison) && name.Contains("Spawner", comparison)) ||
+            name.StartsWith("Prop_Static_Fogger_Soldier_Calcified_Spawner", comparison) ||
+            name.StartsWith("EnemySpawner_CritterEgg_", comparison);
+        if (!spawner || !Capabilities.Is("kiln.gamedata"))
+            return false;
+
+        try
+        {
+            destructible = Content.Templates.Get(template)?.GetNumber("Destructible.maxHealth") is > 0;
+        }
+        catch (KeyNotFoundException)
+        {
+            destructible = false;
+        }
+        return _destructibleSpawnerTemplates[template] = destructible;
+    }
+
+    private static float ReadStun(EntityId entity) =>
+        Attributes.Available && Attributes.Get(entity, GameAttribute.Stamina) is { Max: int max, Min: int min, Current: var current } && max > min
+            ? Math.Clamp((float)(max - current) / (max - min), 0f, 1f)
+            : float.NaN;
+
+    private static bool CanRead(CreatureInfo info, bool includeWildlife)
+    {
+        if (info.Faction is Faction.Player or Faction.PlayerAlly or Faction.FarmAnimal or Faction.AutomatedPlayer ||
+            info.Kind is CreatureKind.Animal or CreatureKind.Villager)
+            return false;
+        if (info.Kind == CreatureKind.Wildlife || info.Faction is Faction.Wildlife or Faction.WildBeast)
+            return includeWildlife && (info.HasAi || info.Kind == CreatureKind.Enemy);
+        return info.Kind == CreatureKind.Enemy || info.HasAi;
+    }
+
+    private sealed class PlayerSession
+    {
+        public long NextRequest { get; set; }
+        public long DamageCombatUntil { get; set; }
+        public long NextAimScan { get; set; }
+        public WorldPosition ScanOrigin { get; set; }
+        public int ScanRange { get; set; }
+        public IReadOnlyList<EntityId> AimCandidates { get; set; } = [];
+        public Dictionary<EntityId, long> Recent { get; } = [];
+
+        public void Remember(EntityId enemy, long now)
+        {
+            if (Recent.Count >= TrackedPerPlayer && !Recent.ContainsKey(enemy))
+                Recent.Remove(Recent.MinBy(pair => pair.Value).Key);
+            Recent[enemy] = now;
+        }
+    }
+}

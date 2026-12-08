@@ -1,0 +1,320 @@
+using System.Globalization;
+using System.Numerics;
+using Kiln;
+
+namespace EnemyWeaknessHud;
+
+internal sealed record OverlayStyle(bool Weakness, bool Resistance, bool Immunity, bool Neutral, bool ColorCode,
+    bool Health, bool SpawnerHealth, bool Stun, bool EmptyStun, bool OverheadNumbers, int Threshold, int Distance, int MaxOverhead, int PanelScale, int OverheadScale,
+    int PanelOffset, int OverheadX, int OverheadY, int Opacity)
+{
+    internal static OverlayStyle From(ClientSettings s) => new(s.ShowWeaknesses, s.ShowResistances, s.ShowImmunities,
+        s.ShowNeutralInCrosshair, s.ColorCode, s.ShowOverheadHealthBar, s.ShowSpawnerHealth, s.ShowStunGauge, s.ShowEmptyStunGauge, s.ShowOverheadMultipliers,
+        s.MinimumDifferencePercent, s.DisplayDistanceMeters, s.MaxOverheadEnemies, s.CrosshairSizePercent,
+        s.OverheadSizePercent, s.CrosshairOffsetPixels, s.OverheadHorizontalOffsetPixels,
+        s.OverheadVerticalOffsetPixels, s.OpacityPercent);
+}
+
+internal enum Affinity { Weakness, Resistance, Immunity, Neutral }
+
+internal sealed record DamageBadge(int Type, string Name, string Number, Affinity Affinity);
+
+internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges)
+{
+    private const float MoveMilliseconds = 120;
+    private static readonly string[] Names = ["Cutting", "Piercing", "Blunt", "Poison", "Fire", "Ice", "Shroud", "Shock"];
+    private WorldPosition? From { get; init; }
+    private long MoveStarted { get; init; }
+
+    internal bool ShowsStun(OverlayStyle style) => style.Stun && float.IsFinite(Reading.Stun) &&
+        (style.EmptyStun || Reading.Stun > 0f);
+
+    internal bool ShowsHealth(OverlayStyle style) => Reading.IsSpawner ? style.SpawnerHealth : style.Health;
+    internal bool HasOverhead(OverlayStyle style) => ShowsHealth(style) || ShowsStun(style) || Badges.Length != 0;
+
+    internal EnemyDisplay Follow(EnemyDisplay? previous, long now)
+    {
+        if (previous is null || previous.Reading.Head.DistanceTo(Reading.Head) > 5)
+            return this;
+        if (previous.Reading.Head == Reading.Head)
+            return this with { From = previous.From, MoveStarted = previous.MoveStarted };
+        return this with { From = previous.HeadAt(now), MoveStarted = now };
+    }
+
+    internal WorldPosition HeadAt(long now)
+    {
+        var to = Reading.Head;
+        if (From is not { } from)
+            return to;
+        float t = Math.Clamp((now - MoveStarted) / MoveMilliseconds, 0, 1);
+        return new(from.X + (to.X - from.X) * t, from.Y + (to.Y - from.Y) * t, from.Z + (to.Z - from.Z) * t);
+    }
+
+    internal static EnemyDisplay Make(EnemyReading reading, OverlayStyle style, bool detailed)
+    {
+        List<DamageBadge> badges = [];
+        for (int type = 0; type < reading.Factors.Length; type++)
+        {
+            float factor = reading.Factors[type];
+            if (!float.IsFinite(factor))
+                continue;
+            Affinity affinity = Classify(factor, style.Threshold);
+            bool show = affinity switch
+            {
+                Affinity.Weakness => style.Weakness,
+                Affinity.Resistance => style.Resistance,
+                Affinity.Immunity => style.Immunity,
+                _ => detailed && style.Neutral,
+            };
+            if (show)
+            {
+                string precision = factor is > 0 and < 0.01f || Math.Abs(factor - 1f) is > 0 and < 0.01f
+                    ? "0.####" : "0.##";
+                badges.Add(new(type, Names[type], "×" + factor.ToString(precision, CultureInfo.InvariantCulture), affinity));
+            }
+        }
+
+        return new(reading, badges.OrderBy(badge => badge.Affinity)
+            .ThenBy(badge => badge.Affinity == Affinity.Weakness ? -reading.Factors[badge.Type] : reading.Factors[badge.Type])
+            .ToArray());
+    }
+
+    internal static Affinity Classify(float factor, int threshold)
+    {
+        if (factor == 0)
+            return Affinity.Immunity;
+        if (factor == 1 || MathF.Abs(factor - 1f) + 0.000001f < threshold / 100f)
+            return Affinity.Neutral;
+        return factor > 1f ? Affinity.Weakness : Affinity.Resistance;
+    }
+}
+
+internal sealed record OverlayView(uint Sequence, EntityId Aim, bool CrosshairVisible, bool OverheadVisible,
+    EntityId LockedTarget, OverlayStyle Style, EnemyDisplay? Panel, EnemyDisplay[] Overhead, long Expires);
+
+internal static class EnemyOverlay
+{
+    private static readonly Color Text = new(245, 241, 231);
+    private static readonly Color Muted = new(196, 191, 176);
+
+    internal static void Draw(RenderFrameEvent frame, OverlayView view, UiImage? symbols)
+    {
+        if (frame.Width < 24 || frame.Height < 24)
+            return;
+
+        float viewportScale = ViewportScale(frame.Width, frame.Height);
+        Span<PanelBounds> drawn = stackalloc PanelBounds[EnemySnapshot.MaxTargets];
+        int count = 0;
+        foreach (var enemy in view.Overhead)
+        {
+            if (DrawOverhead(frame, view.Style, enemy, drawn[..count], viewportScale, symbols,
+                enemy.Reading.Entity == view.LockedTarget) is { } bounds)
+                drawn[count++] = bounds;
+        }
+        if (view.Panel is { } panel)
+            DrawPanel(frame, view.Style, panel, viewportScale, symbols);
+    }
+
+    internal static float ViewportScale(float width, float height) => MathF.Min(width / 1920, height / 1080);
+
+    private static PanelBounds? DrawOverhead(RenderFrameEvent frame, OverlayStyle style, EnemyDisplay display,
+        ReadOnlySpan<PanelBounds> drawn, float viewportScale, UiImage? symbols, bool locked)
+    {
+        if (!frame.World.ToScreen(display.HeadAt(Environment.TickCount64), out var point))
+            return null;
+
+        float cellWidth = style.OverheadNumbers ? 62 : 23;
+        bool showStun = display.ShowsStun(style);
+        bool showHealth = display.ShowsHealth(style);
+        float barWidthPoints = showHealth || showStun ? 72 : 0;
+        float lockWidthPoints = locked ? 20 : 0;
+        float groupWidthPoints = lockWidthPoints + barWidthPoints + display.Badges.Length * cellWidth;
+        if (groupWidthPoints == 0)
+            return null;
+
+        float scale = Math.Min(viewportScale * style.OverheadScale / 100f, frame.Width / (groupWidthPoints + 12));
+        float x = point.X + style.OverheadX * viewportScale;
+        float y = point.Y - style.OverheadY * viewportScale;
+        if (x < 6 * scale || x > frame.Width - 6 * scale || y < 12 * scale || y > frame.Height - 12 * scale)
+            return null;
+
+        float width = cellWidth * scale;
+        float barWidth = barWidthPoints * scale;
+        float groupWidth = groupWidthPoints * scale;
+        float lockWidth = lockWidthPoints * scale;
+        float start = Math.Clamp(x - barWidth / 2 - lockWidth, 6 * scale, Math.Max(6 * scale, frame.Width - 6 * scale - groupWidth));
+        var bounds = new PanelBounds(start, y - 10 * scale, start + groupWidth, y + 10 * scale);
+        foreach (var prior in drawn)
+        {
+            if (bounds.Intersects(prior))
+                return null;
+        }
+        var draw = frame.Draw;
+        if (locked)
+        {
+            draw.FillRect(start, y - 8 * scale, start + 16 * scale, y + 8 * scale, Back(style), 3 * scale);
+            DrawLockMarker(draw, start + 8 * scale, y, scale);
+        }
+
+        float barStart = start + lockWidth;
+        if (showHealth)
+            DrawMeter(draw, barStart, showStun ? y - 3 * scale : y, barWidth - 5 * scale, 8 * scale, scale,
+                display.Reading.Health, new Color(227, 98, 93), style);
+        if (showStun)
+            DrawMeter(draw, barStart, showHealth ? y + 5 * scale : y, barWidth - 5 * scale, 5 * scale, scale,
+                display.Reading.Stun, new Color(244, 230, 177), style);
+
+        float left = barStart + barWidth;
+        foreach (var badge in display.Badges)
+        {
+            draw.FillRect(left, y - 9 * scale, left + width - 2 * scale, y + 9 * scale, Back(style), 3 * scale);
+            var color = BadgeColor(style, badge.Affinity);
+            DrawType(draw, badge.Type, left + 7 * scale, y, scale, color, symbols);
+            DrawAffinity(draw, badge.Affinity, left + 16 * scale, y, scale, color);
+            if (style.OverheadNumbers)
+                draw.Text(left + 23 * scale, y, badge.Number, color, 11 * scale, middle: true);
+            left += width;
+        }
+        return bounds;
+    }
+
+    private static void DrawLockMarker(RenderDraw draw, float x, float y, float s)
+    {
+        draw.Circle(x, y, 4 * s, Text, s, 16);
+        draw.Line(x - 6 * s, y, x - 2.5f * s, y, Text, s);
+        draw.Line(x + 2.5f * s, y, x + 6 * s, y, Text, s);
+        draw.Line(x, y - 6 * s, x, y - 2.5f * s, Text, s);
+        draw.Line(x, y + 2.5f * s, x, y + 6 * s, Text, s);
+    }
+
+    private static void DrawMeter(RenderDraw draw, float x, float y, float width, float height, float scale,
+        float fraction, Color fill, OverlayStyle style)
+    {
+        draw.FillRect(x, y - height / 2, x + width, y + height / 2, Back(style), 2 * scale);
+        if (fraction > 0f)
+            draw.FillRect(x + scale, y - height / 2 + scale, x + scale + (width - 2 * scale) * fraction,
+                y + height / 2 - scale, fill, scale);
+    }
+
+    private static void DrawPanel(RenderFrameEvent frame, OverlayStyle style, EnemyDisplay display, float viewportScale, UiImage? symbols)
+    {
+        float scale = viewportScale * style.PanelScale / 100f;
+        var draw = frame.Draw;
+        float width = Math.Max(196 * scale, draw.MeasureText(display.Reading.Name, 16 * scale).Width + 22 * scale);
+        float height = (36 + Math.Max(1, display.Badges.Length) * 19) * scale;
+        float fit = Math.Min(1f, Math.Min((frame.Width - 12) / width, (frame.Height - 12) / height));
+        scale *= fit;
+        width *= fit;
+        height *= fit;
+
+        float x = (frame.Width - width) / 2;
+        float y = Math.Clamp(frame.Height / 2 + style.PanelOffset * viewportScale, 6, Math.Max(6, frame.Height - height - 6));
+        draw.FillRect(x, y, x + width, y + height, Back(style), 6 * scale);
+        draw.Rect(x, y, x + width, y + height, new Color(178, 154, 109, 160), scale, 6 * scale);
+        draw.Text(x + 11 * scale, y + 8 * scale, display.Reading.Name, Text, 16 * scale);
+        draw.Line(x + 9 * scale, y + 29 * scale, x + width - 9 * scale, y + 29 * scale, new Color(167, 145, 106, 105));
+        y += 41 * scale;
+        if (display.Badges.Length == 0)
+            draw.Text(x + 11 * scale, y, "No matching defenses", Muted, 13 * scale, middle: true);
+        foreach (var badge in display.Badges)
+        {
+            var color = BadgeColor(style, badge.Affinity);
+            DrawType(draw, badge.Type, x + 15 * scale, y, scale, color, symbols);
+            DrawAffinity(draw, badge.Affinity, x + 29 * scale, y, scale, color);
+            draw.Text(x + 39 * scale, y, badge.Name, Text, 14 * scale, middle: true);
+            draw.Text(x + width - 11 * scale, y, badge.Number, color, 14 * scale, TextAlign.Right, middle: true);
+            y += 19 * scale;
+        }
+    }
+
+    private static Color Back(OverlayStyle style) => new(19, 20, 24, (byte)(255 * style.Opacity / 100));
+
+    private static Color BadgeColor(OverlayStyle style, Affinity affinity) => !style.ColorCode ? Text : affinity switch
+    {
+        Affinity.Weakness => new Color(159, 229, 155),
+        Affinity.Resistance => new Color(251, 194, 115),
+        Affinity.Immunity => new Color(244, 145, 148),
+        _ => Muted,
+    };
+
+    private static void DrawAffinity(RenderDraw draw, Affinity affinity, float x, float y, float s, Color color)
+    {
+        switch (affinity)
+        {
+            case Affinity.Weakness:
+                draw.FillTriangle(new(x - 3 * s, y + 2 * s), new(x, y - 3 * s), new(x + 3 * s, y + 2 * s), color);
+                break;
+            case Affinity.Resistance:
+                draw.FillTriangle(new(x - 3 * s, y - 2 * s), new(x + 3 * s, y - 2 * s), new(x, y + 3 * s), color);
+                break;
+            case Affinity.Immunity:
+                draw.Line(x - 2 * s, y - 2 * s, x + 2 * s, y + 2 * s, color, s);
+                draw.Line(x - 2 * s, y + 2 * s, x + 2 * s, y - 2 * s, color, s);
+                break;
+            default:
+                draw.Line(x - 2 * s, y, x + 2 * s, y, color, s);
+                break;
+        }
+    }
+
+    private static void DrawType(RenderDraw draw, int type, float x, float y, float s, Color color, UiImage? symbols)
+    {
+        // The atlas holds the Poison, Fire, and Shroud silhouettes used in the legend.
+        int cell = type switch { 3 => 0, 4 => 1, 6 => 2, _ => -1 };
+        if (symbols is not null && cell >= 0)
+        {
+            float half = 6.5f * s;
+            draw.ImagePart(symbols, x - half, y - half, x + half, y + half, cell / 3f, 0f, (cell + 1) / 3f, 1f, color);
+            return;
+        }
+
+        Vector2 At(float dx, float dy) => new(x + dx * s, y + dy * s);
+        void Line(float ax, float ay, float bx, float by) => draw.Line(At(ax, ay), At(bx, by), color, s);
+        switch (type)
+        {
+            case 0: // blade
+                draw.FillTriangle(At(-3, 3), At(2, -4), At(3, -1), color);
+                Line(-4, 1, 0, 5);
+                break;
+            case 1: // arrow
+                Line(-3, 3, 3, -3);
+                Line(0, -3, 3, -3);
+                Line(3, -3, 3, 0);
+                break;
+            case 2: // hammer
+                draw.FillRect(x - 3 * s, y - 4 * s, x + 3 * s, y - s, color, s);
+                Line(0, -1, 0, 4);
+                break;
+            case 3: // poison drop
+                draw.Circle(x, y + s, 2.8f * s, color, s, 12);
+                Line(-2, -1, 0, -4);
+                Line(0, -4, 2, -1);
+                break;
+            case 4: // flame
+                draw.FillTriangle(At(-3, 1), At(1, -5), At(3, 1), color);
+                draw.FillCircle(x, y + s, 3 * s, color, 12);
+                break;
+            case 5: // snowflake
+                Line(0, -4, 0, 4);
+                Line(-3, -2, 3, 2);
+                Line(-3, 2, 3, -2);
+                break;
+            case 6: // shroud wisps
+                Line(-3, -2, 3, -2);
+                Line(-4, 0, 2, 0);
+                Line(-2, 2, 4, 2);
+                break;
+            default: // lightning
+                Line(1, -4, -2, 0);
+                Line(-2, 0, 2, 0);
+                Line(2, 0, -1, 4);
+                break;
+        }
+    }
+
+    private readonly record struct PanelBounds(float Left, float Top, float Right, float Bottom)
+    {
+        internal bool Intersects(PanelBounds other) =>
+            Left < other.Right && Right > other.Left && Top < other.Bottom && Bottom > other.Top;
+    }
+}

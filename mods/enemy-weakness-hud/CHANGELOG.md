@@ -1,0 +1,26 @@
+# Enemy Weakness HUD changelog
+
+## 0.2.2
+
+- Updated the Fire, Poison, and Shroud symbols and the in-game legend.
+- Added an optional, resizable center aim dot and a lock-on reticle beside the selected target's health bar.
+- Let the server use camera aim for the detailed panel when the stock crosshair trace misses.
+
+## 0.2.1
+
+- Added a visual legend to the in-game pause menu with the damage symbols, effect markers, health bar, and stun gauge.
+
+## 0.2.0
+
+- Extended the supported display distance to 160 m, with a 100 m default for new configurations.
+- Added ranged aim fallback for the overhead strip and made the two HUD size settings independent of Kiln's menu size.
+- Added a stun gauge, a health-only strip for destructible enemy spawners, and health bars for enemies with neutral defenses.
+
+## 0.1.1
+
+- Changed package metadata so the launcher offers to add the client copy when installing the server copy.
+
+## 0.1.0
+
+- Added the aim panel, combat overhead health strip, weaknesses, resistances, and immunities.
+- Added live dedicated-server readings and separate in-game settings for players and server administrators.

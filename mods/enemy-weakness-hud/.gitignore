@@ -1,0 +1,38 @@
+# Build and package output
+bin/
+obj/
+dist/
+artifacts/
+.kiln-sdk/
+*.nupkg
+*.snupkg
+*.kiln
+*.zip
+*.pdb
+*.dll
+
+# Local game installs, test runs, and generated settings
+.lab/
+kiln/
+savegame/
+enshrouded*.exe
+enshrouded*.dat
+enshrouded*.kfc*
+TestResults/
+*.log
+*.dmp
+*.tmp
+enemy-weakness-hud-client.json
+enemy-weakness-hud-server.json
+
+# IDE and machine-specific files
+.vs/
+.vscode/
+.idea/
+.cache/
+.env
+.env.*
+*.user
+*.suo
+Thumbs.db
+.DS_Store

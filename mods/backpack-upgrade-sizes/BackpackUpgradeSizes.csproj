@@ -1,0 +1,22 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.31.33">
+  <PropertyGroup>
+    <KilnModId>backpack-upgrade-sizes</KilnModId>
+    <KilnModName>Backpack Upgrade Sizes</KilnModName>
+    <Version>0.1.0</Version>
+    <Description>Set the additional inventory slots for each current and legacy backpack.</Description>
+    <KilnSide>both</KilnSide>
+    <KilnClients>mod</KilnClients>
+    <KilnBoot>required</KilnBoot>
+    <KilnBake>false</KilnBake>
+    <KilnServices>Blocks</KilnServices>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(BackpackLabTests)' == 'true'">
+    <KilnServices>$(KilnServices);Content;Items;Players;Spawn;Testing</KilnServices>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BackpackLabTests)' != 'true'">
+    <Compile Remove="BackpackUpgradeSizesTests.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="README.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "side": "client",
+  "comment": "Backpack scrolling lab for Steam client 27093864. The Backpack builder's gridColumnContainer draws its slots in one call to ui/BackpackGridDraw. The action bar is a later call outside that container. The runtime also checks the exact client image hash.",
+  "symbols": {
+    "ui/BackpackLocalModelFill": {
+      "find": [
+        {
+          "pattern": "48 8B CF 48 8B 85 18 01 00 00 48 89 85 00 05 00 00 E8 {ui/BackpackModelFill:rel32} 48 8B 8D 18 01 00 00 0F B6 87 34 6B 00 00",
+          "offset": 17
+        }
+      ]
+    },
+    "ui/BackpackCollectSlots": {
+      "find": [
+        {
+          "pattern": "66 89 4C 24 79 49 8B CF 48 89 45 88 44 88 6C 24 58 E8 {ui/BackpackSlotCollector:rel32} 48 8B 45 D0 41 0F 28 CF 4C 8B B5 58 07 00 00",
+          "offset": 17
+        }
+      ]
+    },
+    "ui/BackpackGridDrawCall": {
+      "find": [
+        {
+          "pattern": "4D 8B C6 48 8B D7 49 8B CF E8 {ui/BackpackGridDraw:rel32} 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F C6 F6 AA",
+          "offset": 0
+        }
+      ]
+    },
+    "ui/BackpackGridAfterDraw": {
+      "find": [
+        {
+          "pattern": "4D 8B C6 48 8B D7 49 8B CF E8 {ui/BackpackGridDraw:rel32} 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F C6 F6 AA",
+          "offset": 14
+        }
+      ]
+    },
+    "ui/BackpackNodeFixedHeight": {
+      "find": [
+        {
+          "pattern": "0F 57 C0 C7 81 94 00 00 00 00 00 00 00 F3 0F 5F C8 F3 0F 11 49 7C F3 0F 11 89 8C 00 00 00 F3 0F 11 89 84 00 00 00 C3"
+        }
+      ]
+    }
+  },
+  "features": {
+    "ui.backpack_scroll": {
+      "symbols": [
+        "ui/BackpackLocalModelFill",
+        "ui/BackpackCollectSlots",
+        "ui/BackpackGridDrawCall",
+        "ui/BackpackGridAfterDraw",
+        "ui/BackpackNodeFixedHeight"
+      ]
+    }
+  }
+}

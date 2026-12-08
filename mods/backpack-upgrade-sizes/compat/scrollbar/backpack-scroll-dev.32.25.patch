@@ -1,0 +1,386 @@
+diff --git a/native/services/ui/menu_scroll.cpp b/native/services/ui/menu_scroll.cpp
+index bd09949b..63e86ce6 100644
+--- a/native/services/ui/menu_scroll.cpp
++++ b/native/services/ui/menu_scroll.cpp
+@@ -21,10 +21,13 @@
+ // closes an empty stack of no size where the entries are (the height probes, menu_scroll.h "wrap by height").
+ #include <windows.h>
+ 
++#include <algorithm>
+ #include <atomic>
+ #include <cmath>
+ #include <cstdio>
++#include <cstdlib>
+ #include <cstring>
++#include <malloc.h>
+ #include <mutex>
+ #include <string>
+ #include <utility>
+@@ -124,6 +127,74 @@ int g_fit_lines = 0;              // kiln.log lines about the decision (a few on
+ uint32_t g_unreadable = 0;        // trusted readings that were not plausible, in a row
+ std::wstring g_trying, g_off;  // the marker files
+ std::wstring g_gave_up;       // why Kiln ended the game on purpose (give_up), for the next start and the player
++
++// Isolated prototype for Steam client 27093864. The two sites bracket one call in the
++// Backpack builder. Its item grid lays out before the builder separately draws the hotbar.
++constexpr char kBackpackImage[] = "12360f808cd3116e4169269e7f8ffd012cdb37ed38956c8dbfebf3bc0bb4bc33";
++constexpr uint64_t kBackpackState = 0x30ca60efd8ea40d6ull;
++constexpr uint16_t kBackpackAlign = 0x0101;
++// Proven for this image. See docs/re/backpack-scroll-lab.md.
++constexpr size_t kBackpackRootNode = 0x48;
++constexpr size_t kBackpackGridNode = 0x238;
++constexpr size_t kBackpackSlotCount = 0x18;
++constexpr size_t kBackpackColumns = 0x42;
++constexpr size_t kEnableContentDrag = 0x30;
++constexpr size_t kConsumeInput = 0x34;
++constexpr size_t kInventoryIndices = 0x08;
++constexpr size_t kInventoryViews = 0x2d8;
++constexpr size_t kInlineItems = 128;
++constexpr size_t kMaximumUiItems = 256;
++constexpr size_t kItemViewBytes = 0x48;
++
++struct NativeItemVector {
++    void* data;
++    uint64_t count;
++    uint64_t capacity;
++    uintptr_t grow;
++    uintptr_t allocator;
++};
++static_assert(sizeof(NativeItemVector) == 0x28);
++
++// The two game vector layouts use the same tagged allocator interface as the
++// large shape preview. Existing resize and teardown paths own the buffers.
++void* allocate_backpack_data(void*, size_t bytes, size_t alignment, uintptr_t, uint8_t) {
++    if (bytes == 0 || bytes > kMaximumUiItems * kItemViewBytes || alignment > 16) return nullptr;
++    return _aligned_malloc(bytes, 16);
++}
++void free_backpack_data(void*, void* data, uintptr_t) { _aligned_free(data); }
++
++struct BackpackAllocatorTable {
++    void* reserved;
++    decltype(&allocate_backpack_data) allocate;
++    decltype(&free_backpack_data) free;
++};
++static_assert(offsetof(BackpackAllocatorTable, allocate) == 8 && offsetof(BackpackAllocatorTable, free) == 16);
++const BackpackAllocatorTable kBackpackAllocatorTable{nullptr, &allocate_backpack_data, &free_backpack_data};
++const BackpackAllocatorTable* const kBackpackAllocator = &kBackpackAllocatorTable;
++
++void allow_backpack_vector_growth(NativeItemVector* vector) {
++    if (vector->capacity == kInlineItems && vector->count == 0 && vector->grow && !vector->allocator &&
++        vector->data == vector + 1)
++        vector->allocator = reinterpret_cast<uintptr_t>(&kBackpackAllocator) | uintptr_t{1};
++}
++
++struct BackpackScroll {
++    using FixedHeightFn = void(__fastcall*)(void*, float);
++    FixedHeightFn fixed_height = nullptr;
++    kiln::MidHook2 open_hook, close_hook, model_hook, collect_hook;
++    alignas(16) uint8_t layout[kLayoutRoom]{};
++    alignas(16) uint8_t params[kParamsRoom]{};
++    alignas(16) uint8_t inner[kBuilderRoom]{};
++    alignas(16) uint8_t bar[kBarRoom]{};
++    std::wstring marker;
++    std::atomic<bool> trial_armed{false};
++    bool layout_open = false, inner_open = false, disabled = false;
++    uint32_t completed = 0;
++    float* state = nullptr;
++    float last_offset = 0;
++    unsigned offset_lines = 0;
++    bool inventory_logged = false;
++} g_backpack;
+ std::string g_trying_u8, g_off_u8;
+ 
+ std::wstring widen(const std::string& s) {
+@@ -538,6 +609,191 @@ std::string state_dir() {
+     return std::string(b, n);
+ }
+ 
++[[noreturn]] void abort_backpack_scroll(const char* reason) {
++    logf(KILN_LOG_ERROR, "ui: backpack scrolling could not restore the game's layout (%s)", reason);
++    write_file(g_backpack.marker, reason);
++    TerminateProcess(GetCurrentProcess(), 0x4b02);
++    std::abort();
++}
++
++bool close_backpack_scroll() {
++    auto& scroll = g_backpack;
++    if (std::exchange(scroll.inner_open, false) && !guarded([&] { F.frame_end(scroll.inner); }))
++        return false;
++    if (std::exchange(scroll.layout_open, false) && !guarded([&] { F.end(scroll.layout); }))
++        return false;
++    return true;
++}
++
++// Before player_ui fills the local player's model. The separate target/chest
++// call uses a different site. The two fresh vectors still have their inline data.
++void before_local_inventory_model(KilnRegisters& r) {
++    if (!r.rcx) return;
++    guarded([&] {
++        allow_backpack_vector_growth(reinterpret_cast<NativeItemVector*>(r.rcx + kInventoryIndices));
++        allow_backpack_vector_growth(reinterpret_cast<NativeItemVector*>(r.rcx + kInventoryViews));
++    });
++}
++
++// Before the Backpack builder filters the model's indices into its temporary
++// vector. Its native epilogue resizes this vector to zero.
++void before_backpack_collection(KilnRegisters& r) {
++    if (!r.rcx || !r.rdx) return;
++    guarded([&] {
++        const auto* indices = reinterpret_cast<const NativeItemVector*>(r.rcx + kInventoryIndices);
++        if (indices->count > kInlineItems && indices->count <= kMaximumUiItems)
++            allow_backpack_vector_growth(reinterpret_cast<NativeItemVector*>(r.rdx));
++    });
++}
++
++void on_backpack_grid(KilnRegisters& r) {
++    auto& scroll = g_backpack;
++    if (scroll.disabled) return;
++    if (scroll.layout_open) abort_backpack_scroll("a grid began before the last one ended");
++    KilnUiScreen screen{};
++    screen.size = sizeof screen;
++    if (game_screen(&screen) != KILN_OK || screen.ui_state != KILN_UI_STATE_PLAY ||
++        (screen.hud_screen != 9 && screen.hud_screen != 4)) return;
++
++    void* grid_node = nullptr;
++    const uint8_t* config = nullptr;
++    uint64_t slots = 0;
++    uint8_t columns = 0;
++    float root_rect[4]{}, grid_rect[4]{};
++    if (!guarded([&] {
++            auto* frame = reinterpret_cast<uint8_t*>(r.rbp);
++            auto* group = reinterpret_cast<const uint8_t*>(r.r14);
++            if (!frame || !group || group[8] == 5 || group[8] == 6) return;  // action bar groups
++            std::memcpy(&slots, group + kBackpackSlotCount, sizeof slots);
++            if (slots >= 88 && !scroll.inventory_logged && r.r15) {
++                const auto* indices = reinterpret_cast<const NativeItemVector*>(r.r15 + kInventoryIndices);
++                const auto* views = reinterpret_cast<const NativeItemVector*>(r.r15 + kInventoryViews);
++                logf(KILN_LOG_INFO, "ui: backpack model %llu views, %llu inventory indices, %llu grid cells",
++                     views->count, indices->count, slots);
++                scroll.inventory_logged = true;
++            }
++            columns = group[kBackpackColumns];
++            grid_node = *reinterpret_cast<void**>(frame + kBackpackGridNode);
++            rect_of(*reinterpret_cast<void**>(frame + kBackpackRootNode), root_rect);
++            rect_of(grid_node, grid_rect);
++            const auto* app = *reinterpret_cast<const uint8_t* const*>(F.ui_app);
++            if (app) config = *reinterpret_cast<const uint8_t* const*>(app + F.ui_config);
++        }) || !grid_node || !config || slots == 0 || slots > 256 || columns != 8 ||
++        !menu_scroll::sane_rect(root_rect) || !menu_scroll::sane_rect(grid_rect)) return;
++
++    // Inventory slots are square. Use the game's laid-out grid width for the row pitch
++    // and leave room in the root for the two action bars and the footer.
++    const float row = grid_rect[2] / columns;
++    const float top = (std::max)(0.0f, grid_rect[1] - root_rect[1]);
++    const float rows = static_cast<float>((slots + columns - 1) / columns);
++    const float height = (std::min)(root_rect[3] * 0.7f, root_rect[3] - top - row * 2.5f);
++    if (row < 12.0f || height < row * 2.0f || rows * row <= height) return;
++
++    if (scroll.completed < 48 && !scroll.trial_armed.load()) {
++        if (!write_file(scroll.marker, "Backpack scroll trial on client 27093864\n")) {
++            scroll.disabled = true;
++            logf(KILN_LOG_WARN, "ui: backpack scrolling disabled because its trial marker could not be written");
++            return;
++        }
++        scroll.trial_armed.store(true);
++    }
++    scroll.state = nullptr;
++    if (!guarded([&] {
++            std::memset(scroll.params, 0, sizeof scroll.params);
++            std::memset(scroll.bar, 0, sizeof scroll.bar);
++            F.params_init(scroll.params);
++            F.bar_init(scroll.bar);
++            menu_scroll::style_params(scroll.params, scroll.bar, config, F.params);
++            // Wheel, thumb and focus navigation remain native. A slot drag must not
++            // start dragging the scroll content, and slot input stays with the game.
++            scroll.params[kEnableContentDrag] = 0;
++            scroll.params[kConsumeInput] = 0;
++            scroll.state = static_cast<float*>(F.state(grid_node, kBackpackState, sizeof(float), F.state_nop, 1));
++            if (scroll.state && F.state_new(scroll.state)) *scroll.state = 0;
++        }) || !scroll.state) {
++        scroll.disabled = true;
++        logf(KILN_LOG_WARN, "ui: backpack scrolling disabled because its game-owned state was unavailable");
++        return;
++    }
++
++    std::memset(scroll.layout, 0, sizeof scroll.layout);
++    std::memset(scroll.inner, 0, sizeof scroll.inner);
++    if (!guarded([&] { F.begin(scroll.layout, 1, scroll.state, nullptr, scroll.params); }))
++        abort_backpack_scroll("native scroll begin faulted");
++    scroll.layout_open = true;
++    if (!guarded([&] { F.vstack(scroll.inner, 0.0f); }))
++        abort_backpack_scroll("native content frame creation faulted");
++    scroll.inner_open = true;
++    if (!guarded([&] {
++            F.set_speed(scroll.layout, F.speed(scroll.layout));
++            if (void* outer = node_of(scroll.layout)) {
++                F.size(outer, pack(1.0f, 0.0f));
++                scroll.fixed_height(outer, height);
++            }
++            if (void* inner = node_of(scroll.inner)) {
++                F.align(inner, &kBackpackAlign);
++                F.size(inner, pack(1.0f, 0.0f));
++            }
++        })) {
++        if (!close_backpack_scroll()) abort_backpack_scroll("unwinding a failed scroll setup faulted");
++        scroll.disabled = true;
++        logf(KILN_LOG_WARN, "ui: backpack scrolling disabled because its layout could not be sized");
++        return;
++    }
++    if (scroll.completed == 0)
++        logf(KILN_LOG_INFO, "ui: backpack scroll begins: %llu slots, %.0f rows, grid %.0fx%.0f, viewport height %.0f",
++             static_cast<unsigned long long>(slots), rows, grid_rect[2], grid_rect[3], height);
++}
++
++void after_backpack_grid(KilnRegisters&) {
++    auto& scroll = g_backpack;
++    if (!scroll.layout_open) return;
++    if (!close_backpack_scroll()) abort_backpack_scroll("native scroll end faulted");
++    if (++scroll.completed == 48 && DeleteFileW(scroll.marker.c_str())) scroll.trial_armed.store(false);
++    float offset = 0;
++    if (scroll.offset_lines < 10 && guarded([&] { offset = *scroll.state; }) &&
++        std::isfinite(offset) && std::fabs(offset - scroll.last_offset) > 0.5f) {
++        ++scroll.offset_lines;
++        logf(KILN_LOG_INFO, "ui: backpack scroll offset %.0f (was %.0f)", offset, scroll.last_offset);
++        scroll.last_offset = offset;
++    }
++}
++
++void install_backpack_scroll(const std::string& state) {
++    auto& scroll = g_backpack;
++    const std::wstring enable = widen(state + "\\backpack-scroll.enable");
++    if (GetFileAttributesW(enable.c_str()) == INVALID_FILE_ATTRIBUTES) return;
++    KilnBuildInfo build{};
++    build.size = sizeof build;
++    if (g_api->build_info(&build) != KILN_OK || std::strcmp(build.exe_sha256, kBackpackImage) != 0) {
++        logf(KILN_LOG_WARN, "ui: backpack scroll lab supports only the inspected Steam client 27093864");
++        return;
++    }
++    scroll.marker = widen(state + "\\backpack-scroll.trying");
++    if (GetFileAttributesW(scroll.marker.c_str()) != INVALID_FILE_ATTRIBUTES) {
++        logf(KILN_LOG_WARN, "ui: backpack scroll lab is off because the previous trial did not finish");
++        return;
++    }
++    uintptr_t begin = 0, end = 0, model = 0, collect = 0;
++    constexpr char feature[] = "ui.backpack_scroll";
++    if (!g_api->feature(KilnStr{feature, sizeof(feature) - 1}) ||
++        !sym("ui/BackpackGridDrawCall", &begin) || !sym("ui/BackpackGridAfterDraw", &end) || end != begin + 14 ||
++        !sym("ui/BackpackLocalModelFill", &model) || !sym("ui/BackpackCollectSlots", &collect) ||
++        !fn("ui/BackpackNodeFixedHeight", &scroll.fixed_height) || F.params.params_size <= kConsumeInput ||
++        !scroll.close_hook.install_checked(g_api, g_owner, end, &after_backpack_grid, "ui/BackpackGridAfterDraw") ||
++        !scroll.open_hook.install_checked(g_api, g_owner, begin, &on_backpack_grid, "ui/BackpackGridDrawCall") ||
++        !scroll.collect_hook.install_checked(g_api, g_owner, collect, &before_backpack_collection, "ui/BackpackCollectSlots") ||
++        !scroll.model_hook.install_checked(g_api, g_owner, model, &before_local_inventory_model, "ui/BackpackLocalModelFill")) {
++        scroll.model_hook = {};
++        scroll.collect_hook = {};
++        scroll.open_hook = {};
++        scroll.close_hook = {};
++        logf(KILN_LOG_WARN, "ui: backpack scroll lab refused the verified inventory and grid call sites");
++        return;
++    }
++    logf(KILN_LOG_INFO, "ui: backpack scroll lab installed on Steam client 27093864 (inventory growth and grid draw)");
++}
++
+ // A world is being destroyed (Return to Main Menu, Quit to Desktop, a lost connection): the game ends its session in
+ // order, which a crash in Kiln's calls never reaches. Any thread (the destroying one).
+ void KILN_CALL on_world(const KilnWorldEvent* e, void*) {
+@@ -593,6 +849,7 @@ bool scroll_install(bool system_menu_hooked) {
+         report(KILN_CAP_UNAVAILABLE, KILN_CAP_REASON_FAULTED, "no kiln/state folder for the crash guard");
+         return false;
+     }
++    install_backpack_scroll(dir);
+     g_trying_u8 = dir + "\\menu-scroll.trying";
+     g_off_u8 = dir + "\\menu-scroll.off";
+     g_trying = widen(g_trying_u8);
+@@ -702,6 +959,8 @@ void scroll_after_frame(uint64_t frame) {
+ }
+ 
+ void scroll_exit() {
++    if (g_backpack.trial_armed.load() && !g_backpack.marker.empty())
++        DeleteFileW(g_backpack.marker.c_str());
+     if (g_trying.empty()) return;
+     std::lock_guard lk(g_guard_mu);
+     const bool clear = menu_scroll::guard_exit(g_guard);
+diff --git a/native/services/ui/style.cpp b/native/services/ui/style.cpp
+index 46972298..936a4550 100644
+--- a/native/services/ui/style.cpp
++++ b/native/services/ui/style.cpp
+@@ -18,6 +18,7 @@
+ #include <windows.h>
+ 
+ #include <atomic>
++#include <bit>
+ #include <cmath>
+ #include <cstring>
+ #include <memory>
+@@ -621,7 +622,7 @@ void load_game_colors() {
+     bool used = false;
+     g_read_pal = look::game(colors, have, &used);
+     char b[160];
+-    std::snprintf(b, sizeof b, "%d of %d colours; read in %llu ms", __builtin_popcount(have), look::kGameColors,
++    std::snprintf(b, sizeof b, "%d of %d colours; read in %llu ms", std::popcount(have), look::kGameColors,
+                   static_cast<unsigned long long>(now_ms() - started));
+     g_colors_note = b;
+     g_colors_state = used ? 2 : 4;
+diff --git a/sigdb/symbols/client.d/backpack-scroll.json b/sigdb/symbols/client.d/backpack-scroll.json
+new file mode 100644
+index 00000000..e97398c9
+--- /dev/null
++++ b/sigdb/symbols/client.d/backpack-scroll.json
+@@ -0,0 +1,57 @@
++{
++  "format": 1,
++  "side": "client",
++  "comment": "Backpack scrolling lab for Steam client 27093864. The Backpack builder's gridColumnContainer draws its slots in one call to ui/BackpackGridDraw. The action bar is a later call outside that container. The runtime also checks the exact client image hash.",
++  "symbols": {
++    "ui/BackpackLocalModelFill": {
++      "find": [
++        {
++          "pattern": "48 8B CF 48 8B 85 18 01 00 00 48 89 85 00 05 00 00 E8 {ui/BackpackModelFill:rel32} 48 8B 8D 18 01 00 00 0F B6 87 34 6B 00 00",
++          "offset": 17
++        }
++      ]
++    },
++    "ui/BackpackCollectSlots": {
++      "find": [
++        {
++          "pattern": "66 89 4C 24 79 49 8B CF 48 89 45 88 44 88 6C 24 58 E8 {ui/BackpackSlotCollector:rel32} 48 8B 45 D0 41 0F 28 CF 4C 8B B5 58 07 00 00",
++          "offset": 17
++        }
++      ]
++    },
++    "ui/BackpackGridDrawCall": {
++      "find": [
++        {
++          "pattern": "4D 8B C6 48 8B D7 49 8B CF E8 {ui/BackpackGridDraw:rel32} 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F C6 F6 AA",
++          "offset": 0
++        }
++      ]
++    },
++    "ui/BackpackGridAfterDraw": {
++      "find": [
++        {
++          "pattern": "4D 8B C6 48 8B D7 49 8B CF E8 {ui/BackpackGridDraw:rel32} 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? 0F C6 F6 AA",
++          "offset": 14
++        }
++      ]
++    },
++    "ui/BackpackNodeFixedHeight": {
++      "find": [
++        {
++          "pattern": "0F 57 C0 C7 81 94 00 00 00 00 00 00 00 F3 0F 5F C8 F3 0F 11 49 7C F3 0F 11 89 8C 00 00 00 F3 0F 11 89 84 00 00 00 C3"
++        }
++      ]
++    }
++  },
++  "features": {
++    "ui.backpack_scroll": {
++      "symbols": [
++        "ui/BackpackLocalModelFill",
++        "ui/BackpackCollectSlots",
++        "ui/BackpackGridDrawCall",
++        "ui/BackpackGridAfterDraw",
++        "ui/BackpackNodeFixedHeight"
++      ]
++    }
++  }
++}

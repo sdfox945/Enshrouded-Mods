@@ -1,0 +1,93 @@
+Choose how many extra slots each backpack adds in Enshrouded. Backpack Upgrade Sizes gives all seven current and legacy variants their own setting. The defaults match the base game.
+
+[b][color=#79AFC4]Requires Kiln | Client and server | Restart to apply changes[/color][/b]
+
+[b]Before reducing capacity or uninstalling[/b]
+Back up your character and move items out of any rows you’re about to remove. Do the same before joining a server with smaller backpack settings.
+
+[b][color=#D5AD66]Features[/color][/b]
+
+[list]
+[*]Set each current and legacy backpack independently.
+[*]Choose 8 to 128 extra slots per backpack in rows of eight.
+[*]Capacity and item tooltips update together when you change a setting.
+[*]Use the same ZIP for solo play, a hosted session, or a dedicated server.
+[/list]
+
+[b][color=#D5AD66]Requirements[/color][/b]
+
+[list]
+[*]Enshrouded and [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url]. The package targets Kiln mod API [b]0.2.30[/b]. Use a Kiln runtime compatible with your Enshrouded build.
+[*]In multiplayer, every joining client and the host or dedicated server need the same mod version and matching backpack settings.
+[/list]
+
+[b][color=#D5AD66]Installation[/color][/b]
+
+[b]Kiln Launcher[/b]
+[list=1]
+[*]Close Enshrouded and stop the dedicated server if you plan to update it.
+[*]In the launcher, select your Enshrouded profile. Use Play → Add mods to import [b]backpack-upgrade-sizes-0.1.0.zip[/b], then enable the mod.
+[*]Start once to create the settings file. Edit the values you want to change and restart.
+[/list]
+
+[b]Manual install or dedicated server[/b]
+[list=1]
+[*]Stop the game or server.
+[*]Extract the [b]backpack-upgrade-sizes[/b] folder from the same ZIP into the installation’s [b]kiln/mods[/b] directory. If a launcher profile controls the installation, use the launcher method or enable Kiln drop-ins for that profile.
+[*]Start once to create the settings file. Set matching values on the server and all clients, then restart them.
+[/list]
+
+[b][color=#D5AD66]Configuration[/color][/b]
+
+Edit [b]backpack-upgrade-sizes.json[/b] in the active Kiln profile’s config folder or use the launcher’s Configs view. Drop-in installs use [b]kiln/config[/b].
+
+These values are [b]extra slots[/b]. The accepted values are multiples of eight from [b]8 to 128[/b]. The defaults below match vanilla.
+
+[list]
+[*][b]tiny[/b] — 8
+[*][b]small[/b] — 16
+[*][b]medium[/b] — 24
+[*][b]large[/b] — 32
+[*][b]legacySmall[/b] — 8
+[*][b]legacyMedium[/b] — 16
+[*][b]legacyLarge[/b] — 24
+[/list]
+
+For example, set [b]large[/b] to [b]64[/b] for eight extra rows on the current Large Backpack. Edit settings with the affected game and server stopped. If required startup validation rejects a setting, check [b]kiln/logs/kiln.log[/b] for the reason and correct the file before trying again.
+
+[b][color=#D5AD66]Multiplayer[/color][/b]
+
+Install the same mod version and settings on the host or dedicated server and every joining client. Kiln requires joining players to have the mod. Capacity is applied at startup on each side, so copy settings changes to clients and restart the affected processes.
+
+[b][color=#D5AD66]Compatibility & Testing[/color][/b]
+
+The capacity mod was first tested with Kiln dev.31.33 and game data build 1287369. A later Windows test used Steam client build 27093864 and dedicated server build 27094742 with game data build 1317040. In that test, a client using the separate dev.32.25 scrollbar prototype joined a stock Kiln dev.32.25 dedicated server and could reach the last row of a +128 backpack and transfer an item stack between it and the hotbar.
+
+[b][color=#D5AD66]Important Notes[/color][/b]
+
+[b]Expanded backpacks and the native UI[/b]
+The main ZIP changes capacity. Large settings can make the stock Backpack tab overflow or leave late slots inaccessible through the native grid. Use values that fit your UI unless you have the matching scrollbar companion. The experimental companion is a separate, game-build-specific Windows client runtime. See its [url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/backpack-upgrade-sizes/compat/scrollbar]source and build instructions[/url] and the [url=https://github.com/frostdev-ops/kiln/issues/206]upstream request[/url].
+
+If another mod changes the same backpack templates or tooltips, choose which mod should set those values.
+
+[b][color=#D5AD66]Updating & Uninstalling[/color][/b]
+
+Keep a copy of your config when replacing the ZIP. Before disabling the mod, back up your character and empty slots beyond the vanilla capacity of your equipped backpack. Restore matching settings across clients and server and restart. The mod patches templates at startup. Inventory saved while an expanded backpack was equipped may retain overflow after a reduction, so clear those items before reverting.
+
+[b][color=#D5AD66]Support[/color][/b]
+
+For a bug report in Bugs or Posts, include the mod version, Enshrouded build, Kiln version, installation method, backpack and setting, whether you’re playing solo or joining a server, steps to reproduce, and a relevant log excerpt. Thanks for testing and sharing feedback.
+
+[b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
+
+Backpack Upgrade Sizes is maintained by Kelaren. Enshrouded is developed by Keen Games. Kiln is developed by Frostdev and the Kiln contributors. OpenAI Codex generated and revised the C# implementation and tests from the author’s design and drafted this listing.
+
+[b][color=#D5AD66]More Mods by Kelaren[/color][/b]
+
+[list]
+[*][url=https://www.nexusmods.com/enshrouded/mods/474]Chest Storage Sizes (Kiln)[/url] — Set capacities for regular and Magic chests.
+[*][url=https://www.nexusmods.com/enshrouded/mods/475]Skill Point Rewards (Kiln)[/url] — Set rewards for level-ups, Shroud Roots, and Elixir Wells.
+[*][url=https://www.nexusmods.com/enshrouded/mods/476]Durability Multiplier (Kiln)[/url] — Tune tool and weapon durability on dedicated servers.
+[/list]
+
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]More Enshrouded mods by Kelaren[/url]

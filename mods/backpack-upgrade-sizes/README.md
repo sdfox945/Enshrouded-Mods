@@ -1,0 +1,57 @@
+# Backpack Upgrade Sizes (Kiln)
+
+Set the extra inventory slots for each current and legacy Enshrouded backpack. Each setting accepts whole rows of eight, from 8 to 128 extra slots. The first start uses the vanilla values.
+
+| Backpack | Setting | Default extra slots |
+|---|---|---:|
+| Tiny | `tiny` | 8 |
+| Small | `small` | 16 |
+| Medium | `medium` | 24 |
+| Large | `large` | 32 |
+| Legacy Small | `legacySmall` | 8 |
+| Legacy Medium | `legacyMedium` | 16 |
+| Legacy Large | `legacyLarge` | 24 |
+
+## Install and configure
+
+Version 0.1.0 targets Kiln mod API 0.2.30. The initial capacity tests used Enshrouded game data build 1287369 and Kiln dev.31.33. Use a Kiln runtime that supports your game build.
+
+1. Import the ZIP into Kiln Launcher and enable it in the active profile. For a drop-in dedicated server, extract the `backpack-upgrade-sizes` folder into that server's `kiln/mods` directory.
+2. Start once to generate `backpack-upgrade-sizes.json` in the active Kiln config directory. On a drop-in dedicated server this is `kiln/config`.
+3. Stop the game and server before editing. For example, set `"large": 64` for 64 extra slots on the current Large Backpack. Start again to apply the settings. An invalid value stops startup before loading a world and is reported in `kiln.log`.
+4. For multiplayer, use the same ZIP and config on the server and every joining client. Set `"modSync": "refuse"` in the server's `kiln/config/network.json` to reject mismatched boot settings.
+
+See the [vanilla configuration example](config/backpack-upgrade-sizes.example.json). Multiplayer clients need the mod. Copy configuration changes to the host or dedicated server and every joining client before restarting.
+
+## Expanded backpacks and the native UI
+
+Large settings can push the action bars off-screen or leave late slots inaccessible through the stock Backpack tab. Use a capacity that fits your UI or build the separate [scrollbar companion](compat/scrollbar/README.md) for its tested Windows client build.
+
+At +128, a patched Kiln dev.32.25 client on Steam build 27093864 (game data 1317040) exposed all 152 Backpack cells over a stock Kiln dev.32.25 dedicated server on build 27094742. Both action bars stayed visible. Mouse and controller navigation reached the last row, and the 17-log test stack moved to the action bar and back.
+
+## Existing characters
+
+An equipped Large Backpack grew from 32 to 128 extra slots on character load without an equipment swap. Its original stack stayed in place. After lowering the setting to 8, the saved full backpack retained its overflow rows and all 42,000 test logs on load. Back up the character and move excess items to storage before reducing a setting or joining a game with smaller backpack sizes.
+
+In a separate dedicated-server equipment test, swapping a full Large Backpack for a smaller one succeeded when its stacks could merge to fit. With every stack at its limit, the game refused the swap and kept the original backpack and its contents.
+
+## Update or remove
+
+Keep your settings file when replacing the ZIP. Before removing the mod or lowering any capacity, back up the affected character and clear slots beyond the intended size. The template changes apply at startup. A character saved with an expanded backpack can retain overflow after a reduction. If two mods change the same backpack templates or tooltips, choose one to control those values.
+
+## Build and test
+
+Use .NET 10, PowerShell 7, and the [Kiln dev.31.33 MDK](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.31.33). Run the build script from this directory and pass the MDK's local NuGet feed.
+
+```powershell
+./scripts/build.ps1 -Feed <mdk-feed> -Package
+./scripts/build.ps1 -Feed <mdk-feed> -LabTests
+```
+
+The first command produces the player ZIP in `dist`. The second writes a separate test build to `bin/lab-tests`. Deploy that build to a disposable dedicated server, then run `kiln test backpack-upgrade-sizes TemplatesInitializeAtConfiguredCapacity --server <lab-server>` and the equivalent test for `EquippedBackpacksExposeAllSlots`. Use the character save tests only with a disposable character and world. The player ZIP excludes test code.
+
+## Credits and license
+
+Maintained by Kelaren. Enshrouded is developed by Keen Games. Kiln is developed by Frostdev and the Kiln contributors. OpenAI Codex generated and revised the C# implementation and tests from the author's design and drafted the Nexus listing.
+
+See the [repository license](../../LICENSE) and [Nexus publishing materials](docs/nexus/).

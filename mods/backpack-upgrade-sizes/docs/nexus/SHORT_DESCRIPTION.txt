@@ -1,0 +1,1 @@
+Set the extra slots for each of Enshrouded’s seven current and legacy backpacks. Includes vanilla defaults and supports solo play and dedicated servers. Requires Kiln.

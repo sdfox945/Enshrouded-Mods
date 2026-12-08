@@ -1,0 +1,9 @@
+{
+  "tiny": 8,
+  "small": 16,
+  "medium": 24,
+  "large": 32,
+  "legacySmall": 8,
+  "legacyMedium": 16,
+  "legacyLarge": 24
+}

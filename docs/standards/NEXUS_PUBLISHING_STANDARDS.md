@@ -1,0 +1,194 @@
+# Nexus Mods Publishing Standards — Kelaren
+
+Use this reference when preparing a Nexus Mods release, updating existing publishing documentation, or auditing a release. It supplements the root `AGENTS.md`; it does not authorize unrelated code changes, version bumps, commits, pushes, packaging, or uploads. Follow the requested scope and preserve the repository's existing conventions.
+
+## 1. Repository and release analysis
+
+Identify the target mod, intended release version, and whether this is an initial release, an update, or a documentation-only refresh. Inspect source code, mod README, changelog, project/manifest metadata, config schema/defaults/validation, dependencies, build and packaging scripts, actual release archives when available, existing Nexus descriptions and permission settings, Git history/tags, and test records. Find the previous **published release for this mod** (not simply the previous repository commit). Use reliable publication records or artifact comparisons; do not treat unrelated mod changes as release changes.
+
+Use the implemented and packaged behavior as evidence, and report discrepancies. Distinguish implemented, verified, expected but untested, planned, and known limitations. Do not describe planned or unreleased features as part of the published build. If archives or the previous-release baseline are missing, identify what cannot be confirmed. For a documentation-only update, document the currently published version rather than unreleased work.
+
+## 2. Branding and writing
+
+- Author: Kelaren. Game: Enshrouded. Framework: Kiln when applicable.
+- GitHub source: https://github.com/sdfox945/Enshrouded-Mods
+- Nexus profile: https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811
+- Use established mod names, typically `Mod Name (Kiln)` for Nexus listings of Kiln-based mods. Do not rename published listings, mod IDs, directories, or package filenames solely to enforce a naming style.
+- Write in clear American English. Be professional, approachable, concise, technically accurate, and useful to first-time mod users as well as dedicated-server administrators. Use established Enshrouded and Kiln terminology. Avoid exaggerated claims, redundant explanations, excessive marketing, emojis, and decorative separators.
+- Use the same organization and visual style across the collection, while omitting sections and statements that do not apply.
+
+## 3. Nexus formatting and field limits
+
+Use Nexus-compatible BBCode for the full description. Preserve the established visual identity:
+
+- Primary headings: Ember Gold `#D5AD66`.
+- Secondary emphasis/requirements line: Shroud Blue `#79AFC4`.
+- Normal text: default Nexus color; keep contrast and readability on mobile.
+- Use bold for important notes, setting names, and paths, consistent spacing, bullet lists for features, and numbered lists for instructions. Use monospace only where supported.
+- Avoid repeating the page title at the top. Use a clear warning label for important risks; do not rely on color alone.
+
+Example (illustrative content only):
+
+```bbcode
+A concise explanation of what the mod does and why it is useful.
+
+[b][color=#79AFC4]Requires Kiln | Dedicated server | Configurable[/color][/b]
+
+[b][color=#D5AD66]Features[/color][/b]
+[list]
+[*]First verified feature.
+[*]Second verified feature.
+[/list]
+
+[b][color=#D5AD66]Installation[/color][/b]
+[list=1]
+[*]First verified step.
+[*]Second verified step.
+[/list]
+```
+
+Use proven tags such as `[b]`, `[color=#D5AD66]`, `[url=...]`, `[list]`, `[list=1]`, and `[*]` with matching closing tags as applicable. Do not assume Markdown tables, HTML, or arbitrary BBCode extensions render in Nexus. Use Markdown in GitHub documentation, not in a raw Nexus BBCode field. Check links, nesting, escaping, and preview in the actual Nexus editor when available. Do not claim the preview was checked when it was not.
+
+Verify applicable character limits and formatting for the actual Nexus editor fields; the short description's editorial target is fewer than 200 characters, not an asserted platform maximum. Count the exact final text, excluding a trailing file newline. Keep file descriptions concise and within the applicable field limits. If platform limits or formatting cannot be verified, report a manual preview/length check before publication.
+
+## 4. Short description
+
+Provide one plain-text description that immediately explains the mod's main function, player benefit, distinguishing feature where helpful, and Kiln requirement or server-only scope where relevant. Do not duplicate the title, invent features, include BBCode, or add filler. Give the exact character count separately from the paste-ready text.
+
+## 5. Full description — standard section order
+
+Start with a short introduction and a compact, accurate blue requirements/scope line (e.g., `Requires Kiln | Client & Server | Configurable`). Distinguish client-only, server-only, required on both, and optional components. Do not use the example mechanically. Place critical warnings about data loss, persistent world/character changes, or incompatible multiplayer configurations near the beginning, before installation instructions.
+
+Use the following sections in order when relevant. The introduction need not have a heading. For simple mods, omit genuinely irrelevant sections or combine closely related ones without hiding important information. Prefer consistent heading names to creative variations.
+
+### Features
+
+List implemented player-facing functionality and customization options. Explain benefits without overstating outcomes; identify optional features separately when needed.
+
+### Requirements
+
+List verified game/framework/dependency requirements and versions with working official links. Clearly separate minimum requirements from versions tested. Identify required components for clients, local hosts, and dedicated servers. Do not assume a dependency is required on every installation. Include Nexus dependency metadata recommendations separately from the description.
+
+### Installation
+
+Provide numbered, archive-specific installation steps for supported methods, including Kiln Launcher, manual installation, and dedicated-server installation as applicable. State whether the game/server must stop, which archive to choose, correct directories and manifest layout, activation, first-run configuration, and restart steps. Distinguish `.kiln` packages, ZIP wrappers, and optional components using their actual contents. Avoid invented paths or claims about unsupported installation methods.
+
+### Configuration
+
+Explain settings through the actual schema/UI: filename and location (including profile-specific paths where applicable), keys, meaning, defaults, valid ranges, units, and example values. Distinguish vanilla values from mod defaults. Explain client/server configuration authority, invalid values, persistence, restart/live reload, and changes that apply only to future actions. Verify examples and paths against the implementation. Prefer concise lists or consistent per-setting entries; use only formatting verified for Nexus.
+
+### Controls
+
+For interactive mods, cover default and configurable keybindings, modifiers, UI/mouse interactions, and how to open, dismiss, or navigate the interface. Omit when not applicable.
+
+### Multiplayer
+
+Explain single-player, local hosting, and dedicated servers separately where relevant. Identify where the mod/framework must be installed, whether unmodded clients can join, which components are optional, matching version/protocol or configuration requirements, server authority, synchronization, and known limitations. Distinguish manifest declarations or expected behavior from actual end-to-end tests.
+
+### Compatibility & Testing
+
+State verified Enshrouded version and game data build, Kiln/framework and Mod API versions, mod version, platforms, test environments, and scenarios, where known. Report meaningful known conflicts and untested scenarios. Do not extrapolate successful builds, lab checks, simulated clients, or server startup to live gameplay. Do not guarantee compatibility with future game updates.
+
+### Important Notes
+
+Include applicable limitations and risks: inventory/item loss, progression or save changes, configuration synchronization, performance, overlapping game-system modifications, conflicts, and framework constraints. Avoid boilerplate warnings unrelated to the mod. Repeat an especially important warning here only if additional explanation is useful.
+
+### Updating & Uninstalling
+
+Explain update, config preservation/migration, safe removal, restart, and rollback or vanilla restoration as supported. Identify persistent effects and any data that cannot be restored merely by removing the mod. Recommend backups where appropriate; distinguish tested behavior from expectations.
+
+### Support
+
+Direct users to the Nexus Bugs or Posts tab as applicable. Request mod/game/Kiln versions, environment, installation method, relevant sanitized settings, reproduction steps, and useful sanitized log excerpts. Do not solicit endorsements or donations; a brief thank-you is appropriate if desired and permitted by current Nexus rules. Do not request credentials or private server information.
+
+### License & Source Code
+
+Link to the verified public GitHub mod directory and the root license. Explain the actual software license, separate artwork terms, and relevant third-party exceptions. Follow root `AGENTS.md` licensing instructions; do not label a mixed-license package simply as all MIT. If licensing scope or asset provenance is unresolved, flag it for author review before publication. Do not create or change license terms in a release description. Identify the mod as unofficial and not endorsed by Keen Games.
+
+### Credits & AI Disclosure
+
+Preserve all required attribution and existing credits. Name actual contributors, third-party developers/libraries/assets, and framework/game creators as appropriate. For derivatives, include the original creators and verified original source links, including the relevant credit chain. Credit external assets with direct source links when required. Do not invent permissions, authors, or acknowledgments.
+
+Follow the current Nexus AI policy (section 8). Provide a clear, truthful disclosure for actual AI involvement in code, in-game UI/assets, promotional artwork, descriptions, or other content, as applicable. Do not reduce substantial AI-generated work to a generic assisted-development claim. Keep the author's confirmed disclosure consistent across descriptions, repository documentation, and required Nexus tags. Update it when the nature of AI involvement changes.
+
+### More Mods by Kelaren
+
+Include a concise list of other verified published Enshrouded mods by Kelaren, optionally with a short purpose for each, or a single collection link when a list would be excessive. Exclude the current mod, unverified or unpublished releases, and invented URLs. Use the Nexus collection URL above. Keep the section informational, not an advertisement for unrelated services.
+
+## 6. Release file entries
+
+Inspect each intended distributable file and record:
+
+- Nexus display name, exact archive filename, version, and proposed file category (e.g., Main Files, Optional Files, Miscellaneous Files; Old Files only when appropriate and supported).
+- Ready-to-paste description explaining contents, intended audience/installation scope, where it goes, required dependencies or other files, and whether it replaces or supplements an existing file.
+- Identify alternative downloads vs cumulative requirements. Use actual manifest and archive contents, not assumptions based on extensions. Keep naming consistent with previously published files unless authorized to change it.
+
+Provide one entry per upload, including applicable main packages, client/server components, relay components, presets, and compatibility patches. Do not recommend redistributing developer or test artifacts, secrets, proprietary data, or unauthorized dependencies/assets. Verify license notices in each relevant distribution. Record hashes/sizes only if calculated from actual artifacts and useful for verification. If an artifact was not available for inspection, mark the entry provisional and report it; do not assert it is upload-ready.
+
+## 7. Changelog and version history
+
+Compare the intended version with the prior published version of this mod. Verify the comparison baseline with Nexus publication records, prior artifacts, tags, or trustworthy release notes. Report an unavailable or ambiguous baseline rather than fabricate changes. For an initial release, describe available functionality without implying earlier public versions.
+
+Use the following headings when applicable, in this order: **Added**, **Changed**, **Improved**, **Fixed**, **Compatibility**, **Removed**, **Important Notes**. Omit empty categories. An initial release may use **Initial Release** or **Added**. Explain player-facing changes, meaningful performance/reliability improvements, compatibility updates, breaking changes, required migrations, and necessary user actions. Consolidate related commits; omit internal refactors and tooling changes without player-facing consequences.
+
+Preserve historical entries in the mod's root `CHANGELOG.md`. Keep the Nexus changelog copy focused on the requested release, with its version clear. Do not invent versions, dates, or a release status. No gameplay version bump for a description-only refresh unless expressly requested.
+
+## 8. Nexus policies, AI tags, permissions, and metadata
+
+Consult current official guidance when preparing a release, particularly when platform rules have changed:
+
+- File Submission Guidelines: https://help.nexusmods.com/article/28-file-submission-guidelines
+- AI Policy Changes 2026: https://help.nexusmods.com/article/180-ai-policy-changes-2026
+- Best Practices for Mod Authors: https://help.nexusmods.com/article/136-best-practices-for-mod-authors
+
+As of December 7, 2026, Nexus has announced a transition ending January 2, 2027 for updated AI and fork/AI permission requirements. New uploads during the transition must complete the updated fields. Basic AI disclosure and copyright obligations already apply. Recheck current requirements before publication rather than treating this dated note as permanent policy.
+
+- Determine the applicable AI tags from actual provenance: `AI-Generated Content` when AI produced the majority of relevant mod content (e.g., code or UI, as defined by Nexus); `AI Media` for AI-created promotional media or page text; `AI Assisted` for genuinely human-led work with qualifying limited AI involvement. Apply the appropriate tag(s) in accordance with the current form. Codex-written publishing copy is relevant to the AI Media classification even when mod code is classified differently.
+- For an AI Assisted classification, document the tools/models used, the specific AI contributions present in the final mod, and required evidence of human-led development and understanding. Use actual records; ask the author to confirm uncertain provenance. Do not invent a model, claim human authorship unsupported by history, or use one generic disclosure for every release.
+- Recommend accurate Nexus categories, dependency entries, tags, and explicit fork/parallel-version and AI-use/training permission settings. Verify the author's intended permissions against actual software and artwork licenses. Nexus hosting rules are separate from rights already granted by a software license. Do not silently change permissions, assert platform restrictions revoke MIT rights, or extend artwork terms to MIT source code. Flag mixed-license conflicts that need an author or platform decision.
+- Keep public copy and required metadata accurate, lawful, and attributable. Avoid active requests for endorsements/donations. Verify relevant platform/game distribution requirements and rights for each upload. If external access is unavailable, mark the relevant checks as pending manual verification.
+
+## 9. Required deliverables and file locations
+
+Preserve any existing publishing-documentation layout. Otherwise use the target mod's `docs/nexus/` directory:
+
+```text
+mods/<mod-slug>/
+  README.md
+  CHANGELOG.md
+  docs/nexus/
+    SHORT_DESCRIPTION.txt
+    DESCRIPTION.bbcode
+    FILE_DESCRIPTIONS.md
+    CHANGELOG.md
+    RELEASE_CHECKLIST.md
+```
+
+For a complete release preparation request, provide the following in order, with copyable outputs or paths to the generated files:
+
+1. **Release summary** — mod name, intended version, initial/update/documentation-only status, known game/framework requirements, installation scope, and readiness.
+2. **Short description** — `SHORT_DESCRIPTION.txt`, plain text, with character count outside the copyable text.
+3. **Full description** — `DESCRIPTION.bbcode`, raw Nexus BBCode without Markdown fences in the file, internal commentary, or unresolved placeholders.
+4. **Release file entries** — `FILE_DESCRIPTIONS.md`, one distinct entry per intended archive, with metadata and a separately copyable description.
+5. **Current release changelog** — `docs/nexus/CHANGELOG.md`, clean player-facing copy for the intended version. Preserve the historical mod changelog independently.
+6. **Release readiness report** — `RELEASE_CHECKLIST.md` (sanitized, suitable for a public repository) plus a handoff summary. Include verified and unverified information, evidence, discrepancies, blockers, author decisions, required metadata/AI/permission choices, and final publishing checks. Keep sensitive or non-public details out of the repository and public copy.
+
+For a partial request, generate only the relevant deliverables; do not force a full release. If a required fact is unknown, complete the supported portions and put the gap in the readiness report. Mark affected copy as a draft/not ready outside its paste-ready content. Do not place placeholders or unverified assertions in text represented as ready for publication.
+
+## 10. Final release validation checklist
+
+Before representing a release as ready, check and record evidence for applicable items:
+
+- [ ] Correct mod name, independent version, release type, and verified prior published baseline.
+- [ ] Source/project, generated manifest, archive, config/defaults, dependencies, and descriptions agree.
+- [ ] Actual archive filenames, file category/description, package contents/layout, required files, and install scope match.
+- [ ] Installation and configuration steps, multiplayer rules, controls, migrations, and uninstall behavior are accurate.
+- [ ] Build/test results and versions are supported by evidence; untested scenarios and meaningful risks are disclosed.
+- [ ] No unreleased features, unsupported promises, internal notes, secrets, prohibited assets, or unintended lab/build artifacts are included.
+- [ ] MIT and any separate artwork/third-party licenses are accurately scoped; applicable license notices and credits/source links are included in the repository, descriptions, and archives as required.
+- [ ] AI disclosures, tags, fork/AI-use permissions, categories, dependencies, and other Nexus metadata are prepared accurately and conflicts flagged.
+- [ ] Short/file description lengths, BBCode, links, and actual editor preview are verified or explicitly pending author verification.
+- [ ] Player-facing changelog accurately describes the target release; historical notes are retained.
+- [ ] No unrelated mods or files changed; final diff and requested Git operations follow root `AGENTS.md`.
+
+Use checked items only for verified evidence, leave unresolved items unchecked, and identify non-applicable checks separately. Report whether the release is **ready**, **ready pending identified manual publishing checks**, or **blocked/draft**. Do not present a release with unresolved rights, technical, safety, or version conflicts as ready. Preparing a release does not publish it; only perform external uploads or Git publication when explicitly authorized.

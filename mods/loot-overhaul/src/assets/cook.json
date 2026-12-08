@@ -1,0 +1,28 @@
+{
+  "format": 1,
+  "mod": "loot-overhaul",
+  "tool": "modelcook",
+  "out": "cooked",
+  "steps": [
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible.glb",
+      "guid": "918b6383-37e0-5f1d-b1ef-9ee1f96c9cd3",
+      "mode": "new",
+      "name": "models/ember-crucible",
+      "stem": "models_ember-crucible",
+      "materialMap": {
+        "iron": "models_ember-crucible.iron",
+        "basalt": "models_ember-crucible.basalt",
+        "stone edge": "models_ember-crucible.stone_edge",
+        "iron edge": "models_ember-crucible.iron_edge",
+        "copper": "models_ember-crucible.copper",
+        "copper edge": "models_ember-crucible.copper_edge",
+        "coal": "models_ember-crucible.coal",
+        "cloth": "models_ember-crucible.cloth",
+        "ember": "models_ember-crucible.ember",
+        "ember core": "models_ember-crucible.ember_core"
+      }
+    }
+  ]
+}

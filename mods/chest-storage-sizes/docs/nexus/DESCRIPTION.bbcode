@@ -1,0 +1,62 @@
+Set the slot count of each of Enshrouded's 12 regular and Magic chest types. Small and Small Magic chests have separate settings. Every placed chest of a given type uses that type's capacity.
+
+[b]Requires Kiln | Client and server | Configurable[/b]
+
+[b]Before lowering a capacity or uninstalling[/b], empty the slots that will disappear and back up your world. Enshrouded can discard items beyond the new capacity when it loads the save.
+
+[b][color=#D5AD66]Features[/color][/b]
+[list]
+[*]Independent settings for all 12 chest types, including Wooden, Silver, and all five Magic variants.
+[*]Stepped sliders in Kiln settings. Choose 8 to 128 slots in steps of 8. Default capacities match the game.
+[*]Configuration for solo play, hosted multiplayer, and dedicated servers.
+[/list]
+
+[b][color=#D5AD66]Requirements[/color][/b]
+Install [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] on a supported Enshrouded build. See the [url=https://frostdev.io/kiln/download]official downloads page[/url]. The host and each joining client need Chest Storage Sizes. The optional single-file package requires Kiln 0.2.0-dev.32.23 or newer.
+
+[b][color=#D5AD66]Installation[/color][/b]
+[b][color=#79AFC4]Kiln Launcher[/color][/b]
+[list=1]
+[*]Close the game and use Add mods in Kiln Launcher to import the main ZIP or the optional single-file ZIP.
+[*]Enable Chest Storage Sizes in the active profile, then launch once to create the config or refresh the settings editor.
+[/list]
+[b][color=#79AFC4]Manual installation and dedicated servers[/color][/b]
+[list=1]
+[*]Stop the game or server and install the appropriate Kiln runtime.
+[*]Extract the main ZIP so the manifest is at [b]kiln/mods/chest-storage-sizes/kiln.mod.json[/b]. For the optional download, extract the intact [b].kiln[/b] file into [b]kiln/mods[/b].
+[*]Start once to generate the config.
+[/list]
+
+[b][color=#D5AD66]Configuration[/color][/b]
+Use Configs in the mod's launcher menu or Settings in the in-game Kiln menu. For manual edits, stop the game or server and edit [b]chest-storage-sizes.json[/b]. Launcher profiles use the active profile's config folder. Drop-in installations use [b]kiln/config[/b]. Restart to apply changes. Values must be whole multiples of eight from 8 to 128. Invalid settings block startup and the file stays available for correction.
+
+[b]Default slots[/b]
+[list]
+[*]Tiny 16, Small 24, Wooden 24, Medium 32, Large 40, Silver 40, Huge 56.
+[*]Small Magic 24, Medium Magic 32, Large Magic 40, Huge Magic 56, Enormous Magic 72.
+[/list]
+For example, set [b]small[/b] to 48 and [b]smallMagic[/b] to 64 for different capacities.
+
+[b][color=#D5AD66]Multiplayer[/color][/b]
+Use the same mod version, download format, and capacity settings on the host and every joining client. Copy the host's config to the clients before restarting. Kiln applies the slot counts at startup.
+
+[b][color=#D5AD66]Compatibility & Testing[/color][/b]
+v1.0.1 passed Windows dedicated-server checks on build 27094742 with Kiln dev.32.14, dev.32.23, and dev.32.25. On dev.32.25, switching between the folder and package with a rollback preserved all 12 capacity settings and saved chest contents through slot 128. The in-game chest screen, slider appearance, and a real two-player session still need verification.
+
+[b][color=#D5AD66]Updating & Uninstalling[/color][/b]
+Stop the game and server, back up the world, and keep your existing [b]chest-storage-sizes.json[/b]. Update the mod in the existing launcher profile or replace the drop-in copy. When switching to a drop-in .kiln file, move the old chest-storage-sizes folder out of kiln/mods first because Kiln gives the folder priority. Empty any slots above the target capacity before lowering it or restoring vanilla capacities by uninstalling.
+
+[b][color=#D5AD66]Support[/color][/b]
+For a bug report, include the mod, game and Kiln versions, your installation method, whether you played solo or on a server, the affected chest setting, steps to reproduce, and a relevant log excerpt.
+
+[b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
+Kelaren developed this mod for Enshrouded by Keen Games. [url=https://github.com/frostdev-ops/kiln]Frostdev and the Kiln contributors[/url] develop the framework and SDK. See the [url=https://github.com/frostdev-ops/kiln/blob/main/LICENSE]upstream MIT license[/url] and THIRD-PARTY-NOTICES.txt.
+
+OpenAI Codex generated the C# code and drafted the listing text. OpenAI ImageGen generated the packaged icon and the Nexus banner. The artwork is promotional.
+
+[b][color=#D5AD66]More Mods by Kelaren[/color][/b]
+[list]
+[*][url=https://www.nexusmods.com/enshrouded/mods/475]Skill Point Rewards (Kiln)[/url] — Set separate skill point rewards for level-ups, Shroud Roots, and Elixir Wells.
+[*][url=https://www.nexusmods.com/enshrouded/mods/476]Durability Multiplier (Kiln)[/url] — Change tool and weapon durability on dedicated servers.
+[/list]
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Kelaren's Enshrouded mods[/url]

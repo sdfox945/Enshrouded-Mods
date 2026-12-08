@@ -1,0 +1,27 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.31.33">
+  <PropertyGroup>
+    <KilnModId>chest-storage-sizes</KilnModId>
+    <KilnModName>Chest Storage Sizes</KilnModName>
+    <Version>1.0.1</Version>
+    <Description>Set the slot count of each regular and Magic chest type independently.</Description>
+    <KilnSide>both</KilnSide>
+    <KilnClients>mod</KilnClients>
+    <KilnBoot>required</KilnBoot>
+    <KilnBake>false</KilnBake>
+    <KilnServices>Blocks</KilnServices>
+    <KilnPackExclude>assets/cooked/**;**/*.pdb</KilnPackExclude>
+    <!-- The bundled GitHub Source Link task rejects this repository's SHA-256 commit IDs. -->
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(ChestStorageLabTests)' == 'true'">
+    <KilnServices>$(KilnServices);Build;Items;Saves;Spawn;Testing</KilnServices>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(ChestStorageLabTests)' != 'true'">
+    <Compile Remove="tests/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="mod-icon.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,14 @@
+{
+  "tiny": 16,
+  "small": 24,
+  "wooden": 24,
+  "medium": 32,
+  "large": 40,
+  "silver": 40,
+  "huge": 56,
+  "smallMagic": 24,
+  "mediumMagic": 32,
+  "largeMagic": 40,
+  "hugeMagic": 56,
+  "enormousMagic": 72
+}

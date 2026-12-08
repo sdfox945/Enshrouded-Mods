@@ -1,0 +1,1 @@
+Set all 12 regular and Magic chest capacities with 8–128 slot sliders. Requires Kiln.

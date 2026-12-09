@@ -1,6 +1,6 @@
 # Skill Point Rewards (Kiln)
 
-By Kelaren for Enshrouded. [Nexus Mods page](https://www.nexusmods.com/enshrouded/mods/475) · [Changelog](CHANGELOG.md)
+By Kelaren for Enshrouded. [Nexus Mods page](https://www.nexusmods.com/enshrouded/mods/475) · [GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/skill-point-rewards-v1.1.2) · [SHA-256 checksums](https://github.com/sdfox945/Enshrouded-Mods/releases/download/skill-point-rewards-v1.1.2/SHA256SUMS.txt) · [Changelog](CHANGELOG.md)
 
 Configure the skill points Enshrouded gives for each level gained, standalone Shroud Root, and Elixir Well. Skill Point Rewards 1.1.2 requires Kiln 0.2.0-dev.32.25 or newer (Mod API 0.2.49).
 

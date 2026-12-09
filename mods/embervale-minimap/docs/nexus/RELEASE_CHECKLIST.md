@@ -3,12 +3,12 @@
 ## Publishing material
 
 - [Short description](SHORT_DESCRIPTION.txt)
-- [Existing classic 1.0.9 BBCode description](DESCRIPTION.bbcode)
+- [Packaged-edition BBCode description](DESCRIPTION.bbcode)
 - [Packaged-edition file descriptions](FILE_DESCRIPTIONS.md)
 - [Packaged-edition changelog](CHANGELOG.md)
 - [Initial listing draft](INITIAL-LISTING.md)
 
-The archived BBCode describes the classic download. Before using it with packaged-edition downloads, update the version, archive names, minimum Kiln versions, and settings instructions using the [packaged edition guide](../KILN-EDITION.md).
+Use the [packaged edition guide](../KILN-EDITION.md) to verify versions, archive names, Kiln requirements, and settings instructions. Earlier public downloads retain their own compatibility requirements.
 
 ## Before publishing an update
 

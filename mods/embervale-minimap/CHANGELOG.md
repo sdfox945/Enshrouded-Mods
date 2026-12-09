@@ -2,6 +2,12 @@
 
 The packaged client and dedicated-server relay use separate version numbers. Entries below record project builds and include versions prepared for testing. See the [Nexus listing](https://www.nexusmods.com/enshrouded/mods/473?tab=files) for the files available there.
 
+## 1.1.8
+
+- Updated the packaged client and optional relay to Kiln Mod API 0.2.50. The minimum Kiln version is dev.32.28.
+- Bundled Client Support 1.0.10 with the client and prepared dedicated-server relay 1.1.7 as an optional download.
+- The gameplay changes since the last Nexus version are listed in the [Nexus changelog](docs/nexus/CHANGELOG.md).
+
 ## 1.1.7
 
 - Client quest colors and off-screen arrows use native quest markers. A journal reference to a landmark keeps its landmark icon.

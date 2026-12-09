@@ -1,6 +1,16 @@
 # Nexus changelog
 
-The [project changelog](../../CHANGELOG.md) preserves the build history. The entries below are for the packaged edition when the author chooses to publish it.
+The [project changelog](../../CHANGELOG.md) preserves the build history.
+
+## Client 1.1.8, Client Support 1.0.10, optional dedicated-server relay 1.1.7
+
+Changes since the published classic 1.0.9 client
+
+- The client ZIP contains the Kiln package and Client Support. The optional dedicated-server ZIP contains the separate roster relay. Both downloads require Kiln dev.32.28 or newer (Mod API 0.2.50).
+- Grouped the settings into tabs and added plus and minus controls for sizes, zoom, and range. Turn off Follow Kiln HUD scale to size the minimap independently.
+- Added color pickers with previews for main and side quest objectives, personal waypoints, and shared waypoints. Off-screen arrows have their own size and visibility controls.
+- Quest colors apply to native objective markers. Places referenced in the journal keep their own landmark icons. Game-visible landmarks, including Hidden Temples, can appear over the fog.
+- The relay prefers the game's character name when available and falls back to a generic label when it has no name.
 
 ## Client 1.1.7
 

@@ -3,7 +3,7 @@
   "format": 1,
   "id": "kiln-minimap-client-details",
   "name": "Embervale Minimap Client Support",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "side": "client",
   "clients": "none",
   "dlls": ["EmbervaleMinimap.ClientSupport.dll"],

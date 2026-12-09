@@ -4,11 +4,15 @@ Embervale Minimap adds a configurable HUD map to Enshrouded through Kiln. It ren
 
 | Component | Current source | Current development target |
 | --- | --- | --- |
-| Embervale Minimap | 1.1.7 | dev.32.29 (mod API 0.2.50) |
-| Embervale Minimap Client Support | 1.0.9, included in the client ZIP | Installed with the client |
-| Embervale Minimap Server Relay | 1.1.6 | dev.32.29 (mod API 0.2.50) |
+| Embervale Minimap | 1.1.8 | dev.32.29 (mod API 0.2.50) |
+| Embervale Minimap Client Support | 1.0.10, included in the client ZIP | Installed with the client |
+| Embervale Minimap Server Relay | 1.1.7 | dev.32.29 (mod API 0.2.50) |
 
 This table describes the maintained packaged edition. The classic line is historical. See the [changelog](CHANGELOG.md) for older versions and the relevant Nexus Files entry for each published package’s requirements.
+
+[GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-minimap-v1.1.8) · [Client ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.1.8/Embervale-Minimap-1.1.8-Kiln-Client.zip) · [Optional dedicated-server ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.1.8/Embervale-Minimap-1.1.7-Kiln-Dedicated-Server.zip)
+
+The packaged edition requires Kiln dev.32.28 or newer. Dev.32.29 is the reference runtime for this release.
 
 ## Features
 
@@ -52,7 +56,7 @@ Build on Windows x64 using PowerShell 7, the .NET 10 SDK, the x64 MSVC tools and
 ./scripts/Test.ps1 -KilnHostDir <dev32.29-kiln-host>
 ```
 
-The build writes separate client and server ZIPs to `dist/kiln-1.1.7`. Add `-ClientOnly` to build the client. The installed Kiln runtimes supply the framework assemblies and game data.
+The build writes separate client and server ZIPs to `dist/kiln-1.1.8`. Add `-ClientOnly` to build the client. The installed Kiln runtimes supply the framework assemblies and game data.
 
 The test script uses a synthetic atlas and writes its fixtures to `.out/`. Pass `-MapCatalog` to test a locally extracted `admin-assets/map/game/markers.json`. Adding `-ClientSupportDll` exercises terrain decoding against that local cache when both its detail tiles and shaded tiles are present. Automated tests cover fog compositing, projection, scaling, preferences, marker filtering, chest dimming, and relay serialization. They do not verify gameplay on a new Enshrouded build.
 

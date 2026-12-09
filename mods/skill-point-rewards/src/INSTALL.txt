@@ -1,6 +1,6 @@
-Skill Point Rewards 1.1.1
+Skill Point Rewards 1.1.2
 
-The .kiln package requires Kiln 0.2.0-dev.32.23 or newer.
+Requires Kiln 0.2.0-dev.32.25 or newer (Mod API 0.2.49).
 Targeted game version is Enshrouded 1.0.2.3 (game data build 1317040).
 The package covers clients, hosted worlds and dedicated servers.
 
@@ -33,13 +33,14 @@ whole well. Use values from 0 to 255 and restart to apply.
 
 Multiplayer
 Install the same package on the server or host and on every joining client.
-Match the three settings on all sides and restart each process after edits.
+Match the reward amounts and location overrides on all sides and restart
+each process after editing them.
 The game recalculates totals using existing levels and clears. Lowering the
 total below a character's spent points can reset their skill tree on login.
 
 Upgrade
 Keep skill-point-rewards.json. The mod ID and config keys are the same.
-In Kiln, select 1.1.1 for the existing Skill Point Rewards entry.
+In Kiln, select 1.1.2 for the existing Skill Point Rewards entry.
 For drop-in installs, move the old mod folder or package outside kiln/mods
 before placing the new .kiln file there.
 

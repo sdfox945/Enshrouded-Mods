@@ -1,8 +1,8 @@
-<Project Sdk="Kiln.Sdk/0.2.0-dev.32.28">
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.25">
   <PropertyGroup>
     <KilnModId>skill-point-rewards</KilnModId>
     <KilnModName>Skill Point Rewards</KilnModName>
-    <Version>1.1.1</Version>
+    <Version>1.1.2</Version>
     <Description>Configure skill points from levels, Shroud Roots, and Elixir Wells.</Description>
     <KilnSide>both</KilnSide>
     <KilnClients>mod</KilnClients>

@@ -1,6 +1,6 @@
-Skill Point Rewards
+Skill Point Rewards 1.1.2
 
-Use Kiln 0.2.0-dev.32.23 or newer.
+Use Kiln 0.2.0-dev.32.25 or newer (Mod API 0.2.49).
 Import this ZIP through Play > Add mods in the Kiln Launcher.
 For a drop-in dedicated server, stop the server and extract the
 skill-point-rewards folder into kiln/mods.

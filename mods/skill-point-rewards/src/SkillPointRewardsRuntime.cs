@@ -7,7 +7,7 @@ public sealed partial class SkillPointRewardsMod
     private const string ChannelName = "skill-point-rewards:applied";
     private ModConfig<SkillPointSettings> _settings = null!;
     private NetChannel? _channel;
-    private RewardSnapshot? _serverRewards;
+    private volatile ServerRewardSnapshot? _serverRewards;
     private RewardSnapshot? _clientRewards;
     private ReceivedRewards? _remote;
     private ulong _clientSession;
@@ -50,8 +50,12 @@ public sealed partial class SkillPointRewardsMod
     {
         if (_serverRewards is not null || Lifecycle.Phase != ServerPhase.Running || tick.Step % 60 != 0)
             return;
-        _serverRewards = ReadSnapshot();
-        if (_serverRewards is { FitsChannel: true } rewards)
+        var session = Client.ServerWorldSession;
+        if (ReadSnapshot() is not { } rewards)
+            return;
+
+        _serverRewards = new(session, rewards);
+        if (rewards.FitsChannel)
             _channel?.SendToAll(rewards);
     }
 
@@ -80,7 +84,7 @@ public sealed partial class SkillPointRewardsMod
 
     private void OnChannelReady(NetPeer peer)
     {
-        if (!peer.IsServer && _serverRewards is { FitsChannel: true } rewards && _channel is { } channel)
+        if (!peer.IsServer && _serverRewards?.Rewards is { FitsChannel: true } rewards && _channel is { } channel)
             channel.SendTo(peer, rewards);
     }
 
@@ -103,15 +107,22 @@ public sealed partial class SkillPointRewardsMod
         if (tick.Step % 30 != 0)
             return;
 
-        _clientRewards ??= ReadSnapshot();
-        var rewards = _clientRewards;
+        var state = Client.State;
+        // A hosted game has a separate server tick thread. Reuse its snapshot for this world.
+        var rewards = state switch
+        {
+            ClientState.Hosting when _serverRewards is { } hosted && hosted.Session == Client.ServerWorldSession
+                => hosted.Rewards,
+            ClientState.Remote when Game.IsTickThread => _clientRewards ??= ReadSnapshot(),
+            _ => null
+        };
         if (rewards is null)
             return;
 
-        var peer = Client.State == ClientState.Remote && Network.Available ? Network.Server : null;
+        var peer = state == ClientState.Remote && Network.Available ? Network.Server : null;
         var server = _remote is { } received && ReferenceEquals(peer, received.Peer) ? received.Rewards : null;
         var comparison = server is not null ? rewards.CompareTo(server)
-            : Client.State == ClientState.Remote ? "Server values unavailable" : "";
+            : state == ClientState.Remote ? "Server values unavailable" : "";
         _display = new(RewardValues.From(rewards), server is null ? null : RewardValues.From(server),
             DescribePendingSettings(), comparison, server is null ? "" : rewards.FirstWorldDifference(server));
     }
@@ -191,7 +202,7 @@ public sealed partial class SkillPointRewardsMod
     {
         if (e.Request != 0 || e.Player is null || e.OldLevel < 1 || e.NewLevel <= e.OldLevel)
             return;
-        if (_serverRewards is { } rewards)
+        if (_serverRewards?.Rewards is { } rewards)
             Notify(e.Entity, (e.NewLevel - e.OldLevel) * rewards.Level, "level-up");
     }
 
@@ -200,7 +211,7 @@ public sealed partial class SkillPointRewardsMod
     {
         if (!e.Gained || e.IsWorld || e.ByKiln || e.Player is null)
             return;
-        if (_serverRewards?.TryWorldReward(e.Id, out var reward) != true)
+        if (_serverRewards?.Rewards.TryWorldReward(e.Id, out var reward) != true)
             return;
 
         var source = reward.Kind switch
@@ -219,6 +230,7 @@ public sealed partial class SkillPointRewardsMod
             Log.Debug("The player left before their skill-point receipt could be delivered.");
     }
 
+    private sealed record ServerRewardSnapshot(uint Session, RewardSnapshot Rewards);
     private sealed record ReceivedRewards(NetPeer Peer, RewardSnapshot Rewards);
     private sealed record AltarDisplay(RewardValues? Local, RewardValues? Server, string Pending, string Comparison,
         string Location);

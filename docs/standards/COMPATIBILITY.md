@@ -15,7 +15,7 @@ The official runtime and controller target is Kiln **0.2.0-dev.32.29**. Its Wind
 | Food Buff Duration | SDK dev.32.28, API 0.2.50. | Server-side package. Dedicated-world settings are the documented workflow. |
 | Glider & Updraft | SDK dev.32.28, API 0.2.50. | Server-side package with Kiln-enabled clients. Dedicated-server administration is the documented workflow. |
 | Loot Overhaul | SDK dev.32.28, API 0.2.50. | Native companion 0.2.0 on Windows x64, native ABI 1. |
-| Skill Point Rewards | SDK dev.32.28, API 0.2.50. | Matching boot settings on host and clients. |
+| Skill Point Rewards | SDK dev.32.25, API 0.2.49 for 1.1.2. | Matching boot settings on host and clients. The runtime floor is dev.32.25. Nexus points to the Windows launcher at dev.32.29 or newer. |
 | Vein Mining | SDK dev.32.28, API 0.2.50. | Combined server and client implementation. The standalone Keys 0.4.1 project is historical. |
 
 These are development requirements. The requirements on already published downloads remain tied to their exact packages and test evidence.

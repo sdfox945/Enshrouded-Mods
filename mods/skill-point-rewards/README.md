@@ -2,13 +2,13 @@
 
 By Kelaren for Enshrouded. [Nexus Mods page](https://www.nexusmods.com/enshrouded/mods/475) · [Changelog](CHANGELOG.md)
 
-Configure the skill points Enshrouded gives for each level gained, standalone Shroud Root, and Elixir Well. The Skill Point Rewards 1.1.1 `.kiln` package requires Kiln 0.2.0-dev.32.23 or newer.
+Configure the skill points Enshrouded gives for each level gained, standalone Shroud Root, and Elixir Well. Skill Point Rewards 1.1.2 requires Kiln 0.2.0-dev.32.25 or newer (Mod API 0.2.49).
 
-Import **Skill-Point-Rewards-1.1.1.kiln** into Kiln and enable it on the host and every joining client. For a drop-in dedicated server, put the `.kiln` file in `kiln/mods`. On a fresh install, Kiln creates `skill-point-rewards.json` in the active profile's config folder on first launch. Dedicated servers using drop-in mods use `kiln/config`. Use the same reward settings on all sides and restart each game or server process after editing.
+Import **Skill-Point-Rewards-1.1.2.kiln** into Kiln and enable it on the host and every joining client. For a drop-in dedicated server, put the `.kiln` file in `kiln/mods`. On a fresh install, Kiln creates `skill-point-rewards.json` in the active profile's config folder on first launch. Dedicated servers using drop-in mods use `kiln/config`. Use the same reward settings on all sides and restart each game or server process after editing.
 
 For the Nexus folder ZIP, import it through the Kiln Launcher or extract its `skill-point-rewards` folder into the dedicated server's `kiln/mods`. [Nexus install guide](docs/INSTALL-NEXUS.txt)
 
-When upgrading, keep your existing `skill-point-rewards.json`. In a managed profile, select version 1.1.1 for the existing entry. For drop-in installs, close the game or stop the server and move the old mod folder or package outside `kiln/mods` before placing the new package there. A folder takes precedence over a file with the same mod ID.
+When upgrading, keep your existing `skill-point-rewards.json`. In a managed profile, select version 1.1.2 for the existing entry. For drop-in installs, close the game or stop the server and move the old mod folder or package outside `kiln/mods` before placing the new package there. A folder takes precedence over a file with the same mod ID.
 
 | Setting | Default | Range |
 |---|---:|---:|
@@ -46,9 +46,9 @@ Enshrouded recomputes totals for existing characters using their current level a
 
 ## Build and test
 
-For development builds, use the current runtime and pinned SDK in the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md). Published downloads retain their own requirements.
+Build Skill Point Rewards with the mod-specific dev.32.25 SDK pin so the package can load on Mod API 0.2.49. See the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md) for the shared testing targets.
 
-Use the .NET 10 SDK and PowerShell 7. Create `.kiln-feed` next to this README, then place `Kiln.Sdk.0.2.0-dev.32.28.nupkg` and `Kiln.Api.0.2.0-dev.32.28.nupkg` from the pinned Kiln release in that folder. The project's NuGet configuration resolves the Kiln packages from this feed. [Kiln SDK downloads and checksums](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28)
+Use the .NET 10 SDK and PowerShell 7. Create `.kiln-feed` next to this README, then place `Kiln.Sdk.0.2.0-dev.32.25.nupkg` and `Kiln.Api.0.2.0-dev.32.25.nupkg` from the pinned Kiln release in that folder. The project's NuGet configuration resolves the Kiln packages from this feed. [Kiln SDK downloads and checksums](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.25)
 
 From the mod directory run:
 
@@ -62,6 +62,8 @@ The first command builds the mod into `artifacts/build`. The second also writes 
 To build the in-game integration tests, run `pwsh -File scripts/build.ps1 -IncludeLabTests`. Copy `artifacts/lab-build` into an isolated server's `kiln/mods/skill-point-rewards` folder, start the lab server with its own world and settings, point the Kiln CLI at that server, then run `kiln test skill-point-rewards`. The tests compare the registry configuration with the rewards the game uses and check overrides, Cold Heights splits, and the comparison protocol.
 
 ## Compatibility and credits
+
+The offline-host fix was checked in a pre-release build on Enshrouded 1.0.2.3 and Kiln 0.2.0-dev.32.25. The client ran an offline session without the repeated `OnClientTick` errors, then joined a dedicated server with matching reward settings. Actual player-hosted co-op gameplay remains unverified.
 
 The compact layout and 3 / 2 / 5 comparison were verified with a Windows client and dedicated server on Enshrouded 1.0.2.3 (game data 1317040) and Kiln 0.2.0-dev.32.25. The author also confirmed the final 1.1.1 package on their installed setup. The comparison displays applied server values. Changes to startup settings still require matching copies and restarts.
 

@@ -2,7 +2,7 @@
   "game_domain": "enshrouded",
   "game_id": "5811",
   "observed": "2026-12-08",
-  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated read-only inventory on 2026-12-08",
+  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated inventory on 2026-12-08, with Skill Point Rewards 1.1.2 verified on 2026-12-09",
   "mods": [
     {
       "slug": "backpack-upgrade-sizes",
@@ -122,19 +122,19 @@
       "status": "published listing verified",
       "public_id": "475",
       "mod_id": "24958054957531",
-      "displayed_version": "1.0.0",
-      "main_file_game_id": "3238",
-      "main_file_version_id": "24958054960294",
+      "displayed_version": "1.1.2",
+      "main_file_game_id": "3569",
+      "main_file_version_id": "24958054960625",
       "url": "https://www.nexusmods.com/enshrouded/mods/475",
       "main_update_chain_id": "8517528",
       "active_files": [
         {
-          "name": "Skill Point Rewards 1.0.0",
-          "version": "1.0.0",
+          "name": "Skill Point Rewards 1.1.2",
+          "version": "1.1.2",
           "category": "main",
           "update_chain_id": "8517528",
-          "public_file_id": "3238",
-          "global_version_id": "24958054960294"
+          "public_file_id": "3569",
+          "global_version_id": "24958054960625"
         }
       ]
     },

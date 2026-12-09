@@ -1,11 +1,11 @@
 # Nexus file descriptions
 
-## Skill Point Rewards 1.1.1
+## Skill Point Rewards 1.1.2
 
-Main Files · `Skill-Point-Rewards-1.1.1.zip`
+Main Files · `Skill-Point-Rewards-1.1.2.zip`
 
-Required on the host and every joining client. Import the ZIP into Kiln or extract its skill-point-rewards folder into the dedicated server's kiln/mods. Keep your existing settings when upgrading. Use Kiln 0.2.0-dev.32.23 or newer.
+Fixes the offline Flame Altar tick error. Import the ZIP into Kiln on the client, or extract its skill-point-rewards folder into the dedicated server's kiln/mods. Requires the mod on the dedicated server and joining clients. Requires Kiln dev.32.25+.
 
 ## Standalone Kiln package
 
-`Skill-Point-Rewards-1.1.1.kiln` serves the same targets. For direct distribution, import it through Add mods or place it in the dedicated server's kiln/mods. Install one copy per target.
+`Skill-Point-Rewards-1.1.2.kiln` serves the same targets. For direct distribution, import it through Add mods or place it in the dedicated server's kiln/mods. Install one copy per target.

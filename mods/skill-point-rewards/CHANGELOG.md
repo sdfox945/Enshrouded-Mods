@@ -1,5 +1,10 @@
 # Skill Point Rewards changelog
 
+## 1.1.2
+
+- Fixed the Flame Altar reward display throwing a tick-thread error in locally hosted worlds.
+- Set the minimum runtime to Kiln 0.2.0-dev.32.25 (Mod API 0.2.49).
+
 ## 1.1.1
 
 - Restored the compact Flame Altar menu and moved the reward details and server comparison behind a Skill Point Rewards entry.

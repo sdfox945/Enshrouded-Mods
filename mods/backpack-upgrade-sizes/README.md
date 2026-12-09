@@ -2,6 +2,8 @@
 
 Set the extra inventory slots for each current and legacy Enshrouded backpack. Each setting accepts whole rows of eight, from 8 to 128 extra slots. The first start uses the vanilla values.
 
+[Nexus Mods](https://www.nexusmods.com/enshrouded/mods/507) · [GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/backpack-upgrade-sizes-v0.1.0) · [Download 0.1.0 ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/backpack-upgrade-sizes-v0.1.0/backpack-upgrade-sizes-0.1.0.zip) · [SHA-256 checksums](https://github.com/sdfox945/Enshrouded-Mods/releases/download/backpack-upgrade-sizes-v0.1.0/SHA256SUMS.txt)
+
 | Backpack | Setting | Default extra slots |
 |---|---|---:|
 | Tiny | `tiny` | 8 |

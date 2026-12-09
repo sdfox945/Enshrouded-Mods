@@ -1,6 +1,6 @@
 # Shared Enshrouded test manager
 
-Windows runtime manager for an existing isolated server and a separately approved cook-only target. Python 3.11+ and the standard library. It never provisions a complete game installation. Client and joined profiles are plans in the current manager. The same Windows and Steam accounts may be used in a separately qualified client workflow with verified test saves, launcher data and writable paths. Record approvals and measured paths in the private configuration.
+Windows runtime manager for the existing test server and cook-only source. Python 3.11+ and the standard library. Client and joined gameplay are manual under the same exclusive lease. Use the author's existing accounts and designated Local test saves. Let the game and Steam operate normally, including Cloud sync, global.ksd, caches, settings and autosaves. The gameplay workflow needs no save monitor, save-triggered shutdown or routine save rehashing. Keep test-save backups and use the separate dedicated test world and ports.
 
 Run from the development workspace with the private `testing/config/environment.json` and `testing/profiles/profiles.json`:
 

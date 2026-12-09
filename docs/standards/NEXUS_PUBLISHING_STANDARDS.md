@@ -65,6 +65,8 @@ Use the following sections in order when relevant. The introduction need not hav
 
 List implemented player-facing functionality and customization options. Explain benefits without overstating outcomes; identify optional features separately when needed.
 
+For each exact release, state which of **Solo**, **Player-hosted co-op** and **Dedicated server** are supported in the relevant sections below. Keep the [development compatibility matrix](COMPATIBILITY.md#gameplay-environment-matrix) separate from published support. Use the [gameplay-mode testing standard](TESTING_STANDARDS.md#gameplay-mode-validation) to substantiate claims.
+
 ### Requirements
 
 List verified game/framework/dependency requirements and versions with working official links. Clearly separate minimum requirements from versions tested. Identify required components for clients, local hosts, and dedicated servers. Do not assume a dependency is required on every installation. Include Nexus dependency metadata recommendations separately from the description.
@@ -85,7 +87,11 @@ For interactive mods, cover default and configurable keybindings, modifiers, UI/
 
 Explain single-player, local hosting, and dedicated servers separately where relevant. Identify where the mod/framework must be installed, whether unmodded clients can join, which components are optional, matching version/protocol or configuration requirements, server authority, synchronization, and known limitations. Distinguish manifest declarations or expected behavior from actual end-to-end tests.
 
+In Requirements and Installation, identify what the solo player, co-op host, dedicated server and joining player each install. In Multiplayer, distinguish unmodded, Kiln-only and individually modded clients. State authoritative configuration and synchronization, compatible versions, optional components and any approved environment limitation.
+
 ### Compatibility & Testing
+
+Summarize separately which of the three modes were actually tested for this release and with what configuration. Keep expected or pending support explicit and avoid advertising unverified solo or hosted co-op.
 
 State verified Enshrouded version and game data build, Kiln/framework and Mod API versions, mod version, platforms, test environments, and scenarios, where known. Report meaningful known conflicts and untested scenarios. Do not extrapolate successful builds, lab checks, simulated clients, or server startup to live gameplay. Do not guarantee compatibility with future game updates.
 

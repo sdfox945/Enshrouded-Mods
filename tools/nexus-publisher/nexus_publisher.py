@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from nexus_api import GAME, ApiError, Nexus, PublishingError, identifier, load_credential
 from publication import execute, reconcile
-from release_plan import build_plan, local_path, read_json, require, retention
+from release_plan import bind_snapshot, build_plan, local_path, read_json, require, retention
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -148,6 +148,7 @@ def main(argv=None):
     plan = commands.add_parser("plan", help="Validate a manifest and produce a dry run.")
     plan.add_argument("manifest", type=Path)
     plan.add_argument("--online", action="store_true", help="Include a read-only authenticated preflight.")
+    plan.add_argument("--stamp-manifest", type=Path, help="Validate and hash the archives once and write a new private manifest beside the template.")
     plan.add_argument("--output", type=Path)
     s = commands.add_parser("stamp", help="Fill exact local archive lengths and hashes in a new private manifest.")
     s.add_argument("template", type=Path)
@@ -186,13 +187,14 @@ def main(argv=None):
             selector = identifier(args.public_id, True) if args.public_id else None
             emit(inventory(nexus, selector), args.output)
         elif args.command == "plan":
-            local = build_plan(args.manifest)
+            stamped = private_path(args.stamp_manifest) if args.stamp_manifest else None
+            local = build_plan(args.manifest, stamp_to=stamped)
             snapshot = None
             if args.online:
                 nexus, _ = connect(args.credential_provider)
                 target = local["manifest"]["target"]
-                snapshot = nexus.snapshot(target["public_id"], target["mod_id"])
-            emit(build_plan(args.manifest, snapshot) if snapshot else local, args.output)
+                snapshot = nexus.snapshot(target["public_id"], target["mod_id"], local["manifest"])
+            emit(bind_snapshot(local, snapshot) if snapshot else local, args.output)
         elif args.command == "stamp":
             stamp(args.template, args.output)
         elif args.command == "retention":
@@ -212,8 +214,11 @@ def main(argv=None):
             require(approved["approval_sha256"] == args.approve and not approved["blockers"],
                     "Plan is blocked or the approval digest differs.")
             nexus, _ = connect(args.credential_provider)
-            emit(execute(nexus, args.manifest, approved, args.approve, journal,
-                         execute_requested=args.execute, allow_experimental=args.allow_experimental))
+            result = execute(nexus, args.manifest, approved, args.approve, journal,
+                             execute_requested=args.execute, allow_experimental=args.allow_experimental)
+            emit(result)
+            if result["outcome"] != "verified":
+                return 2
         else:
             nexus, _ = connect(args.credential_provider)
             emit(reconcile(nexus, read_json(private_path(args.plan)), private_path(args.journal)), args.output)

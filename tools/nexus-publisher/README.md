@@ -2,29 +2,27 @@
 
 Local Python 3.11+ utility for the Kelaren Enshrouded collection. It uses the standard library, Windows Credential Manager and documented Nexus API operations. [API guide and capability matrix](../../docs/standards/NEXUS_API_PUBLISHING.md)
 
-Use this tool for supported updates to existing published listings. For first publication, prepare the [manual upload handoff](../../docs/standards/NEXUS_PUBLISHING_STANDARDS.md#first-publication-handoff) with FIRST_PUBLICATION.md, raw BBCode, final archives and SHA-256 checksums, a 1300 × 372 banner and supporting media. Give the author direct local upload paths. The author completes the form unless they specifically request browser assistance. Use `verify` and `inventory` after author confirmation to reconcile the listing before planning updates. For unsupported operations, hand off concise manual steps and copy-ready values.
+Use this tool for supported updates to existing published listings. For first publication, prepare the [manual upload handoff](../../docs/standards/NEXUS_PUBLISHING_STANDARDS.md#first-publication-handoff) with FIRST_PUBLICATION.md, raw BBCode, final archives and SHA-256 checksums, a 1300 × 372 banner and supporting media. Give the author direct local upload paths. The author completes the form unless they specifically request browser assistance. After author confirmation, use `inventory --public-id $listingId` to reconcile that listing. For unsupported operations, hand off concise manual steps and copy-ready values.
 
 ```powershell
-python -B tools/nexus-publisher/nexus_publisher.py verify
-python -B tools/nexus-publisher/nexus_publisher.py inventory --output $privateInventory
-python -B tools/nexus-publisher/nexus_publisher.py stamp $privateTemplate --output $privateManifest
-python -B tools/nexus-publisher/nexus_publisher.py plan $privateManifest --output $privateDryRun
-python -B tools/nexus-publisher/nexus_publisher.py plan $privateManifest --online --output $privateReviewPlan
+python -B tools/nexus-publisher/nexus_publisher.py plan $privateTemplate --online --stamp-manifest $privateManifest --output $privateReviewPlan
 ```
 
-Use new paths outside this checkout for private manifests, evidence, review plans, inventory exports and journals. `stamp` writes exact archive lengths and SHA-256 to a new file alongside the input template. `plan` verifies packages, referenced text, component IDs and versions, notices, bad paths and readiness gates. An offline plan is always blocked for execution. The online plan adds the authorized account, target and observed Nexus state to the approval digest.
+Use new private paths outside this checkout. The command validates and hashes archives once during preparation, writes the stamped manifest beside its template, and builds the dry run against the target listing. When the manifest already contains exact archive sizes and hashes, use it with `plan --online`. Reserve offline plans for offline work or diagnosis. Reuse applicable validation evidence and approved metadata. The plan adds the authorized account, target and relevant Nexus state to the approval digest.
 
 Use the [JSON schema](schemas/release.schema.json) when creating a private manifest. Package paths, evidence and publishing drafts are relative to the manifest folder. Copy approved mod-specific BBCode or changelog text into that private folder and reference those files from the manifest. Use `mode: "description-only"` and no packages or changelog for text changes to a verified existing release. [Illustrative draft structure](examples/README.md)
 
-For a separately authorized release, create one private journal parent shared by all publishing sessions. After the author approves the exact online plan and experimental operation set, run:
+Use one private journal parent shared by all publishing sessions. Present the author with the version, archive and checksum, changelog, proposed changes and any outstanding decisions in one approval. After the author approves the exact plan, run with the required environment permissions:
 
 ```powershell
 python -B tools/nexus-publisher/nexus_publisher.py publish $privateManifest --plan $privateReviewPlan --approve $approvedDigest --journal $privateJournalParent --execute --allow-experimental
 ```
 
-The manifest and evidence, archive bytes, exact text and remote snapshot are bound by the digest. A mod-level lock and per-approval journal prevent overlapping writes in the same journal parent. The process leaves automatic archival off. If an operation stalls, is quarantined, partially succeeds or returns an uncertain result, keep the journal and lock. Use `reconcile --plan $privateReviewPlan --journal $executionDirectory --output $newPrivateRecord` for read-only recovery. Inspect remote state before any further publication approval.
+The publisher checks the exact approved inputs and upload bytes at execution. A mod-level lock and per-approval journal prevent overlapping writes. Routine readback verifies the listing, file records and names, primary flag, processing and approved metadata. It does not download archives or request signed download links. The legacy `download_check` option is accepted but no longer changes verification.
 
-Use `reconcile-history --inventory $privateInventory --archives $privateArchiveLedger` with the workspace release manifest TSV to distinguish version/filename and size matches from exact archive identities. Use `retention $privateLogicalReleases --inventory $privateInventory --public-id $approvedListing` to check known version IDs against authenticated file records before proposing manual archive actions. The private logical-release ledger groups each version with its exact required file set and evidence.
+If processing or verification is pending, `publish` reports a pending outcome and exits with code 2. Keep the journal and lock. Use `reconcile --plan $privateReviewPlan --journal $executionDirectory --output $newPrivateRecord` to check remote state without replaying a write or repeating release preparation. Request new approval only for changes to the approved scope.
+
+When the target's private ledger exceeds four eligible stable releases, use `retention` to prepare recommendations and verify any proposed archival against target-specific records. Run `reconcile-history` for a concrete inventory issue. Automatic archival stays off.
 
 ```powershell
 python -B -m unittest discover -s tools/nexus-publisher/tests -v

@@ -176,7 +176,9 @@
       "const": 4
     },
     "download_check": {
-      "type": "boolean"
+      "type": "boolean",
+      "deprecated": true,
+      "description": "Accepted for existing manifests. Publication verification uses file metadata and does not request download links."
     },
     "update_displayed_version": {
       "type": "boolean"

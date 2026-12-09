@@ -221,31 +221,52 @@ class Nexus:
     def changelogs(self, mod_id):
         return self.paged(f"/mods/{identifier(mod_id)}/changelogs")
 
-    def snapshot(self, public_id, mod_id):
+    def listing_fields(self, public_id, mod_id, fields):
+        values = {}
+        if fields - {"summary"}:
+            mod = self.mod(public_id)
+            if (str(mod.get("id")) != mod_id or str(mod.get("game_scoped_id")) != public_id
+                    or str(mod.get("game_id")) != GAME_ID):
+                raise PublishingError("Nexus public and global target identifiers disagree.")
+            values.update({key: mod.get(key) for key in fields - {"summary"}})
+        if "summary" in fields:
+            legacy = self.request("GET", f"/v1/games/{GAME}/mods/{identifier(public_id, True)}.json")
+            if (str(legacy.get("mod_id")) != public_id or str(legacy.get("game_id")) != GAME_ID
+                    or legacy.get("domain_name") != GAME):
+                raise PublishingError("Nexus public summary belongs to a different target.")
+            values["summary"] = legacy.get("summary")
+        return values
+
+    def published_file(self, public_id, file_id):
+        return self.request("GET", f"/v1/games/{GAME}/mods/{identifier(public_id, True)}"
+                                   f"/files/{identifier(file_id, True)}.json")
+
+    def snapshot(self, public_id, mod_id, manifest=None):
         identity = self.identity()
         team = next((mod for mod in self.team_mods()
                      if mod["id"] == mod_id and mod["public_id"] == public_id), None)
         if not team or team["affiliation"] not in {"owner", "contributor"}:
             raise PublishingError("The account has no verified owner/team access to this target.")
-        mod = self.mod(public_id)
-        if (str(mod.get("id")) != mod_id or str(mod.get("game_scoped_id")) != public_id
-                or str(mod.get("game_id")) != GAME_ID):
-            raise PublishingError("Nexus public and global target identifiers disagree.")
-        legacy = self.request("GET", f"/v1/games/{GAME}/mods/{identifier(public_id, True)}.json")
-        if (str(legacy.get("mod_id")) != public_id or str(legacy.get("game_id")) != GAME_ID
-                or legacy.get("domain_name") != GAME):
-            raise PublishingError("Nexus public summary belongs to a different target.")
+        text_fields = {"summary", "description", "changelog"} if manifest is None else set(manifest["text"])
+        listing = self.listing_fields(public_id, mod_id, {"version", "status"} | (text_fields - {"changelog"}))
+        packages = [] if manifest is None else manifest["packages"]
+        update_ids = {row.get("file_id") for row in packages if row["strategy"] == "update"}
+        new_names = {row["name"].casefold() for row in packages if row["strategy"] == "new"}
         allowed = ("id", "name", "version", "category", "position", "game_scoped_id", "description",
                    "security_scan_status", "size_in_bytes", "is_primary", "supports_mod_managers", "uploaded_at")
         chains = []
-        for chain in self.files(mod_id):
+        for chain in self.files(mod_id) if manifest is None or packages else ():
             chain_id = identifier(str(chain["id"]))
+            if manifest is not None and chain_id not in update_ids and chain["name"].casefold() not in new_names:
+                continue
             versions = [
                 {key: row[key] for key in allowed if key in row}
                 for row in self.versions(chain_id)
             ]
             chains.append({"id": chain_id, "name": chain["name"], "versions": sorted(versions, key=lambda row: str(row["id"]))})
-        return {"identity": identity, "target": team, "version": mod["version"],
-                "status": mod["status"], "description": mod.get("description"), "summary": legacy.get("summary"),
+        changelogs = self.changelogs(mod_id) if "changelog" in text_fields else []
+        if manifest is not None:
+            changelogs = [row for row in changelogs if row["version"] == manifest["version"]]
+        return {"identity": identity, "target": team, **listing,
                 "files": sorted(chains, key=lambda item: item["id"]),
-                "changelogs": sorted(self.changelogs(mod_id), key=lambda row: row["version"])}
+                "changelogs": sorted(changelogs, key=lambda row: row["version"])}

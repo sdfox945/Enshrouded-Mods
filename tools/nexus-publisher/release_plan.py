@@ -144,7 +144,7 @@ def inspect_zip(archive, depth=0):
     return manifests, notices
 
 
-def package_facts(root, package):
+def package_facts(root, package, *, stamp=False):
     p = local_path(root, package["path"])
     require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _.()+-]{0,179}\.zip", p.name, re.I),
             "Use a Nexus upload ZIP with a safe filename. Wrap the .kiln file if required.")
@@ -154,8 +154,11 @@ def package_facts(root, package):
             require(0 < size <= 4 * 1024**3, "Archive exceeds the utility's size limit.")
             file.seek(0)
             sha = hashlib.file_digest(file, "sha256").hexdigest()
-            require(size == package["size_bytes"] and sha == package["sha256"].lower(),
-                    "Package size or SHA-256 differs from the manifest.")
+            if stamp:
+                package.update(size_bytes=size, sha256=sha)
+            else:
+                require(size == package["size_bytes"] and sha == package["sha256"].lower(),
+                        "Package size or SHA-256 differs from the manifest.")
             with zipfile.ZipFile(file) as archive:
                 found, notices = inspect_zip(archive)
     except (OSError, zipfile.BadZipFile, ValueError, AttributeError, KeyError, RuntimeError, NotImplementedError):
@@ -166,12 +169,15 @@ def package_facts(root, package):
     return {"filename": p.name, "bytes": size, "sha256": sha, "notices": sorted(notices)}
 
 
-def validate_package(root, row, draft=False):
-    members(row, ("path", "size_bytes", "sha256", "version", "name", "category", "strategy", "components",
-                  "required_notices", "installation_scope"),
-            ("description", "file_id", "previous_version_id", "primary", "allow_mod_manager", "requirements_popup"))
-    require(type(row["size_bytes"]) is int and row["size_bytes"] > 0, "Invalid package length.")
-    match(row["sha256"], SHA256, "Invalid package SHA-256.")
+def validate_package(root, row, draft=False, *, stamp=False):
+    identity_fields = ("size_bytes", "sha256")
+    members(row, ("path", "version", "name", "category", "strategy", "components",
+                  "required_notices", "installation_scope") + (() if stamp else identity_fields),
+            ("description", "file_id", "previous_version_id", "primary", "allow_mod_manager", "requirements_popup")
+            + (identity_fields if stamp else ()))
+    if not stamp:
+        require(type(row["size_bytes"]) is int and row["size_bytes"] > 0, "Invalid package length.")
+        match(row["sha256"], SHA256, "Invalid package SHA-256.")
     match(row["version"], VERSION, "Invalid package file version.")
     match(row["name"], r"[A-Za-z0-9 _'().-]{1,50}", "Invalid Nexus file display name.")
     require(row["category"] in CATEGORIES and row["strategy"] in {"new", "update"}, "Invalid Nexus file operation.")
@@ -198,10 +204,10 @@ def validate_package(root, row, draft=False):
         match(component["id"], r"[A-Za-z0-9_.-]{1,100}", "Invalid expected component ID.")
         match(component["version"], VERSION, "Invalid expected component version.")
     require(len({x["id"] for x in row["components"]}) == len(row["components"]), "Duplicate component ID within a package.")
-    return package_facts(root, row)
+    return package_facts(root, row, stamp=stamp)
 
 
-def build_plan(manifest_path, snapshot=None):
+def build_plan(manifest_path, snapshot=None, *, stamp_to=None):
     root = manifest_path.parent.resolve(strict=True)
     require(manifest_path.stat().st_size <= 8 * 1024 * 1024, "JSON exceeded size limit.")
     manifest_bytes = manifest_path.read_bytes()
@@ -275,7 +281,8 @@ def build_plan(manifest_path, snapshot=None):
         essential = key not in {"client_and_multiplayer_scope", "persistence_and_rollback"}
         if state not in ({"passed"} if essential else {"passed", "not_applicable"}):
             blockers.append(f"Gate open: {key}.")
-    prepared = [{"spec": row, "facts": validate_package(root, row, manifest["channel"] == "draft")} for row in packages]
+    prepared = [{"spec": row, "facts": validate_package(root, row, manifest["channel"] == "draft", stamp=stamp_to is not None)}
+                for row in packages]
     if any(row["strategy"] == "update" and "file_id" not in row for row in packages):
         blockers.append("Verified update file and predecessor IDs required.")
     unique = lambda values: len(set(values)) == len(values)
@@ -283,6 +290,23 @@ def build_plan(manifest_path, snapshot=None):
             and unique([row["file_id"] for row in packages if row["strategy"] == "update" and "file_id" in row])
             and unique([row["name"].casefold() for row in packages if row["strategy"] == "new"]),
             "Duplicate package filename, update chain or new file name.")
+    if stamp_to is not None:
+        require(stamp_to.parent == root, "Write the stamped manifest beside its template so relative paths resolve.")
+        manifest_bytes = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+        with stamp_to.open("xb") as file:
+            file.write(manifest_bytes)
+    content = {"manifest": manifest, "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+               "texts": texts, "evidence_sha256": evidence_hashes, "packages": prepared, "archive_existing_file": False,
+               "blockers": blockers}
+    return bind_snapshot(content, snapshot)
+
+
+def bind_snapshot(plan, snapshot):
+    manifest = plan["manifest"]
+    target = manifest["target"]
+    packages = manifest["packages"]
+    texts = plan["texts"]
+    blockers = [item for item in plan["blockers"] if item != "Authenticated remote preflight required."]
     if snapshot is None:
         blockers.append("Authenticated remote preflight required.")
     else:
@@ -317,9 +341,8 @@ def build_plan(manifest_path, snapshot=None):
                     blockers.append("The approved predecessor is not the latest verified file version.")
                 if any(item["version"] == row["version"] for item in chain["versions"]):
                     blockers.append("The package version already exists on its update chain.")
-    content = {"manifest": manifest, "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
-               "texts": texts, "evidence_sha256": evidence_hashes, "packages": prepared, "archive_existing_file": False,
-               "remote_snapshot_sha256": digest(snapshot) if snapshot is not None else None, "blockers": sorted(set(blockers))}
+    content = {key: value for key, value in plan.items() if key != "approval_sha256"}
+    content.update(remote_snapshot_sha256=digest(snapshot) if snapshot is not None else None, blockers=sorted(set(blockers)))
     return {"approval_sha256": digest(content), **content}
 
 

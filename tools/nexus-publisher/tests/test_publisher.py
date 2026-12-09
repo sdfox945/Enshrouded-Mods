@@ -17,7 +17,7 @@ sys.path.insert(0, str(TOOLS))
 import publication
 from nexus_api import ApiError, Nexus, PublishingError, load_credential
 from publication import execute, reconcile, verify_version
-from release_plan import GATES, build_plan, retention
+from release_plan import GATES, bind_snapshot, build_plan, inspect_zip, retention
 
 IDENTITY = {"name": "Kelaren", "id": "123"}
 TARGET = {"game_domain": "enshrouded", "game_id": "5811", "public_id": "22", "mod_id": "444"}
@@ -31,6 +31,8 @@ class MockNexus:
         self.events = []
         self.wait = lambda seconds: None
         self.scan = "cleared"
+        self.upload_state = "available"
+        self.filename_status = None
         self.pending_checks = 0
         self.failed_part = False
         self.failure = None
@@ -38,7 +40,7 @@ class MockNexus:
         self.uploaded = b""
         self.files_state = copy.deepcopy(prior["files"])
 
-    def snapshot(self, public_id, mod_id):
+    def snapshot(self, public_id, mod_id, manifest=None):
         return copy.deepcopy(self.prior)
 
     def files(self, mod_id):
@@ -58,6 +60,14 @@ class MockNexus:
 
     def mod(self, public_id):
         return {"version": self.prior["version"]}
+
+    def listing_fields(self, public_id, mod_id, fields):
+        return {key: self.prior[key] for key in fields}
+
+    def published_file(self, public_id, file_id):
+        if self.filename_status:
+            raise ApiError(self.filename_status)
+        return {"file_id": file_id, "version": "2.0.0", "file_name": "Nexus published filename.zip"}
 
     def signed_request(self, method, url, headers, body):
         self.events.append((method, "storage"))
@@ -79,7 +89,14 @@ class MockNexus:
             self.uploaded = b""
             return {"id": UID, "presigned_url": "https://fixture.s3.amazonaws.com/a?q=1"}
         if route.startswith("/uploads/"):
-            return {"id": UID, "state": "available"}
+            return {"id": UID, "state": self.upload_state}
+        if method == "GET" and route.startswith("/mod-file-versions/"):
+            version_id = route.rsplit("/", 1)[1]
+            for chain in self.files_state:
+                for version in self.versions(chain["id"]):
+                    if version["id"] == version_id:
+                        return version
+            raise ApiError(404)
         if method == "POST" and (route.startswith("/mod-files/") or route == "/mod-files"):
             self.next_id += 1
             vid = str(self.next_id)
@@ -100,8 +117,6 @@ class MockNexus:
             if route == "/mod-files":
                 return {"id": file_id}
             return {"file": {"id": file_id}, "version": {"id": vid}}
-        if route.endswith("/download-link"):
-            return {"links": [{"url": "private-not-for-output"}]}
         if route == "/mods/444" and method == "PATCH":
             self.prior.update(body)
             return None
@@ -171,6 +186,18 @@ class Fixture(unittest.TestCase):
         self.assertIn("Authenticated remote preflight required.", plan["blockers"])
         self.assertIsNone(plan["remote_snapshot_sha256"])
 
+    def test_stamped_plan_inspects_archive_once_and_binds_written_manifest(self):
+        package = self.manifest["packages"][0]
+        package.pop("size_bytes")
+        package.pop("sha256")
+        self.write()
+        stamped = self.root / "stamped.json"
+        with patch("release_plan.inspect_zip", wraps=inspect_zip) as inspect:
+            plan = bind_snapshot(build_plan(self.path, stamp_to=stamped), self.prior)
+            self.assertEqual(inspect.call_count, 1)
+        self.assertEqual(plan["manifest_sha256"], hashlib.sha256(stamped.read_bytes()).hexdigest())
+        self.assertEqual(plan, build_plan(stamped, self.prior))
+
     def test_explicit_execution_required(self):
         nexus = MockNexus(self.prior)
         with self.assertRaisesRegex(PublishingError, "requires both"):
@@ -182,6 +209,9 @@ class Fixture(unittest.TestCase):
         plan = self.approved()
         result = self.run_approved(nexus, plan)
         self.assertEqual(result["outcome"], "verified")
+        self.assertEqual(result["published_filenames"], ["Nexus published filename.zip"])
+        self.assertIn(("GET", "/mod-file-versions/801"), nexus.events)
+        self.assertFalse(any(route.endswith("/download-link") for _, route in nexus.events))
         self.assertIn(("POST", "/mod-files/555/versions"), nexus.events)
         self.assertFalse(plan["archive_existing_file"])
         before = len(nexus.events)
@@ -296,6 +326,41 @@ class Fixture(unittest.TestCase):
         with self.assertRaisesRegex(PublishingError, "not eligible"):
             verify_version(jar, "555", "812", {"spec": row, "facts": {}}, None)
 
+    def test_upload_processing_pending_is_bounded_and_reconciled_read_only(self):
+        plan = self.approved()
+        nexus = MockNexus(self.prior)
+        nexus.upload_state = "created"
+        result = self.run_approved(nexus, plan)
+        self.assertEqual(result["outcome"], "processing-pending")
+        self.assertEqual(nexus.events.count(("GET", f"/uploads/{UID}")), 4)
+        self.assertTrue((self.journals / "mod-444.lock").exists())
+        self.assertFalse(any(route.startswith("/mod-files") for _, route in nexus.events))
+        nexus.upload_state = "available"
+        report = reconcile(nexus, plan, self.journals / plan["approval_sha256"])
+        self.assertEqual(report["upload_processing_state"], "available")
+        self.assertFalse(report["write_attempted"])
+
+    def test_pending_scan_does_not_claim_availability(self):
+        nexus = MockNexus(self.prior)
+        nexus.scan = "pending"
+        self.assertEqual(self.run_approved(nexus)["outcome"], "processing-pending")
+        self.assertEqual(nexus.events.count(("GET", "/mod-file-versions/801")), 4)
+        self.assertTrue((self.journals / "mod-444.lock").exists())
+
+    def test_unavailable_filename_remains_pending_after_metadata_writes(self):
+        nexus = MockNexus(self.prior)
+        nexus.filename_status = 403
+        plan = self.approved()
+        result = self.run_approved(nexus, plan)
+        self.assertEqual(result["outcome"], "verification-pending")
+        self.assertIn(("PATCH", "/mods/444"), nexus.events)
+        self.assertTrue((self.journals / "mod-444.lock").exists())
+        nexus.prior["files"] = nexus.files_state
+        nexus.filename_status = None
+        report = reconcile(nexus, plan, self.journals / plan["approval_sha256"])
+        self.assertEqual(report["published_filenames"], {"801": "Nexus published filename.zip"})
+        self.assertTrue(report["changelog_matches"])
+
     def test_experimental_write_rejection_has_no_followup_write(self):
         nexus = MockNexus(self.prior)
         nexus.failure = ("POST", "/mods/444/changelogs")
@@ -394,6 +459,15 @@ class TransportTests(unittest.TestCase):
         self.assertNotIn("not for output", json.dumps(result))
         with self.assertRaisesRegex(PublishingError, "no verified"):
             Nexus("mock-key", read).snapshot("22", "567")
+        scoped = {"text": {"description": "example.bbcode"}, "packages": [], "version": "1.0.0"}
+        seen = []
+        def read_scoped(method, url, headers, body):
+            seen.append(url)
+            return read(method, url, headers, body)
+        result = Nexus("mock-key", read_scoped).snapshot("22", "444", scoped)
+        self.assertEqual(len(seen), 3)
+        self.assertEqual(result["files"], [])
+        self.assertEqual(result["changelogs"], [])
 
     def test_missing_wrong_and_env_credentials(self):
         with self.assertRaisesRegex(PublishingError, "not found"):

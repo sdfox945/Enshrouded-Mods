@@ -10,7 +10,7 @@ After author confirmation, use authenticated read-only verification and inventor
 
 ## Capability matrix
 
-Paths below are relative to `https://api.nexusmods.com`. REST v3 uses an `apikey` header for a Personal API Key. The documented bearer JWT option is outside the local tool. Experimental reads are used for verification. Experimental writes require explicit author and execution approval.
+Paths below are relative to `https://api.nexusmods.com`. REST v3 uses an `apikey` header for a Personal API Key. The documented bearer JWT option is outside the local tool. Experimental reads are used for verification. Explicitly list experimental writes in the consolidated author approval and use the required execution flags and environment permissions.
 
 | Operation | Contract and required IDs | Status and handling |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ Run the local `verify` and `inventory` commands from the [README](../../tools/ne
 
 Keep a private release directory and manifest with package hashes, each logical component, install scope and stage evidence. Use the existing BBCode drafts and other mod-specific references as inputs. For description-only work, capture the live version and text, keep that release's compatibility and available downloads, and request approval of only those text changes. For public release work approve a separate independent version and exact archive set. A modified package must not replace a previously published version under the same version number.
 
-Use one online plan as the dry run and present one approval with the mod, release version, exact archives and checksums, changelog, proposed changes and any unresolved decisions. The digest binds manifest bytes, local archives, text, evidence and relevant authenticated Nexus state. Approval covers the listed operations, including applicable experimental writes. The explicit execution flags and environment permissions still apply. Execution checks the digest and uses one private journal parent and atomic mod lock across sessions. Journals record request intents, remote IDs and processing states. Pending, partial or uncertain publication retains its lock and evidence.
+Use one online plan as the dry run. Include its digest in the [consolidated release approval](NEXUS_PUBLISHING_STANDARDS.md#complete-release-workflow), which also covers included Git and GitHub operations for a complete release. The digest binds manifest bytes, local archives, text, evidence and relevant authenticated Nexus state. That approval covers the listed Nexus operations, including applicable experimental writes. The explicit execution flags and environment permissions still apply. Execution checks the digest and uses one private journal parent and atomic mod lock across sessions. Journals record request intents, remote IDs and processing states. Pending, partial or uncertain publication retains its lock and evidence.
 
 If interrupted or pending, use `reconcile` against the same plan and journal. Identify completed operations and the next safe action. Reuse the approved inputs and existing evidence. The tool does not automatically replay uncertain writes. Seek a new approval only when the remaining action changes the approved scope. For unsupported operations, give the author manual instructions and copy-ready text.
 

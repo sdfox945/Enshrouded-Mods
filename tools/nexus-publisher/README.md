@@ -12,7 +12,7 @@ Use new private paths outside this checkout. The command validates and hashes ar
 
 Use the [JSON schema](schemas/release.schema.json) when creating a private manifest. Package paths, evidence and publishing drafts are relative to the manifest folder. Copy approved mod-specific BBCode or changelog text into that private folder and reference those files from the manifest. Use `mode: "description-only"` and no packages or changelog for text changes to a verified existing release. [Illustrative draft structure](examples/README.md)
 
-Use one private journal parent shared by all publishing sessions. Present the author with the version, archive and checksum, changelog, proposed changes and any outstanding decisions in one approval. After the author approves the exact plan, run with the required environment permissions:
+Use one private journal parent shared by all publishing sessions. Include the exact Nexus plan digest and any experimental writes in the [consolidated release approval](../../docs/standards/NEXUS_PUBLISHING_STANDARDS.md#complete-release-workflow). That approval covers the listed Nexus operations and the included GitHub steps for a complete release. Run with that approval and the required environment permissions:
 
 ```powershell
 python -B tools/nexus-publisher/nexus_publisher.py publish $privateManifest --plan $privateReviewPlan --approve $approvedDigest --journal $privateJournalParent --execute --allow-experimental

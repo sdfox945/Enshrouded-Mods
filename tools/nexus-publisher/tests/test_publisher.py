@@ -443,6 +443,27 @@ class TransportTests(unittest.TestCase):
         self.assertNotIn("secret", str(result.exception))
         self.assertEqual(calls, [{"Content-Type": "binary"}])
 
+    def test_signed_upload_allows_only_the_nexus_r2_host(self):
+        calls = []
+
+        def transport(method, url, headers, body):
+            calls.append((method, url, headers, body))
+            return b"", {}
+
+        nexus = Nexus("mock-secret", transport)
+        host = "nexus-files.04fb79c0e95598720de4dff7e8d589b5.r2.cloudflarestorage.com"
+        signed = f"https://{host}/upload?X-Amz-Signature=fixture"
+        headers = {"Content-Type": "application/octet-stream"}
+        nexus.signed_request("PUT", signed, headers, b"archive")
+        for endpoint in (f"https://{host}.invalid/upload?q=fixture",
+                         signed.replace("04fb79c0e95598720de4dff7e8d589b5", "0" * 32),
+                         signed.replace("https://", "http://"), signed.split("?")[0]):
+            with self.assertRaisesRegex(PublishingError, "unexpected signed storage destination"):
+                nexus.signed_request("PUT", endpoint, headers, b"archive")
+        with self.assertRaisesRegex(PublishingError, "unexpected signed storage destination"):
+            nexus.signed_request("PUT", signed, {"Authorization": "fixture"}, b"archive")
+        self.assertEqual(calls, [("PUT", signed, headers, b"archive")])
+
 
 class RetentionTests(unittest.TestCase):
     def test_grouping_protection_and_manual_archive(self):

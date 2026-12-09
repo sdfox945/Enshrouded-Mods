@@ -10,6 +10,7 @@ from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
 API = "https://api.nexusmods.com"
+NEXUS_R2_UPLOAD_HOST = "nexus-files.04fb79c0e95598720de4dff7e8d589b5.r2.cloudflarestorage.com"
 GAME = "enshrouded"
 GAME_ID = "5811"
 USER = "Kelaren"
@@ -159,10 +160,10 @@ class Nexus:
     def signed_request(self, method, url, headers, body):
         try:
             target = urlsplit(url)
-            suffix = target.hostname or ""
+            host = target.hostname or ""
             valid = (target.scheme == "https" and not target.username and not target.password
                      and target.port in (443, None) and not target.fragment and bool(target.query)
-                     and (suffix.endswith(".amazonaws.com") or suffix.endswith(".amazonaws.com.cn"))
+                     and (host.endswith((".amazonaws.com", ".amazonaws.com.cn")) or host == NEXUS_R2_UPLOAD_HOST)
                      and not any(k.lower() in {"apikey", "authorization", "cookie"} for k in headers))
         except (TypeError, ValueError):
             valid = False

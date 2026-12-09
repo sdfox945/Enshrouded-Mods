@@ -2,6 +2,16 @@
 
 Use the existing shared Enshrouded test client and shared dedicated test server. The [test manager](../../tools/test-manager/README.md) operates the stock test server and existing cook-only source. A separate account, license or full installation requires a verified technical need and explicit author approval.
 
+## Development packages
+
+For each change to a mod's implementation, gameplay, configuration, runtime assets or other build or package inputs, compile the updated mod and run its existing packaging workflow. Produce the latest importable `.kiln` package and any applicable ZIP wrapper or required companion components. Verify that packaging succeeded and that the expected artifacts contain the updated build. A DLL alone does not complete the task when the workflow can produce an importable package. Documentation-only changes need a rebuild if those files are included in the package or otherwise affect its contents.
+
+Use the mod's established, predictable local development output. Keep published archives immutable. Building a development package does not authorize a public version increment, publication, commit or push. Routine local compilation and packaging need no separate conversational approval for an authorized implementation task. A hold on in-game testing means keep both game and dedicated-server launches on hold and still complete the local build and package.
+
+Build for the intended runtime. The shared client currently uses Backpack-patched Kiln dev.32.25 with Mod API 0.2.49, and the shared dedicated server uses stock dev.32.29. Use an established compatible profile when needed. Preserve shared dependency pins, keep manifest requirements technically justified, and produce only the variants needed for the intended test. If a usable package cannot be built, report the specific compatibility limitation. Historical archives cannot substitute for the updated build.
+
+In the completion response, give the changes, build and package result, a direct local link to the latest importable package, its runtime compatibility and any outstanding testing. Distinguish local package checks from a verified launcher import or gameplay run.
+
 ## Profiles and isolation
 
 Maintain profiles for stock Kiln, individual mods, selected combinations and necessary patched variants. Reserve the pair under its exclusive lease. Check the test executable, runtime and active mod profile. Preserve runtime recovery and hard-link safety. Keep the production installation and launcher profiles outside the test workflow.

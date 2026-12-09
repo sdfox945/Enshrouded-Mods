@@ -2,6 +2,12 @@
 
 Use the [shared publisher](../../tools/nexus-publisher/README.md) for Kelaren's local release preparation. Nexus documents this upload system as open beta. Individual REST v3 operations have their own stability badges. Authentication and production writes must be verified separately. [OpenAPI specification](https://api.nexusmods.com/openapi.yaml) · [API docs](https://api-docs.nexusmods.com/) · [Upload beta](https://www.nexusmods.com/news/15454)
 
+## First publication and manual operations
+
+The author uploads and publishes new listings and completes first unpublished listings in Nexus. Follow the [first publication handoff](NEXUS_PUBLISHING_STANDARDS.md#first-publication-handoff) for the form-ordered FIRST_PUBLICATION.md, raw BBCode, exact archive hashes, finished media and direct local upload paths. Operate the publication form in the browser only on specific author request.
+
+After author confirmation, use authenticated read-only verification and inventory to reconcile the listing, ownership or authorized access, displayed version, primary download and file or update-chain IDs where available. Record verified public identifiers in the collection mapping and exact release evidence in the private inventory. This is the starting point for API-assisted updates. Where an operation lacks supported API coverage, provide concise manual instructions and copy-ready values to the author.
+
 ## Capability matrix
 
 Paths below are relative to `https://api.nexusmods.com`. REST v3 uses an `apikey` header for a Personal API Key. The documented bearer JWT option is outside the local tool. Experimental reads are used for verification. Experimental writes require explicit author and execution approval.
@@ -38,7 +44,7 @@ Keep a private release directory and manifest with package hashes, each logical 
 
 The online approval digest binds file lengths, checksums, manifest bytes, source text, evidence digests and verified remote state. Review the complete plan, including package option changes and manual requirements. Execution explicitly checks the digest, revalidates identity and remote state and uses one journal parent for all local sessions. Mod locks are acquired atomically. Save request intents, verified remote IDs and processing states without credential material. A completed operation removes its transient lock. Pending, partial or uncertain publication retains the lock and evidence for recovery.
 
-If interrupted, use `reconcile` and inspect the pending operations, upload or version IDs and actual public metadata. There is no automatic resume or blind replay. Confirm the already-published pieces manually before authorizing any remaining write. If Nexus rejects an experimental operation, stop and use the author UI for that specific change after approval. Do not issue destructive rollback or use old upload systems.
+If interrupted, use `reconcile` and inspect the pending operations, upload or version IDs and actual public metadata. There is no automatic resume or blind replay. Confirm the already-published pieces manually before authorizing any remaining write. If Nexus rejects an experimental operation, stop and prepare manual instructions and copy-ready values for the author. Do not issue destructive rollback or use old upload systems.
 
 Follow the [publishing lifecycle](NEXUS_PUBLISHING_STANDARDS.md) to count complete stable releases after verified download availability. The tool can compare local release records to the authenticated inventory and calculate the four-release window with explicit protected exceptions. Exact file-chain association and a separate approval are prerequisites for archiving. Original archive bytes, hashes and historical tags remain private records with separate local cleanup approval.
 

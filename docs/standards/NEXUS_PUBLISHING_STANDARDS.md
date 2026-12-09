@@ -207,6 +207,20 @@ For a complete release preparation request, provide the following in order, with
 
 For a partial request, generate only the relevant deliverables; do not force a full release. If a required fact is unknown, complete the supported portions and put the gap in the readiness report. Mark affected copy as a draft/not ready outside its paste-ready content. Do not place placeholders or unverified assertions in text represented as ready for publication.
 
+### First publication handoff
+
+For every new Kelaren mod or first unpublished listing, prepare a complete handoff for the author to upload on Nexus. The author performs the manual website upload and publication. Use the browser to fill or submit the publication form only when the author specifically requests that action.
+
+- Prepare a **1300 × 372 pixel** banner, supporting promotional images that show the mod's features, relevant actual gameplay screenshots where appropriate, and any additional artwork required by the current form. Use consistent Kelaren and Enshrouded visual styling and give the mod a recognizable identity. Check the exported dimensions, visual quality, readability at display size, file formats and applicable Nexus upload limits. Treat the banner size as a Kelaren deliverable and verify the current form's upload requirements separately.
+- Keep generated promotional artwork clearly identified and present gameplay screenshots only as captures from the game. Verify permissions and attribution, and prepare the applicable AI disclosure and tags. For published mods, reuse approved artwork unless an update is necessary or requested. [Nexus submission guidelines](https://help.nexusmods.com/article/28-file-submission-guidelines) · [Nexus AI policy](https://help.nexusmods.com/article/180-ai-policy-changes-2026)
+- Create FIRST_PUBLICATION.md in the mod's existing docs/nexus directory. Follow the field labels, choices and order in the current Nexus form or verified information from the most recent successful publication. Record the reference and when it was checked. If a field or choice cannot be verified, mark it for author confirmation and keep that part pending. The list below describes information to cover wherever applicable.
+  - Mod name, summary, full BBCode description, category, tags and version.
+  - Installation, requirements and dependencies, compatibility, permissions and redistribution, credits and attribution, AI disclosure, donation settings and changelog.
+  - Main and optional file names, descriptions and classifications, the primary download where applicable, banner and supporting media, and all other required settings.
+- Provide copy-ready text for each text field and explicit selections for verified dropdowns, checkboxes and other controls. Keep the full description in the separate raw DESCRIPTION.bbcode file and point to it from the guide. Surface real author decisions, including unresolved rights, permission or licensing choices. Keep the upload-ready text free of placeholders.
+- Hand off the exact release version, validated final archives with SHA-256 checksums, copy-ready descriptions, changelog, the guide and direct local paths to every archive and finished image. Keep machine-specific paths in the private handoff or a private copy of the guide. Verify that the archive contents, documentation, compatibility claims and form values all describe the same release.
+- After the author confirms publication, verify the live listing, ownership or authorized access, displayed version and uploaded file records using read-only checks. Record the mod ID and verified file and update-chain identifiers where available, identify the primary download, and update the public-safe collection mapping and private release inventory. Use the reconciled listing as the baseline for supported API updates. Further public writes require authorization.
+
 ## 10. Final release validation checklist
 
 Before representing a release as ready, check and record evidence for applicable items:
@@ -222,6 +236,7 @@ Before representing a release as ready, check and record evidence for applicable
 - [ ] AI disclosures, tags, fork/AI-use permissions, categories, dependencies, and other Nexus metadata are prepared accurately and conflicts flagged.
 - [ ] Short/file description lengths, BBCode, links, and actual editor preview are verified or explicitly pending author verification.
 - [ ] Player-facing changelog accurately describes the target release; historical notes are retained.
+- [ ] First publication includes the guide in verified form order, final archives and hashes, and checked media and local upload paths. Any author decisions are called out.
 - [ ] No unrelated mods or files changed; final diff and requested Git operations follow root `AGENTS.md`.
 
 Use checked items only for verified evidence, leave unresolved items unchecked, and identify non-applicable checks separately. Report whether the release is **ready**, **ready pending identified manual publishing checks**, or **blocked/draft**. Do not present a release with unresolved rights, technical, safety, or version conflicts as ready. Preparing a release does not publish it; only perform external uploads or Git publication when explicitly authorized.
@@ -236,6 +251,8 @@ Use checked items only for verified evidence, leave unresolved items unchecked, 
 - Keep the newest stable as the primary Nexus download and its retained predecessors available for rollback where supported. In Nexus [submission management](https://help.nexusmods.com/article/71-how-do-i-edit-or-remove-content-that-ive-submitted), confirm the exact mod and file entries and the current archive action before an authorized change. Verify the remaining download and rollback links, then update the release inventory and log. An archive action does not imply permanent deletion or authorize removal of source, history, research, backups or validation evidence.
 
 ## 12. API-assisted publishing and testing
+
+Use the shared publisher for supported operations on existing published listings. Give the author concise manual steps and copy-ready values for unsupported operations. Browser submission requires a specific author request.
 
 - Prepare every logical release through the [shared Nexus publisher](../../tools/nexus-publisher/README.md). Record exact component versions, archive sizes and SHA-256, published baseline, source texts, compatibility evidence and decisions in the private release manifest.
 - Run a local dry run first, then obtain authenticated read-only preflight where possible. Review the full plan and approve its digest for that target, version, archive set and text. Byte changes to the manifest or archives and changes to text, evidence or remote state require renewed review. Use the [API publishing guide](NEXUS_API_PUBLISHING.md) for exact permissions, supported operations and manual alternatives.

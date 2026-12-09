@@ -1,18 +1,18 @@
 # Vein Mining
 
-Version **0.6.0** · By **Kelaren** · [Changelog](CHANGELOG.md)
+Version **0.6.1** · By **Kelaren** · [Changelog](CHANGELOG.md)
 
 Vein Mining is one Kiln package for Enshrouded. Whole Vein mode follows face-connected cells of the same terrain material until it reaches the end of the loaded deposit or the cell cap. One swing starts the chain. Large chains discover and write cells over several server ticks. Quarry deposits use a separate, smaller profile.
 
 ## Requirements
 
-Install [Kiln](https://frostdev.io/kiln/wiki/install) for your Enshrouded build. Current source uses SDK dev.32.28 and Mod API 0.2.50. See the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md) for the runtime target. Terrain editing requires the corresponding runtime capabilities.
+Install [Kiln](https://frostdev.io/kiln/wiki/install) for your Enshrouded build. The candidate declares Mod API 0.2.49, supplied by Kiln dev.32.25. It builds with SDK dev.32.28. Terrain editing requires the corresponding runtime capabilities.
 
 ## Install
 
-- **Solo or hosting from the game:** Import the Vein Mining ZIP into your Kiln profile, then open your world.
-- **Dedicated server:** Place the intact `.kiln` from the current development ZIP in the server's `kiln/mods` folder. Older folder-layout ZIPs put the manifest at `kiln/mods/vein-mining/kiln.mod.json`. Import the matching package into each player's Kiln profile for hotkeys, the mode picker and the target hint. Players can also use `/vein` from an unmodded client.
-- **Joining a friend's world:** The host installs the ZIP. Install the same ZIP in your own Kiln profile to use the hotkey and HUD.
+- **Solo:** Import the Vein Mining ZIP into your Kiln profile, then open your world.
+- **Dedicated server:** Stop the server, extract the intact `vein-mining-0.6.1.kiln` from the ZIP into `kiln/mods/`, and restart. Players can import the matching ZIP for hotkeys, the mode picker and the target hint. The server also provides `/vein` for players joining without the client mod.
+- **Player-hosted co-op:** The host and guest code paths are implemented. Real co-op gameplay is pending verification.
 
 When upgrading, replace the previous Vein Mining version and disable or remove the separate **Vein Mining Keys** add-on. Existing server settings and saved keybinds carry over. The first client launch copies the old add-on's preferences if the combined client config is missing.
 
@@ -95,7 +95,7 @@ Kiln generates the configuration files and their schema from the typed settings 
 
 ## Validation and limitations
 
-The 0.6.0 development build passed 14 automated tests on a private dedicated server before and after ten mod reloads, and the release ZIP loaded on that server. Simulated client checks covered Hold, Toggle, mode selection, world changes, and routing controls to a joined server. Real solo and player-hosted co-op gameplay still need verification.
+Kelaren played Vein, Tunnel, Stair Up, and Stair Down on Enshrouded 1.0.2.3 in solo and on a dedicated server using the combined 0.6.0 development build and Kiln dev.32.25. The gameplay source carries forward into 0.6.1. The new package has a separate validation record. Player-hosted co-op remains unverified.
 
 To include the automated tests, build with `dotnet build src/VeinMining/VeinMining.csproj -c Debug -p:VeinMiningLabTests=true`. Deploy that test build to a disposable server, then run `kiln test vein-mining --server <lab-server-folder>`. Package the standard Release build for distribution.
 
@@ -105,4 +105,4 @@ Use a continuous copper deposit, a pickaxe at ordinary reach, and space in the b
 
 ## Credits and license
 
-Vein Mining is maintained by Kelaren, with AI assistance in development, testing, and documentation. Enshrouded is developed by Keen Games. The mod uses the [Kiln modding framework](https://github.com/frostdev-ops/kiln). See the [repository license](../../LICENSE).
+Vein Mining is an unofficial mod maintained by Kelaren. Enshrouded is developed by Keen Games. The mod uses the [Kiln modding framework](https://github.com/frostdev-ops/kiln). Discovering [XHL-Vein-Mining(Kiln) by XiaoHuLi](https://www.nexusmods.com/enshrouded/mods/129?tab=description) inspired Kelaren to develop this independent implementation. OpenAI Codex generated most of the C# implementation and UI code, helped write the tests and documentation, and drafted the Nexus copy. Kelaren directed the features and tested gameplay. See the [MIT software license](../../LICENSE).

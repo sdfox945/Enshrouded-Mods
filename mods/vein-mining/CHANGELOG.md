@@ -1,6 +1,10 @@
 # Vein Mining changelog
 
-Versions below refer to development packages.
+## Vein Mining 0.6.1
+
+- Initial public release of the combined Vein Mining package.
+- Includes Whole Vein and radius mining, Tunnel and Stair modes, a configurable mode picker, and live admin settings for materials, XP, and extra tool wear.
+- Includes the MIT software notice. The combined package carries forward existing Vein Mining settings and imports legacy Keys preferences on first use.
 
 ## Vein Mining 0.6.0
 

@@ -11,7 +11,7 @@ Source and documentation for Kelaren's Enshrouded mods.
 | [Embervale Minimap](mods/embervale-minimap) | 1.1.7 client / 1.1.6 relay | Kiln client with optional dedicated-server relay | Configurable minimap with native terrain, exploration fog, and multiplayer markers. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/473) |
 | [Chest Storage Sizes (Kiln)](mods/chest-storage-sizes) | 1.0.1 | Kiln client and host or dedicated server | Configure all 12 regular and Magic chest types with 8–128 slot sliders. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/474) |
 | [Backpack Upgrade Sizes (Kiln)](mods/backpack-upgrade-sizes) | 0.1.0 | Kiln client and host or dedicated server | Set the extra inventory slots for each current and legacy backpack. |
-| [Vein Mining](mods/vein-mining) | 0.6.0 | Kiln client and host or dedicated server | Mine connected deposits or carve tunnels and stairs. |
+| [Vein Mining](mods/vein-mining) | 0.6.1 | Kiln client and dedicated server | Mine connected deposits or carve tunnels and stairs. Player-hosted co-op is unverified. |
 | [Belt Lantern (Kiln)](mods/belt-lantern) | 0.2.1 | Kiln client and dedicated server | Wear a hands-free belt lantern with a dedicated backpack slot and three craftable tiers. |
 | [Loot Overhaul](mods/loot-overhaul) | 0.5.0 | Kiln client and host or dedicated server, Windows x64 companion | Tune loot odds by tier, earn optional build-biased bonus gear, and upgrade or reforge gear at the Ember Crucible. |
 | [Glider & Updraft (Kiln)](mods/glider-updraft) | 1.2.0 | Kiln dedicated server and Kiln clients | Tune glider handling and Updraft from an in-game server settings window. |

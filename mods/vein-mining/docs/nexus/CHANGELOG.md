@@ -1,9 +1,9 @@
-# Nexus changelog draft
+# Vein Mining 0.6.1
 
-## 0.6.0
+## Initial release
 
-- Combined Vein Mining and its hotkey, mode picker, and crosshair hint in one package.
-- Added local host controls for solo and player-hosted worlds.
-- Existing server settings and saved keybindings carry forward. Disable or remove Vein Mining Keys when upgrading.
-
-See the [development changelog](../../CHANGELOG.md) for earlier builds.
+- Mine connected deposits in Whole Vein or radius mode. Quarry deposits have separate limits.
+- Use the same hotkey to arm mining and scroll between Vein, Tunnel, Stair Up, and Stair Down.
+- Configure terrain eligibility, bonus XP, and optional tool wear through the host's settings.
+- Import the combined package for solo play or install it on a dedicated server. Joined clients can install it for the hotkey and HUD.
+- Player-hosted co-op remains unverified.

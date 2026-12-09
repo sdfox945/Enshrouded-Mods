@@ -1,7 +1,8 @@
-# Nexus file descriptions
+# Nexus main file
 
-| File | Category | Description |
-| --- | --- | --- |
-| `vein-mining-0.6.0.zip` | Main file | Combined Vein Mining package. Import it into your Kiln client profile and install the same ZIP on a dedicated server when using one. |
+- Display name **Vein Mining 0.6.1**
+- Archive **vein-mining-0.6.1.zip**
+- Category **Main Files**
+- Version **0.6.1**
 
-The separate Vein Mining Keys ZIP is used by earlier split builds.
+Import this ZIP into Kiln for solo play or client controls. On a dedicated server, put the enclosed .kiln file in kiln/mods. Requires Kiln Mod API 0.2.49 or newer in the 0.2 series.

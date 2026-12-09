@@ -6,13 +6,15 @@
   <PropertyGroup>
     <KilnModId>vein-mining</KilnModId>
     <KilnModName>Vein Mining</KilnModName>
-    <Version>0.6.0</Version>
+    <Version>0.6.1</Version>
+    <KilnApiVersion>0.2.49</KilnApiVersion>
     <Authors>Kelaren</Authors>
     <!-- The .NET 10 GitHub Source Link provider rejects this repository's SHA-256 commit IDs. -->
     <EnableSourceLink>false</EnableSourceLink>
     <KilnGameIds>None</KilnGameIds>
+    <KilnPackExclude>assets/cooked/**;*.pdb</KilnPackExclude>
     <Description>Mine connected deposits or cut tunnels and stairs in solo, hosted, or dedicated worlds.</Description>
-    <!-- <PackageLicenseExpression>MIT</PackageLicenseExpression>   the licence others may use it under (kiln.mod.json "license") -->
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <!-- Kiln service assemblies this mod uses (they ship with Kiln, never with the mod). -->
     <KilnSide>both</KilnSide>
     <KilnClients>none</KilnClients>

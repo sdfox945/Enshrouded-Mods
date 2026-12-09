@@ -14,5 +14,5 @@
 Copyable file description
 
 ```text
-Configure all seven current and legacy backpack upgrades. Install this ZIP on the client and on the host or dedicated server with matching settings. Requires Kiln. The scrollbar companion is separate.
+Configure all seven current and legacy backpack upgrades in rows of eight. Vanilla sizes are the defaults. Install on every multiplayer client and the host or dedicated server with matching settings. Requires Kiln.
 ```

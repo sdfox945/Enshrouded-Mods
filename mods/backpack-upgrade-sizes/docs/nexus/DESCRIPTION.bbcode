@@ -61,12 +61,12 @@ Install the same mod version and settings on the host or dedicated server and ev
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
 
-The capacity mod was first tested with Kiln dev.31.33 and game data build 1287369. A later Windows test used Steam client build 27093864 and dedicated server build 27094742 with game data build 1317040. In that test, a client using the separate dev.32.25 scrollbar prototype joined a stock Kiln dev.32.25 dedicated server and could reach the last row of a +128 backpack and transfer an item stack between it and the hotbar.
+On Windows Steam client build 27093864 and dedicated server build 27094742, official Kiln dev.32.30 was tested on both sides with the Large Backpack set to +128. The Backpack showed 152 slots across 19 rows. Mouse wheel scrolling reached the final row with both hotbars visible, and mouse drag-and-drop moved a stack from the final slot to the hotbar and back. Controller scrolling, solo play, and player-hosted co-op on stock dev.32.30 await separate tests.
 
 [b][color=#D5AD66]Important Notes[/color][/b]
 
 [b]Expanded backpacks and the native UI[/b]
-The main ZIP changes capacity. Large settings can make the stock Backpack tab overflow or leave late slots inaccessible through the native grid. Use values that fit your UI unless you have the matching scrollbar companion. The experimental companion is a separate, game-build-specific Windows client runtime. See its [url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/backpack-upgrade-sizes/compat/scrollbar]source and build instructions[/url] and the [url=https://github.com/frostdev-ops/kiln/issues/206]upstream request[/url].
+The main ZIP changes capacity. [url=https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.30]Official Kiln dev.32.30[/url] adds native Backpack scrolling on supported clients and enables it by default. Earlier stock Kiln clients can overflow at large settings. See the [url=https://github.com/frostdev-ops/kiln/issues/206]upstream tracking issue[/url].
 
 If another mod changes the same backpack templates or tooltips, choose which mod should set those values.
 
@@ -104,7 +104,7 @@ While I can't guarantee every suggestion will be implemented, I'll consider idea
 
 [b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
 
-Backpack Upgrade Sizes is maintained by Kelaren. Enshrouded is developed by Keen Games. Kiln is developed by Frostdev and the Kiln contributors. OpenAI Codex generated and revised the C# implementation and tests from the author’s design and drafted this listing.
+Backpack Upgrade Sizes is maintained by Kelaren. Enshrouded is developed by Keen Games. Kiln is developed by Frostdev and the Kiln contributors. OpenAI Codex generated and revised the C# implementation and tests from Kelaren’s design and drafted this listing. OpenAI ImageGen generated the promotional banner.
 
 [b][color=#D5AD66]More Mods by Kelaren[/color][/b]
 

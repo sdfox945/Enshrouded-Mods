@@ -25,9 +25,9 @@ See the [vanilla configuration example](config/backpack-upgrade-sizes.example.js
 
 ## Expanded backpacks and the native UI
 
-Large settings can push the action bars off-screen or leave late slots inaccessible through the stock Backpack tab. Use a capacity that fits your UI or build the separate [scrollbar companion](compat/scrollbar/README.md) for its tested Windows client build.
+[Official Kiln dev.32.30](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.30) adds native Backpack scrolling on supported clients. With stock dev.32.30 on both the Windows client and dedicated server, a +128 Large Backpack exposed 152 inventory slots in 19 rows. Mouse wheel scrolling reached the last row while both hotbars stayed visible. A stack moved by mouse drag-and-drop from the final slot to the hotbar and back. Controller scrolling, solo play, and player-hosted co-op on this stock pairing await separate testing.
 
-At +128, a patched Kiln dev.32.25 client on Steam build 27093864 (game data 1317040) exposed all 152 Backpack cells over a stock Kiln dev.32.25 dedicated server on build 27094742. Both action bars stayed visible. Mouse and controller navigation reached the last row, and the 17-log test stack moved to the action bar and back.
+Earlier stock Kiln clients can push the action bars off-screen or leave late slots inaccessible. The [dev.32.25 scrollbar prototype](compat/scrollbar/README.md) documents the Windows workaround and its earlier mouse and controller testing.
 
 ## Existing characters
 

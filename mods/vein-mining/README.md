@@ -1,12 +1,12 @@
 # Vein Mining
 
-Version **0.6.1** · By **Kelaren** · [Changelog](CHANGELOG.md)
+Version **0.6.1** · By **Kelaren** · [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/505) · [GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/vein-mining-v0.6.1) · [Changelog](CHANGELOG.md)
 
 Vein Mining is one Kiln package for Enshrouded. Whole Vein mode follows face-connected cells of the same terrain material until it reaches the end of the loaded deposit or the cell cap. One swing starts the chain. Large chains discover and write cells over several server ticks. Quarry deposits use a separate, smaller profile.
 
 ## Requirements
 
-Install [Kiln](https://frostdev.io/kiln/wiki/install) for your Enshrouded build. The candidate declares Mod API 0.2.49, supplied by Kiln dev.32.25. It builds with SDK dev.32.28. Terrain editing requires the corresponding runtime capabilities.
+Install [Kiln](https://frostdev.io/kiln/wiki/install) for your Enshrouded build. The mod declares Mod API 0.2.49, supplied by Kiln dev.32.25. The Nexus Main File lists [Kiln Launcher (Windows)](https://www.nexusmods.com/enshrouded/mods/301) dev.32.29 through Latest as its file requirement. The mod builds with SDK dev.32.28. Terrain editing requires the corresponding runtime capabilities.
 
 ## Install
 
@@ -95,7 +95,9 @@ Kiln generates the configuration files and their schema from the typed settings 
 
 ## Validation and limitations
 
-Kelaren played Vein, Tunnel, Stair Up, and Stair Down on Enshrouded 1.0.2.3 in solo and on a dedicated server using the combined 0.6.0 development build and Kiln dev.32.25. The gameplay source carries forward into 0.6.1. The new package has a separate validation record. Player-hosted co-op remains unverified.
+Kelaren tested the exact public 0.6.1 package in solo and on a dedicated server on Enshrouded 1.0.2.3 with Kiln dev.32.25. The earlier 0.6.0 gameplay tests exercised Vein, Tunnel, Stair Up, and Stair Down. The 0.6.1 fixture build passed all 14 dedicated-server checks on Kiln dev.32.29, and the public package loaded on that isolated server. **Player-hosted co-op remains unverified.**
+
+The [Nexus Main File](https://www.nexusmods.com/enshrouded/mods/505?tab=files&file_id=3567) is `vein-mining-0.6.1.zip` (60,190 bytes). The public Nexus download matched the GitHub release asset at SHA-256 `ff0da2aa1e77590be3d6651c16d5465e4bdcfd061d9231571db0e85ae5fc928c`.
 
 To include the automated tests, build with `dotnet build src/VeinMining/VeinMining.csproj -c Debug -p:VeinMiningLabTests=true`. Deploy that test build to a disposable server, then run `kiln test vein-mining --server <lab-server-folder>`. Package the standard Release build for distribution.
 

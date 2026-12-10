@@ -2,6 +2,8 @@
 
 Kelaren's Enshrouded HUD shows enemy health, stun buildup, and damage susceptibilities before and during combat. See the [changelog](CHANGELOG.md) for version history.
 
+Download [Enemy Weakness HUD 0.2.2 on GitHub](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.2.2) as an importable `.kiln` or ZIP wrapper. The ZIP is also available on [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/511?tab=files&file_id=3648).
+
 ## Installation
 
 Version **0.2.2** targets [Kiln](https://frostdev.io/kiln/) **0.2.0-dev.32.25** or later. Import `enemy-weakness-hud-0.2.2.kiln` into the client profile for solo or locally hosted play. Guests who want the HUD install the same package.

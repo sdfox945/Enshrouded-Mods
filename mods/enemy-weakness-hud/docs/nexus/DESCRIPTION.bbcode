@@ -1,27 +1,49 @@
-See how an enemy responds to different damage types and follow its health and stun buildup as you fight.
+Read an enemy's damage weaknesses before you attack, then follow its health and stun buildup during combat. Enemy Weakness HUD gives you a detailed aim panel, a compact overhead display, and a legend for the damage symbols.
 
-[b][color=#79AFC4]Requires Kiln | Client HUD | Optional dedicated-server integration[/color][/b]
+[b][color=#79AFC4]Requires Kiln Mod API 0.2.49 or later | Windows client HUD | Dedicated-server targeting[/color][/b]
 
 [b][color=#D5AD66]Features[/color][/b]
 [list]
-[*]Aim at an enemy to see weaknesses, resistances and immunities. The detailed panel can hide when combat begins.
-[*]Track health and stun buildup on a separate overhead display. Destructible spawners have an optional health-only bar.
-[*]Adjust both display sizes, distance, filters, offsets and opacity. Optional aim and lock markers make the current target easier to identify.
+[*]See weaknesses, resistances, immunities, and optional damage multipliers. The detailed aim panel hides in combat by default.
+[*]Track enemy health and stun buildup on a separate overhead strip. Supported destructible enemy spawners get a health-only bar.
+[*]Use an optional center aim dot and a lock-on reticle beside the target's health bar.
+[*]Set HUD scale independently of the Kiln menu. Adjust distance, filters, offsets, opacity, and other display options.
 [/list]
 
-[b][color=#D5AD66]Install[/color][/b]
+[b][color=#D5AD66]Requirements[/color][/b]
+[list]
+[*]Enshrouded on Windows and [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] on a supported game build.
+[*]This package targets Kiln dev.32.25 / Mod API 0.2.49. The tested dedicated session used Kiln dev.32.32 on both sides.
+[*]For dedicated play, install the same package on the server and on each client that wants the HUD.
+[/list]
+
+[b][color=#D5AD66]Installation[/color][/b]
 [list=1]
-[*]Install [url=https://frostdev.io/kiln/wiki/install]Kiln[/url] for your Enshrouded build.
-[*]Import the Enemy Weakness HUD Kiln package into the client profile. On a dedicated server, use the server's Mods page or place the intact .kiln file in kiln/mods, then restart.
-[*]Open Mods → Enemy Weakness HUD → Settings. The Enemy HUD Legend is available in the pause menu.
+[*]Install Kiln for your Enshrouded build.
+[*]Import the main ZIP through Kiln and enable Enemy Weakness HUD in your client profile.
+[*]For a dedicated server, add the package through the server's Mods page in Kiln, or extract the ZIP and place the contained .kiln in the server's kiln/mods directory. Restart the server.
+[*]For solo or player-hosted co-op, enable the package in the host's client profile. Guests who want the HUD install the same package. Live solo and hosted co-op tests are still pending.
 [/list]
 
-[b][color=#D5AD66]Multiplayer and compatibility[/color][/b]
-Use matching packages on the server and clients using the HUD. The server controls range, target validation and access to displays. HUD rendering and reticle behavior depend on the game build and the capabilities available on the client.
+[b][color=#D5AD66]Configuration and controls[/color][/b]
+[list]
+[*]Client settings are under [b]Mods → Enemy Weakness HUD → Settings[/b] in Kiln. Enable [b]Show Crosshair Dot[/b] if you want a center aiming marker. Aim at an enemy for the detailed readout.
+[*]The pause menu's [b]Enemy HUD Legend[/b] explains all damage icons, status markers, health and stun bars.
+[*]Dedicated-server admins can set distance, visibility, wildlife, spawners and display permissions in the mod's [b]Server[/b] settings page.
+[*]New configurations default to 100 m. The client and server distance limits can each be set up to 160 m. Both limits apply.
+[/list]
+
+[b][color=#D5AD66]Multiplayer[/color][/b]
+The dedicated server supplies enemy readings and enforces its visibility and distance settings. The client draws the HUD and controls its appearance. Players without the HUD can join under Kiln's default policy. A stricter server can require matching versions.
+
+[b][color=#D5AD66]Compatibility & Testing[/color][/b]
+This exact package loaded on a Windows client and dedicated server running Kiln dev.32.32 / Mod API 0.2.51. The logs confirmed a successful join, the HUD network channel, and zero HUD faults during the observed session. The tested Enshrouded builds were client 27234833 and server 27235125. The dev.32.25 target passed offline import and game type layout checks. Live solo and player-hosted co-op gameplay and individual HUD controls remain pending.
+
+[b][color=#D5AD66]Important Notes[/color][/b]
+The mod draws its own overhead strip. You can toggle it separately from Enshrouded's HUD. Lock-on and camera targeting depend on the Kiln capabilities available for your game build. Damage multipliers describe susceptibility, with armor, hit location and temporary combat mechanics affecting the final result.
 
 [b][color=#D5AD66]Support[/color][/b]
-
-Include your mod, Kiln and Enshrouded versions, the type of world, and steps to reproduce the issue.
+Use Bugs for reproducible issues. Include your mod, Kiln and Enshrouded versions, installation method, world type, steps and relevant sanitized log excerpts.
 
 [b][color=#D5AD66]Community Feedback & Mod Requests[/color][/b]
 
@@ -44,8 +66,10 @@ While I can't guarantee every suggestion will be implemented, I'll consider idea
 [b][color=#79AFC4]Thank you for sharing your ideas and helping shape the future of my mods![/color][/b]
 
 [b][color=#D5AD66]License & Source Code[/color][/b]
-
-[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/enemy-weakness-hud]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url].
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/enemy-weakness-hud]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]. The download includes the software license. This is an unofficial community mod.
 
 [b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
-Enemy Weakness HUD is by Kelaren. Thanks to Keen Games and the Kiln contributors.
+Published by Kelaren. Thanks to Keen Games and the Kiln contributors. OpenAI Codex generated substantial portions of the mod's C# implementation, HUD icon and legend artwork, and listing text and promotional graphics. Kelaren directed development and provided gameplay feedback. The banner and HUD layout illustration are promotional graphics.
+
+[b][color=#D5AD66]More Mods by Kelaren[/color][/b]
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Kelaren's Enshrouded mods[/url].

@@ -1,5 +1,15 @@
-# Enemy Weakness HUD file description draft
+# Enemy Weakness HUD 0.2.2 file entries
 
-One primary ZIP wrapper is proposed for Nexus. It contains the installable .kiln file for clients and dedicated servers. The standalone .kiln serves a manual installation and is the same payload. Confirm the release version and exact filename before preparing the upload.
+| Destination | Display name | Exact upload | Classification |
+| --- | --- | --- | --- |
+| Nexus Mods | Enemy Weakness HUD 0.2.2 | `enemy-weakness-hud-0.2.2.zip` | Main Files, primary |
+| GitHub | Enemy Weakness HUD 0.2.2 | `enemy-weakness-hud-0.2.2.kiln` | Direct Kiln import |
+| GitHub | Enemy Weakness HUD 0.2.2 ZIP | `enemy-weakness-hud-0.2.2.zip` | Alternate container of the same package |
 
-> Enemy Weakness HUD for Kiln. Import the ZIP through Kiln, or place the contained .kiln file in a dedicated server's kiln/mods directory. Use matching packages on the server and clients using the HUD.
+## Nexus file description
+
+```text
+Import the ZIP in Kiln, or place the contained .kiln in the dedicated server's kiln/mods folder. Use the same package on the server and each client that wants the HUD. Requires Mod API 0.2.49.
+```
+
+The ZIP holds exactly the standalone `.kiln`. One download is enough.

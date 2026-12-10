@@ -17,7 +17,9 @@ internal sealed class HudLegend : IDisposable
         if (files.Exists(ImagePath))
             _imageBytes = files.ReadAllBytes(ImagePath);
 
+#pragma warning disable KILN150 // Keep the player's chosen look. Draw fits the image to the available layout area.
         _screen = Ui.Screen(Title, Draw, new UiScreenOptions { Width = 1320, Height = 830, TitleBar = false });
+#pragma warning restore KILN150
         _menu = Ui.Menus.Add(MenuLocation.PauseMenu, Title, _screen.Open);
     }
 

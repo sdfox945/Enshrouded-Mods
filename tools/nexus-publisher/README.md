@@ -2,7 +2,7 @@
 
 Local Python 3.11+ utility for the Kelaren Enshrouded collection. It uses the standard library, Windows Credential Manager and documented Nexus API operations. [API guide and capability matrix](../../docs/standards/NEXUS_API_PUBLISHING.md)
 
-Use this tool for supported updates to existing published listings. For first publication, prepare the [manual upload handoff](../../docs/standards/NEXUS_PUBLISHING_STANDARDS.md#first-publication-handoff) with FIRST_PUBLICATION.md, raw BBCode, final archives and SHA-256 checksums, a 1300 × 372 banner and supporting media. Give the author direct local upload paths. The author completes the form unless they specifically request browser assistance. After author confirmation, use `inventory --public-id $listingId` to reconcile that listing. For unsupported operations, hand off concise manual steps and copy-ready values.
+Use this tool for supported updates to existing published listings. For first publication, deliver the [self-contained manual upload guide](../../docs/standards/NEXUS_PUBLISHING_STANDARDS.md#first-publication-handoff) at `releases/<mod-slug>/<version>/FIRST_PUBLICATION.md` outside the public checkout. Include full copy-ready form text, exact archive hashes and absolute paths to the archives, 1300 × 372 banner and supporting media. The author completes the form unless they specifically request browser assistance. After author confirmation, use `inventory --public-id $listingId` to reconcile that listing. For unsupported operations, hand off concise manual steps and copy-ready values.
 
 ```powershell
 python -B tools/nexus-publisher/nexus_publisher.py plan $privateTemplate --online --stamp-manifest $privateManifest --output $privateReviewPlan

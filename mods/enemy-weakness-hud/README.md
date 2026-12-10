@@ -2,13 +2,13 @@
 
 Kelaren's Enshrouded HUD shows enemy health, stun buildup, and damage susceptibilities before and during combat. See the [changelog](CHANGELOG.md) for version history.
 
-Download [Enemy Weakness HUD 0.2.2 on GitHub](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.2.2) as an importable `.kiln` or ZIP wrapper. The ZIP is also available on [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/511?tab=files&file_id=3648).
+Download [Enemy Weakness HUD 0.2.3 on GitHub](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.2.3) as an importable `.kiln` or ZIP wrapper. The ZIP is also available on [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/511?tab=files).
 
 ## Installation
 
-Version **0.2.2** targets [Kiln](https://frostdev.io/kiln/) **0.2.0-dev.32.25** or later. Import `enemy-weakness-hud-0.2.2.kiln` into the client profile for solo or locally hosted play. Guests who want the HUD install the same package.
+Version **0.2.3** targets [Kiln](https://frostdev.io/kiln/) **0.2.0-dev.32.25** or later. Import `enemy-weakness-hud-0.2.3.kiln` into the client profile for solo or locally hosted play. Guests who want the HUD install the same package.
 
-For a dedicated server, drop the package onto the server's **Mods** page in Kiln and use the dialog's offer to add it to your client profile. You can also copy it into the server's `kiln/mods` folder and restart, then import it separately for each client that wants the HUD. Players without the HUD can join under Kiln's default policy. Update both sides to 0.2.2 for the server's camera-based fallback for the detailed panel. The mod uses the same network protocol as 0.2.0. Servers with strict mod version checks may require matching versions.
+For a dedicated server, drop the package onto the server's **Mods** page in Kiln and use the dialog's offer to add it to your client profile. You can also copy it into the server's `kiln/mods` folder and restart, then import it separately for each client that wants the HUD. Players without the HUD can join under Kiln's default policy. Update the client and dedicated server to use the same release. The mod uses the same network protocol as 0.2.0. Servers with strict mod version checks may require matching versions.
 
 ## Display
 
@@ -28,6 +28,7 @@ Open **Enemy HUD Legend** from the in-game pause menu for all eight damage symbo
 - **Dedicated server:** A server admin opens **Kiln menu → Server → Enemy Weakness HUD**. Edit a field and select its **Apply** button. The server controls access to each display, voxel visibility, wildlife, maximum range and targets, and the time recent combat targets are remembered.
 - **Range:** Fresh installs use 100 m. Both **Display Distance Meters** on the client and **Maximum Distance** on the server can go up to 160 m. Upgrades keep saved distances. Raise both to extend the range on an existing installation.
 - **Size:** Both HUD size sliders go up to 300%. They use viewport dimensions, so Kiln's global menu size can be set independently.
+- **Crosshair panel position:** Choose a position around the crosshair or a screen corner. **Crosshair Offset Pixels** adjusts the gap from that position.
 - Settings take effect live and persist in `kiln/config/enemy-weakness-hud-client.json` and `kiln/config/enemy-weakness-hud-server.json` on the respective installations.
 
 ## Build
@@ -53,7 +54,7 @@ dotnet build -c Release -t:KilnDeploy -p:EnemyHudLabTests=true "-p:KilnServer=<i
 
 Start the test server, then write `test enemy-weakness-hud` to `kiln/control/enemy-hud-tests.cmd` in the server directory. Kiln writes the result to `kiln/control/enemy-hud-tests.result.json`. These checks spawn test entities and briefly edit the mod's test-server configuration. Use a disposable world.
 
-The 0.2.2 lab checks cover lock-target selection, affinity classification, the wire format, neutral and stun display rules, destructible-spawner recognition, and ranged enemy readings. The package was also exercised on a dedicated server with a simulated client. Live client rendering of the aim dot and lock-on marker still needs an in-game check.
+The 0.2.2 lab checks cover lock-target selection, affinity classification, the wire format, neutral and stun display rules, destructible-spawner recognition, and ranged enemy readings. The package was also exercised on a dedicated server with a simulated client. The 0.2.3 gameplay code was verified in solo for lock-on and panel placement and observed running on both sides of a dedicated-server join. Player-hosted co-op remains unverified.
 
 ## Credits and license
 

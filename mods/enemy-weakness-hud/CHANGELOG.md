@@ -1,5 +1,10 @@
 # Enemy Weakness HUD changelog
 
+## 0.2.3
+
+- Fixed the HUD disappearing after locking on in a solo world.
+- Added eight placement options for the crosshair details panel.
+
 ## 0.2.2
 
 - Updated the Fire, Poison, and Shroud symbols and the in-game legend.

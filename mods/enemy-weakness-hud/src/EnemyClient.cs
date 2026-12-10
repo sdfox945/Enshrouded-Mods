@@ -2,12 +2,13 @@ using Kiln;
 
 namespace EnemyWeaknessHud;
 
-internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? channel, ModFiles files,
+internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? channel, ModFiles files, KilnTasks tasks,
     Action<InspectRequest> inspectHost, Func<EnemySnapshot?> readHost) : IDisposable
 {
     private const int SnapshotLifetime = 850;
     private const string SymbolsPath = "assets/combat-symbols.png";
     private readonly byte[]? _symbolBytes = files.Exists(SymbolsPath) ? files.ReadAllBytes(SymbolsPath) : null;
+    private readonly TargetLock _targetLock = new(tasks);
     private uint _session;
     private uint _sequence;
     private long _nextRequest;
@@ -36,6 +37,7 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
     {
         if (_session != Client.ClientWorldSession)
         {
+            _targetLock.Reset();
             _session = Client.ClientWorldSession;
             _snapshot = null;
             _nextRequest = 0;
@@ -47,6 +49,7 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
         Volatile.Write(ref _aimDotSize, settings.ShowCrosshairDot && !local.IsNone ? settings.CrosshairDotSize : 0);
         if (local.IsNone || (!settings.ShowCrosshairPanel && !settings.ShowOverheadStrip))
         {
+            _targetLock.Reset();
             Volatile.Write(ref _view, null);
             return;
         }
@@ -55,7 +58,7 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
             Take(host);
 
         long now = Environment.TickCount64;
-        var locked = TargetLock.Read(local);
+        var locked = _targetLock.Read(local, now);
         var aim = !locked.IsNone ? locked : Crosshair.Available && Crosshair.TryGet(out var hit) && hit.IsHit
             ? hit.Entity : EntityId.None;
         var lockMarker = settings.ShowTargetLockMarker ? locked : EntityId.None;
@@ -134,5 +137,9 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
         }
     }
 
-    public void Dispose() => _symbols?.Dispose();
+    public void Dispose()
+    {
+        _targetLock.Reset();
+        _symbols?.Dispose();
+    }
 }

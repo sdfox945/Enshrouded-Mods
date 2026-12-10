@@ -6,12 +6,12 @@ namespace EnemyWeaknessHud;
 
 internal sealed record OverlayStyle(bool Weakness, bool Resistance, bool Immunity, bool Neutral, bool ColorCode,
     bool Health, bool SpawnerHealth, bool Stun, bool EmptyStun, bool OverheadNumbers, int Threshold, int Distance, int MaxOverhead, int PanelScale, int OverheadScale,
-    int PanelOffset, int OverheadX, int OverheadY, int Opacity)
+    CrosshairPanelPlacement PanelPosition, int PanelOffset, int OverheadX, int OverheadY, int Opacity)
 {
     internal static OverlayStyle From(ClientSettings s) => new(s.ShowWeaknesses, s.ShowResistances, s.ShowImmunities,
         s.ShowNeutralInCrosshair, s.ColorCode, s.ShowOverheadHealthBar, s.ShowSpawnerHealth, s.ShowStunGauge, s.ShowEmptyStunGauge, s.ShowOverheadMultipliers,
         s.MinimumDifferencePercent, s.DisplayDistanceMeters, s.MaxOverheadEnemies, s.CrosshairSizePercent,
-        s.OverheadSizePercent, s.CrosshairOffsetPixels, s.OverheadHorizontalOffsetPixels,
+        s.OverheadSizePercent, s.CrosshairPanelPosition, s.CrosshairOffsetPixels, s.OverheadHorizontalOffsetPixels,
         s.OverheadVerticalOffsetPixels, s.OpacityPercent);
 }
 
@@ -207,8 +207,8 @@ internal static class EnemyOverlay
         width *= fit;
         height *= fit;
 
-        float x = (frame.Width - width) / 2;
-        float y = Math.Clamp(frame.Height / 2 + style.PanelOffset * viewportScale, 6, Math.Max(6, frame.Height - height - 6));
+        var (x, y) = PlacePanel(style.PanelPosition, frame.Width, frame.Height, width, height,
+            style.PanelOffset * viewportScale);
         draw.FillRect(x, y, x + width, y + height, Back(style), 6 * scale);
         draw.Rect(x, y, x + width, y + height, new Color(178, 154, 109, 160), scale, 6 * scale);
         draw.Text(x + 11 * scale, y + 8 * scale, display.Reading.Name, Text, 16 * scale);
@@ -225,6 +225,27 @@ internal static class EnemyOverlay
             draw.Text(x + width - 11 * scale, y, badge.Number, color, 14 * scale, TextAlign.Right, middle: true);
             y += 19 * scale;
         }
+    }
+
+    internal static (float X, float Y) PlacePanel(CrosshairPanelPlacement position, float viewportWidth, float viewportHeight,
+        float width, float height, float gap)
+    {
+        float centerX = (viewportWidth - width) / 2;
+        float centerY = (viewportHeight - height) / 2;
+        var (x, y) = position switch
+        {
+            CrosshairPanelPlacement.AboveCrosshair => (centerX, viewportHeight / 2 - height - gap),
+            CrosshairPanelPlacement.LeftOfCrosshair => (viewportWidth / 2 - width - gap, centerY),
+            CrosshairPanelPlacement.RightOfCrosshair => (viewportWidth / 2 + gap, centerY),
+            CrosshairPanelPlacement.TopLeft => (gap, gap),
+            CrosshairPanelPlacement.TopRight => (viewportWidth - width - gap, gap),
+            CrosshairPanelPlacement.BottomLeft => (gap, viewportHeight - height - gap),
+            CrosshairPanelPlacement.BottomRight => (viewportWidth - width - gap, viewportHeight - height - gap),
+            _ => (centerX, viewportHeight / 2 + gap),
+        };
+
+        return (Math.Clamp(x, 6, Math.Max(6, viewportWidth - width - 6)),
+            Math.Clamp(y, 6, Math.Max(6, viewportHeight - height - 6)));
     }
 
     private static Color Back(OverlayStyle style) => new(19, 20, 24, (byte)(255 * style.Opacity / 100));

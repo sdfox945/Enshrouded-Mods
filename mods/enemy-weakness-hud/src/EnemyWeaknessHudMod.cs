@@ -28,7 +28,7 @@ public sealed class EnemyWeaknessHudMod : Mod
 
         if (Client.IsClient)
         {
-            _client = new(Config.Register<ClientSettings>(ConfigKind.Client), _channel, Context.Files,
+            _client = new(Config.Register<ClientSettings>(ConfigKind.Client), _channel, Context.Files, Context.Tasks,
                 request => Volatile.Write(ref _hostRequest, new HostRequest(Client.LocalPlayer, request)),
                 () => Volatile.Read(ref _hostResponse));
             Client.Tick += _client.OnTick;

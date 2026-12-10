@@ -25,9 +25,23 @@ public sealed class ServerSettings
     [Range(2, 20)] public int RecentCombatSeconds { get; set; } = 8;
 }
 
+public enum CrosshairPanelPlacement
+{
+    BelowCrosshair,
+    AboveCrosshair,
+    LeftOfCrosshair,
+    RightOfCrosshair,
+    TopLeft,
+    TopRight,
+    BottomLeft,
+    BottomRight,
+}
+
 public sealed class ClientSettings
 {
     public bool ShowCrosshairPanel { get; set; } = true;
+    [Comment("Place the detailed enemy panel near the crosshair or in a screen corner.")]
+    public CrosshairPanelPlacement CrosshairPanelPosition { get; set; } = CrosshairPanelPlacement.BelowCrosshair;
     public bool HideCrosshairInCombat { get; set; } = true;
     [Comment("Draw an aiming dot at the center of the screen, even when the enemy panel is hidden.")]
     public bool ShowCrosshairDot { get; set; }
@@ -61,6 +75,7 @@ public sealed class ClientSettings
     [Range(65, 300, 5)] public int CrosshairSizePercent { get; set; } = 100;
     [Comment("Size of the enemy health bar and symbols relative to the viewport. Independent of Kiln's menu size.")]
     [Range(60, 300, 5)] public int OverheadSizePercent { get; set; } = 100;
+    [Comment("Gap between the detailed panel and the selected crosshair or screen-edge anchor, in pixels at 1080p.")]
     [Range(12, 150, 2)] public int CrosshairOffsetPixels { get; set; } = 46;
     [Range(-60, 80, 2)] public int OverheadHorizontalOffsetPixels { get; set; }
     [Range(-80, 100, 2)] public int OverheadVerticalOffsetPixels { get; set; } = 18;

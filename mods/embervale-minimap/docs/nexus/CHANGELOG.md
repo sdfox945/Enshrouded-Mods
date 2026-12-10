@@ -2,6 +2,11 @@
 
 The [project changelog](../../CHANGELOG.md) preserves the build history.
 
+## Client 1.1.9 with Client Support 1.0.11
+
+- Restored automatic character names and local weather on Enshrouded 1.0.2.4 (Hotfix 8).
+- Kept support for the previous client build. Dedicated servers can continue using the existing relay.
+
 ## Client 1.1.8, Client Support 1.0.10, optional dedicated-server relay 1.1.7
 
 Changes since the published classic 1.0.9 client

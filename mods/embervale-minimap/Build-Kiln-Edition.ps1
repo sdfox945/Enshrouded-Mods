@@ -9,12 +9,12 @@ param(
     [string] $KilnServerHostDir = $KilnHostDir,
     [string] $DotNet = 'dotnet',
     [string] $Compiler = 'cl.exe',
-    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.1.8",
+    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.1.9",
     [switch] $ClientOnly
 )
 
 $ErrorActionPreference = 'Stop'
-$clientVersion = '1.1.8'
+$clientVersion = '1.1.9'
 $relayVersion = '1.1.7'
 $sdk = '0.2.0-dev.32.28'
 $feed = (Resolve-Path -LiteralPath $KilnSdkFeed).Path

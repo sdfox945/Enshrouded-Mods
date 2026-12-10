@@ -2,6 +2,11 @@
 
 The packaged client and dedicated-server relay use separate version numbers. Entries below record project builds and include versions prepared for testing. See the [Nexus listing](https://www.nexusmods.com/enshrouded/mods/473?tab=files) for the files available there.
 
+## 1.1.9
+
+- Restored automatic character names and local weather on Enshrouded 1.0.2.4 (Hotfix 8) with Client Support 1.0.11.
+- Retained Client Support for the previous game build. The existing 1.1.7 dedicated-server relay is still the optional download.
+
 ## 1.1.8
 
 - Updated the packaged client and optional relay to Kiln Mod API 0.2.50. The minimum Kiln version is dev.32.28.

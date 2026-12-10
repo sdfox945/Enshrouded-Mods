@@ -13,11 +13,20 @@
 #include "game_terrain.h"
 
 namespace {
-constexpr char client_sha256[] = "12360f808cd3116e4169269e7f8ffd012cdb37ed38956c8dbfebf3bc0bb4bc33";
-constexpr uintptr_t selected_character_success = 0xe00490;
+struct ClientHookSites {
+    char sha256[65];
+    uintptr_t selected_character;
+    uintptr_t local_weather;
+};
+
+constexpr std::array client_builds{
+    // Steam client 27093864 (Enshrouded 1.0.2.3).
+    ClientHookSites{"12360f808cd3116e4169269e7f8ffd012cdb37ed38956c8dbfebf3bc0bb4bc33", 0xe00490, 0x30662d},
+    // Steam client 27234833 (Enshrouded 1.0.2.4).
+    ClientHookSites{"598f0973a2bc5752f0e9ce1f70a5fccbe1387f9b9a0a19100b8aa80dabdf21d6", 0xe00760, 0x30671d},
+};
 constexpr uintptr_t save_manager_character_record = 0x64948;
 constexpr uintptr_t character_record_name = 0x20;
-constexpr uintptr_t local_weather_sample = 0x30662d;
 constexpr std::array<uint8_t, 11> character_code{0x48, 0x8d, 0x82, 0x48, 0x49, 0x06, 0x00, 0x48, 0x89, 0x41, 0x08};
 constexpr std::array<uint8_t, 13> weather_code{0x48, 0x8d, 0x95, 0xa8, 0x01, 0x00, 0x00, 0x49, 0x8b, 0xcc, 0x0f, 0x10, 0x00};
 
@@ -125,15 +134,19 @@ extern "C" __declspec(dllexport) int KILN_CALL kiln_native_init(const KilnNative
         return KILN_NATIVE_INIT_UNSUPPORTED;
     KilnBuildInfo build{};
     build.size = sizeof build;
-    if (ctx->api->build_info(&build) != KILN_OK || !build.verified ||
-        std::memcmp(build.exe_sha256, client_sha256, sizeof client_sha256) != 0)
+    if (ctx->api->build_info(&build) != KILN_OK || !build.verified)
         return KILN_NATIVE_INIT_UNSUPPORTED;
+    const auto sites = std::find_if(client_builds.begin(), client_builds.end(), [&build](const auto& candidate) {
+        return std::memcmp(build.exe_sha256, candidate.sha256, sizeof candidate.sha256) == 0;
+    });
+    if (sites == client_builds.end()) return KILN_NATIVE_INIT_UNSUPPORTED;
+
     KilnHandle world{};
     if (ctx->api->subscribe_world(ctx->owner, &on_world, nullptr, &world) != KILN_OK)
         return KILN_NATIVE_INIT_FAILED;
-    const bool name_ok = install(*ctx, character_hook, selected_character_success, character_code,
+    const bool name_ok = install(*ctx, character_hook, sites->selected_character, character_code,
                                  &selected_character, "minimap/SelectedCharacter");
-    const bool weather_ok = install(*ctx, weather_hook, local_weather_sample, weather_code,
+    const bool weather_ok = install(*ctx, weather_hook, sites->local_weather, weather_code,
                                     &observe_weather, "minimap/LocalWeather");
     if (!name_ok || !weather_ok) {
         constexpr char names[] = "Minimap character-name observation unavailable.";

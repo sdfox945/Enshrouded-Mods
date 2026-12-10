@@ -4,12 +4,12 @@ These entries describe the packaged edition from this source tree. Earlier downl
 
 | Display name | Archive | Version | Category | Where it goes |
 | --- | --- | --- | --- | --- |
-| Embervale Minimap 1.1.8 Client | `Embervale-Minimap-1.1.8-Kiln-Client.zip` | 1.1.8 | Main Files | Windows client with Kiln dev.32.28 or newer |
+| Embervale Minimap 1.1.9 Client | `Embervale-Minimap-1.1.9-Kiln-Client.zip` | 1.1.9 | Main Files | Windows client with Kiln dev.32.28 or newer |
 | Embervale Minimap 1.1.7 Dedicated Server | `Embervale-Minimap-1.1.7-Kiln-Dedicated-Server.zip` | 1.1.7 | Optional Files | Dedicated server with Kiln dev.32.28 or newer |
 
 ## Client
 
-Installs Embervale Minimap 1.1.8 and Client Support 1.0.10. Import through Kiln on each Windows PC that wants the HUD. Requires Kiln dev.32.28 or newer and locally prepared game art.
+Client 1.1.9 with Client Support 1.0.11. Restores automatic character names and local weather on Enshrouded 1.0.2.4. Use Kiln dev.32.31 or newer for built-in Hotfix 8 support.
 
 ## Dedicated server
 

@@ -1,14 +1,14 @@
 # Embervale Minimap — .kiln edition
 
-The Windows x64 edition contains the 1.1.8 client, Client Support 1.0.10 and the optional 1.1.7 relay. It requires Kiln dev.32.28 or newer (Mod API 0.2.50). Dev.32.29 is the reference runtime. Install the appropriate ZIP, which contains the packaged mod and any required companion. Older downloads have their own documented requirements.
+The Windows x64 edition contains the 1.1.9 client, Client Support 1.0.11 and the optional 1.1.7 relay. It requires Kiln dev.32.28 or newer (Mod API 0.2.50). Use dev.32.31 or newer for built-in Enshrouded 1.0.2.4 support. Client Support was verified in a joined session on dev.32.32. Install the appropriate ZIP, which contains the packaged mod and any required companion. Older downloads have their own documented requirements.
 
 ## Client installation
 
-1. Import **Embervale-Minimap-1.1.8-Kiln-Client.zip** into your Enshrouded profile with **Play → Add mods**.
-2. Enable **Embervale Minimap** and **Embervale Minimap Client Support 1.0.10**. Both come from the client ZIP. Client Support reads local weather and detail height tiles.
+1. Import **Embervale-Minimap-1.1.9-Kiln-Client.zip** into your Enshrouded profile with **Play → Add mods**.
+2. Enable **Embervale Minimap** and **Embervale Minimap Client Support 1.0.11**. Both come from the client ZIP. Client Support reads local weather and detail height tiles.
 3. Let **Settings → Game art** finish extracting the local map data, then start the game.
 
-The edition uses the existing Embervale mod ID and profile settings file. Select version 1.1.8 in the profile. If you installed the classic version by hand into `kiln/mods`, move its folder out before enabling the package. Kiln loads a same-ID folder first.
+The edition uses the existing Embervale mod ID and profile settings file. Select version 1.1.9 in the profile. If you installed the classic version by hand into `kiln/mods`, move its folder out before enabling the package. Kiln loads a same-ID folder first.
 
 Open **Settings → Embervale Minimap** in Kiln’s in-game menu. The category buttons are at the top. **Colors** previews main quests, side quests, your waypoint, and shared waypoints. Select **Apply color** to save your choice. **Off-screen arrows** contains the master switch, the quest, player, and waypoint switches, and the independent arrow scale. Select **‹ Settings** to return to Kiln’s settings list. The tracked quest needs a Kiln API that exposes the player’s current tracking selection.
 
@@ -24,6 +24,6 @@ The new relay prefers the character name that the game supplies to Kiln. It uses
 
 ## Build
 
-Run **Build-Kiln-Edition.ps1 -ClientOnly** in an x64 Developer PowerShell with **-KilnSdkFeed** pointing to the official dev.32.28 **Kiln.Sdk** and **Kiln.Api** NuGet packages, **-KilnHostDir** pointing to the dev.32.29 runtime's `kiln/host` directory, and **-KilnNativeAbi** pointing to the Kiln source's `native/core/abi` directory. The script packs the managed mod with `KilnPack` and compiles Client Support 1.0.10 from the included C++ source.
+Run **Build-Kiln-Edition.ps1 -ClientOnly** in an x64 Developer PowerShell with **-KilnSdkFeed** pointing to the official dev.32.28 **Kiln.Sdk** and **Kiln.Api** NuGet packages, **-KilnHostDir** pointing to the dev.32.29 runtime's `kiln/host` directory, and **-KilnNativeAbi** pointing to the Kiln source's `native/core/abi` directory. The script packs the managed mod with `KilnPack` and compiles Client Support 1.0.11 from the included C++ source.
 
 To build both packages, omit **-ClientOnly**. The relay uses the same pinned runtime host by default. See the [project README](../README.md) for the dependency links and automated checks.

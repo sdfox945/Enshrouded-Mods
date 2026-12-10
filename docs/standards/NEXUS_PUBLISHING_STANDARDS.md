@@ -207,6 +207,12 @@ Use the following reference files as applicable. Reuse existing release copy and
 
 For a partial request, generate only the relevant deliverables; do not force a full release. If a required fact is unknown, complete the supported portions and put the gap in the readiness report. Mark affected copy as a draft/not ready outside its paste-ready content. Do not place placeholders or unverified assertions in text represented as ready for publication.
 
+### Workspace package locations
+
+Stage final publication artifacts under `releases/<mod-slug>/<version>/` at the workspace root, the parent of this checkout. Keep exact published archives, checksum sidecars and publication records there. Use `dist/<mod-slug>/` for current installable development packages. A development build can share a version with a published archive, so preserve the published bytes and verify the exact paths approved for upload.
+
+Keep plans, reviews, logs and supporting evidence under `workspace-docs/` and link to the package locations. Preserve any existing package path required by active publishing manifests, approvals, journals or recovery. The four-version stable retention policy still governs historical releases.
+
 ### Complete release workflow
 
 A complete release covers the mod's GitHub and Nexus destinations. Honor an explicitly limited scope such as Nexus-only or GitHub-only. Before approval, verify the intended version, prepare the README release and download links using the intended mod-specific tag and final asset names, and build and validate the actual release artifacts. Reuse existing validation, publication records and approved copy where they still apply.

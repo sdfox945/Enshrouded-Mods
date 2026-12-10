@@ -4,7 +4,7 @@ Use the [shared publisher](../../tools/nexus-publisher/README.md) for Kelaren's 
 
 ## First publication and manual operations
 
-The author uploads and publishes new listings and completes first unpublished listings in Nexus. Follow the [first publication handoff](NEXUS_PUBLISHING_STANDARDS.md#first-publication-handoff) for the form-ordered FIRST_PUBLICATION.md, raw BBCode, exact archive hashes, finished media and direct local upload paths. Operate the publication form in the browser only on specific author request.
+The author uploads and publishes new listings and completes first unpublished listings in Nexus. Follow the [first publication handoff](NEXUS_PUBLISHING_STANDARDS.md#first-publication-handoff) to deliver one private `releases/<mod-slug>/<version>/FIRST_PUBLICATION.md` with complete form values, copy-ready text, archive hashes and absolute paths to upload files. Operate the publication form in the browser only on specific author request.
 
 After author confirmation, use authenticated read-only verification and inventory scoped to the new listing. Reconcile ownership or authorized access, displayed version, primary download and available file or update-chain IDs. Record public-safe identifiers in the collection mapping and release evidence in the private inventory. Where an operation lacks supported API coverage, provide concise manual instructions and copy-ready values to the author.
 

@@ -196,7 +196,7 @@ mods/<mod-slug>/
     RELEASE_CHECKLIST.md
 ```
 
-Use the following reference files as applicable. Reuse existing release copy and evidence that still describe the exact release. Collect the outputs into one concise handoff.
+Keep the following internal reference files as applicable for repository documentation, publisher inputs and release history. Reuse existing release copy and evidence that still describe the exact release. For manual first publication, use these authoritative inputs to populate the single guide below.
 
 1. **Release summary** — mod name, intended version, initial/update/documentation-only status, known game/framework requirements, installation scope, and readiness.
 2. **Short description** — `SHORT_DESCRIPTION.txt`, plain text, with character count outside the copyable text.
@@ -231,16 +231,17 @@ Use the order appropriate to the release and group related operations within req
 
 ### First publication handoff
 
-For every new Kelaren mod or first unpublished listing, prepare a complete handoff for the author to upload on Nexus. The author performs the manual website upload and publication. Use the browser to fill or submit the publication form only when the author specifically requests that action.
+For every manual first publication of a Kelaren mod or completion of its first unpublished listing, prepare one self-contained private `releases/<mod-slug>/<version>/FIRST_PUBLICATION.md` at the workspace root. The author performs the website upload and publication. Use the browser to fill or submit the form only when the author specifically requests it.
 
 - Prepare a **1300 × 372 pixel** banner, supporting promotional images that show the mod's features, relevant actual gameplay screenshots where appropriate, and any additional artwork required by the current form. Use consistent Kelaren and Enshrouded visual styling and give the mod a recognizable identity. Check the exported dimensions, visual quality, readability at display size, file formats and applicable Nexus upload limits. Treat the banner size as a Kelaren deliverable and verify the current form's upload requirements separately.
 - Keep generated promotional artwork clearly identified and present gameplay screenshots only as captures from the game. Verify permissions and attribution, and prepare the applicable AI disclosure and tags. For published mods, reuse approved artwork unless an update is necessary or requested. [Nexus submission guidelines](https://help.nexusmods.com/article/28-file-submission-guidelines) · [Nexus AI policy](https://help.nexusmods.com/article/180-ai-policy-changes-2026)
-- Create FIRST_PUBLICATION.md in the mod's existing docs/nexus directory. Follow the field labels, choices and order in the current Nexus form or verified information from the most recent successful publication. Record the reference and when it was checked. If a field or choice cannot be verified, mark it for author confirmation and keep that part pending. The list below describes information to cover wherever applicable.
-  - Mod name, summary, full BBCode description, category, tags and version.
-  - Installation, requirements and dependencies, compatibility, permissions and redistribution, credits and attribution, AI disclosure, donation settings and changelog.
-  - Main and optional file names, descriptions and classifications, the primary download where applicable, banner and supporting media, and all other required settings.
-- Provide copy-ready text for each text field and explicit selections for verified dropdowns, checkboxes and other controls. Keep the full description in the separate raw DESCRIPTION.bbcode file and point to it from the guide. Surface real author decisions, including unresolved rights, permission or licensing choices. Keep the upload-ready text free of placeholders.
-- Hand off the exact release version, validated final archives with SHA-256 checksums, copy-ready descriptions, changelog, the guide and direct local paths to every archive and finished image. Keep machine-specific paths in the private handoff or a private copy of the guide. Verify that the archive contents, documentation, compatibility claims and form values all describe the same release.
+- Follow the field labels, choices and sequence in the current Nexus form or verified information from the most recent successful publication. Record when those fields were verified. Include the actual value for every applicable field and its precise dropdown, checkbox or other selection:
+  - Mod name, version, short description, full BBCode description, category and tags.
+  - Installation, requirements and dependencies, compatibility, credits and attribution, permissions and redistribution, AI disclosures and tags, donation settings and the complete changelog.
+  - Each file's display name, complete description, category and primary selection. Include media captions and any other required fields.
+- Give each text field its own copy-ready code block, including the short description, complete raw BBCode, each file description and the complete changelog. Use the same approved values as the internal files. Inline the text and choices so the author can complete the form from the guide alone. Reuse applicable approved permissions and metadata. Mark unverified selections and genuine author decisions clearly outside the paste-ready content.
+- Give direct absolute local paths to all exact release archives, the banner and supporting media. Record the archive SHA-256 checksums and verify that the packages, documentation and form values describe the same release. File links for uploads belong in the guide. Keep the guide and machine-specific paths outside the public checkout.
+- When the materials are ready, give the mod name and version, one direct link to the completed FIRST_PUBLICATION.md and any issue that needs the author's attention.
 - After the author confirms publication, verify the live listing, ownership or authorized access, displayed version and uploaded file records using targeted read-only checks. Record the mod ID and verified file and update-chain identifiers where available, identify the primary download, and update the public-safe collection mapping and private release inventory. Use the reconciled listing as the baseline for supported API updates. Further public writes require authorization.
 
 ## 10. Final release validation checklist
@@ -258,7 +259,7 @@ Before representing a release as ready, check applicable items that affect the r
 - [ ] AI disclosures, tags, fork/AI-use permissions, categories, dependencies, and other Nexus metadata are prepared accurately and conflicts flagged.
 - [ ] Short/file description lengths, BBCode, links, and actual editor preview are verified or explicitly pending author verification.
 - [ ] Player-facing changelog accurately describes the target release; historical notes are retained.
-- [ ] First publication includes the guide in verified form order, final archives and hashes, and checked media and local upload paths. Any author decisions are called out.
+- [ ] First publication includes one private, self-contained guide in verified form order, with complete copy-ready fields, archive hashes, absolute paths to the verified uploads and media captions. Unverified choices and author decisions are called out.
 - [ ] No unrelated mods or files changed; final diff and requested Git operations follow root `AGENTS.md`.
 
 Use checked items only for verified evidence, leave unresolved items unchecked, and identify non-applicable checks separately. Report whether the release is **ready**, **ready pending identified manual publishing checks**, or **blocked/draft**. Do not present a release with unresolved rights, technical, safety, or version conflicts as ready. Preparing a release does not publish it; only perform external uploads or Git publication when explicitly authorized.

@@ -6,7 +6,7 @@
   <PropertyGroup>
     <KilnModId>vein-mining</KilnModId>
     <KilnModName>Vein Mining</KilnModName>
-    <Version>0.6.1</Version>
+    <Version>0.6.2</Version>
     <KilnApiVersion>0.2.49</KilnApiVersion>
     <Authors>Kelaren</Authors>
     <!-- The .NET 10 GitHub Source Link provider rejects this repository's SHA-256 commit IDs. -->

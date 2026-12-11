@@ -6,6 +6,7 @@ Mine connected deposits with a pickaxe or Mining Sieve, or carve tunnels and sta
 [list]
 [*]Whole Vein follows loaded, face-connected terrain of the same material up to a configurable cell cap. Radius mode and quarry materials have separate limits.
 [*]Tunnel, Stair Up, and Stair Down carve supported terrain with headroom and a floor. Excavation stops at unsupported terrain and awards no bonus items or XP.
+[*]Search for materials in separate Vein and Excavation pickers. Set excavation width and headroom in half-meter steps.
 [*]Optional extra wear and mining XP, a configurable mode picker, and a target hint below the crosshair.
 [/list]
 
@@ -15,18 +16,20 @@ Requires [url=https://frostdev.io/kiln/wiki/install]Kiln[/url] with Mod API 0.2.
 [b][color=#D5AD66]Installation[/color][/b]
 [list=1]
 [*]Close the game or stop the dedicated server before replacing a mod.
-[*]For solo play, import vein-mining-0.6.1.zip into the Kiln Launcher and enable Vein Mining in your profile.
-[*]For a dedicated server, extract the intact vein-mining-0.6.1.kiln into kiln/mods and restart the server. Import the same ZIP on clients that want the hotkey, picker, and hint.
+[*]For solo play, import vein-mining-0.6.2.zip into the Kiln Launcher and enable Vein Mining in your profile.
+[*]For a dedicated server, extract the intact vein-mining-0.6.2.kiln into kiln/mods and restart the server. Import the matching ZIP on clients that want the hotkey, mode picker, and target hint.
 [/list]
 
 [b][color=#D5AD66]Configuration[/color][/b]
-Hosts and server admins can open Kiln → Server → Vein Mining Settings when server windows are available. Individual materials is a Vein mode setting. Search for Gold Coins to opt in. Tunnel lengths and stair steps each default to 4 and can be raised to 32 meters or 32 steps respectively. Bonus XP and extra tool wear default to off. Gameplay values are saved in vein-mining-server.json in the host's Kiln config folder. See the [url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/vein-mining#settings]settings reference[/url] for ranges and defaults.
+In solo play, load your world first. In the Kiln menu, open [b]Server → Vein Mining Settings → Individual materials[/b]. Dedicated-server admins and co-op hosts use the same path. Choose [b]Vein[/b] for connected deposits, or [b]Excavation[/b] for the list shared by Tunnel, Stair Up, and Stair Down. Search for a material, select it, and choose [b]Enable selected material[/b], [b]Disable selected material[/b], or [b]Restore default[/b]. The regular [b]Settings → Vein Mining[/b] page shows personal controls and raw override fields when hosting. The searchable pickers are on the [b]Server[/b] page.
+
+Under [b]Excavation and wear[/b] in the same Server panel, set passage width and headroom in 0.5 m steps. Saved settings apply to the next eligible swing. Bonus XP and extra tool wear default to off. The world rules are stored in vein-mining-server.json in the host's Kiln config folder. See the [url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/vein-mining#settings]settings reference[/url] for ranges, defaults, and file editing.
 
 [b][color=#D5AD66]Controls[/color][/b]
-Backtick toggles mining by default. Hold the same key and scroll to choose a mode. Switch Activation to Hold to arm mining only while the key is down. Rebind under Kiln → Keys → Vein Mining. Set the picker size, position, and hint under Kiln → Settings → Vein Mining. Use /vein status to see the target and last strike. Try Tunnel and Stair modes on solid dirt or stone.
+Backtick toggles mining by default. Hold the same key and scroll to choose a mode. Switch Activation to Hold to arm mining while the key is down. [b]Keep toggle armed[/b] under Kiln → Settings → Vein Mining lets the toggle survive tool swaps and gliding. This page also has the mode picker size, position, and hint settings. With a pickaxe equipped, LB + Y cycles modes on a controller. Rebind this or assign optional controller mining activation under Kiln → Keys → Vein Mining. Use /vein status to see the target and last strike.
 
 [b][color=#D5AD66]Multiplayer and testing[/color][/b]
-The dedicated server or local host controls terrain edits, rewards, and gameplay settings. Dedicated players can use /vein without the client package where the server permits them to join. Kelaren tested the 0.6.1 package in solo and dedicated multiplayer on Enshrouded 1.0.2.3 with Kiln dev.32.25. Player-hosted co-op with a real guest remains unverified.
+The dedicated server or local host controls terrain edits, rewards, and gameplay settings. Dedicated players can use /vein without the client package where the server permits them to join. Kelaren tested the 0.6.2 gameplay code in solo and on a dedicated server on Enshrouded 1.0.2.4 with Kiln dev.32.36. Player-hosted co-op with a real guest and controller behavior remain unverified. Kiln's extra wear debit was unavailable in the tested solo runtime. Leave the extra wear multiplier at 0 there.
 
 [b][color=#D5AD66]Updating and uninstalling[/color][/b]
 Keep your settings, replace the old package, and disable or remove the standalone Vein Mining Keys add-on when upgrading from development builds. Existing server configuration and bindings carry forward, and the combined mod imports the old client preferences when its new config is absent. To remove the mod, stop the game or server and remove or disable Vein Mining. Previous cuts are saved in the world and remain after removal.

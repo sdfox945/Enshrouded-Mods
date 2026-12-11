@@ -131,7 +131,7 @@ public sealed class VeinMiningMod : Mod
             return;
         }
 
-        command.Reply(_config.TrySet(setting.Path, command.Args[1], out var error)
+        command.Reply(VeinMiningConfig.TrySaveSetting(_config, setting.Path, command.Args[1], out var error)
             ? $"{setting.Path} = {_config.Get(setting.Path)}. Saved and applied to the next chain."
             : error);
     }
@@ -202,6 +202,20 @@ public sealed class VeinMiningMod : Mod
         {
             case MiningGestureAction.Query:
                 return (ModeState(state), null);
+            case MiningGestureAction.KeepToggleArmed:
+            case MiningGestureAction.DisarmOnToolSwitch:
+                bool keepArmed = gesture.Action == MiningGestureAction.KeepToggleArmed;
+                if (state.KeepToggleArmed != keepArmed)
+                {
+                    state.KeepToggleArmed = keepArmed;
+                    state.NextSample = 0;
+                }
+                return default;
+            case MiningGestureAction.CycleMode when Capabilities.Is("kiln.players") && CanMine(player) && !IsGliding(player) &&
+                Players.Find(player) is { } actor && ReadMiningTool(actor).Pickaxe:
+                ChangeMode(state, ModeState(state).Cycle(state.Mode, 1));
+                modes = ModeState(state);
+                break;
             case MiningGestureAction.Hold when gesture.PressId != 0 && CanMine(player):
                 bool began = state.PressId != gesture.PressId;
                 if (began)
@@ -443,24 +457,20 @@ public sealed class VeinMiningMod : Mod
         if (Players.Find(entity) is not { Position: { } position } player || Build.Grid is not { CellSize: > 0 } grid)
             return null;
 
-        var equipment = player.Equipment;
-        var held = equipment?.Held ?? default;
-        var item = new ItemId(held.Id);
-        bool sieve = VeinEligibility.IsMiningSieve(item);
-        string? heldName = held.Name;
-        if (!sieve && !VeinEligibility.IsPickaxe(item, heldName, out heldName))
+        if (IsGliding(entity))
         {
-            item = equipment is null && Capabilities.Is("items.instances") ? Items.Held(entity).Item : item;
-            sieve = VeinEligibility.IsMiningSieve(item);
-            if (!sieve && !VeinEligibility.IsPickaxe(item, Items.Get(item)?.Name, out var selectedName))
-            {
-                var name = selectedName ?? heldName;
-                state.ObserveTool(equipment is not null || !item.IsNone, miningTool: false);
-                status = $"no supported pickaxe held ({(string.IsNullOrEmpty(name) ? "unknown item" : name)})";
-                return null;
-            }
+            state.ObserveTool(known: true, miningTool: false);
+            status = "mining is paused while gliding";
+            return null;
         }
-        state.ObserveTool(known: true, miningTool: true);
+
+        var (item, name, known, pickaxe, sieve) = ReadMiningTool(player);
+        state.ObserveTool(known, pickaxe || sieve);
+        if (!pickaxe && !sieve)
+        {
+            status = $"no supported pickaxe held ({(string.IsNullOrEmpty(name) ? "unknown item" : name)})";
+            return null;
+        }
 
         status = "mining chain in progress";
         if (chainInProgress)
@@ -510,7 +520,7 @@ public sealed class VeinMiningMod : Mod
         else
         {
             status = $"{material.DisplayName} is unsuitable for excavation";
-            if (sieve || !VeinEligibility.IsExcavatable(material))
+            if (sieve || !settings.AllowsExcavation(material))
                 return null;
         }
 
@@ -531,6 +541,22 @@ public sealed class VeinMiningMod : Mod
         return new OreAim(now, hit.Position, oreCell, sampleBox, before, materialId, material.LootItem,
             material.ExchangeRate.GetValueOrDefault(1), status, group, state.Mode, item,
             ExcavationShape.CardinalDirection(aim.Direction.X, aim.Direction.Z));
+    }
+
+    private static bool IsGliding(EntityId player) => PlayerStates.Is(player, PlayerStateId.Gliding);
+
+    private static (ItemId Item, string? Name, bool Known, bool Pickaxe, bool Sieve) ReadMiningTool(Player player)
+    {
+        var equipment = player.Equipment;
+        var held = equipment?.Held ?? default;
+        var item = new ItemId(held.Id);
+        if (equipment is null && Capabilities.Is("items.instances"))
+            item = Items.Held(player.Entity).Item;
+
+        string? name = held.Name;
+        bool sieve = VeinEligibility.IsMiningSieve(item);
+        bool pickaxe = !sieve && VeinEligibility.IsPickaxe(item, name ?? Items.Get(item)?.Name, out name);
+        return (item, name, equipment is not null || !item.IsNone, pickaxe, sieve);
     }
 
     private static MiningView? ReadView(EntityId player)
@@ -568,7 +594,7 @@ public sealed class VeinMiningMod : Mod
 
         state.StrikeStatus = "no recent eligible mining target";
         if (state.Aim is not { } aim || now - aim.Milliseconds > SampleLifetime ||
-            !CanMine(e.Player) || !Capabilities.Is("kiln.build") || !ModeState(state).Allows(aim.Mode) ||
+            !CanMine(e.Player) || IsGliding(e.Player) || !Capabilities.Is("kiln.build") || !ModeState(state).Allows(aim.Mode) ||
             (aim.Mode == MiningMode.Vein && !_config.Value.Includes(aim.Loot, aim.Group)))
             return;
 
@@ -851,11 +877,20 @@ public sealed class VeinMiningMod : Mod
         if (!Capabilities.Is("kiln.build") || Content.TryGetVoxelMaterials() is not { Available: true } materials)
             return null;
 
+        state.StrikeStatus = "the struck material is not enabled for excavation in this mode";
+        if (materials.Get(aim.Material) is not { } target || !settings.AllowsExcavation(target))
+            return null;
+
+        // Keep each cut's material rules consistent if an admin changes them between scan slices.
+        var allowedMaterials = new HashSet<int>(materials
+            .Where(settings.AllowsExcavation)
+            .Select(material => material.CellId));
         var writes = new List<VeinWrite>();
         const int slicesPerTick = 8;
         int slicesRead = 0;
         foreach (var slice in ExcavationShape.Slices(aim.Mode, aim.Seed, aim.Direction, grid.CellSize,
-                     settings.TunnelLengthMeters, settings.StairSteps))
+                      settings.TunnelLengthMeters, settings.StairSteps, settings.ExcavationWidthMeters,
+                      settings.ExcavationHeadroomMeters))
         {
             if (slicesRead > 0 && slicesRead % slicesPerTick == 0)
             {
@@ -885,7 +920,7 @@ public sealed class VeinMiningMod : Mod
                 var cell = cells[at];
                 if (cell.IsAir && !cell.IsBuilding)
                     continue;
-                if (materials.Get(cell.Material) is not { } material || !VeinEligibility.IsExcavatable(material))
+                if (cell.IsBuilding || !allowedMaterials.Contains(cell.Material))
                 {
                     unsafeTerrain = true;
                     break;
@@ -893,7 +928,7 @@ public sealed class VeinMiningMod : Mod
                 write.Add(at);
             }
 
-            state.StrikeStatus = "excavation stopped at a deposit or non-excavatable terrain";
+            state.StrikeStatus = "excavation stopped at terrain not enabled for this mode";
             if (unsafeTerrain)
                 break;
             if (write.Count > 0)
@@ -968,6 +1003,7 @@ public sealed class VeinMiningMod : Mod
         public uint PressId { get; set; }
         public long HoldUntil { get; set; }
         public bool Latched { get; set; }
+        public bool KeepToggleArmed { get; set; }
         public bool StrikeDuringPress { get; set; }
         public bool HadMiningTool { get; set; }
         public bool ToolDisarmed { get; set; }
@@ -984,7 +1020,7 @@ public sealed class VeinMiningMod : Mod
                 return;
             if (miningTool)
                 HadMiningTool = true;
-            else if (Latched && HadMiningTool)
+            else if (Latched && HadMiningTool && !KeepToggleArmed)
             {
                 Latched = false;
                 ToolDisarmed = true;

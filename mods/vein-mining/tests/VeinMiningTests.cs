@@ -6,6 +6,80 @@ namespace VeinMining;
 public static class VeinMiningTests
 {
     [KilnTest]
+    public static async Task ExcavationMaterialRulesAreSharedAndKeepVeinSeparate()
+    {
+        var catalog = await Content.LoadVoxelMaterialsAsync();
+        var settings = new VeinMiningConfig();
+        foreach (var material in catalog)
+        {
+            if (settings.AllowsExcavation(material) != VeinEligibility.IsExcavatable(material))
+                throw new InvalidOperationException("An empty override list must preserve the old terrain rules.");
+        }
+
+        var coins = VeinMiningAdminPanel.FindExcavationMaterials(catalog, "gold coins")
+            .First(material => material.LootItem.Value == 0x995ab3e1);
+        var stone = catalog.First(VeinEligibility.IsExcavatable);
+        if (settings.AllowsExcavation(coins) ||
+            !VeinMiningAdminPanel.FindExcavationMaterials(catalog, $"#{coins.CellId}").Contains(coins))
+            throw new InvalidOperationException("The picker must find new opt-in terrain by name and cell ID.");
+
+        settings.ExcavationMaterialOverrides = settings.WithExcavationRule(coins, VeinMaterialRule.Enabled);
+        settings.ExcavationMaterialOverrides = settings.WithExcavationRule(stone, VeinMaterialRule.Disabled);
+        if (!settings.AllowsExcavation(coins) || settings.AllowsExcavation(coins with { CellId = 128 }) ||
+            settings.AllowsExcavation(coins with { Hardness = "Unbreakable" }) || settings.AllowsExcavation(stone) ||
+            settings.RuleFor(coins.LootItem) != VeinMaterialRule.Group)
+            throw new InvalidOperationException("Shared excavation rules must respect terrain and leave Vein alone.");
+
+        settings.ExcavationMaterialOverrides = settings.WithExcavationRule(coins, VeinMaterialRule.Group);
+        if (settings.AllowsExcavation(coins) || settings.AllowsExcavation(stone))
+            throw new InvalidOperationException("Restoring one default must leave other rules in place.");
+
+        if (Config.Find("vein-mining-server") is not ModConfig<VeinMiningConfig> config)
+            throw new InvalidOperationException("Vein Mining's server config is unavailable.");
+        var before = config.Value.ExcavationMaterialOverrides.ToArray();
+        try
+        {
+            var entry = settings.WithExcavationRule(coins, VeinMaterialRule.Enabled);
+            if (!config.TrySet("excavationMaterialOverrides", entry, out var error))
+                throw new InvalidOperationException(error);
+            if (!config.Value.AllowsExcavation(coins) ||
+                !File.ReadAllText(config.FilePath).Contains($"\"{coins.Name}=enabled\"", StringComparison.Ordinal))
+                throw new InvalidOperationException("The excavation setting must apply live and persist to config.");
+        }
+        finally
+        {
+            if (!config.TrySet("excavationMaterialOverrides", before, out var error))
+                throw new InvalidOperationException($"Could not restore the original excavation rules. {error}");
+        }
+    }
+
+    [KilnTest]
+    public static void LegacyExcavationRulesArePreservedAndCanBeReset()
+    {
+        var terrain = new VoxelMaterial(23, VoxelMaterialKind.Terrain, Guid.Empty, "TerrainGoldCoins",
+            new ItemId(0x995ab3e1), 8, [], "Soft", 2, "Gold Coins", VoxelMaterialLabelSource.LootItem);
+        var settings = new VeinMiningConfig
+        {
+            ExcavationMaterialOverrides = ["Tunnel:TerrainGoldCoins=enabled", "StairUp:TerrainStone=disabled"],
+        };
+        if (settings.ExcavationRuleFor(terrain) != VeinMaterialRule.Enabled)
+            throw new InvalidOperationException("A prior per-mode opt-in must carry over to Excavation.");
+
+        settings.ExcavationMaterialOverrides = [.. settings.ExcavationMaterialOverrides, "StairDown:TerrainGoldCoins=disabled"];
+        if (settings.ExcavationRuleFor(terrain) != VeinMaterialRule.Disabled)
+            throw new InvalidOperationException("A conflicting legacy exclusion must take precedence.");
+
+        settings.ExcavationMaterialOverrides = settings.WithExcavationRule(terrain, VeinMaterialRule.Enabled);
+        if (settings.ExcavationRuleFor(terrain) != VeinMaterialRule.Enabled ||
+            !settings.ExcavationMaterialOverrides.SequenceEqual(["StairUp:TerrainStone=disabled", "TerrainGoldCoins=enabled"]))
+            throw new InvalidOperationException("Saving a shared rule must replace only its own legacy rules.");
+
+        settings.ExcavationMaterialOverrides = settings.WithExcavationRule(terrain, VeinMaterialRule.Group);
+        if (settings.ExcavationRuleFor(terrain) != VeinMaterialRule.Group || settings.ExcavationMaterialOverrides.Length != 1)
+            throw new InvalidOperationException("Restoring the default must remove the saved rule.");
+    }
+
+    [KilnTest]
     public static async Task MaterialPickerFindsSupportedLootAndPersistsIndividualRules()
     {
         var materials = await Content.LoadVoxelMaterialsAsync();
@@ -15,11 +89,14 @@ public static class VeinMiningTests
 
         var copper = VeinMiningAdminPanel.FindMaterials(materials, "copper").Single();
         var gold = VeinMiningAdminPanel.FindMaterials(materials, "gold coins").Single();
+        var dirt = VeinMiningAdminPanel.FindMaterials(materials, "Springlands Dirt")
+            .Single(match => match.Name == "Springlands Dirt");
+        if (VeinMiningAdminPanel.FindMaterials(materials, "deep mud").Single() != dirt)
+            throw new InvalidOperationException("Deep Mud must resolve to the existing Springlands Dirt rule.");
         if (gold.Item.Value != 0x995ab3e1 || gold.Pickaxe != VeinMaterialGroup.OptIn ||
             gold.Sieve != VeinMaterialGroup.Unsupported ||
             VeinMiningAdminPanel.FindMaterials(materials, gold.Item.ToString()).Single() != gold ||
-            !VeinMiningAdminPanel.FindMaterials(materials, "Springlands Dirt")
-                .Any(match => match.Pickaxe == VeinMaterialGroup.OptIn))
+            dirt.Pickaxe != VeinMaterialGroup.OptIn)
             throw new InvalidOperationException("The picker must find additional mineable terrain by name and loot ID.");
 
         var coinTerrain = materials.First(row => row.LootItem == gold.Item && VeinEligibility.HasTerrainLoot(row));
@@ -132,6 +209,16 @@ public static class VeinMiningTests
         state.ObserveTool(known: true, miningTool: true);
         if (state.Active(1001))
             throw new InvalidOperationException("Re-equipping a pickaxe rearmed the toggle.");
+
+        state = new VeinMiningMod.MiningState { Latched = true, KeepToggleArmed = true, HoldUntil = 1000 };
+        state.ObserveTool(known: true, miningTool: true);
+        state.ObserveTool(known: true, miningTool: false);
+        if (!state.Latched || state.ToolDisarmed || state.IsHeld(1000) || !state.Active(1000))
+            throw new InvalidOperationException("Sticky toggle must survive a tool change without extending Hold.");
+        state.KeepToggleArmed = false;
+        state.ObserveTool(known: true, miningTool: false);
+        if (state.Latched || !state.ToolDisarmed)
+            throw new InvalidOperationException("Turning sticky toggle off must restore auto-disarm.");
     }
 
     [KilnTest]
@@ -146,6 +233,56 @@ public static class VeinMiningTests
         var allowed = new MiningModeState(MiningMode.Vein, 0b_0011);
         if (!allowed.Allows(MiningMode.Tunnel) || allowed.Allows(MiningMode.StairDown) || allowed.Allows((MiningMode)255))
             throw new InvalidOperationException("The mode picker accepted an unavailable mode.");
+        if (allowed.Cycle(MiningMode.Tunnel, 1) != MiningMode.Vein || allowed.Cycle(MiningMode.Vein, -1) != MiningMode.Tunnel ||
+            (allowed with { EnabledModes = 1 }).Cycle(MiningMode.Vein, 1) != MiningMode.Vein)
+            throw new InvalidOperationException("Mode cycling must wrap and skip disabled modes.");
+    }
+
+    [KilnTest]
+    public static void ExcavationClearanceChangesInHalfMeterStepsWithoutMovingFloors()
+    {
+        var strike = new CellPos(100, 100, 100);
+        foreach (var mode in new[] { MiningMode.Tunnel, MiningMode.StairUp, MiningMode.StairDown })
+        foreach (var forward in new[] { new CellPos(1, 0, 0), new CellPos(-1, 0, 0), new CellPos(0, 0, 1), new CellPos(0, 0, -1) })
+        {
+            var defaults = ExcavationShape.Slices(mode, strike, forward, 0.5, 4, 4).ToArray();
+            var adjusted = ExcavationShape.Slices(mode, strike, forward, 0.5, 4, 4, 2.0, 1.5).ToArray();
+            if (!defaults.Select(slice => slice.Floor).SequenceEqual(adjusted.Select(slice => slice.Floor)))
+                throw new InvalidOperationException("Changing clearance moved the supporting floor.");
+            if (defaults.Any(slice => slice.Box.SizeX * slice.Box.SizeZ != 3 || slice.Box.SizeY != 6) ||
+                adjusted.Any(slice => slice.Box.SizeX * slice.Box.SizeZ != 4 || slice.Box.SizeY != 4))
+                throw new InvalidOperationException("Configured width and headroom must use exact half-meter increments.");
+        }
+    }
+
+    [KilnTest]
+    public static void ExcavationClearanceSettingsValidateAndSave()
+    {
+        if (Config.Find("vein-mining-server") is not ModConfig<VeinMiningConfig> config)
+            throw new InvalidOperationException("Vein Mining's server config is unavailable.");
+
+        const string widthKey = "excavationWidthMeters";
+        const string headroomKey = "excavationHeadroomMeters";
+        double beforeWidth = config.Value.ExcavationWidthMeters;
+        double beforeHeadroom = config.Value.ExcavationHeadroomMeters;
+        try
+        {
+            if (!VeinMiningConfig.TrySaveSetting(config, widthKey, "2.0", out var error) ||
+                !VeinMiningConfig.TrySaveSetting(config, headroomKey, "1.5", out error))
+                throw new InvalidOperationException(error);
+            string saved = File.ReadAllText(config.FilePath);
+            if (VeinMiningConfig.TrySaveSetting(config, widthKey, "2.25", out _) ||
+                VeinMiningConfig.TrySaveSetting(config, headroomKey, "4.5", out _) ||
+                config.Value.ExcavationWidthMeters != 2 || config.Value.ExcavationHeadroomMeters != 1.5 ||
+                File.ReadAllText(config.FilePath) != saved ||
+                !saved.Contains("\"excavationHeadroomMeters\": 1.5", StringComparison.Ordinal))
+                throw new InvalidOperationException("Invalid clearance edits must leave the running and saved values intact.");
+        }
+        finally
+        {
+            if (!config.TrySet(widthKey, beforeWidth, out var error) || !config.TrySet(headroomKey, beforeHeadroom, out error))
+                throw new InvalidOperationException($"Could not restore the original clearance settings. {error}");
+        }
     }
 
     [KilnTest]

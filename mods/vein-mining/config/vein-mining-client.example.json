@@ -1,5 +1,6 @@
 {
   "activation": "Toggle",
+  "keepToggleArmed": false,
   "showCrosshairHint": true,
   "modePickerPosition": "BelowCrosshair",
   "modePickerSizePercent": 125

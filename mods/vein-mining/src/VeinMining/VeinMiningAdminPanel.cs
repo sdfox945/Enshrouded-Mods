@@ -6,6 +6,9 @@ namespace VeinMining;
 internal sealed class VeinMiningAdminPanel(ModConfig<VeinMiningConfig> config)
 {
     private const int MaterialChoiceLimit = 64;
+    // Deep Mud is a ground effect on Springlands Dirt variants, which share this loot item.
+    private const uint SpringlandsDirt = 0x5cdef690;
+    private const string DeepMudSearchName = "Deep Mud";
 
     private static readonly Setting[] MiningSettings =
     [
@@ -36,6 +39,8 @@ internal sealed class VeinMiningAdminPanel(ModConfig<VeinMiningConfig> config)
         new("enableStairs", "Enable Stairs"),
         new("tunnelLengthMeters", "Tunnel length (meters)"),
         new("stairSteps", "Stair steps"),
+        new("excavationWidthMeters", "Excavation width", VeinMiningConfig.MinWidthMeters, VeinMiningConfig.DefaultWidthMeters),
+        new("excavationHeadroomMeters", "Excavation headroom", VeinMiningConfig.MinHeadroomMeters, VeinMiningConfig.DefaultHeadroomMeters),
         new("extraWearMultiplier", "Extra wear multiplier"),
         new("cellsPerDurability", "Full cells per durability unit"),
     ];
@@ -85,13 +90,29 @@ internal sealed class VeinMiningAdminPanel(ModConfig<VeinMiningConfig> config)
 
     private void AddSettingsRows(List<ServerRow> rows, PanelSection section)
     {
+        if (section == PanelSection.Tools)
+            rows.Add(Notice("excavation-help", "Width and headroom apply to Tunnel and both Stair modes. Saved changes apply to the next cut."));
         var entries = config.Entries.ToDictionary(entry => entry.Path, StringComparer.Ordinal);
         foreach (var setting in SettingsFor(section))
         {
             if (!entries.TryGetValue(setting.Key, out var entry))
                 continue;
 
-            if (entry.Value is bool enabled)
+            if (setting.MinimumMeters is { } min && setting.DefaultMeters is { } defaultMeters && entry.Value is double meters)
+            {
+                var choices = new List<ServerChoice>();
+                for (double size = min; size <= VeinMiningConfig.MaxClearanceMeters; size += VeinMiningConfig.ClearanceStepMeters)
+                {
+                    string display = size.ToString("0.0", CultureInfo.InvariantCulture);
+                    choices.Add(new(display, $"{display} m" + (size == defaultMeters ? " (default)" : "")));
+                }
+                rows.Add(new ServerChoiceRow
+                {
+                    Id = setting.InputId, Label = setting.Label, Options = choices,
+                    Value = meters.ToString("0.0", CultureInfo.InvariantCulture),
+                });
+            }
+            else if (entry.Value is bool enabled)
                 rows.Add(new ServerToggleRow { Id = setting.InputId, Label = setting.Label, Value = enabled });
             else
                 rows.Add(new ServerFieldRow
@@ -109,12 +130,17 @@ internal sealed class VeinMiningAdminPanel(ModConfig<VeinMiningConfig> config)
 
     private void AddMaterialRows(List<ServerRow> rows, PanelView view)
     {
+        rows.Add(Notice("material-mode", view.Excavation
+            ? "Editing Excavation materials for Tunnel, Stair Up, and Stair Down."
+            : "Editing materials for Vein mode."));
+        rows.Add(Button("material-mode-vein", "Vein"));
+        rows.Add(Button("material-mode-excavation", "Excavation"));
         rows.Add(new ServerFieldRow
         {
             Id = "material-search",
             Label = "Search materials",
             Value = view.Search,
-            Hint = "Copper, Gold Coins, or loot ID…",
+            Hint = view.Excavation ? "Terrain name or cell ID…" : "Copper, Gold Coins, or loot ID…",
             MaxBytes = 96,
         });
         rows.Add(Button("search", "Search", "material-search"));
@@ -128,35 +154,39 @@ internal sealed class VeinMiningAdminPanel(ModConfig<VeinMiningConfig> config)
             return;
         }
 
-        var matches = FindMaterials(materials, view.Search);
-        if (matches.Count == 0)
+        var settings = config.Value;
+        ServerChoice[] matches = view.Excavation
+            ? FindExcavationMaterials(materials, view.Search)
+                .Select(material => new ServerChoice(ExcavationKey(material), ExcavationLabel(material, settings))).ToArray()
+            : FindMaterials(materials, view.Search)
+                .Select(match => new ServerChoice(KeyOf(match.Item), MaterialLabel(match, settings))).ToArray();
+        if (matches.Length == 0)
         {
             view.MaterialPage = 0;
             rows.Add(Notice("material-status", "No eligible terrain materials match your search."));
             return;
         }
 
-        int lastPage = (matches.Count - 1) / MaterialChoiceLimit;
+        int lastPage = (matches.Length - 1) / MaterialChoiceLimit;
         view.MaterialPage = Math.Clamp(view.MaterialPage, 0, lastPage);
         int first = view.MaterialPage * MaterialChoiceLimit;
         if (lastPage > 0)
         {
-            int last = Math.Min(first + MaterialChoiceLimit, matches.Count);
-            rows.Add(Notice("material-status", $"Showing {first + 1}–{last} of {matches.Count} materials."));
+            int last = Math.Min(first + MaterialChoiceLimit, matches.Length);
+            rows.Add(Notice("material-status", $"Showing {first + 1}–{last} of {matches.Length} materials."));
             if (view.MaterialPage > 0)
                 rows.Add(Button("materials-previous", "Previous materials"));
             if (view.MaterialPage < lastPage)
                 rows.Add(Button("materials-next", "Next materials"));
         }
 
-        var shown = matches.Skip(first).Take(MaterialChoiceLimit).ToArray();
-        var options = shown.Select(match => new ServerChoice(KeyOf(match.Item), MaterialLabel(match, config.Value))).ToArray();
+        var options = matches.Skip(first).Take(MaterialChoiceLimit).ToArray();
         rows.Add(new ServerChoiceRow
         {
             Id = "material",
             Label = "Material",
             Options = options,
-            Value = shown.Any(match => match.Item == view.Selected) ? KeyOf(view.Selected) : options[0].Value,
+            Value = options.Any(match => match.Value == view.Selected) ? view.Selected : options[0].Value,
         });
         rows.Add(Button("material-enable", "Enable selected material", "material"));
         rows.Add(Button("material-disable", "Disable selected material", "material"));
@@ -175,6 +205,8 @@ internal sealed class VeinMiningAdminPanel(ModConfig<VeinMiningConfig> config)
             case "groups": view.Section = PanelSection.Groups; return ServerUiReply.Done();
             case "tools": view.Section = PanelSection.Tools; return ServerUiReply.Done();
             case "materials": view.Section = PanelSection.Materials; return ServerUiReply.Done();
+            case "material-mode-vein": view.SetMaterialList(excavation: false); return ServerUiReply.Done();
+            case "material-mode-excavation": view.SetMaterialList(excavation: true); return ServerUiReply.Done();
             case "search": view.SetSearch(submit.Text("material-search")?.Trim() ?? ""); return ServerUiReply.Done();
             case "clear-search": view.SetSearch(""); return ServerUiReply.Done();
             case "materials-previous": view.MaterialPage--; return ServerUiReply.Done();
@@ -189,28 +221,75 @@ internal sealed class VeinMiningAdminPanel(ModConfig<VeinMiningConfig> config)
             return ServerUiReply.Refuse("This setting is unavailable.");
 
         object? value = current is bool ? submit.Toggle(setting.InputId) : submit.Text(setting.InputId);
-        return config.TrySet(setting.Key, value, out var error)
+        return VeinMiningConfig.TrySaveSetting(config, setting.Key, value, out var error)
             ? ServerUiReply.Done($"{setting.Label} saved.")
             : ServerUiReply.Refuse(error);
     }
 
     private ServerUiReply SaveMaterial(PanelView view, string? value, VeinMaterialRule rule)
     {
+        if (Content.TryGetVoxelMaterials() is not { Available: true } materials)
+            return ServerUiReply.Refuse("The terrain catalog is unavailable.");
+
+        if (view.Excavation)
+        {
+            var terrain = materials.FirstOrDefault(material => VeinEligibility.IsBreakableTerrain(material) &&
+                ExcavationKey(material) == value);
+            if (terrain is null)
+                return ServerUiReply.Refuse("Select an eligible terrain material.");
+
+            if (!config.TrySet("excavationMaterialOverrides", config.Value.WithExcavationRule(terrain, rule), out var issue))
+                return ServerUiReply.Refuse(issue);
+
+            view.Selected = value;
+            return MaterialSaved(terrain.DisplayName, "Excavation", rule);
+        }
+
         if (!uint.TryParse(value, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var id) ||
-            Content.TryGetVoxelMaterials() is not { Available: true } materials ||
             FindMaterials(materials, "").FirstOrDefault(match => match.Item.Value == id) is not { } selected)
             return ServerUiReply.Refuse("Select an eligible terrain material.");
 
         if (!config.TrySet("materialOverrides", config.Value.WithMaterialRule(selected.Item, rule), out var error))
             return ServerUiReply.Refuse(error);
 
-        view.Selected = selected.Item;
-        return ServerUiReply.Done(rule switch
+        view.Selected = KeyOf(selected.Item);
+        return MaterialSaved(selected.Name, "Vein", rule);
+    }
+
+    private static ServerUiReply MaterialSaved(string name, string list, VeinMaterialRule rule) =>
+        ServerUiReply.Done(rule switch
         {
-            VeinMaterialRule.Enabled => $"{selected.Name} enabled for Vein mode.",
-            VeinMaterialRule.Disabled => $"{selected.Name} disabled for Vein mode.",
-            _ => $"Default restored for {selected.Name}.",
+            VeinMaterialRule.Enabled => $"{name} enabled for {list}.",
+            VeinMaterialRule.Disabled => $"{name} disabled for {list}.",
+            _ => $"Default restored for {name} in {list}.",
         });
+
+    internal static IReadOnlyList<VoxelMaterial> FindExcavationMaterials(VoxelMaterialCatalog catalog, string query)
+    {
+        var words = query.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        return catalog.Where(VeinEligibility.IsBreakableTerrain)
+            .Where(material => words.All(word =>
+                material.DisplayName.Contains(word, StringComparison.OrdinalIgnoreCase) ||
+                material.Name.Contains(word, StringComparison.OrdinalIgnoreCase) ||
+                material.CellId.ToString(CultureInfo.InvariantCulture) == word.TrimStart('#') ||
+                (material.LootItem.Value == SpringlandsDirt && DeepMudSearchName.Contains(word, StringComparison.OrdinalIgnoreCase))))
+            .OrderBy(material => material.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(material => material.CellId)
+            .ToArray();
+    }
+
+    private static string ExcavationKey(VoxelMaterial material) => material.CellId.ToString(CultureInfo.InvariantCulture);
+
+    private static string ExcavationLabel(VoxelMaterial material, VeinMiningConfig settings)
+    {
+        string status = settings.ExcavationRuleFor(material) switch
+        {
+            VeinMaterialRule.Enabled => "Enabled",
+            VeinMaterialRule.Disabled => "Disabled",
+            _ => VeinEligibility.IsExcavatable(material) ? "On (default)" : "Off (opt-in)",
+        };
+        string suffix = $" · #{material.CellId} · {status}";
+        return material.DisplayName[..Math.Min(material.DisplayName.Length, 128 - suffix.Length)] + suffix;
     }
 
     internal static IReadOnlyList<MaterialMatch> FindMaterials(VoxelMaterialCatalog catalog, string query)
@@ -229,7 +308,8 @@ internal sealed class VeinMiningAdminPanel(ModConfig<VeinMiningConfig> config)
             })
             .Where(match => match.Pickaxe != VeinMaterialGroup.Unsupported || match.Sieve != VeinMaterialGroup.Unsupported)
             .Where(match => words.All(word => match.Name.Contains(word, StringComparison.OrdinalIgnoreCase) ||
-                match.Item.ToString().Contains(word, StringComparison.OrdinalIgnoreCase)))
+                match.Item.ToString().Contains(word, StringComparison.OrdinalIgnoreCase) ||
+                (match.Item.Value == SpringlandsDirt && DeepMudSearchName.Contains(word, StringComparison.OrdinalIgnoreCase))))
             .OrderBy(match => match.Name, StringComparer.OrdinalIgnoreCase)
             .ThenBy(match => match.Item.Value)
             .ToArray();
@@ -268,7 +348,7 @@ internal sealed class VeinMiningAdminPanel(ModConfig<VeinMiningConfig> config)
 
     internal sealed record MaterialMatch(ItemId Item, string Name, VeinMaterialGroup Pickaxe, VeinMaterialGroup Sieve);
 
-    private sealed record Setting(string Key, string Label)
+    private sealed record Setting(string Key, string Label, double? MinimumMeters = null, double? DefaultMeters = null)
     {
         public string InputId => $"value-{Key.ToLowerInvariant()}";
         public string SaveId => $"save-{Key.ToLowerInvariant()}";
@@ -278,13 +358,22 @@ internal sealed class VeinMiningAdminPanel(ModConfig<VeinMiningConfig> config)
     {
         public PanelSection Section { get; set; }
         public string Search { get; private set; } = "";
-        public ItemId Selected { get; set; }
+        public string? Selected { get; set; }
+        public bool Excavation { get; private set; }
         public int MaterialPage { get; set; }
 
         public void SetSearch(string search)
         {
             Search = search;
             MaterialPage = 0;
+        }
+
+        public void SetMaterialList(bool excavation)
+        {
+            Section = PanelSection.Materials;
+            Excavation = excavation;
+            MaterialPage = 0;
+            Selected = null;
         }
     }
 

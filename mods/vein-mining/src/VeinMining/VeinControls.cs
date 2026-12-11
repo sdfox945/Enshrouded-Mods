@@ -45,6 +45,9 @@ internal enum MiningGestureAction : byte
     Hold,
     Release,
     Tap,
+    KeepToggleArmed,
+    DisarmOnToolSwitch,
+    CycleMode,
 }
 
 internal readonly record struct MiningGesture(MiningGestureAction Action, uint PressId, MiningMode Mode) : INetMessage<MiningGesture>
@@ -58,6 +61,19 @@ internal readonly record struct MiningModeState(MiningMode Mode, byte EnabledMod
 {
     public bool Allows(MiningMode mode) =>
         (byte)mode <= (byte)MiningMode.StairDown && (EnabledModes & (1 << (byte)mode)) != 0;
+
+    public MiningMode Cycle(MiningMode from, int direction)
+    {
+        int count = (int)MiningMode.StairDown + 1;
+        int candidate = (int)from;
+        for (int i = 0; i < count; i++)
+        {
+            candidate = (candidate + direction + count) % count;
+            if (Allows((MiningMode)candidate))
+                return (MiningMode)candidate;
+        }
+        return from;
+    }
 
     public void Encode(NetWriter writer) => writer.Byte((byte)Mode).Byte(EnabledModes);
     public static MiningModeState Decode(ref NetReader reader) => new((MiningMode)reader.Byte(), reader.Byte());

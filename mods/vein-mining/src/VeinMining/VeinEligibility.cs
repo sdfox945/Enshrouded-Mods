@@ -38,10 +38,12 @@ internal static class VeinEligibility
         return group;
     }
 
+    public static bool IsBreakableTerrain(VoxelMaterial material) =>
+        material is { CellId: > 0 and < 128, HealthPoints: > 0, Hardness: not "Unbreakable" };
+
     public static bool IsExcavatable(VoxelMaterial material)
     {
-        if (material.CellId is <= 0 or >= 128 || material.HealthPoints is not > 0 ||
-            material.Hardness == "Unbreakable")
+        if (!IsBreakableTerrain(material))
             return false;
 
         var group = GroupOf(material.LootItem, sieve: false);

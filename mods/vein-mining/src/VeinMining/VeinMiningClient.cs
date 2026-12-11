@@ -13,6 +13,9 @@ public sealed class VeinMiningKeysConfig
     [Comment("Toggle uses a quick tap to latch mining on or off. Hold arms mining until the key is released.")]
     public VeinActivation Activation { get; set; }
 
+    [Comment("Keep Toggle armed when switching tools or gliding. Mining resumes when a supported tool is ready. Hold still ends on release.")]
+    public bool KeepToggleArmed { get; set; }
+
     [Comment("Show the target just below the crosshair while a mining mode is active.")]
     public bool ShowCrosshairHint { get; set; } = true;
 
@@ -38,16 +41,21 @@ internal sealed class VeinMiningClient(
     private NetChannel? _gestures;
     private NetChannel? _previewChannel;
     private KeyBinding? _binding;
+    private KeyBinding? _controllerActivation;
+    private KeyBinding? _cycleBinding;
+    private KeyBinding? _pressedBinding;
     private ToolInputSession? _wheel;
     private uint _world;
     private HostedMiningSession _hostedSession;
     private NetPeer? _server;
     private long _nextRequest;
     private long _nextHold;
+    private long _showSelectionUntil;
     private uint _pressId;
     private long _pressedAt;
     private bool _held;
     private bool _used;
+    private bool? _sentTogglePreference;
     private VeinActivation _activation;
     private MiningMode _mode;
     private MiningModeState _modes = new(MiningMode.Vein, 1);
@@ -60,8 +68,11 @@ internal sealed class VeinMiningClient(
         _legacyChannel = legacyChannel;
         _gestures = gestures;
         _previewChannel = previewChannel;
-        _binding = KeyBindings.Register(ToggleBinding, DefaultKey, BeginPress, "Vein mining and mode picker", "Vein Mining");
-        _binding.OnRelease = () => EndPress(allowTap: true);
+        _binding = RegisterActivation(ToggleBinding, DefaultKey, "Vein mining and mode picker");
+        _controllerActivation = RegisterActivation("vein-mining.controller-activate", "None", "Controller mining activation");
+        _controllerActivation.Enabled = false;
+        _cycleBinding = KeyBindings.Register("vein-mining.cycle-mode", "Pad:LB+Y", CycleControllerMode, "Cycle mining mode", "Vein Mining");
+        _cycleBinding.Enabled = false;
         var config = Config.Register<VeinMiningKeysConfig>(ConfigKind.Client);
         _config = config;
         UpdatePickerAppearance(config.Value);
@@ -73,18 +84,35 @@ internal sealed class VeinMiningClient(
     {
         EndPress(allowTap: false, send: Client.IsRemote);
         Client.Tick -= OnClientTick;
+        _binding?.Dispose();
+        _controllerActivation?.Dispose();
+        _cycleBinding?.Dispose();
         _hint = null;
     }
 
-    private void BeginPress()
+    private KeyBinding RegisterActivation(string id, string key, string label)
+    {
+        var binding = KeyBindings.Register(id, key, null, label, "Vein Mining");
+        binding.OnPress = () => BeginPress(binding);
+        binding.OnRelease = () =>
+        {
+            if (_pressedBinding == binding)
+                EndPress(allowTap: true);
+        };
+        return binding;
+    }
+
+    private void BeginPress(KeyBinding binding)
     {
         bool local = sendHostedGesture is not null && Client.IsHosting;
-        if (_held || !Ui.Available || (!local && !Client.IsRemote) || _binding is null)
+        if (_held || !Ui.Available || (!local && !Client.IsRemote) ||
+            (binding == _controllerActivation || binding.Key.IsPad) && !ControllerHasPickaxe())
             return;
 
+        SyncTogglePreference();
         _activation = _config?.Value.Activation ?? VeinActivation.Toggle;
         // A wheel notch has no release, so it can only act as a toggle binding.
-        if ((!local && (!Network.Available || Network.Server?.HasChannel(VeinControls.GestureChannel) != true)) || !_binding.IsDown)
+        if ((!local && (!Network.Available || Network.Server?.HasChannel(VeinControls.GestureChannel) != true)) || !binding.IsDown)
         {
             if (_activation == VeinActivation.Toggle &&
                 (local ? sendHostedToggle?.Invoke() : _legacyChannel?.SendToServer(new VeinToggleRequest())) == true)
@@ -106,6 +134,8 @@ internal sealed class VeinMiningClient(
             return;
         }
 
+        _pressedBinding = binding;
+        _showSelectionUntil = 0;
         if (ToolInput.Available)
         {
             _wheel = ToolInput.Begin(new ToolInputOptions
@@ -134,6 +164,7 @@ internal sealed class VeinMiningClient(
             return;
 
         _held = false;
+        _pressedBinding = null;
         _picker = null;
         var wheel = _wheel;
         _wheel = null;
@@ -159,23 +190,45 @@ internal sealed class VeinMiningClient(
             return;
 
         _used = true;
-        int candidate = (int)_mode;
-        for (int i = 0; i < 4; i++)
-        {
-            candidate = (candidate + direction + 4) % 4;
-            if (_modes.Allows((MiningMode)candidate))
-            {
-                _mode = (MiningMode)candidate;
-                break;
-            }
-        }
+        _mode = _modes.Cycle(_mode, direction);
         _ = SendGesture(MiningGestureAction.Hold);
         ShowPicker();
     }
 
+    private void CycleControllerMode()
+    {
+        if (!ControllerHasPickaxe())
+            return;
+
+        if (_held)
+        {
+            ScrollModes(1);
+            return;
+        }
+
+        if (SendGesture(MiningGestureAction.CycleMode))
+        {
+            _showSelectionUntil = Environment.TickCount64 + 1400;
+            ShowPicker();
+        }
+    }
+
+    private static bool ControllerHasPickaxe() => !Ui.MenuOpen &&
+        Ui.Screens.Current is { Kind: ScreenKind.InGame or ScreenKind.None, PopupOpen: false } &&
+        GameInput.HeldItem is { } item && VeinEligibility.IsPickaxe(item, null, out _);
+
+    private void SyncTogglePreference(bool force = false)
+    {
+        bool keepArmed = _config?.Value.KeepToggleArmed == true;
+        if ((force || keepArmed != _sentTogglePreference) &&
+            SendGesture(keepArmed ? MiningGestureAction.KeepToggleArmed : MiningGestureAction.DisarmOnToolSwitch))
+            _sentTogglePreference = keepArmed;
+    }
+
     private void ShowPicker()
     {
-        var modes = _wheel is { Ok: true } ? AllModes.Where(_modes.Allows).ToArray() : [];
+        var modes = _wheel is { Ok: true } || _cycleBinding is { Enabled: true } && !_cycleBinding.Key.IsNone
+            ? AllModes.Where(_modes.Allows).ToArray() : [];
         int selected = Array.IndexOf(modes, _mode);
         _picker = selected >= 0
             ? new(modes.Select(VeinControls.ModeName).ToArray(), selected)
@@ -234,6 +287,9 @@ internal sealed class VeinMiningClient(
             _modes = new(MiningMode.Vein, 1);
             _mode = MiningMode.Vein;
             _nextRequest = 0;
+            _showSelectionUntil = 0;
+            _picker = null;
+            _sentTogglePreference = null;
         }
 
         bool local = !hosted.Player.IsNone;
@@ -250,7 +306,16 @@ internal sealed class VeinMiningClient(
         }
 
         long now = Environment.TickCount64;
-        if (_held && (_binding?.IsDown != true || (!local && server is not { State: NetPeerState.Ready })))
+        bool connected = local || server is { State: NetPeerState.Ready } && server.HasChannel(VeinControls.GestureChannel);
+        bool canUseController = connected && ControllerHasPickaxe();
+        if (_controllerActivation is { } controllerActivation)
+            controllerActivation.Enabled = canUseController;
+        if (_cycleBinding is { } cycleBinding)
+            cycleBinding.Enabled = canUseController;
+        if (connected)
+            SyncTogglePreference(force: !local && now >= _nextRequest && _sentTogglePreference == true);
+
+        if (_held && (_pressedBinding is not { Enabled: true, IsDown: true } || !connected))
             EndPress(allowTap: false);
         if (_held)
         {
@@ -262,6 +327,11 @@ internal sealed class VeinMiningClient(
                 _ = SendGesture(MiningGestureAction.Hold);
                 _nextHold = now + 200;
             }
+        }
+        else if (_showSelectionUntil != 0 && now >= _showSelectionUntil)
+        {
+            _showSelectionUntil = 0;
+            _picker = null;
         }
 
         if (server is { State: NetPeerState.Ready } && now >= _nextRequest && !Client.LocalPlayer.IsNone)

@@ -12,6 +12,7 @@
   "includeUnderwaterMaterials": true,
   "includeQuarryMaterials": true,
   "materialOverrides": [],
+  "excavationMaterialOverrides": [],
   "quarryWholeVeinEnabled": false,
   "quarryRadiusMeters": 2.5,
   "quarryMaxExtraCells": 64,
@@ -19,6 +20,8 @@
   "enableStairs": true,
   "tunnelLengthMeters": 4,
   "stairSteps": 4,
+  "excavationWidthMeters": 1.5,
+  "excavationHeadroomMeters": 2.5,
   "extraWearMultiplier": 0,
   "cellsPerDurability": 8
 }

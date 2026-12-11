@@ -1,5 +1,12 @@
 # Vein Mining changelog
 
+## Vein Mining 0.6.2
+
+- Added a searchable shared Excavation list for Tunnel, Stair Up, and Stair Down alongside the Vein material list. Previously saved per-mode rules carry forward.
+- Added excavation width and headroom in half-meter steps with the original floor position and default clearance.
+- Added opt-in sticky toggle through tool swaps and gliding, plus rebindable controller mode cycling and optional activation.
+- Added Deep Mud as a material search alias for Springlands Dirt.
+
 ## Vein Mining 0.6.1
 
 - Initial public release of the combined Vein Mining package.

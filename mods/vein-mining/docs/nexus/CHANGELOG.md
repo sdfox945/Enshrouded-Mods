@@ -1,9 +1,7 @@
-# Vein Mining 0.6.1
+# Vein Mining 0.6.2
 
-## Initial release
-
-- Mine connected deposits in Whole Vein or radius mode. Quarry deposits have separate limits.
-- Use the same hotkey to arm mining and scroll between Vein, Tunnel, Stair Up, and Stair Down.
-- Configure terrain eligibility, bonus XP, and optional tool wear through the host's settings.
-- Import the combined package for solo play or install it on a dedicated server. Joined clients can install it for the hotkey and HUD.
-- Player-hosted co-op remains unverified.
+- Added a shared searchable Excavation material picker for Tunnel, Stair Up, and Stair Down. Vein keeps its own list. Open both under Kiln → Server → Vein Mining Settings → Individual materials.
+- Added excavation width and headroom in 0.5 m steps. The original dimensions remain the defaults.
+- Added an optional sticky toggle that stays armed through tool swaps and gliding.
+- Added rebindable controller mode cycling and an optional controller activation bind.
+- Searching for Deep Mud finds the Springlands Dirt rule.

@@ -4,7 +4,7 @@ Food Buff Duration sets the world's food buff multiplier from **0.5× to 10×**,
 
 ## Install
 
-Download the [0.1.0 Main File from Nexus Mods](https://www.nexusmods.com/enshrouded/mods/517?tab=files&file_id=3698). The package requires Kiln `0.2.0-dev.32.28` or newer and Mod API `0.2.50` or a compatible newer API.
+Download version 0.1.0 from [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/517?tab=files&file_id=3698) or [GitHub Releases](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/food-buff-duration-v0.1.0). The package requires Kiln `0.2.0-dev.32.28` or newer and Mod API `0.2.50` or a compatible newer API.
 
 - **Dedicated server.** Stop the server, place the intact `.kiln` from the ZIP into `kiln/mods`, then start the server. Players joining the server do not need a copy of Food Buff Duration. Older folder-layout ZIPs use `kiln/mods/food-buff-duration/kiln.mod.json`.
 - **Solo.** Install the same `.kiln` in the player's Kiln game profile, launch the game, and open the solo world. Kiln loads the mod when the local world starts.

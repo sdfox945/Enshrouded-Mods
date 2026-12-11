@@ -22,17 +22,26 @@ public sealed partial class FoodBuffDurationMod : Mod
         _config = Config.Register<FoodBuffDurationConfig>(ConfigKind.Server);
         _config.Changed += OnConfigChanged;
 
-        if (Settings.Ready)
-            ApplyMultiplier();
-    }
+        if (!Settings.Available)
+        {
+            Log.Warn("Food buff duration could not be applied because Kiln's settings service is unavailable.");
+            return;
+        }
 
-    [Subscribe]
-    private void OnServerStarted(ServerStartedEvent _)
-    {
         if (Settings.Ready)
             ApplyMultiplier();
         else
-            Log.Warn("Food buff duration could not be applied because Kiln's world settings are unavailable.");
+            Context.Tick.Pre += ApplyWhenSettingsReady;
+    }
+
+    private void ApplyWhenSettingsReady(in TickInfo _)
+    {
+        // A locally hosted world can start before Kiln finds its live settings.
+        if (!Settings.Ready)
+            return;
+
+        Context.Tick.Pre -= ApplyWhenSettingsReady;
+        ApplyMultiplier();
     }
 
     private void OnConfigChanged(ConfigChangedEvent _) => ApplyMultiplier();
@@ -70,6 +79,7 @@ public sealed partial class FoodBuffDurationMod : Mod
 
     public override void OnUnload()
     {
+        Context.Tick.Pre -= ApplyWhenSettingsReady;
         if (_config is not null)
             _config.Changed -= OnConfigChanged;
 

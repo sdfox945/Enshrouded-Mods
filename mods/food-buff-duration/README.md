@@ -1,12 +1,13 @@
 # Food Buff Duration
 
-Food Buff Duration sets the dedicated world's food buff multiplier from **0.5× to 10×**, with a default of **4×**. A food buff that normally lasts 20 minutes lasts 80 minutes at 4×. Players need to eat again for the new multiplier to apply.
+Food Buff Duration sets the world's food buff multiplier from **0.5× to 10×**, with a default of **4×**. A food buff that normally lasts 20 minutes lasts 80 minutes at 4×. Players need to eat again for the new multiplier to apply.
 
 ## Install
 
-1. Use Kiln `0.2.0-dev.32.18` or newer on the dedicated server.
-2. With the server stopped, place the intact `.kiln` from the current development ZIP into `kiln/mods`. Older folder-layout ZIPs use `kiln/mods/food-buff-duration/kiln.mod.json`.
-3. Start the server. Players can join with the base game.
+The current development package requires Kiln `0.2.0-dev.32.28` or newer and Mod API `0.2.50` or a compatible newer API.
+
+- **Dedicated server.** Stop the server, place the intact `.kiln` from the development ZIP into `kiln/mods`, then start the server. Players joining the server do not need a copy of Food Buff Duration. Older folder-layout ZIPs use `kiln/mods/food-buff-duration/kiln.mod.json`.
+- **Solo.** Install the same `.kiln` in the player's Kiln game profile, launch the game, and open the solo world. Kiln loads the mod when the local world starts.
 
 ## Change the multiplier
 
@@ -45,7 +46,11 @@ kiln test food-buff-duration --server $testServer
 
 ## Verification
 
-On a disposable Windows dedicated server with Kiln `0.2.0-dev.32.25` and Enshrouded build `1317040`, the game reported 4× at startup and 6.25× after a live config edit. Installing from the ZIP and restarting reapplied 6.25× from the mod config, and another live edit applied 10×. Ten hot reloads completed with zero leaked mod contexts. Unloading restored the server's previous 2× value. Joined-client food timers, player-hosted worlds, and single-player remain unverified.
+- **Dedicated server.** With the startup fix, the isolated Windows server on Kiln `0.2.0-dev.32.29` applied 4× when settings became ready. A second run kept the configured 6.25× through ten hot reloads with zero leaked mod contexts. An earlier live run on dev.32.36 and game data build `1321983` showed extended food timers on a joined client.
+- **Solo.** On Windows with Kiln `0.2.0-dev.32.36` and game data build `1321983`, the local world changed from 1× to 4× immediately after settings became ready. Solo save/reload and unload behavior remain unverified.
+- **Player-hosted co-op.** Gameplay with a real guest remains unverified.
+
+Earlier dedicated-server testing on Kiln `0.2.0-dev.32.25` and game data build `1317040` also verified live edits to 6.25× and 10×, restart persistence, and restoration of the previous 2× value on unload.
 
 ## Credits and license
 

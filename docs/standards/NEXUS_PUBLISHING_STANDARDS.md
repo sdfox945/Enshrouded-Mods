@@ -77,7 +77,9 @@ Provide numbered, archive-specific installation steps for supported methods, inc
 
 ### Configuration
 
-Explain settings through the actual schema/UI: filename and location (including profile-specific paths where applicable), keys, meaning, defaults, valid ranges, units, and example values. Distinguish vanilla values from mod defaults. Explain client/server configuration authority, invalid values, persistence, restart/live reload, and changes that apply only to future actions. Verify examples and paths against the implementation. Prefer concise lists or consistent per-setting entries; use only formatting verified for Nexus.
+Explain the graphical settings path first. Give the actual Kiln menu navigation for client preferences and, where applicable, the Kiln Server menu path and required administrator permissions. Explain how solo players and hosted co-op hosts access their settings. Identify which values are shared, which are local, and when changes apply or require a restart.
+
+Then document configuration files for advanced editing and dedicated-server automation. Give the actual filename and location, keys, defaults, ranges, units and examples where useful. Distinguish vanilla values from mod defaults and explain how file edits and the UI stay in sync, including reload or restart behavior. Verify paths and examples against the release. If a Kiln limitation prevents a setting from appearing in the appropriate UI, state the specific limitation and give the supported file-based method.
 
 ### Controls
 
@@ -251,7 +253,7 @@ Before representing a release as ready, check applicable items that affect the r
 - [ ] Correct mod name, independent version, release type, and verified prior published baseline.
 - [ ] Source/project, generated manifest, archive, config/defaults, dependencies, and descriptions agree.
 - [ ] Actual archive filenames, file category/description, package contents/layout, required files, and install scope match.
-- [ ] Installation and configuration steps, multiplayer rules, controls, migrations, and uninstall behavior are accurate.
+- [ ] Installation and configuration steps, multiplayer rules, controls, migrations, and uninstall behavior are accurate. Configuration documents graphical access before manual editing and identifies applicable authority, restart requirements and UI limitations.
 - [ ] Build/test results and versions are supported by evidence; untested scenarios and meaningful risks are disclosed.
 - [ ] No unreleased features, unsupported promises, internal notes, secrets, prohibited assets, or unintended lab/build artifacts are included.
 - [ ] The standard Community Feedback & Mod Requests section appears exactly once after Support and before License & Source Code. Technical support and enhancement suggestions have their correct destinations.

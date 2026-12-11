@@ -108,8 +108,25 @@
     },
     {
       "slug": "glider-updraft",
-      "name": "Glider & Updraft",
-      "status": "publication unverified"
+      "name": "Glider and Updraft Tweaks (Kiln)",
+      "status": "published listing verified",
+      "public_id": "512",
+      "mod_id": "24958054957568",
+      "displayed_version": "1.2.0",
+      "main_file_game_id": "3679",
+      "main_file_version_id": "24958054960735",
+      "url": "https://www.nexusmods.com/enshrouded/mods/512",
+      "main_update_chain_id": "8572242",
+      "active_files": [
+        {
+          "name": "Glider Updraft 1.2.0",
+          "version": "1.2.0",
+          "category": "main",
+          "update_chain_id": "8572242",
+          "public_file_id": "3679",
+          "global_version_id": "24958054960735"
+        }
+      ]
     },
     {
       "slug": "loot-overhaul",

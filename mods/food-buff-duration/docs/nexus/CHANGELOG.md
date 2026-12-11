@@ -2,4 +2,8 @@
 
 ## 0.1.0
 
-Initial version. Set dedicated-server food buffs to 0.5x–10x their normal duration, with a 4x default. Saved config edits apply the next time players eat.
+Initial release
+
+- Adjust food buff durations from 0.5x to 10x normal duration, with a 4x default.
+- Change and save the multiplier in Kiln's Server menu or the server config. Newly consumed food uses the new value.
+- Apply the configured multiplier once world settings are ready in solo or on a dedicated server.

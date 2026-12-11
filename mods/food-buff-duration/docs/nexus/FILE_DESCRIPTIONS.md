@@ -2,11 +2,11 @@
 
 | Field | Value |
 | --- | --- |
-| Display name | Food Buff Duration (Kiln) |
+| Display name | Food Buff Duration 0.1.0 |
 | Archive | `food-buff-duration-0.1.0.zip` |
 | Version | 0.1.0 |
-| Category | Main Files |
-| Dependency | Kiln 0.2.0-dev.32.18 or newer |
-| Installation | Required on the dedicated server. Clients require no copy. |
+| Category | Main Files, primary download |
+| Dependency | Kiln 0.2.0-dev.32.28 or newer, Mod API 0.2.50 or compatible newer API |
+| Installation | Import the inner `.kiln` in your solo profile or place it on the dedicated server. |
 
-> Dedicated-server mod. Set food buffs to 0.5x–10x normal duration. Defaults to 4x. Requires Kiln.
+> Adjust food buffs from 0.5x to 10x. Extract the ZIP and install the intact .kiln in your solo Kiln profile or on the dedicated server. Requires Kiln dev.32.28 or newer.

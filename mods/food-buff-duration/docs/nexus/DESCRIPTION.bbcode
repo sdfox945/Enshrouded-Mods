@@ -1,34 +1,46 @@
-Adjust how long food buffs last in your dedicated world. The multiplier defaults to 4x normal duration and can go up to 10x. At 4x, a food buff that normally lasts 20 minutes lasts 80 minutes.
+Set how long food buffs last in your world. The multiplier defaults to 4x normal duration and goes up to 10x, beyond the base game's 2x setting. At 4x, a food buff that normally lasts 20 minutes lasts 80 minutes.
 
-[b][color=#79AFC4]Requires Kiln | Dedicated server | Applies when players eat[/color][/b]
+[b][color=#79AFC4]Requires Kiln | Solo and dedicated server | Live settings[/color][/b]
 
 [b][color=#D5AD66]Features[/color][/b]
 [list]
-[*]Set the world's food buff duration to 0.5x–10x its normal value.
-[*]Save changes while the server is running. The new value applies the next time players eat.
+[*]Set food buff duration from 0.5x to 10x its normal value.
+[*]Change the multiplier from the Kiln Server menu while playing.
+[*]Use the same package for solo play or a dedicated server.
 [/list]
 
 [b][color=#D5AD66]Requirements[/color][/b]
-Install [url=https://frostdev.io/kiln/wiki]Kiln[/url] 0.2.0-dev.32.18 or newer on the dedicated server. The manifest requires only the server to install the mod.
+Use [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] 0.2.0-dev.32.28 or newer with Mod API 0.2.50 or a compatible newer API. Install Food Buff Duration on the game that hosts a solo world or on the dedicated server. A player opening the settings menu needs Kiln.
 
 [b][color=#D5AD66]Installation[/color][/b]
+[b]Solo[/b]
 [list=1]
-[*]Stop the dedicated server.
-[*]Extract the archive into the server's [b]kiln/mods[/b] directory. The manifest should be at [b]kiln/mods/food-buff-duration/kiln.mod.json[/b].
-[*]Start the server. Kiln creates the config on first load.
+[*]Extract the download. Import the intact [b]food-buff-duration-0.1.0.kiln[/b] into your Kiln game profile and enable it.
+[*]Launch Enshrouded with Kiln and open your solo world.
+[/list]
+[b]Dedicated server[/b]
+[list=1]
+[*]Stop the server and extract the download.
+[*]Place the intact [b]food-buff-duration-0.1.0.kiln[/b] in the server's [b]kiln/mods[/b] directory.
+[*]Start the server.
 [/list]
 
 [b][color=#D5AD66]Configuration[/color][/b]
-Set [b]multiplier[/b] in [b]kiln/config/food-buff-duration-server.json[/b], or in the profile's custom config directory if it uses one. The default is 4 and the supported range is 0.5 to 10. For example, enter 6.25 for 6.25x normal food buff duration. Kiln clamps out-of-range numbers. Save the file and eat again to use the new value.
+As the world host or a server admin, open [b]Kiln → Server → Food Buff Duration[/b], enter a multiplier such as 6.25, and select [b]Save[/b]. The save applies live to newly consumed food. Active food timers keep their existing duration.
 
-[b][color=#D5AD66]Multiplayer and Testing[/color][/b]
-Built for dedicated servers. The mod declares no client installation requirement. The server-side setting, live edits, restart, and unload were tested on Windows with Kiln 0.2.0-dev.32.25 and Enshrouded build 1317040. Food timers in a joined client, player-hosted multiplayer, and single-player are unverified.
+For file-based setup, set [b]multiplier[/b] in [b]kiln/config/food-buff-duration-server.json[/b] or in the active Kiln profile's configured config directory. Kiln generates the file on first load. The default is 4, the range is 0.5 to 10, and the value is relative to normal food duration.
 
-[b][color=#D5AD66]Uninstalling[/color][/b]
-Stop the server and remove the [b]food-buff-duration[/b] folder from [b]kiln/mods[/b]. If you unload it while the server is running, it restores the previous value when its own multiplier is still active.
+[b][color=#D5AD66]Multiplayer[/color][/b]
+The server controls the multiplier. Players joining a dedicated server do not need Food Buff Duration to receive its effect. Player-hosted co-op with a real guest remains unverified.
+
+[b][color=#D5AD66]Compatibility & Testing[/color][/b]
+In-game saves to 6.25x applied immediately and wrote the config on Windows in both solo and dedicated-server sessions on Kiln 0.2.0-dev.32.36, game data build 1321983. The package's dedicated startup and settings tests also passed on Kiln dev.32.29 before and after ten hot reloads. These are the tested combinations.
+
+[b][color=#D5AD66]Updating & Uninstalling[/color][/b]
+Keep the config file when updating. Stop the world or dedicated server and remove the package from the active profile or server mods directory to uninstall. On live unload, the mod restores the prior multiplier if its own value is still active. The file can be kept for a future reinstall.
 
 [b][color=#D5AD66]Support[/color][/b]
-When reporting an issue, include your mod, Kiln, and game versions, the multiplier, steps to reproduce, and relevant Kiln log excerpts.
+Use Bugs for reproducible issues. Include your game, Kiln and mod versions, installation mode, multiplier, steps to reproduce, and relevant sanitized Kiln log excerpts.
 
 [b][color=#D5AD66]Community Feedback & Mod Requests[/color][/b]
 
@@ -51,10 +63,10 @@ While I can't guarantee every suggestion will be implemented, I'll consider idea
 [b][color=#79AFC4]Thank you for sharing your ideas and helping shape the future of my mods![/color][/b]
 
 [b][color=#D5AD66]License & Source Code[/color][/b]
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/food-buff-duration]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]. The software archive includes the MIT notice. Promotional art is separate from the software. This is an unofficial community mod.
 
-[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/food-buff-duration]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url].
+[b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
+Food Buff Duration is by Kelaren. Thanks to Keen Games and the Kiln development team. OpenAI Codex generated mod code, the in-game settings definition and the release copy under Kelaren's direction. OpenAI ImageGen created the promotional art. The Food Effects screenshot is an actual game capture.
 
-[b][color=#D5AD66]Credits[/color][/b]
-Kelaren. Thanks to Keen Games and the Kiln development team. AI assistance was used in development, testing, and documentation.
-
-[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]More Enshrouded mods by Kelaren[/url]
+[b][color=#D5AD66]More Mods by Kelaren[/color][/b]
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Browse Kelaren's Enshrouded mods[/url].

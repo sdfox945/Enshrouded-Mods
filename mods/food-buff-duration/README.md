@@ -4,12 +4,14 @@ Food Buff Duration sets the world's food buff multiplier from **0.5× to 10×**,
 
 ## Install
 
-The current development package requires Kiln `0.2.0-dev.32.28` or newer and Mod API `0.2.50` or a compatible newer API.
+Download the [0.1.0 Main File from Nexus Mods](https://www.nexusmods.com/enshrouded/mods/517?tab=files&file_id=3698). The package requires Kiln `0.2.0-dev.32.28` or newer and Mod API `0.2.50` or a compatible newer API.
 
-- **Dedicated server.** Stop the server, place the intact `.kiln` from the development ZIP into `kiln/mods`, then start the server. Players joining the server do not need a copy of Food Buff Duration. Older folder-layout ZIPs use `kiln/mods/food-buff-duration/kiln.mod.json`.
+- **Dedicated server.** Stop the server, place the intact `.kiln` from the ZIP into `kiln/mods`, then start the server. Players joining the server do not need a copy of Food Buff Duration. Older folder-layout ZIPs use `kiln/mods/food-buff-duration/kiln.mod.json`.
 - **Solo.** Install the same `.kiln` in the player's Kiln game profile, launch the game, and open the solo world. Kiln loads the mod when the local world starts.
 
 ## Change the multiplier
+
+The solo or co-op host and dedicated-server admins can open **Kiln → Server → Food Buff Duration**. Enter a multiplier such as `6.25` and choose **Save**. The menu writes the authoritative config and the multiplier applies to newly consumed food. The menu requires Kiln on the player opening it.
 
 Kiln creates `kiln/config/food-buff-duration-server.json` on first load. If the server uses a Kiln profile with a custom config directory, look there for the same filename. Set `multiplier` and save. Running servers pick up the edit automatically.
 
@@ -46,12 +48,12 @@ kiln test food-buff-duration --server $testServer
 
 ## Verification
 
-- **Dedicated server.** With the startup fix, the isolated Windows server on Kiln `0.2.0-dev.32.29` applied 4× when settings became ready. A second run kept the configured 6.25× through ten hot reloads with zero leaked mod contexts. An earlier live run on dev.32.36 and game data build `1321983` showed extended food timers on a joined client.
-- **Solo.** On Windows with Kiln `0.2.0-dev.32.36` and game data build `1321983`, the local world changed from 1× to 4× immediately after settings became ready. Solo save/reload and unload behavior remain unverified.
+- **Dedicated server.** The startup and settings fixtures passed on Windows with Kiln `0.2.0-dev.32.29`, including ten hot reloads with zero leaked mod contexts. On dev.32.36 and game data build `1321983`, a joined admin saved 6.25× from the Kiln menu. The server applied it live and wrote it to the config. An earlier live session on the same game and Kiln versions showed extended food timers on a joined client. A vanilla-client join remains unverified.
+- **Solo.** On Windows with Kiln `0.2.0-dev.32.36` and game data build `1321983`, the local world changed from 1× to 4× after settings became ready. A subsequent menu save applied 6.25× immediately and wrote it to the local Kiln profile's config. Solo world reload and unload remain unverified.
 - **Player-hosted co-op.** Gameplay with a real guest remains unverified.
 
 Earlier dedicated-server testing on Kiln `0.2.0-dev.32.25` and game data build `1317040` also verified live edits to 6.25× and 10×, restart persistence, and restoration of the previous 2× value on unload.
 
 ## Credits and license
 
-Food Buff Duration is by Kelaren, with AI assistance in development, testing, and documentation. Enshrouded is developed by Keen Games. The mod uses the Kiln framework. See the [repository license](../../LICENSE).
+Food Buff Duration is by Kelaren. OpenAI Codex generated mod code, the settings menu definition, and release copy under Kelaren's direction. OpenAI ImageGen created the promotional illustrations. Enshrouded is developed by Keen Games. The software uses Kiln and is distributed under the [repository MIT license](../../LICENSE).

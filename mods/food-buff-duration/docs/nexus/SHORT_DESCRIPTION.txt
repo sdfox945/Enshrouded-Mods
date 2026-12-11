@@ -1,1 +1,1 @@
-Extend food buffs on a Kiln dedicated server with a live multiplier from 0.5x to 10x. Defaults to 4x and applies when players eat again.
+Extend food buffs from 0.5x to 10x in solo or on a dedicated server. Defaults to 4x, with live changes in the Kiln Server menu.

@@ -6,7 +6,7 @@
     <Description>Set a dedicated world's food buff duration multiplier beyond the game's 2× limit.</Description>
     <KilnSide>server</KilnSide>
     <KilnClients>none</KilnClients>
-    <KilnServices>Settings;Testing</KilnServices>
+    <KilnServices>Settings;Stations;Chat;Testing</KilnServices>
     <KilnGameIds>false</KilnGameIds>
     <!-- The .NET 10 GitHub Source Link provider rejects this repository's SHA-256 commit IDs. -->
     <EnableSourceLink>false</EnableSourceLink>

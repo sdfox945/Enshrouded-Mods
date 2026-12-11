@@ -2,7 +2,7 @@
   <PropertyGroup>
     <KilnModId>enemy-weakness-hud</KilnModId>
     <KilnModName>Enemy Weakness HUD</KilnModName>
-    <Version>0.2.3</Version>
+    <Version>0.2.4</Version>
     <Authors>Kelaren</Authors>
     <Description>Inspect live enemy weaknesses, resistances and immunities before and during combat.</Description>
     <KilnSide>both</KilnSide>

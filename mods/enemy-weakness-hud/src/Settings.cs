@@ -50,6 +50,12 @@ public sealed class ClientSettings
     public bool ShowOverheadStrip { get; set; } = true;
     public bool ShowOverheadOutsideCombat { get; set; }
     public bool ShowOverheadHealthBar { get; set; } = true;
+    [Comment("Show the enemy's level next to its overhead health bar and in the crosshair panel.")]
+    public bool ShowEnemyLevel { get; set; } = true;
+    [Comment("Use green and red for enemies far enough below or above your level.")]
+    public bool ColorEnemyLevels { get; set; } = true;
+    [Comment("Minimum level difference for green or red. Smaller differences use off-white.")]
+    [Range(1, 10, 1)] public int EnemyLevelColorThreshold { get; set; } = 5;
     [Comment("Show a small crosshair on the left of the locked enemy's overhead HUD.")]
     public bool ShowTargetLockMarker { get; set; } = true;
     [Comment("Show a health bar when you aim at or damage a destructible enemy spawner.")]

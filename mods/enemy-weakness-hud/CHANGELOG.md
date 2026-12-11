@@ -1,5 +1,11 @@
 # Enemy Weakness HUD changelog
 
+## 0.2.4
+
+- Added enemy level numbers beside the overhead health bar and in the crosshair panel.
+- Added a client setting for the minimum level difference that turns the number green or red. It defaults to 5 and can be set from 1 to 10. Smaller differences appear off-white.
+- Fixed HUD updates being discarded when Kiln pads dedicated-server network messages.
+
 ## 0.2.3
 
 - Fixed the HUD disappearing after locking on in a solo world.

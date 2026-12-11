@@ -1,1 +1,1 @@
-See enemy health, stun buildup, damage weaknesses, resistances, and immunities in a configurable Kiln HUD.
+See enemy levels, health, stun buildup, weaknesses, resistances, and immunities in a customizable Enshrouded HUD for Kiln.

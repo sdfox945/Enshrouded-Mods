@@ -72,7 +72,8 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
         bool aimChanged = aim != _lastAim;
         if (now >= _nextRequest || (aimChanged && now >= _nextRequest - settings.RefreshMilliseconds + 125))
         {
-            var query = new InspectRequest(_session, ++_sequence, aim, crosshair, settings.ShowOverheadStrip);
+            var query = new InspectRequest(_session, ++_sequence, aim, crosshair, settings.ShowOverheadStrip,
+                IncludeCrosshairLevel: crosshair && settings.ShowEnemyLevel);
             if (Client.IsHosting)
                 inspectHost(query);
             else if (Network.Available && Network.Server?.HasChannel(EnemyWeaknessHudMod.ChannelName) == true)
@@ -110,7 +111,7 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
                 .Take(style.MaxOverhead).ToArray()
             : [];
 
-        Volatile.Write(ref _view, new(current.Sequence, aim, crosshair, overhead, lockMarker, style, panel, labels,
+        Volatile.Write(ref _view, new(current.Sequence, aim, crosshair, overhead, lockMarker, style, panel, labels, current.PlayerLevel,
             _snapshotAt + SnapshotLifetime));
     }
 

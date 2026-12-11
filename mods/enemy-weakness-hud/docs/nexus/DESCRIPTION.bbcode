@@ -4,43 +4,56 @@ Read an enemy's damage weaknesses before you attack, then follow its health and 
 
 [b][color=#D5AD66]Features[/color][/b]
 [list]
-[*]See weaknesses, resistances, immunities, and optional damage multipliers. The detailed aim panel hides in combat by default.
-[*]Track enemy health and stun buildup on a separate overhead strip. Supported destructible enemy spawners get a health-only bar.
-[*]Use an optional center aim dot and a lock-on reticle beside the target's health bar.
-[*]Set HUD scale independently of the Kiln menu. Adjust distance, filters, offsets, opacity, and other display options.
+[*]See weaknesses, resistances, immunities, and optional damage multipliers. The detailed aim panel hides in combat by default.[/*]
+[*]Track enemy health and stun buildup on a separate overhead strip. Supported destructible enemy spawners get a health-only bar.[/*]
+[*]See the enemy's level beside its health bar and in the crosshair panel. Both numbers share the same configurable colors.[/*]
+[*]Use an optional center aim dot and a lock-on reticle beside the target's health bar.[/*]
+[*]Set HUD scale independently of the Kiln menu. Adjust distance, filters, offsets, opacity, and other display options.[/*]
 [/list]
+[b][color=#D5AD66]Recommended In-Game Settings[/color][/b]
+
+For the best experience, it is highly recommended to disable Enshrouded's built-in enemy health bars when using Enemy Weakness HUD.
+
+[list]
+[*]Open Enshrouded's in-game Settings menu.[/*]
+[*]Navigate to [b]Game → HUD Visibility → Hostile Health Bars[/b].[/*]
+[*]Set [b]Hostile Health Bars[/b] to [b]Hidden[/b].[/*]
+[/list]
+Enemy Weakness HUD provides its own enhanced enemy health and stun display. Leaving the game's default enemy health bars enabled will result in duplicate health bars being displayed.
+
+[b][color=#79AFC4]This setting is optional but highly recommended for a cleaner, less cluttered combat experience.[/color][/b]
 
 [b][color=#D5AD66]Requirements[/color][/b]
 [list]
-[*]Enshrouded on Windows and [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] on a supported game build.
-[*]This package targets Kiln dev.32.25 / Mod API 0.2.49. The tested dedicated session used Kiln dev.32.32 on both sides.
-[*]For dedicated play, install the same package on the server and on each client that wants the HUD.
+[*]Enshrouded on Windows and [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] on a supported game build.[/*]
+[*]This package targets Kiln dev.32.25 / Mod API 0.2.49. The dedicated-server test used Kiln dev.32.36 on both sides.[/*]
+[*]For dedicated play, install the same package on the server and on each client that wants the HUD.[/*]
 [/list]
-
 [b][color=#D5AD66]Installation[/color][/b]
 [list=1]
-[*]Install Kiln for your Enshrouded build.
-[*]Import the main ZIP through Kiln and enable Enemy Weakness HUD in your client profile.
-[*]For a dedicated server, add the package through the server's Mods page in Kiln, or extract the ZIP and place the contained .kiln in the server's kiln/mods directory. Restart the server.
-[*]For solo or player-hosted co-op, enable the package in the host's client profile. Guests who want the HUD install the same package. Live solo and hosted co-op tests are still pending.
+[*]Install Kiln for your Enshrouded build.[/*]
+[*]Import the main ZIP through Kiln and enable Enemy Weakness HUD in your client profile.[/*]
+[*]For a dedicated server, add the package through the server's Mods page in Kiln, or extract the ZIP and place the contained .kiln in the server's kiln/mods directory. Restart the server.[/*]
+[*]For solo or player-hosted co-op, enable the package in the host's client profile. Guests who want the HUD install the same package. Live hosted co-op tests are still pending.[/*]
 [/list]
-
 [b][color=#D5AD66]Configuration and controls[/color][/b]
 [list]
-[*]Client settings are under [b]Mods → Enemy Weakness HUD → Settings[/b] in Kiln. Enable [b]Show Crosshair Dot[/b] if you want a center aiming marker. Aim at an enemy for the detailed readout.
-[*]The pause menu's [b]Enemy HUD Legend[/b] explains all damage icons, status markers, health and stun bars.
-[*]Dedicated-server admins can set distance, visibility, wildlife, spawners and display permissions in the mod's [b]Server[/b] settings page.
-[*]New configurations default to 100 m. The client and server distance limits can each be set up to 160 m. Both limits apply.
+[*]Client settings are under [b]Mods → Enemy Weakness HUD → Settings[/b] in Kiln. Enable [b]Show Crosshair Dot[/b] if you want a center aiming marker. Aim at an enemy for the detailed readout.[/*]
+[*][b]Enemy Level Color Threshold[/b] defaults to 5 and accepts whole numbers from 1 to 10. Green means the enemy is at least that many levels below you, red means it is at least that many levels above you, and off-white means the difference is smaller. [b]Show Enemy Level[/b] and [b]Color Enemy Levels[/b] are separate toggles.[/*]
+[*]The pause menu's [b]Enemy HUD Legend[/b] explains all damage icons, status markers, health and stun bars.[/*]
+[*]Dedicated-server admins can set distance, visibility, wildlife, spawners and display permissions in the mod's [b]Server[/b] settings page.[/*]
+[*]New configurations default to 100 m. The client and server distance limits can each be set up to 160 m. Both limits apply.[/*]
 [/list]
-
 [b][color=#D5AD66]Multiplayer[/color][/b]
 The dedicated server supplies enemy readings and enforces its visibility and distance settings. The client draws the HUD and controls its appearance. Players without the HUD can join under Kiln's default policy. A stricter server can require matching versions.
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
-This exact package loaded on a Windows client and dedicated server running Kiln dev.32.32 / Mod API 0.2.51. The logs confirmed a successful join, the HUD network channel, and zero HUD faults during the observed session. The tested Enshrouded builds were client 27234833 and server 27235125. The dev.32.25 target passed offline import and game type layout checks. Live solo and player-hosted co-op gameplay and individual HUD controls remain pending.
+The 0.2.4 gameplay code was tested in a joined Windows dedicated-server session on Kiln dev.32.36 / Mod API 0.2.55 (Enshrouded client 27234833, dedicated server 27235125). The author verified the level display in both HUDs, and the logs showed zero Enemy Weakness HUD warnings or faults. The release package passed isolated import with the dev.32.25 tools. Solo lock-on and panel placement were verified in an earlier build. Player-hosted co-op remains unverified.
 
 [b][color=#D5AD66]Important Notes[/color][/b]
-The mod draws its own overhead strip. You can toggle it separately from Enshrouded's HUD. Lock-on and camera targeting depend on the Kiln capabilities available for your game build. Damage multipliers describe susceptibility, with armor, hit location and temporary combat mechanics affecting the final result.
+The mod draws its own overhead health and stun display independently of Enshrouded's native HUD. Players can configure the mod's overhead display separately from the game's built-in enemy health bars. If you choose to disable the mod's overhead display, you may wish to re-enable the game's native hostile health bars.
+
+Lock-on and camera targeting depend on the Kiln capabilities available for your game build. Damage multipliers describe susceptibility, with armor, hit location and temporary combat mechanics affecting the final result.
 
 [b][color=#D5AD66]Support[/color][/b]
 Use Bugs for reproducible issues. Include your mod, Kiln and Enshrouded versions, installation method, world type, steps and relevant sanitized log excerpts.
@@ -52,13 +65,12 @@ I'm always looking for ways to improve my mods and enhance the Enshrouded experi
 If you have an idea for any of the following, feel free to share it in the Posts section:
 
 [list]
-[*]New features or enhancements.
-[*]Gameplay and quality-of-life improvements.
-[*]Additional customization options.
-[*]User interface and usability improvements.
-[*]Ideas for entirely new Enshrouded mods.
+[*]New features or enhancements.[/*]
+[*]Gameplay and quality-of-life improvements.[/*]
+[*]Additional customization options.[/*]
+[*]User interface and usability improvements.[/*]
+[*]Ideas for entirely new Enshrouded mods.[/*]
 [/list]
-
 If you have a specific mod idea that you'd like to see developed, I'd love to hear about it. Please describe what you have in mind and how it would improve your gameplay experience.
 
 While I can't guarantee every suggestion will be implemented, I'll consider ideas based on their feasibility, available Kiln capabilities, and overall benefit to the community.

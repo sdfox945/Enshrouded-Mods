@@ -98,7 +98,18 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
                 }
             }
 
-            return empty with { Crosshair = crosshairAllowed && aim is { IsSpawner: false } ? aim : null, Overhead = overhead.ToArray() };
+            var crosshair = crosshairAllowed && aim is { IsSpawner: false } ? aim : null;
+            if (!request.IncludeCrosshairLevel && crosshair is not null)
+                crosshair = crosshair with { Level = 0 };
+            bool hasLevels = crosshair is { Level: > 0 } || overhead.Exists(reading => reading.Level > 0);
+            int playerLevel = hasLevels && PlayerStates.Available
+                ? PlayerStates.Read(player)?.Level ?? 0 : 0;
+            return empty with
+            {
+                Crosshair = crosshair,
+                Overhead = overhead.ToArray(),
+                PlayerLevel = playerLevel,
+            };
         }
         catch (KilnUnavailableException)
         {
@@ -220,7 +231,7 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
         if (name.Length > 48)
             name = string.Concat(name.EnumerateRunes().Take(48));
         return new(entity, name, position with { Y = position.Y + height }, (float)distance,
-            Math.Clamp((float)info.Health / info.HealthMax, 0f, 1f), ReadStun(entity), factors);
+            Math.Clamp((float)info.Health / info.HealthMax, 0f, 1f), ReadStun(entity), factors, Level: info.Level);
     }
 
     private static bool CanSee(EntityId player, EntityId entity, double offset, ServerSettings settings) =>

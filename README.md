@@ -5,7 +5,7 @@ Source and documentation for Kelaren's Enshrouded mods.
 | Mod | Version | Installation | Description |
 | --- | --- | --- | --- |
 | [Food Buff Duration](mods/food-buff-duration) | 0.1.0 | Kiln dedicated server | Set food buffs to 0.5×–10× their normal duration. |
-| [Enemy Weakness HUD](mods/enemy-weakness-hud) | 0.2.2 | Kiln client and dedicated server | Shows enemy health, stun buildup, weaknesses, resistances, and immunities. |
+| [Enemy Weakness HUD](mods/enemy-weakness-hud) | 0.2.4 | Kiln client and dedicated server | Shows enemy levels, health, stun buildup, weaknesses, resistances, and immunities. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/511) |
 | [Skill Point Rewards (Kiln)](mods/skill-point-rewards) | 1.1.2 | Kiln client and dedicated server | Configure skill point rewards for levels, Shroud Roots, and Elixir Wells. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/475) |
 | [Durability Multiplier (Kiln)](mods/durability-multiplier) | 1.0.1 | Kiln dedicated server | Scale tool and weapon durability from 1× to 100×. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/476) |
 | [Embervale Minimap](mods/embervale-minimap) | 1.1.7 client / 1.1.6 relay | Kiln client with optional dedicated-server relay | Configurable minimap with native terrain, exploration fog, and multiplayer markers. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/473) |

@@ -5,11 +5,13 @@ using Kiln;
 namespace EnemyWeaknessHud;
 
 internal sealed record OverlayStyle(bool Weakness, bool Resistance, bool Immunity, bool Neutral, bool ColorCode,
-    bool Health, bool SpawnerHealth, bool Stun, bool EmptyStun, bool OverheadNumbers, int Threshold, int Distance, int MaxOverhead, int PanelScale, int OverheadScale,
+    bool Health, bool EnemyLevel, bool ColorEnemyLevels, int EnemyLevelColorThreshold, bool SpawnerHealth, bool Stun, bool EmptyStun,
+    bool OverheadNumbers, int Threshold, int Distance, int MaxOverhead, int PanelScale, int OverheadScale,
     CrosshairPanelPlacement PanelPosition, int PanelOffset, int OverheadX, int OverheadY, int Opacity)
 {
     internal static OverlayStyle From(ClientSettings s) => new(s.ShowWeaknesses, s.ShowResistances, s.ShowImmunities,
-        s.ShowNeutralInCrosshair, s.ColorCode, s.ShowOverheadHealthBar, s.ShowSpawnerHealth, s.ShowStunGauge, s.ShowEmptyStunGauge, s.ShowOverheadMultipliers,
+        s.ShowNeutralInCrosshair, s.ColorCode, s.ShowOverheadHealthBar, s.ShowEnemyLevel, s.ColorEnemyLevels, s.EnemyLevelColorThreshold,
+        s.ShowSpawnerHealth, s.ShowStunGauge, s.ShowEmptyStunGauge, s.ShowOverheadMultipliers,
         s.MinimumDifferencePercent, s.DisplayDistanceMeters, s.MaxOverheadEnemies, s.CrosshairSizePercent,
         s.OverheadSizePercent, s.CrosshairPanelPosition, s.CrosshairOffsetPixels, s.OverheadHorizontalOffsetPixels,
         s.OverheadVerticalOffsetPixels, s.OpacityPercent);
@@ -19,7 +21,7 @@ internal enum Affinity { Weakness, Resistance, Immunity, Neutral }
 
 internal sealed record DamageBadge(int Type, string Name, string Number, Affinity Affinity);
 
-internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges)
+internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, string? LevelLabel)
 {
     private const float MoveMilliseconds = 120;
     private static readonly string[] Names = ["Cutting", "Piercing", "Blunt", "Poison", "Fire", "Ice", "Shroud", "Shock"];
@@ -74,9 +76,11 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges)
             }
         }
 
+        string? levelLabel = (detailed || style.Health) && style.EnemyLevel && !reading.IsSpawner && reading.Level > 0
+            ? reading.Level.ToString(CultureInfo.InvariantCulture) : null;
         return new(reading, badges.OrderBy(badge => badge.Affinity)
             .ThenBy(badge => badge.Affinity == Affinity.Weakness ? -reading.Factors[badge.Type] : reading.Factors[badge.Type])
-            .ToArray());
+            .ToArray(), levelLabel);
     }
 
     internal static Affinity Classify(float factor, int threshold)
@@ -90,7 +94,7 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges)
 }
 
 internal sealed record OverlayView(uint Sequence, EntityId Aim, bool CrosshairVisible, bool OverheadVisible,
-    EntityId LockedTarget, OverlayStyle Style, EnemyDisplay? Panel, EnemyDisplay[] Overhead, long Expires);
+    EntityId LockedTarget, OverlayStyle Style, EnemyDisplay? Panel, EnemyDisplay[] Overhead, int PlayerLevel, long Expires);
 
 internal static class EnemyOverlay
 {
@@ -107,18 +111,18 @@ internal static class EnemyOverlay
         int count = 0;
         foreach (var enemy in view.Overhead)
         {
-            if (DrawOverhead(frame, view.Style, enemy, drawn[..count], viewportScale, symbols,
+            if (DrawOverhead(frame, view.Style, enemy, drawn[..count], viewportScale, symbols, view.PlayerLevel,
                 enemy.Reading.Entity == view.LockedTarget) is { } bounds)
                 drawn[count++] = bounds;
         }
         if (view.Panel is { } panel)
-            DrawPanel(frame, view.Style, panel, viewportScale, symbols);
+            DrawPanel(frame, view.Style, panel, viewportScale, symbols, view.PlayerLevel);
     }
 
     internal static float ViewportScale(float width, float height) => MathF.Min(width / 1920, height / 1080);
 
     private static PanelBounds? DrawOverhead(RenderFrameEvent frame, OverlayStyle style, EnemyDisplay display,
-        ReadOnlySpan<PanelBounds> drawn, float viewportScale, UiImage? symbols, bool locked)
+        ReadOnlySpan<PanelBounds> drawn, float viewportScale, UiImage? symbols, int playerLevel, bool locked)
     {
         if (!frame.World.ToScreen(display.HeadAt(Environment.TickCount64), out var point))
             return null;
@@ -128,7 +132,9 @@ internal static class EnemyOverlay
         bool showHealth = display.ShowsHealth(style);
         float barWidthPoints = showHealth || showStun ? 72 : 0;
         float lockWidthPoints = locked ? 20 : 0;
-        float groupWidthPoints = lockWidthPoints + barWidthPoints + display.Badges.Length * cellWidth;
+        var draw = frame.Draw;
+        float levelWidthPoints = display.LevelLabel is { } level ? draw.MeasureText(level, 12).Width + 12 : 0;
+        float groupWidthPoints = lockWidthPoints + levelWidthPoints + barWidthPoints + display.Badges.Length * cellWidth;
         if (groupWidthPoints == 0)
             return null;
 
@@ -142,21 +148,30 @@ internal static class EnemyOverlay
         float barWidth = barWidthPoints * scale;
         float groupWidth = groupWidthPoints * scale;
         float lockWidth = lockWidthPoints * scale;
-        float start = Math.Clamp(x - barWidth / 2 - lockWidth, 6 * scale, Math.Max(6 * scale, frame.Width - 6 * scale - groupWidth));
+        float levelWidth = levelWidthPoints * scale;
+        float anchor = levelWidth + barWidth / 2;
+        float start = Math.Clamp(x - anchor - lockWidth, 6 * scale, Math.Max(6 * scale, frame.Width - 6 * scale - groupWidth));
         var bounds = new PanelBounds(start, y - 10 * scale, start + groupWidth, y + 10 * scale);
         foreach (var prior in drawn)
         {
             if (bounds.Intersects(prior))
                 return null;
         }
-        var draw = frame.Draw;
         if (locked)
         {
             draw.FillRect(start, y - 8 * scale, start + 16 * scale, y + 8 * scale, Back(style), 3 * scale);
             DrawLockMarker(draw, start + 8 * scale, y, scale);
         }
 
-        float barStart = start + lockWidth;
+        float levelStart = start + lockWidth;
+        if (display.LevelLabel is { } label)
+        {
+            draw.FillRect(levelStart, y - 8 * scale, levelStart + levelWidth - 4 * scale, y + 8 * scale, Back(style), 3 * scale);
+            var color = LevelColor(display.Reading.Level, playerLevel, style);
+            draw.Text(levelStart + (levelWidth - 4 * scale) / 2, y, label, color, 12 * scale, TextAlign.Center, middle: true);
+        }
+
+        float barStart = levelStart + levelWidth;
         if (showHealth)
             DrawMeter(draw, barStart, showStun ? y - 3 * scale : y, barWidth - 5 * scale, 8 * scale, scale,
                 display.Reading.Health, new Color(227, 98, 93), style);
@@ -196,11 +211,15 @@ internal static class EnemyOverlay
                 y + height / 2 - scale, fill, scale);
     }
 
-    private static void DrawPanel(RenderFrameEvent frame, OverlayStyle style, EnemyDisplay display, float viewportScale, UiImage? symbols)
+    private static void DrawPanel(RenderFrameEvent frame, OverlayStyle style, EnemyDisplay display, float viewportScale,
+        UiImage? symbols, int playerLevel)
     {
         float scale = viewportScale * style.PanelScale / 100f;
         var draw = frame.Draw;
-        float width = Math.Max(196 * scale, draw.MeasureText(display.Reading.Name, 16 * scale).Width + 22 * scale);
+        float headerWidth = draw.MeasureText(display.Reading.Name, 16 * scale).Width + 22 * scale;
+        if (display.LevelLabel is { } level)
+            headerWidth += draw.MeasureText(level, 16 * scale).Width + 10 * scale;
+        float width = Math.Max(196 * scale, headerWidth);
         float height = (36 + Math.Max(1, display.Badges.Length) * 19) * scale;
         float fit = Math.Min(1f, Math.Min((frame.Width - 12) / width, (frame.Height - 12) / height));
         scale *= fit;
@@ -212,6 +231,11 @@ internal static class EnemyOverlay
         draw.FillRect(x, y, x + width, y + height, Back(style), 6 * scale);
         draw.Rect(x, y, x + width, y + height, new Color(178, 154, 109, 160), scale, 6 * scale);
         draw.Text(x + 11 * scale, y + 8 * scale, display.Reading.Name, Text, 16 * scale);
+        if (display.LevelLabel is { } label)
+        {
+            var color = LevelColor(display.Reading.Level, playerLevel, style);
+            draw.Text(x + width - 11 * scale, y + 8 * scale, label, color, 16 * scale, TextAlign.Right);
+        }
         draw.Line(x + 9 * scale, y + 29 * scale, x + width - 9 * scale, y + 29 * scale, new Color(167, 145, 106, 105));
         y += 41 * scale;
         if (display.Badges.Length == 0)
@@ -249,6 +273,19 @@ internal static class EnemyOverlay
     }
 
     private static Color Back(OverlayStyle style) => new(19, 20, 24, (byte)(255 * style.Opacity / 100));
+
+    internal static Color LevelColor(int enemyLevel, int playerLevel, OverlayStyle style)
+    {
+        if (!style.ColorEnemyLevels || playerLevel <= 0)
+            return Text;
+
+        int difference = enemyLevel - playerLevel;
+        if (difference <= -style.EnemyLevelColorThreshold)
+            return new(159, 229, 155);
+        if (difference >= style.EnemyLevelColorThreshold)
+            return new(244, 145, 148);
+        return Text;
+    }
 
     private static Color BadgeColor(OverlayStyle style, Affinity affinity) => !style.ColorCode ? Text : affinity switch
     {

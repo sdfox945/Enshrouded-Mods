@@ -40,17 +40,79 @@ public static class LabChecks
         request.Encode(requestWriter);
         var requestReader = new NetReader(requestWriter.WrittenSpan);
         Check(InspectRequest.Decode(ref requestReader) == request && requestReader.End, "inspect request must round-trip");
+        var paddedRequest = new byte[requestWriter.WrittenSpan.Length + 2];
+        requestWriter.WrittenSpan.CopyTo(paddedRequest);
+        var paddedRequestReader = new NetReader(paddedRequest);
+        Check(InspectRequest.Decode(ref paddedRequestReader) == request, "padding is not an opt-in to crosshair levels");
+        var extendedRequest = request with { Crosshair = true, IncludeCrosshairLevel = true };
+        var extendedWriter = new NetWriter();
+        extendedRequest.Encode(extendedWriter);
+        extendedWriter.WrittenSpan.CopyTo(paddedRequest);
+        paddedRequestReader = new NetReader(paddedRequest);
+        Check(InspectRequest.Decode(ref paddedRequestReader) == extendedRequest, "the crosshair-level opt-in survives padding");
 
-        var enemy = new EnemyReading(aim, "Vukah", new(12, 41, -2), 9, 0.5f, 0.75f, [1, 0, 1, 0, 0.5f, 2, 1, 1]);
-        var reply = new EnemySnapshot(28, 3, aim, true, null, [enemy]);
+        var enemy = new EnemyReading(aim, "Vukah", new(12, 41, -2), 9, 0.5f, 0.75f, [1, 0, 1, 0, 0.5f, 2, 1, 1], Level: 24);
+        var second = enemy with { Entity = new(4096), Level = 7 };
+        var reply = new EnemySnapshot(28, 3, aim, true, null, [enemy, second], PlayerLevel: 15);
         var writer = new NetWriter();
         reply.Encode(writer);
         var reader = new NetReader(writer.WrittenSpan);
         var decoded = EnemySnapshot.Decode(ref reader);
         Check(decoded.Session == 28 && decoded.Sequence == 3 && decoded.InCombat && decoded.Crosshair is null &&
             decoded.Aim == aim && decoded.Overhead[0].Entity == aim && decoded.Overhead[0].Stun == 0.75f &&
-            decoded.Overhead[0].Factors.SequenceEqual(enemy.Factors) && reader.End,
+            decoded.Overhead[0].Factors.SequenceEqual(enemy.Factors) && decoded.Overhead[0].Level == 24 &&
+            decoded.Overhead[1].Entity == second.Entity && decoded.Overhead[1].Level == 7 && decoded.PlayerLevel == 15 && reader.End,
             "combat data and the full overhead reading must round-trip");
+
+        var legacyWriter = new NetWriter();
+        legacyWriter.UInt32(28).UInt32(3).Entity(aim).Bool(true).Bool(false).Byte(2);
+        enemy.Encode(legacyWriter);
+        second.Encode(legacyWriter);
+        Check(writer.WrittenSpan[..legacyWriter.WrittenSpan.Length].SequenceEqual(legacyWriter.WrittenSpan),
+            "the new snapshot must keep the original wire layout before the level data");
+        var legacyReader = new NetReader(legacyWriter.WrittenSpan);
+        var legacy = EnemySnapshot.Decode(ref legacyReader);
+        Check(legacyReader.End && legacy.PlayerLevel == 0 && legacy.Overhead.Length == 2 &&
+            legacy.Overhead.All(reading => reading.Level == 0),
+            "older servers can still send snapshots without levels");
+        var paddedLegacy = new byte[legacyWriter.WrittenSpan.Length + 3];
+        legacyWriter.WrittenSpan.CopyTo(paddedLegacy);
+        legacyReader = new NetReader(paddedLegacy);
+        legacy = EnemySnapshot.Decode(ref legacyReader);
+        Check(legacyReader.End && legacy.Overhead.All(reading => reading.Level == 0),
+            "padding after a legacy snapshot does not count as level data");
+    }
+
+    [KilnTest]
+    public static void TransportPaddingPreservesLevelsAndEmptyReplies()
+    {
+        var aim = new EntityId(2048);
+        var enemy = new EnemyReading(aim, "Vukah", new(12, 41, -2), 9, 0.5f, 0.75f, [1, 0, 1, 0, 0.5f, 2, 1, 1], Level: 24);
+        var empty = new EnemySnapshot(28, 3, aim, false, null, []);
+        EnemySnapshot[] replies =
+        [
+            empty,
+            empty with { Crosshair = enemy with { Level = 0 } },
+            empty with { Overhead = [enemy], PlayerLevel = 15 },
+            empty with { Crosshair = enemy, PlayerLevel = 15 },
+            empty with { Crosshair = enemy, Overhead = [enemy with { Entity = new(4096), Level = 7 }], PlayerLevel = 15 },
+        ];
+        foreach (var reply in replies)
+        {
+            var writer = new NetWriter();
+            reply.Encode(writer);
+            for (int padding = 0; padding <= 3; padding++)
+            {
+                var padded = new byte[writer.WrittenSpan.Length + padding];
+                writer.WrittenSpan.CopyTo(padded);
+                var reader = new NetReader(padded);
+                var decoded = EnemySnapshot.Decode(ref reader);
+                Check(reader.End && decoded.PlayerLevel == reply.PlayerLevel &&
+                    decoded.Crosshair?.Level == reply.Crosshair?.Level &&
+                    decoded.Overhead.Select(reading => reading.Level).SequenceEqual(reply.Overhead.Select(reading => reading.Level)),
+                    $"snapshot data must survive {padding} bytes of transport padding");
+            }
+        }
     }
 
     [KilnTest]
@@ -65,8 +127,45 @@ public static class LabChecks
         Check(!display.HasOverhead(stunOnly with { Stun = false }), "disabled indicators hide an otherwise empty HUD");
         Check(!EnemyDisplay.Make(neutral with { Stun = float.NaN }, style, detailed: false).ShowsStun(stunOnly),
             "missing enemy stamina must never appear as an empty or full gauge");
+        var leveled = neutral with { Level = 24 };
+        Check(EnemyDisplay.Make(leveled, style, detailed: false).LevelLabel == "24", "the overhead level is numeric");
+        Check(EnemyDisplay.Make(leveled, style with { Health = false }, detailed: true).LevelLabel == "24",
+            "the crosshair panel shows the numeric level even without overhead health bars");
+        Check(EnemyDisplay.Make(leveled, style with { EnemyLevel = false }, detailed: true).LevelLabel is null &&
+            EnemyDisplay.Make(leveled, style with { EnemyLevel = false }, detailed: false).LevelLabel is null &&
+            EnemyDisplay.Make(leveled, style with { Health = false }, detailed: false).LevelLabel is null &&
+            EnemyDisplay.Make(leveled with { IsSpawner = true }, style, detailed: false).LevelLabel is null &&
+            display.LevelLabel is null,
+            "levels are hidden when disabled, on spawners, when missing, and overhead without health bars");
         Check(EnemyOverlay.ViewportScale(1920, 1080) == 1f && EnemyOverlay.ViewportScale(3840, 2160) == 2f,
             "overlay scale is based on viewport dimensions");
+    }
+
+    [KilnTest]
+    public static void LevelColorComparesEnemyToViewer()
+    {
+        var style = OverlayStyle.From(new ClientSettings());
+        var green = new Color(159, 229, 155);
+        var neutral = new Color(245, 241, 231);
+        var red = new Color(244, 145, 148);
+        Check(style.EnemyLevelColorThreshold == 5, "the default level threshold must be five");
+        const int playerLevel = 20;
+        for (int threshold = 1; threshold <= 10; threshold++)
+        {
+            var configured = OverlayStyle.From(new ClientSettings { EnemyLevelColorThreshold = threshold });
+            Check(EnemyOverlay.LevelColor(playerLevel - threshold, playerLevel, configured).Equals(green) &&
+                EnemyOverlay.LevelColor(playerLevel + threshold, playerLevel, configured).Equals(red),
+                $"both boundaries must be inclusive at threshold {threshold}");
+            Check(EnemyOverlay.LevelColor(playerLevel - threshold + 1, playerLevel, configured).Equals(neutral) &&
+                EnemyOverlay.LevelColor(playerLevel, playerLevel, configured).Equals(neutral) &&
+                EnemyOverlay.LevelColor(playerLevel + threshold - 1, playerLevel, configured).Equals(neutral),
+                $"levels inside threshold {threshold} must be off-white");
+        }
+        Check(EnemyOverlay.LevelColor(10, playerLevel, style).Equals(green) &&
+            EnemyOverlay.LevelColor(30, playerLevel, style).Equals(red), "colors must extend beyond the boundaries");
+        Check(EnemyOverlay.LevelColor(30, 0, style).Equals(neutral) &&
+            EnemyOverlay.LevelColor(30, playerLevel, style with { ColorEnemyLevels = false }).Equals(neutral),
+            "unknown player level or disabled coloring must leave the label neutral");
     }
 
     [KilnTest]
@@ -141,10 +240,13 @@ public static class LabChecks
             if (!Attributes.Available || Attributes.Get(enemy, GameAttribute.Stamina) is not { Max: int maximum } || maximum <= 0)
                 throw new InvalidOperationException("The Vukah must have live stamina.");
             Check(Attributes.TrySet(enemy, GameAttribute.Stamina, maximum / 2, out _), "the lab can reduce Vukah stamina");
-            Check(service.TryRequest(player, new(12, 1, enemy, true, true), out var result), "first query must answer");
+            Check(service.TryRequest(player, new(12, 1, enemy, true, true, IncludeCrosshairLevel: true), out var result),
+                "first query must answer");
             var reading = result.Crosshair;
             Check(reading is not null && reading.Entity == enemy && result.Overhead.Single().Entity == enemy,
                 "the same live enemy must be eligible for both displays");
+            Check(creature.Inspect() is { Level: > 0 } live && result.Overhead.Single().Level == live.Level &&
+                reading!.Level == live.Level, "both displays must use the creature's live level");
             Check(Math.Abs(reading!.Factors[4] - 0.5f * magical) < 0.0001 && reading.Factors[5] > 1 && reading.Factors[6] == 0,
                 $"read live resistance, weakness and immunity ({string.Join(", ", reading.Factors)})");
             Check(reading.Stun is >= 0.5f and < 0.6f, $"a depleted stamina pool fills the stun gauge ({reading.Stun})");
@@ -163,7 +265,7 @@ public static class LabChecks
                 "turning away drops the ranged aim match");
             Check(config.TrySet(overhead, false, out error), error);
             await Task.Delay(175);
-            Check(service.TryRequest(player, new(12, 4, enemy, true, true), out result) && result.Crosshair is not null &&
+            Check(service.TryRequest(player, new(12, 4, enemy, true, true), out result) && result.Crosshair is { Level: 0 } &&
                 result.Overhead.Length == 0, "server can disable overhead while leaving the crosshair enabled");
         }
         finally

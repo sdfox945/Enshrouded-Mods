@@ -79,7 +79,7 @@ public sealed partial class GliderUpdraftMod
                 current.Update(rules);
         }
         else if (PlayerStates.Is(entity, PlayerStateId.HangGliding))
-            glide.Boost = Rules.Apply(entity, rules, label: "Glider & Updraft delayed boost");
+            glide.Boost = Rules.Apply(entity, rules, label: "Glider & Updraft Tweaks delayed boost");
     }
 
     private void EndGlide(EntityId entity)

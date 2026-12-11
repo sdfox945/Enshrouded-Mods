@@ -1,61 +1,47 @@
-# Glider & Updraft
+# Glider & Updraft Tweaks
 
-A Kiln mod for Enshrouded dedicated servers. Version **1.2.0** gives server admins controls for glider handling, the Updraft skill, and optional flight assists. The default settings use the game's normal values.
+An experimental Enshrouded mod for Kiln. Tune the four vanilla gliders and the learned Updraft skill, then try optional flight assists if you want a different style of flight. Version **1.2.0**.
 
-## Install on a dedicated server
+> **Experimental flight tuning.** Small changes can have surprisingly large effects when settings interact. You may drop abruptly after opening the glider, sustain a climb for much longer than expected, or keep moving forward while your character looks like they're diving. Start with the defaults, keep Sprint Boost and Upward Steering off, and change one setting at a time.
 
-1. Install Kiln **0.2.0-dev.32.18 or newer** on the server.
-2. With the server stopped, place the intact `.kiln` from the current development ZIP into `kiln/mods`. Older folder-layout ZIPs use `kiln/mods/glider-updraft/kiln.mod.json`.
-3. Start the server. Joining players need compatible Kiln clients. Install the mod itself on the server.
+## Install
 
-Edit **Servers → your server → Configs** in the Kiln Launcher, or edit `kiln/config/glider-updraft-server.json`. Kiln creates the file on first load and reloads changes while the server runs. In-game changes save to the same file. A [default config example](config/glider-updraft-server.example.json) is available for provisioning.
+The package requires Kiln **0.2.0-dev.32.28 or newer** and declares Mod API **0.2.50**. Use a Kiln runtime compatible with your Enshrouded build.
 
-## In-game settings
+- **Dedicated server.** Stop the server. Extract the download ZIP and place the intact `glider-updraft-1.2.0.kiln` inside the server's `kiln/mods/` directory, or import the inner file from the server's **Mods** page in Kiln Launcher. Start the server. Joining players need compatible Kiln on their clients. The host supplies the mod.
+- **Solo.** With the game closed, select your Kiln Launcher profile, choose **Add mods**, and import the inner `.kiln` file. Confirm it is enabled and open your world. Kiln loads the mod when the world starts.
+- **Player-hosted co-op.** The host adds the package to their Kiln profile and guests use compatible Kiln clients. Actual guest gameplay and synchronization are pending validation.
 
-Open **Kiln menu → Server → Glider & Updraft**. Pick **All gliders**, **Updraft**, **Flight assists**, or an individual glider tier. The page shows the current values. Select a setting, choose **Edit setting**, then save a new value or restore its default.
+Download from [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/512) or the [GitHub 1.2.0 release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/glider-updraft-v1.2.0). See [Kiln's installation documentation](https://frostdev.io/kiln/wiki/install) and [dedicated server documentation](https://frostdev.io/kiln/wiki/dedicated-servers).
 
-The window uses the same server permission as `/glide`. A setting changed by another admin while you were editing is shown at its latest value before you can save again. Players use the server window built into Kiln. Enable **Server windows** for this server on the Kiln menu's **Server** page if the entry is hidden.
+## Configure and tune
 
-## Admin commands
+Open **Kiln menu → Server → Glider & Updraft Tweaks** in the world. If needed, enable **Server windows** on the Server page. Pick **All gliders**, **Updraft**, **Flight assists**, or a tier. Select a setting and choose **Edit setting**, then **Save setting** or **Restore default**. The window uses the same admin permission as `/glide`. If another admin changed the value while you were editing it, review the new value before saving again.
 
-Run these in game chat as a server admin. The commands also work in the Kiln server console.
+The host owns the settings. On a dedicated server, use the launcher's server **Configs** view or edit `kiln/config/glider-updraft-server.json`. With a local launcher profile, use that profile's config directory. On Windows this is typically `%LOCALAPPDATA%/Kiln/profiles/<profile>/config/`. Kiln creates the file on first load. Valid changes apply during the session and persist in the same file. Use the next glide or Updraft activation to compare changes. See the [setting-by-setting guide](docs/SETTINGS.md) and [default config example](config/glider-updraft-server.example.json).
+
+### Admin commands
+
+Use these in server chat or in the Kiln server console. In offline solo play, use the Kiln settings window or the profile config.
 
 | Command | Action |
 | --- | --- |
-| `/glide status` | Show the server's non-default settings. |
-| `/glide list` | List the setting sections. |
-| `/glide list updraft` | Show the current settings for a section. |
-| `/glide get updraft.manaCost` | Show the current value and its default. |
-| `/glide set glider.acceleration 1.25` | Give all four gliders 25% more forward acceleration. |
-| `/glide set tier1.turnSpeed 1.15` | Increase the basic glider's turn speed by another 15%. |
-| `/glide set updraft.manaCost 0.5` | Halve the existing Updraft mana cost. |
-| `/glide set assists.unlimitedGliding on` | Remove stamina drain while gliding. |
-| `/glide set assists.boostDelaySeconds 0.6` | Wait 0.6 seconds after the glider opens before enabling Sprint Boost. |
-| `/glide reset tier1.turnSpeed` | Restore one setting's default. |
-| `/glide reapply` | Ask Kiln to apply the saved settings again. |
+| `/glide status` | Show non-default settings and any registry update error. |
+| `/glide list` | List setting sections. |
+| `/glide list updraft` | Show current settings in one section. |
+| `/glide get updraft.manaCost` | Show a value and its default. |
+| `/glide set glider.verticalDrag 1.10` | Increase vertical drag for all four gliders by 10% before tier multipliers. |
+| `/glide set assists.sprintBoost off` | Turn off Sprint Boost. |
+| `/glide reset glider.verticalDrag` | Restore a setting's default. |
+| `/glide reapply` | Ask Kiln to reapply the current settings. |
 
-You can tab-complete setting names. Registry changes are queued for the server's next application pass. A new Updraft uses updated settings on its next activation.
+## Update or remove
 
-## Settings
-
-| Section | What it controls |
-| --- | --- |
-| `glider` | Forward acceleration, forward/sideways/vertical drag, turn speed, pitch speed, and banking for all four vanilla gliders. |
-| `tier1` through `tier4` | The same settings for each glider tier. Multiply these values by the corresponding `glider` values. |
-| `updraft` | Vertical lift, how long the push lasts, and mana cost. A multiplier of 1 keeps the original value. Set mana cost to 0 for free Updrafts. |
-| `assists` | Unlimited glide stamina, glide gravity, upward steering and climb angle, sprint boost delay, thrust, speed, climb, coast, and lift. |
-
-With Sprint Boost enabled, Boost Delay defaults to 0.6 seconds. It starts over each time a player opens the glider and applies even if Sprint was already held when they jumped. Enter `0` to restore immediate boost. Existing configs pick up the delay on upgrade, and server admins can change it with the command or launcher.
-
-For momentum-based climbs, enable Sprint Boost with Boost Thrust and Boost Lift set to `0` and Upward Steering off. Kiln's separate Upward Steering rule uses nose-based flight, where the game's glider thrust can sustain a climb.
-
-The charge timer uses Enshrouded's world settings. The Updraft controls here apply to the learned skill. Kiln's `rules.json` limits still govern assists, and upward steering needs a client with the matching steering capability. Kiln's boost lift setting applies in boost mode with upward steering disabled. Plane-style boost uses Kiln's flight path, which can differ from the visible glider angle.
+Close the game or stop the server first. Keep a copy of `glider-updraft-server.json` if you want to preserve your settings. Replace the old package with the new one. If you have an older unpacked `glider-updraft` folder, move it out of the active mods directory because Kiln gives it priority over a same-ID package. Restart and check the mod version in `kiln.log`. To uninstall, disable or remove the package and restart. Keep the config for later use.
 
 ## Build and package
 
-For development builds, use the current runtime and pinned SDK in the [collection compatibility guide](../../docs/standards/COMPATIBILITY.md). Published downloads retain their own requirements.
-
-Install the .NET 10 SDK and PowerShell 7. Download the `Kiln.Sdk` and `Kiln.Api` NuGet packages for `0.2.0-dev.32.28` from the [Kiln release](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28) and put them in one local folder. Run these commands from this mod's directory.
+Use .NET 10 and the [Kiln SDK and API packages for dev.32.28](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28). Put the NuGet packages in one local feed. From this mod directory, run these PowerShell commands.
 
 ```powershell
 $env:KILN_FEED = 'C:\path\to\kiln-mdk\nuget'
@@ -63,12 +49,12 @@ dotnet build ./src/GliderUpdraft.csproj -c Release -t:KilnPack -p:KilnPackageOut
 ./scripts/Test-Package.ps1
 ```
 
-The SDK generates the manifest from [GliderUpdraft.csproj](src/GliderUpdraft.csproj), then writes the installable glider-updraft-1.2.0.kiln and a release ZIP wrapper. The package test inspects the .kiln and checks its software license. [FlightSettings.cs](src/FlightSettings.cs) defines the config defaults, ranges, and help text.
+The SDK generates the manifest from [GliderUpdraft.csproj](src/GliderUpdraft.csproj) and writes an installable `.kiln` plus a ZIP wrapper. The package check verifies the manifest, layout, and MIT notice. See the [test procedure](docs/TESTING.md) for game checks.
 
-## Compatibility and testing
+## Compatibility evidence
 
-Version 1.2.0 was checked on a disposable Windows dedicated server with Kiln dev.32.25 and Enshrouded dedicated server build 27094742. Simulated Kiln clients exercised the permissions, settings editor, live changes, and stale-edit handling. Ten hot reloads completed with zero leaked mod contexts. The window's appearance and flight feel in a joined game client remain open checks. See the [test procedure](docs/TESTING.md) and [changelog](CHANGELOG.md).
+The pre-rename dev.32.28 package loaded on a Windows dedicated server with stock Kiln dev.32.29 and Enshrouded server build 27094742. An earlier dev.32.25 build passed simulated admin and guest editor checks. A live Windows solo session on Backpack-patched dev.32.25 confirmed that the installed 1.2.0 build loaded and applied the copied glider and Updraft settings. The renamed package retains the dev.32.28 minimum. Exact-package import, update and gameplay validation, including actual hosted-co-op guest behavior, remain open.
 
 ## Credits and license
 
-Glider & Updraft is by Kelaren, with AI assistance in development, testing, and documentation. Enshrouded is developed by Keen Games. The mod uses the Kiln framework. See the [repository license](../../LICENSE).
+By Kelaren. OpenAI Codex generated code and in-game settings UI with Kelaren directing the design and testing flight. AI was also used for release text and promotional art. The illustrations are promotional media. This is an unofficial mod. Enshrouded is developed by Keen Games. The mod uses Kiln and is distributed under the [MIT software license](../../LICENSE).

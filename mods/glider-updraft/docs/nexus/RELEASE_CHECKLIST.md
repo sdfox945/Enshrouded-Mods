@@ -1,11 +1,13 @@
-# Nexus Mods release checklist
+# Release checklist
 
-- [x] Record version 1.2.0, the server installation scope, and the Kiln requirement in the project and publishing drafts.
-- [x] Document the dedicated-server checks and the distinction between simulated and joined clients.
-- [x] Check the rebuilt ZIP against the project using [Test-Package.ps1](../../scripts/Test-Package.ps1).
-- [x] Verify the rebuilt ZIP on a disposable Windows dedicated server. The config example matched all 49 defaults, simulated clients passed the window checks, and ten hot reloads left zero leaked contexts.
-- [ ] Confirm the settings window's appearance and flight behavior with a real joined client.
-- [ ] Preview the [short description](SHORT_DESCRIPTION.txt) (145 characters) and [BBCode description](DESCRIPTION.bbcode) in the Nexus Mods upload form.
-- [ ] Confirm the listing details and file before publishing.
+- [x] Keep version 1.2.0 and the established mod ID and config keys. Rename the display name to Glider & Updraft Tweaks.
+- [x] Prepare the install instructions, experimental notice, full settings guide, and Nexus copy.
+- [x] Check the renamed package's manifest, payload, MIT notice, and ZIP wrapper.
+- [ ] Verify clean install and update of the renamed package on a compatible runtime.
+- [ ] Verify low-ledge opening, boost delay and dive behavior, Updraft use, and the settings UI in real dedicated-server and solo gameplay.
+- [ ] Verify actual player-hosted co-op guest synchronization and editor permissions.
+- [x] Verify the published Nexus listing and primary file. See [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/512).
+- [ ] Verify the form fields, permissions, tags, media, and rendered copy in Nexus.
+- [ ] Approve the exact source, artifacts, text, tag and destinations for publication.
 
-These publishing files are drafts for the author to review.
+Earlier dedicated startup, editor simulation and solo registry evidence are described in the [README](../../README.md#compatibility-evidence).

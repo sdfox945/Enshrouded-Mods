@@ -4,7 +4,7 @@ These entries track the development packages. Public release dates are recorded 
 
 ## 1.2.0
 
-- Added the admin settings window under **Kiln menu → Server → Glider & Updraft**.
+- Added the admin settings window under **Kiln menu → Server → Glider & Updraft Tweaks**.
 - Added editors for shared glider settings, individual tiers, Updraft, and flight assists, with validation and per-setting resets.
 - The window uses the existing `/glide` permission and config file. If another admin changes a setting while it is open, the editor shows the latest value before accepting another save.
 

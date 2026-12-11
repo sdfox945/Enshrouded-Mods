@@ -53,7 +53,7 @@ public sealed partial class GliderUpdraftMod
             _settingsWindow = ServerUi.Register(new ServerWindow
             {
                 Id = "settings",
-                Title = "Glider & Updraft",
+                Title = "Glider & Updraft Tweaks",
                 Visible = CanEditSettings,
                 Page = _ => SettingsHome(),
                 Submit = submit => ValueTask.FromResult(SubmitSettings(submit))

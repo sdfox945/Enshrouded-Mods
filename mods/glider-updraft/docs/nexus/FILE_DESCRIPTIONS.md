@@ -1,16 +1,10 @@
-# Nexus Mods file descriptions
+# Nexus main file
 
-| Field | Main file |
-| --- | --- |
-| Display name | Glider & Updraft (Kiln) |
-| Archive | `glider-updraft-1.2.0.zip` |
-| Version | 1.2.0 |
-| Category | Main Files |
-| Required | Yes. This archive contains the mod. |
-| Dependency | Kiln 0.2.0-dev.32.18 or newer on the server, plus compatible Kiln clients. |
-| Install location | Dedicated server's `kiln/mods` directory. |
-| Update behavior | Replaces the older `glider-updraft` mod folder. Settings live in the separate server config. |
+- **Display name** · Glider & Updraft Tweaks 1.2.0
+- **Archive** · `glider-updraft-1.2.0.zip`
+- **Category** · Main Files. Make it the primary download.
+- **Contents** · One importable `glider-updraft-1.2.0.kiln`. The standalone GitHub asset is the same package.
 
-**File description**
+## File description
 
-Dedicated-server package for glider tuning, Updraft settings, and the in-game admin window. Extract into the server's `kiln/mods` folder. Joining players use compatible Kiln clients.
+Experimental glider and Updraft tuning for Kiln. Extract the ZIP and install the intact .kiln on the dedicated server or in your solo profile. Requires Kiln 0.2.0-dev.32.28 or newer.

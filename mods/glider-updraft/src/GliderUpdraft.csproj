@@ -1,7 +1,7 @@
 <Project Sdk="Kiln.Sdk/0.2.0-dev.32.28">
   <PropertyGroup>
     <KilnModId>glider-updraft</KilnModId>
-    <KilnModName>Glider &amp; Updraft</KilnModName>
+    <KilnModName>Glider &amp; Updraft Tweaks</KilnModName>
     <Version>1.2.0</Version>
     <Description>Dedicated-server settings and admin commands for gliding and the Updraft skill.</Description>
     <KilnSide>server</KilnSide>

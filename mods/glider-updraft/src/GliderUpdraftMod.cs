@@ -164,7 +164,7 @@ public sealed partial class GliderUpdraftMod : Mod
             _assists = null;
         }
         else if (_assists is null)
-            _assists = Rules.Apply(RuleScope.Everyone, rules, label: "Glider & Updraft assists");
+            _assists = Rules.Apply(RuleScope.Everyone, rules, label: "Glider & Updraft Tweaks assists");
         else
             _assists.Update(rules);
     }
@@ -192,7 +192,7 @@ public sealed partial class GliderUpdraftMod : Mod
             .Then(Commands.Literal("reset")
                 .Then(Commands.Argument("setting", SettingArgument()).Executes(c => c.Reply(Reset(c.Get<string>("setting"))))))
             .Then(Commands.Literal("reapply").Executes(c => c.Reply(Reapply()))),
-            CommandPermission.Admin, "Inspect and adjust the server's Glider & Updraft settings. The editor is in Kiln > Server.").Info;
+            CommandPermission.Admin, "Inspect and adjust the server's Glider & Updraft Tweaks settings. The editor is in Kiln > Server.").Info;
     }
 
     private ArgumentType SettingArgument() => Arg.Suggest((prefix, _) => _config.Entries

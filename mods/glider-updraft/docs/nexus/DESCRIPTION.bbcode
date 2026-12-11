@@ -1,49 +1,70 @@
-Tune how the four vanilla gliders handle and how the learned Updraft skill behaves. Use shared settings for a small change across all gliders, or adjust a tier individually. The default settings preserve normal gameplay.
+Tune the four vanilla gliders and the learned Updraft skill. Adjust glider handling and Updraft in small steps, or try Kiln's optional steering and boost modes.
 
-[b][color=#79AFC4]Requires Kiln on the server and on joining clients | Install this mod on the dedicated server[/color][/b]
+[b][color=#79AFC4]Requires Kiln | Configurable on the host | Experimental flight tuning[/color][/b]
+
+[b]Experimental mod.[/b] Small changes can have surprisingly large effects when settings interact. You may drop abruptly after opening the glider, climb for much longer than expected, or keep moving forward while your character looks like they're diving. Start with the defaults, leave Sprint Boost and Upward Steering off, and change one setting at a time.
 
 [b][color=#D5AD66]Features[/color][/b]
 [list]
-[*]Tune acceleration, forward, sideways, and vertical drag, turn speed, pitch response, and banking.
-[*]Set Updraft lift, push duration, and mana cost. New settings apply the next time the skill is used.
-[*]Optionally change glide stamina and gravity, enable upward steering, or configure Sprint Boost and its per-glide delay.
-[*]Edit settings live in the in-game admin window, with chat commands, or in the server config.
+[*]Tune acceleration, drag, turn speed, pitch response, and banking across all gliders or by tier.
+[*]Adjust Updraft's vertical push, push duration, and mana cost.
+[*]Configure glide stamina, glide gravity, optional upward steering and Sprint Boost, including the delay after each glider opening.
+[*]Use the in-game admin window, admin commands, or the host's config file.
 [/list]
 
-[b][color=#D5AD66]Requirements[/color][/b]
-Install [url=https://frostdev.io/kiln/wiki]Kiln[/url] 0.2.0-dev.32.18 or newer on the dedicated server. Joining players need a compatible Kiln client. The mod itself is installed on the server.
+[b][color=#D5AD66]Requirements & Installation[/color][/b]
+The package requires [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] 0.2.0-dev.32.28 or newer and targets Mod API 0.2.50. Use Kiln appropriate to your Enshrouded build.
 
-[b][color=#D5AD66]Installation[/color][/b]
 [list=1]
-[*]Stop the dedicated server.
-[*]Extract the ZIP into the server's [b]kiln/mods[/b] folder so the manifest is at [b]kiln/mods/glider-updraft/kiln.mod.json[/b].
-[*]Start the server. Kiln creates the settings file when the mod loads.
+[*]Close your game or stop your dedicated server. Extract glider-updraft-1.2.0.zip to get the intact glider-updraft-1.2.0.kiln file.
+[*][b]Dedicated server.[/b] Put the .kiln in the server's kiln/mods folder, or add the .kiln through the server's Mods page in Kiln Launcher. Start the server. Joining players need compatible Kiln clients. The server supplies the mod.
+[*][b]Solo.[/b] Add the .kiln to your active Kiln Launcher profile with Add mods, confirm it is enabled, then open your world. Kiln loads it when the world starts.
+[*][b]Player-hosted co-op.[/b] The host installs the package in their Kiln profile. Guests need compatible Kiln. Actual guest gameplay and synchronization are pending validation.
 [/list]
 
 [b][color=#D5AD66]Configuration[/color][/b]
-Admins can open [b]Kiln menu > Server > Glider & Updraft[/b]. Pick a section and a setting, then save a value or restore its default. The window uses the same permission as [b]/glide[/b]. If another admin edits the setting first, the window shows the newer value.
+Open [b]Kiln menu > Server > Glider & Updraft Tweaks[/b] in the world. Enable Server windows for the server if the entry is hidden. Choose a section and setting, then select Edit setting and Save setting. Restore default resets that setting. The window uses the same admin permission as /glide. If another admin changes the value while you're editing, review the new value before saving again.
 
-The launcher and [b]kiln/config/glider-updraft-server.json[/b] provide the same controls. The number 1 keeps a game's original multiplier. Shared glider multipliers combine with tier-specific multipliers.
+On a dedicated server, use the launcher's server Configs view or edit kiln/config/glider-updraft-server.json. For solo or hosted play, use the active Kiln profile's config folder. On Windows that is typically %LOCALAPPDATA%/Kiln/profiles/<profile>/config/. Kiln creates the file when the mod loads. Valid changes save to the host's config. Compare the next glide or Updraft activation after an edit.
 
-[b][color=#D5AD66]Commands[/color][/b]
+[b]Start here for familiar gliding.[/b] Keep Sprint Boost, Upward Steering and Unlimited Glide Stamina off. Leave Sink at 1. Try Vertical Drag at 1.10 for a slightly gentler descent. If you still want more time aloft, test Sink at 0.95 separately. For a small Updraft improvement, try Lift at 1.20 with Duration and Mana Cost at 1.
+
+[b]All gliders and tier settings.[/b] A setting of 1 is neutral. Shared and tier values multiply, so 1.20 shared and 1.10 on a tier give that tier 1.32 times its game value.
 [list]
-[*][b]/glide status[/b] shows settings that differ from their defaults.
-[*][b]/glide list updraft[/b] lists current Updraft settings.
-[*][b]/glide set glider.verticalDrag 1.25[/b] increases vertical drag for each vanilla glider by 25%.
-[*][b]/glide reset glider.verticalDrag[/b] restores that setting.
+[*]Acceleration controls how quickly you gain forward speed. Lower Forward Drag to lose less forward speed.
+[*]Raise Sideways Drag for less lateral drift. Raise Vertical Drag for more resistance to vertical movement, which generally slows descent and can also damp a climb.
+[*]Turn Speed changes left/right heading response, Pitch Speed changes nose-up/down response, and Bank Speed changes how fast the glider rolls.
 [/list]
 
-[b][color=#D5AD66]Multiplayer and Testing[/color][/b]
-The server applies the tuning and sends the changes through Kiln. Version 1.2.0 was tested on a disposable Windows dedicated server with Kiln 0.2.0-dev.32.25 and Enshrouded dedicated server build 27094742. Simulated clients verified admin access, live edits, and handling of conflicting edits. Ten hot reloads completed with zero leaked mod contexts. Joined-client flight feel and visual presentation remain open checks.
+[b]Updraft.[/b] Lift controls the strength of the learned skill's upward push. Duration controls how long the push lasts. Mana Cost controls the cost per activation. A cost of 0.50 halves it, and 0 makes it free. Use Enshrouded's world settings for the separate charge timer.
 
-[b][color=#D5AD66]Important Notes[/color][/b]
-Updraft lift, duration, and cost apply to the learned skill. Use Enshrouded's world settings for the charge timer. Sprint Boost and Upward Steering are optional, and Kiln's server rules govern those assists. For a familiar flight style with modest tuning, use the glider and Updraft multipliers.
+[b]Flight assists.[/b]
+[list]
+[*][b]Unlimited Glide Stamina[/b] removes stamina drain. [b]Sink[/b] scales glide gravity, with 1 for normal gravity and 0 for none. Low Sink can make glides unusually long.
+[*][b]Upward Steering[/b] can hold a nose-up angle and sustain a climb as the game's thrust allows. [b]Climb Angle[/b] limits the nose-up angle in this mode.
+[*][b]Sprint Boost[/b] can use a plane-style path when Upward Steering is off. In that path, a climb trades speed for height and a dive gains speed. On Kiln builds using movement input for boost pitch, forward dives and back climbs. Boosted motion can be shallower than the character's visible dive angle.
+[*][b]Boost Delay[/b] defaults to 0.60 seconds after every deployment, including when you jump with Sprint already held. Zero enables boost immediately. If the opening still feels abrupt, compare with boost off.
+[*][b]Boost Thrust[/b] adds acceleration while sprinting. [b]Boost Speed[/b] caps the speed added by sprint, and [b]Boost Climb Rate[/b] caps upward speed in plane-style boost. [b]Boost Coast[/b] controls how excess speed decays after Sprint is released. With Upward Steering off, try Coast at 0 to return to the game's glide when Sprint is released. [b]Boost Lift[/b] adds upward acceleration in plane-style boost and has no effect with Upward Steering enabled.
+[/list]
 
-[b][color=#D5AD66]Updating and Uninstalling[/color][/b]
-With the server stopped, replace the existing glider-updraft mod folder. Keep the separate server config to preserve your settings. To uninstall, stop the server and remove [b]kiln/mods/glider-updraft[/b].
+[url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/mods/glider-updraft/docs/SETTINGS.md]Full settings guide with ranges, defaults, units and troubleshooting[/url]
+
+[b][color=#D5AD66]Admin Commands[/color][/b]
+[list]
+[*][b]/glide status[/b] shows changes from defaults.
+[*][b]/glide list updraft[/b] lists settings for that section.
+[*][b]/glide set glider.verticalDrag 1.10[/b] increases shared Vertical Drag by 10%.
+[*][b]/glide reset glider.verticalDrag[/b] restores the default.
+[/list]
+
+[b][color=#D5AD66]Compatibility & Testing[/color][/b]
+The pre-rename dev.32.28 package loaded on Windows with stock Kiln dev.32.29 and Enshrouded dedicated server build 27094742. Admin permissions and settings edits were exercised with simulated clients on an earlier build. A Windows solo session on Backpack-patched dev.32.25 verified loading and settings application with the earlier installed build. These checks cover specific builds and scenarios. Joined flight, actual hosted co-op, and the renamed package's in-game validation remain open.
+
+[b][color=#D5AD66]Updating & Uninstalling[/color][/b]
+Close the game or stop the server. Keep glider-updraft-server.json to preserve your settings, and replace the old package. Move any older unpacked glider-updraft folder out of the active mods directory because Kiln gives it priority. To uninstall, disable or remove the package and restart.
 
 [b][color=#D5AD66]Support[/color][/b]
-Use the Bugs or Posts tab to report a problem. Include your mod, game, and Kiln versions, installation method, relevant settings, steps to reproduce, and a short Kiln log excerpt with personal details removed.
+Use the Bugs tab for reproducible problems. Include your game, mod and Kiln versions, play mode, relevant settings, steps to reproduce, and a short sanitized Kiln log excerpt.
 
 [b][color=#D5AD66]Community Feedback & Mod Requests[/color][/b]
 
@@ -66,15 +87,10 @@ While I can't guarantee every suggestion will be implemented, I'll consider idea
 [b][color=#79AFC4]Thank you for sharing your ideas and helping shape the future of my mods![/color][/b]
 
 [b][color=#D5AD66]License & Source Code[/color][/b]
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/glider-updraft]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]. This is an unofficial mod.
 
-[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/glider-updraft]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url].
-
-[b][color=#D5AD66]Credits[/color][/b]
-Glider & Updraft is by Kelaren. Thanks to Keen Games and the Kiln development team. AI assistance was used in development, testing, and documentation.
+[b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
+Glider & Updraft Tweaks is by Kelaren. Thanks to Keen Games and the Kiln development team. OpenAI Codex generated code and in-game settings UI under Kelaren's direction. AI also generated release copy and promotional artwork. Uploaded promotional illustrations depict the concept.
 
 [b][color=#D5AD66]More Mods by Kelaren[/color][/b]
-[list]
-[*][url=https://www.nexusmods.com/enshrouded/mods/475]Skill Point Rewards (Kiln)[/url] lets you configure skill point rewards.
-[*][url=https://www.nexusmods.com/enshrouded/mods/473]Embervale Minimap (Kiln)[/url] adds an in-game minimap.
-[/list]
-[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Kelaren's Enshrouded mods[/url]
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Browse Kelaren's Enshrouded mods[/url].

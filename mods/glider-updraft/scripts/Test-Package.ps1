@@ -42,6 +42,7 @@ try {
 
     $kilnDependency = ($project.Project.ItemGroup.KilnDependency | Where-Object Include -EQ 'kiln').Version
     if ($manifest.id -cne $id -or $manifest.version -cne $version -or
+        $manifest.name -cne $properties.KilnModName -or
         $manifest.entryAssembly -cne 'GliderUpdraft.dll' -or
         $manifest.side -cne $properties.KilnSide -or $manifest.clients -cne $properties.KilnClients -or
         $manifest.dependencies.kiln -cne $kilnDependency) {

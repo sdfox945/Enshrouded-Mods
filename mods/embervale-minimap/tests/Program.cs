@@ -431,15 +431,16 @@ var chestRows = catalog.NearbyChests(sampleCenter, 100).ToArray();
 Check(chestRows.Select(row => row.Label).SequenceEqual(["Gold Chest", "Silver Chest", "Wooden Chest"]),
     "The catalog did not isolate the three world loot chest types.");
 var gold = chestRows[0].Chest!.Value;
-Check(WorldLootChest.ElevationDirection(gold.Height - 147d) == 1 &&
-      WorldLootChest.ElevationDirection(gold.Height - 153d) == -1 &&
-      WorldLootChest.ElevationDirection(gold.Height - 147.01d) == 0 &&
-      WorldLootChest.ElevationDirection(gold.Height - 152.99d) == 0,
+Check(chestRows[0].ElevationFrom(147) == 3 &&
+      Annotation.ElevationDirection(gold.Height - 147d) == 1 &&
+      Annotation.ElevationDirection(gold.Height - 153d) == -1 &&
+      Annotation.ElevationDirection(gold.Height - 147.01d) == 0 &&
+      Annotation.ElevationDirection(gold.Height - 152.99d) == 0,
     "The elevation arrows must point the right way and appear at exactly three metres.");
-Check(WorldLootChest.ElevationLabel(gold.Height - 137.75d) == "12 m above" &&
-      WorldLootChest.ElevationLabel(gold.Height - 161.5d) == "12 m below" &&
-      WorldLootChest.ElevationLabel(gold.Height - 148.75d) == "1 m above" &&
-      WorldLootChest.ElevationLabel(gold.Height - 150.25d) == "Same height",
+Check(Annotation.ElevationLabel(gold.Height - 137.75d) == "12 m above" &&
+      Annotation.ElevationLabel(gold.Height - 161.5d) == "12 m below" &&
+      Annotation.ElevationLabel(gold.Height - 148.75d) == "1 m above" &&
+      Annotation.ElevationLabel(gold.Height - 150.25d) == "Same height",
     "Held elevation labels must show signed, rounded metres, including differences under the arrow threshold.");
 Console.WriteLine("PASS: chest elevation direction, 3 m arrow boundary, and rounded height labels.");
 Array.Clear(fog);
@@ -452,6 +453,40 @@ Check(MapAnnotations.ShowChest(gold, sampleCenter + new Vector2(60, 80), 100, wi
 Check(WorldLootChest.FromTemplate("LootChest_Random_Gold_Level10") == ChestKind.Gold &&
       WorldLootChest.FromTemplate("StorageChest_Wood") == 0 &&
       WorldLootChest.FromTemplate("LootChest_Random_Shell") == 0, "Relay chest classification included another container type.");
+
+var lorePath = Path.Combine(output, "lore-catalog.json");
+const string loreFixture = """
+    {"build":1321983,"cats":[{"id":"lore"}],
+     "points":[[0,4002,2006,150,"Same title"],[0,4002,2006,153,"Same title"],[0,4002,2006,156,"Plaque"],
+               [0,4002,2006,null,"No height"]]}
+    """;
+File.WriteAllText(lorePath, loreFixture);
+Stream OpenLoreFlags(string _) => new MemoryStream(System.Text.Encoding.ASCII.GetBytes(
+    "40020\t20060\t1500\t123\t1\n40020\t20060\t1530\t456\t0\n"));
+var lore = new MapAnnotations(lorePath, OpenLoreFlags);
+var collectedLore = new HashSet<LoreProgressKey> { new(123, 1) };
+Check(!new MinimapSettings().ShowsMarker(MapAnnotations.LoreSprite) &&
+      new MinimapSettings { ShowLore = true, ShowLandmarks = false }.ShowsMarker(MapAnnotations.LoreSprite),
+    "Show lore must be opt-in and independent of the landmark setting.");
+var loreVisible = lore.NearbyLore(sampleCenter, 100, window, collectedLore).ToArray();
+Check(loreVisible.Length == 4 && loreVisible.Count(row => row.LoreCollected) == 1 &&
+      loreVisible.Single(row => row.LoreCollected).Lore == new LoreProgressKey(123, 1) &&
+      loreVisible.Single(row => row.Label == "Plaque").Lore.Id == 0,
+    "Only the exact collected entry should dim, even at the same horizontal coordinates or with the same title.");
+Check(loreVisible[0].ElevationFrom(153) == -3 &&
+      loreVisible[1].ElevationFrom(150) == 3 &&
+      loreVisible.Single(row => row.Label == "Plaque").ElevationFrom(144) == 12 &&
+      loreVisible.Single(row => row.Label == "No height").ElevationFrom(150) is null &&
+      loreVisible[0].ElevationFrom(null) is null,
+    "Lore elevation must use each placement's height independently of its journal match and skip missing heights.");
+Check(!lore.NearbyLore(sampleCenter, 100, window with { Texels = new byte[fog.Length] }, collectedLore).Any(),
+    "Lore markers must stay hidden under exploration fog.");
+File.WriteAllText(lorePath, loreFixture.Replace("1321983", "1321984", StringComparison.Ordinal));
+var staleLore = new MapAnnotations(lorePath, OpenLoreFlags);
+Check(staleLore.LoreKeys.Length == 0 &&
+      staleLore.NearbyLore(sampleCenter, 100, window, collectedLore).Count(row => !row.LoreCollected) == 4,
+    "Lore from a newer map cache must remain visible without using an older progress mapping.");
+Console.WriteLine("PASS: lore toggle defaults, exploration fog, exact placement, dimming, elevation and build fallback.");
 
 var chestRequest = new ChestStatusRequest(23, 100);
 writer.Clear();
@@ -632,9 +667,51 @@ Check(reopened.Error is not null && reopened.Value.Size == 354 && !reopened.TryS
       File.ReadAllText(groupedPath) == invalidPreferences, "Invalid JSON caused the saved file or last good settings to be overwritten.");
 Console.WriteLine("PASS: grouped settings reuse existing JSONC, preserve other settings, and reject an invalid file.");
 
+var discoveryPath = Path.Combine(fixtureKiln, "discovery-client.json");
+File.WriteAllText(discoveryPath, "{\"size\":310}");
+var discovery = new MinimapPreferences(discoveryPath);
+discovery.Poll(0);
+Check(discovery.Value.DiscoveryRange == 100, "Existing settings must default to the game's normal discovery range.");
+Check(discovery.TryApply([new("discoveryRangePercent", 150)], out var discoveryUndo, out _) &&
+      !discovery.TrySet("discoveryRangePercent", 205, out _), "Discovery Range must save valid values and reject out-of-range edits.");
+var discoveryReload = new MinimapPreferences(discoveryPath);
+discoveryReload.Poll(0);
+Check(discoveryReload.Value.DiscoveryRange == 150 && discoveryReload.Value.Size == 310 &&
+      discoveryReload.TryApply(discoveryUndo, out _, out _) && discoveryReload.Value.DiscoveryRange == 100,
+    "Discovery Range must survive reloading and restore the default through Undo without changing the minimap size.");
+Console.WriteLine("PASS: Discovery Range defaults to normal, persists, and can be undone without changing other settings.");
+
+var markerOptionsPath = Path.Combine(fixtureKiln, "marker-options-client.json");
+File.WriteAllText(markerOptionsPath, "{\"markerScalePercent\":125}");
+var markerOptions = new MinimapPreferences(markerOptionsPath);
+markerOptions.Poll(0);
+var markerOptionsLayout = new MapLayout(0, 0, 220);
+float regularSize = markerOptions.Value.SizeOfMarker(11, markerOptionsLayout);
+Check(markerOptions.Value.CollectedLoreAlpha == 115 && markerOptions.Value.LootedChestBrightness == 158 &&
+      markerOptions.Value.SizeOfMarker(MapAnnotations.LoreSprite, markerOptionsLayout) == regularSize &&
+      markerOptions.Value.SizeOfMarker(11, markerOptionsLayout, lootChest: true) == regularSize,
+    "Existing profiles must keep their original marker scales and default dimming.");
+Check(markerOptions.TrySet("collectedLoreDimmingPercent", 100, out _) &&
+      markerOptions.Value.CollectedLoreAlpha == 0 && markerOptions.Value.LootedChestBrightness == 158 &&
+      markerOptions.TrySet("lootedChestDimmingPercent", 0, out _) &&
+      markerOptions.TrySet("loreIconScalePercent", 150, out _) &&
+      markerOptions.TrySet("chestIconScalePercent", 80, out _) &&
+      !markerOptions.TrySet("lootedChestDimmingPercent", 101, out _) &&
+      !markerOptions.TrySet("loreIconScalePercent", 49, out _),
+    "Lore and chest controls must be independent and reject invalid values.");
+var markerOptionsReload = new MinimapPreferences(markerOptionsPath);
+markerOptionsReload.Poll(0);
+var savedMarkerOptions = markerOptionsReload.Value;
+Check(savedMarkerOptions.CollectedLoreAlpha == 0 && savedMarkerOptions.LootedChestBrightness == 255 &&
+      MathF.Abs(savedMarkerOptions.SizeOfMarker(MapAnnotations.LoreSprite, markerOptionsLayout) - regularSize * 1.5f) < 0.001f &&
+      MathF.Abs(savedMarkerOptions.SizeOfMarker(11, markerOptionsLayout, lootChest: true) - regularSize * 0.8f) < 0.001f &&
+      savedMarkerOptions.SizeOfMarker(11, markerOptionsLayout) == regularSize,
+    "Marker controls must persist and affect only the selected marker category.");
+Console.WriteLine("PASS: independent lore and chest dimming and icon scales persist.");
+
 if (args.Length >= 3)
 {
-    var extracted = new MapAnnotations(args[2]);
+    var extracted = new MapAnnotations(args[2], path => File.OpenRead(Path.Combine(AppContext.BaseDirectory, path)));
     using var doc = JsonDocument.Parse(File.ReadAllBytes(args[2]));
     var categories = doc.RootElement.GetProperty("cats");
     var points = doc.RootElement.GetProperty("points");
@@ -648,6 +725,15 @@ if (args.Length >= 3)
             .Any(row => row.Chest?.Kind == kind), $"The extracted Kiln catalog did not load the sampled {kind} chest.");
     }
     Console.WriteLine("PASS: all three chest types loaded from the installed Kiln game-art catalog.");
+    if (doc.RootElement.GetProperty("build").ToString() == "1321983")
+    {
+        using var flags = File.OpenText(Path.Combine(AppContext.BaseDirectory, "art", "lore-flags-1321983.tsv"));
+        int rows = 0;
+        while (flags.ReadLine() is not null) rows++;
+        Check(rows == 506 && extracted.LoreKeys.Length is > 0 and <= 506,
+            "The packaged lore table did not load for its matching Kiln map-art build.");
+        Console.WriteLine("PASS: 506 placement mappings loaded for game data 1321983.");
+    }
 }
 
 var flat = new ushort[atlasSide * atlasSide];
@@ -677,19 +763,29 @@ var icons = new[] { "chest-gold.rgba", "chest-silver.rgba", "chest-wood.rgba" }
     .Select(name => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, name))).ToArray();
 Check(icons.All(icon => icon.Length == 64 * 64 * 4 && icon[3] == 0 && icon[(32 * 64 + 32) * 4 + 3] == 255),
     "Each chest should have a transparent surround and an opaque interior.");
-static int PixelsWith(byte[] icon, Func<byte, byte, byte, bool> colored) => Enumerable.Range(0, 64 * 64)
-    .Count(i => icon[i * 4 + 3] == 255 && colored(icon[i * 4], icon[i * 4 + 1], icon[i * 4 + 2]));
+static int PixelsWith(byte[] icon, Func<byte, byte, byte, bool> colored, byte minimumAlpha = 255) =>
+    Enumerable.Range(0, 64 * 64).Count(i =>
+        icon[i * 4 + 3] >= minimumAlpha && colored(icon[i * 4], icon[i * 4 + 1], icon[i * 4 + 2]));
 Check(PixelsWith(icons[0], (r, g, b) => r > 210 && g > 165 && b < 160) > 350 &&
       PixelsWith(icons[1], (r, g, b) => b > r + 18 && b > 155 && g > 130) > 350 &&
       PixelsWith(icons[2], (r, g, b) => r > g + 45 && g > b + 20 && g < 150) > 350,
     "The chest sprites do not have clearly differentiated brass, silver, and wood palettes.");
 Console.WriteLine("PASS: separate transparent chest sprites with distinct gold, silver, and wood palettes.");
+var loreScroll = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "lore-scroll.rgba"));
+Check(loreScroll.Length == 64 * 64 * 4 && loreScroll[3] == 0 && loreScroll[^1] == 0 &&
+      PixelsWith(loreScroll, (r, g, b) => r > g + 55 && g > b + 12, minimumAlpha: 200) > 100,
+    "The lore icon must be a transparent 64-pixel scroll with a visible copper accent.");
+Console.WriteLine("PASS: transparent rolled parchment sprite and copper accent.");
 
 if (args.Length == 4)
 {
     var dll = NativeLibrary.Load(Path.GetFullPath(args[3]));
     try
     {
+        Check(NativeLibrary.TryGetExport(dll, "minimap_lore_progress", out _) &&
+              !ClientDetails.CollectedLore([new(123, 1)], []),
+            "Client Support should provide the lore export and report unknown progress outside a game session.");
+        Console.WriteLine("PASS: packaged Client Support reports unknown lore progress outside a game session.");
         string map = Directory.GetParent(Path.GetDirectoryName(Path.GetFullPath(args[2]))!)!.FullName;
         Environment.SetEnvironmentVariable("KILN_DATA_DIR", Directory.GetParent(Directory.GetParent(map)!.FullName)!.FullName);
         var timer = Stopwatch.StartNew();

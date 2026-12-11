@@ -4,12 +4,12 @@ These entries describe the packaged edition from this source tree. Earlier downl
 
 | Display name | Archive | Version | Category | Where it goes |
 | --- | --- | --- | --- | --- |
-| Embervale Minimap 1.1.9 Client | `Embervale-Minimap-1.1.9-Kiln-Client.zip` | 1.1.9 | Main Files | Windows client with Kiln dev.32.28 or newer |
+| Embervale Minimap 1.1.10 Client | `Embervale-Minimap-1.1.10-Kiln-Client.zip` | 1.1.10 | Main Files | Windows client. Recommended Kiln dev.32.36 |
 | Embervale Minimap 1.1.7 Dedicated Server | `Embervale-Minimap-1.1.7-Kiln-Dedicated-Server.zip` | 1.1.7 | Optional Files | Dedicated server with Kiln dev.32.28 or newer |
 
 ## Client
 
-Client 1.1.9 with Client Support 1.0.11. Restores automatic character names and local weather on Enshrouded 1.0.2.4. Use Kiln dev.32.31 or newer for built-in Hotfix 8 support.
+Client 1.1.10 with Client Support 1.0.12. Adds lore markers, journal-based dimming on Enshrouded 1.0.2.4, elevation cues, separate lore and chest icon controls, and adjustable Discovery Range.
 
 ## Dedicated server
 

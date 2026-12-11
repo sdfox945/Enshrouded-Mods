@@ -12,6 +12,10 @@ public enum ArrowFacing { Character, Camera }
 
 public sealed class MinimapSettings
 {
+    internal const int DefaultDiscoveryRangePercent = 100;
+    internal const int MinimumDiscoveryRangePercent = 50;
+    internal const int MaximumDiscoveryRangePercent = 200;
+
     public MinimapShape Shape { get; set; } = MinimapShape.Round;
     public MinimapCorner Corner { get; set; } = MinimapCorner.TopRight;
     public MinimapOrientation Orientation { get; set; } = MinimapOrientation.NorthUp;
@@ -35,6 +39,9 @@ public sealed class MinimapSettings
     [Comment("Leave room for the vanilla quest tracker when the minimap is in the top-right corner.")]
     public bool ReserveQuestTrackerSpace { get; set; } = true;
     [Range(40, 1200, 5)] public int RadiusMetres { get; set; } = 225;
+    [Comment("Range the game explores around you on both maps. Revealed areas stay saved."),
+        Range(MinimumDiscoveryRangePercent, MaximumDiscoveryRangePercent, 5)]
+    public int DiscoveryRangePercent { get; set; } = DefaultDiscoveryRangePercent;
     public bool ShowTime { get; set; } = true;
     public bool ShowWeather { get; set; } = true;
     public bool ShowMarkerLabels { get; set; }
@@ -50,12 +57,22 @@ public sealed class MinimapSettings
     public string SideQuestColor { get; set; } = DefaultSideQuestColor;
     [Comment("Show survivor icons and labels on the minimap.")]
     public bool ShowNpcs { get; set; } = true;
+    [Comment("Show lore in explored areas. Entries confirmed in your journal are dimmed.")]
+    public bool ShowLore { get; set; }
+    [Comment("Fade collected lore markers. 0% keeps them at full brightness and 100% hides them."), Range(0, 100, 1)]
+    public int CollectedLoreDimmingPercent { get; set; } = 55;
+    [Comment("Size of lore icons relative to the main marker scale."), Range(50, 200, 5)]
+    public int LoreIconScalePercent { get; set; } = 100;
     [Comment("Show gold world loot chests in explored areas.")]
     public bool ShowGoldChests { get; set; } = true;
     [Comment("Show silver world loot chests in explored areas.")]
     public bool ShowSilverChests { get; set; } = true;
     [Comment("Show wooden world loot chests in explored areas.")]
     public bool ShowWoodenChests { get; set; } = true;
+    [Comment("Darken looted chest markers. 0% keeps them at full brightness and 100% hides them."), Range(0, 100, 1)]
+    public int LootedChestDimmingPercent { get; set; } = 38;
+    [Comment("Size of world loot chest icons relative to the main marker scale."), Range(50, 200, 5)]
+    public int ChestIconScalePercent { get; set; } = 100;
     [Comment("World loot chest visibility distance in metres, independent of minimap zoom."),
         Range(WorldLootChest.MinimumRange, WorldLootChest.MaximumRange, 5)]
     public int WorldLootChestRangeMetres { get; set; } = 100;
@@ -81,6 +98,9 @@ public sealed class MinimapSettings
     internal float TextScale => Math.Clamp(TextScalePercent, 50, 200) / 100f;
     internal float LabelScale => Math.Clamp(LabelScalePercent, 50, 200) / 100f;
     internal float OffMapArrowScale => Math.Clamp(OffMapArrowScalePercent, 50, 200) / 100f;
+    internal byte CollectedLoreAlpha => ApplyDimming(CollectedLoreDimmingPercent);
+    internal byte LootedChestBrightness => ApplyDimming(LootedChestDimmingPercent);
+    internal int DiscoveryRange => Math.Clamp(DiscoveryRangePercent, MinimumDiscoveryRangePercent, MaximumDiscoveryRangePercent);
     internal bool QuestArrows => ShowOffMapArrows && ShowQuestOffMapArrows;
     internal bool PlayerArrows => ShowOffMapArrows && ShowPlayerOffMapArrows;
     internal bool WaypointArrows => ShowOffMapArrows && ShowWaypointOffMapArrows;
@@ -95,6 +115,8 @@ public sealed class MinimapSettings
         _ => false
     };
 
+    private static byte ApplyDimming(int percent) => (byte)((255 * (100 - Math.Clamp(percent, 0, 100)) + 50) / 100);
+
     internal bool ShowsMarker(int sprite) => sprite switch
     {
         0 => ShowLandmarks && ShowAltars,
@@ -103,13 +125,18 @@ public sealed class MinimapSettings
         >= 20 and <= 29 => ShowCustomPins,
         MapAnnotations.QuestSprite => ShowQuestObjectives,
         MapAnnotations.SurvivorSprite => ShowNpcs,
+        MapAnnotations.LoreSprite => ShowLore,
         _ => ShowLandmarks
     };
 
-    internal float SizeOfMarker(int sprite, MapLayout layout) =>
-        sprite == MapAnnotations.SurvivorSprite
-            ? layout.MarkerSize(12, Math.Clamp(NpcIconScalePercent, 50, 200) / 100f)
-            : layout.MarkerSize(sprite == MapAnnotations.QuestSprite ? 23 : 18, MarkerScale);
+    internal float SizeOfMarker(int sprite, MapLayout layout, bool lootChest = false)
+    {
+        if (sprite == MapAnnotations.SurvivorSprite)
+            return layout.MarkerSize(12, Math.Clamp(NpcIconScalePercent, 50, 200) / 100f);
+        int scalePercent = sprite == MapAnnotations.LoreSprite ? LoreIconScalePercent : lootChest ? ChestIconScalePercent : 100;
+        return layout.MarkerSize(sprite == MapAnnotations.QuestSprite ? 23 : 18,
+            MarkerScale * (Math.Clamp(scalePercent, 50, 200) / 100f));
+    }
 
     private const string DefaultMainQuestColor = "#FFC76B";
     private const string DefaultSideQuestColor = "#8BCBFF";

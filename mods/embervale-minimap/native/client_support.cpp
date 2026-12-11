@@ -11,19 +11,22 @@
 #include "kiln_native.h"
 #include "kiln_hook.hpp"
 #include "game_terrain.h"
+#include "lore_progress.h"
 
 namespace {
 struct ClientHookSites {
     char sha256[65];
     uintptr_t selected_character;
     uintptr_t local_weather;
+    uintptr_t journal_query{};
+    uintptr_t knowledge_version{};
 };
 
 constexpr std::array client_builds{
     // Steam client 27093864 (Enshrouded 1.0.2.3).
     ClientHookSites{"12360f808cd3116e4169269e7f8ffd012cdb37ed38956c8dbfebf3bc0bb4bc33", 0xe00490, 0x30662d},
     // Steam client 27234833 (Enshrouded 1.0.2.4).
-    ClientHookSites{"598f0973a2bc5752f0e9ce1f70a5fccbe1387f9b9a0a19100b8aa80dabdf21d6", 0xe00760, 0x30671d},
+    ClientHookSites{"598f0973a2bc5752f0e9ce1f70a5fccbe1387f9b9a0a19100b8aa80dabdf21d6", 0xe00760, 0x30671d, 0xf2b9a0, 0xf2a020},
 };
 constexpr uintptr_t save_manager_character_record = 0x64948;
 constexpr uintptr_t character_record_name = 0x20;
@@ -79,6 +82,7 @@ void KILN_CALL on_world(const KilnWorldEvent* event, void*) {
     bool started = event->event == KILN_WORLD_STARTED;
     world_live.store(started, std::memory_order_release);
     weather.store(0, std::memory_order_release);
+    minimap::reset_lore_progress();
     if (!started) {
         const std::lock_guard lock(character_lock);
         character_length = 0;
@@ -148,11 +152,16 @@ extern "C" __declspec(dllexport) int KILN_CALL kiln_native_init(const KilnNative
                                  &selected_character, "minimap/SelectedCharacter");
     const bool weather_ok = install(*ctx, weather_hook, sites->local_weather, weather_code,
                                     &observe_weather, "minimap/LocalWeather");
+    const bool lore_ok = minimap::start_lore_progress(*ctx, sites->journal_query, sites->knowledge_version);
     if (!name_ok || !weather_ok) {
         constexpr char names[] = "Minimap character-name observation unavailable.";
         constexpr char climate[] = "Minimap local-weather observation unavailable.";
         if (!name_ok) ctx->api->log(ctx->owner, KILN_LOG_WARN, {names, sizeof names - 1});
         if (!weather_ok) ctx->api->log(ctx->owner, KILN_LOG_WARN, {climate, sizeof climate - 1});
     }
-    return name_ok || weather_ok ? KILN_NATIVE_INIT_OK : KILN_NATIVE_INIT_UNSUPPORTED;
+    if (sites->journal_query && !lore_ok) {
+        constexpr char lore[] = "Minimap client journal lore progress unavailable.";
+        ctx->api->log(ctx->owner, KILN_LOG_WARN, {lore, sizeof lore - 1});
+    }
+    return name_ok || weather_ok || lore_ok ? KILN_NATIVE_INIT_OK : KILN_NATIVE_INIT_UNSUPPORTED;
 }

@@ -2,12 +2,23 @@
 
 Embervale Minimap adds a customizable minimap to Enshrouded through Kiln. It renders the game's terrain with a lighter World map–style palette and subtle contours, then applies your character's existing exploration fog. Choose a round or square Flame Altar frame, keep north at the top, or rotate the map with your camera.
 
+[b]Lore and Exploration[/b]
+
+[list]
+[*]Turn on [b]Markers → Show lore[/b] to find rolled parchment markers in explored terrain. The setting is off by default.[/*]
+[*]On Enshrouded 1.0.2.4, the minimap reads your current journal and dims lore as you collect it. Markers without a verified journal match stay at full brightness. Lore works without the dedicated-server relay.[/*]
+[*]Use [b]Lore icon scale[/b] and [b]Collected lore dimming[/b] to adjust the parchment markers independently of chests. Dimming at 0% keeps collected icons at full brightness. Dimming at 100% hides them.[/*]
+[*]Lore markers show an up or down arrow at [b]3 m[/b] or more above or below you. Hold [b]Home[/b] to see the height difference.[/*]
+[*]Use [b]Layout → Discovery Range[/b] to set how far you reveal terrain, from [b]50–200%[/b]. It defaults to [b]100%[/b]. Already explored terrain stays revealed on both maps.[/*]
+[/list]
+
 [b]World Loot Chests[/b]
 
 [list]
 [*]See gold, silver, and wooden world loot chests in explored terrain. Each type has its own icon. Use [b]Show Gold Chests[/b], [b]Show Silver Chests[/b], and [b]Show Wooden Chests[/b] to control each type independently. All three are enabled by default.[/*]
 [*]Set [b]World Loot Chest Range Metres[/b] to choose how close you need to be. The range defaults to [b]100 m[/b], is adjustable from [b]25–300 m[/b], and is measured horizontally regardless of minimap zoom.[/*]
 [*]Chest icons dim when the game reports them empty and brighten again when they refill. The optional dedicated-server relay supplies live chest status for loaded areas.[/*]
+[*]Set [b]Chest icon scale[/b] and [b]Looted chest dimming[/b] under [b]Markers[/b]. Set dimming to 0% for full brightness or 100% to hide looted chests.[/*]
 [*]A small arrow points up or down when a chest is at least [b]3 m[/b] above or below you. Hold [b]Home[/b] to see the height difference in whole metres, for example [i]Gold Chest · 12 m below[/i].[/*]
 [/list]
 
@@ -25,12 +36,12 @@ Embervale Minimap adds a customizable minimap to Enshrouded through Kiln. It ren
 
 [b]Installation[/b]
 
-1. In Kiln, select your Enshrouded profile and import [b]Embervale-Minimap-1.1.9-Kiln-Client.zip[/b] through [b]Play → Add mods[/b].
-2. Enable [b]Embervale Minimap[/b] and [b]Embervale Minimap Client Support 1.0.11[/b]. Both are included in the client ZIP.
+1. In Kiln, select your Enshrouded profile and import [b]Embervale-Minimap-1.1.10-Kiln-Client.zip[/b] through [b]Play → Add mods[/b].
+2. Enable [b]Embervale Minimap[/b] and [b]Embervale Minimap Client Support 1.0.12[/b]. Both are included in the client ZIP.
 3. Let Kiln finish extracting the map art under [b]Settings → Game art[/b].
 4. Launch Enshrouded through Kiln. In Kiln's in-game menu, open [b]Settings → Embervale Minimap[/b].
 
-To update, import into the same profile to use your existing settings. If you installed the classic mod by hand in [b]kiln/mods[/b], move its folder out before selecting 1.1.9. Kiln loads a folder with the same mod ID first.
+To update, import into the same profile to use your existing settings. If you installed the classic mod by hand in [b]kiln/mods[/b], move its folder out before selecting 1.1.10. Kiln loads a folder with the same mod ID first.
 
 [b]Default Controls[/b]
 
@@ -38,7 +49,7 @@ To update, import into the same profile to use your existing settings. If you in
 [*][b]F6[/b] — Show or hide the minimap[/*]
 [*][b]Page Up[/b] — Zoom in[/*]
 [*][b]Page Down[/b] — Zoom out[/*]
-[*][b]Hold Home[/b] — Show marker labels and chest height differences[/*]
+[*][b]Hold Home[/b] — Show marker labels and lore or chest height differences[/*]
 [/list]
 
 You can rebind all four controls under [b]Keys[/b] in Kiln.
@@ -49,15 +60,18 @@ The client ZIP is sufficient for solo play. Each player who wants the minimap in
 
 Client Support reads the active character name automatically. Players whose character names are unavailable appear with a generic player label.
 
+Version 1.1.10 is a client update. Dedicated servers can keep using the optional 1.1.7 relay.
+
 [b]Compatibility[/b]
 
 [list]
 [*][b]Minimum Kiln[/b] — 0.2.0-dev.32.28 (Mod API 0.2.50).[/*]
-[*][b]Enshrouded 1.0.2.4[/b] — Use Kiln 0.2.0-dev.32.31 or newer for built-in support. The client fix was verified on dev.32.32.[/*]
+[*][b]Recommended Kiln[/b] — 0.2.0-dev.32.36, used to test this client update. Enshrouded 1.0.2.4 requires dev.32.31 or newer for built-in game support.[/*]
 [*][b]Target game builds[/b] — Windows x64. Client Support recognizes Steam client builds 27093864 (1.0.2.3) and 27234833 (1.0.2.4). The Enshrouded 1.0.2.4 dedicated-server build is 27235125.[/*]
+[*][b]Journal dimming[/b] — Requires Steam client build 27234833 and Kiln map data 1321983.[/*]
 [/list]
 
-The classic downloads remain available and retain the Kiln requirements listed for those files.
+Earlier downloads retain the requirements listed for those files.
 
 [url=https://www.nexusmods.com/enshrouded/mods/301]Get Kiln on Nexus[/url]
 [url=https://github.com/frostdev-ops/kiln/releases]Get Kiln on GitHub[/url]
@@ -88,7 +102,7 @@ While I can't guarantee every suggestion will be implemented, I'll consider idea
 
 [b][color=#D5AD66]License & Source Code[/color][/b]
 
-[url=https://github.com/sdfox945/Enshrouded-Mods/tree/embervale-minimap-v1.1.9/mods/embervale-minimap]Source code for 1.1.9[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]. The MIT software license covers the code. The package also includes original HUD artwork and third-party notices. Embervale Minimap is an unofficial mod.
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/embervale-minimap-v1.1.10/mods/embervale-minimap]Source code for 1.1.10[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]. The MIT software license covers the code. The package also includes original HUD artwork and third-party notices. Embervale Minimap is an unofficial mod.
 
 [b]Credits[/b]
 

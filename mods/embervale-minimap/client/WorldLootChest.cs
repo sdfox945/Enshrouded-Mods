@@ -37,17 +37,4 @@ internal readonly record struct WorldLootChest(MapPoint Point, float Height, Che
         if (template.Contains("wood", StringComparison.OrdinalIgnoreCase)) return ChestKind.Wood;
         return 0;
     }
-
-    public static int ElevationDirection(double difference) => difference switch
-    {
-        >= 3 => 1,
-        <= -3 => -1,
-        _ => 0
-    };
-
-    public static string ElevationLabel(double difference)
-    {
-        double metres = Math.Round(Math.Abs(difference), MidpointRounding.AwayFromZero);
-        return metres == 0 ? "Same height" : $"{metres:0} m {(difference > 0 ? "above" : "below")}";
-    }
 }

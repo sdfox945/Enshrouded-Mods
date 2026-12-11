@@ -9,12 +9,15 @@ param(
     [string] $KilnServerHostDir = $KilnHostDir,
     [string] $DotNet = 'dotnet',
     [string] $Compiler = 'cl.exe',
-    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.1.9",
+    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.1.10",
+    [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
+    [string] $ClientVersion = '1.1.10',
+    [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
+    [string] $ClientSupportVersion,
     [switch] $ClientOnly
 )
 
 $ErrorActionPreference = 'Stop'
-$clientVersion = '1.1.9'
 $relayVersion = '1.1.7'
 $sdk = '0.2.0-dev.32.28'
 $feed = (Resolve-Path -LiteralPath $KilnSdkFeed).Path
@@ -129,6 +132,10 @@ $nativeBuild = Join-Path $work 'native-build'
 $manifest = Get-Content -LiteralPath "$PSScriptRoot/native/native.json" -Raw | ConvertFrom-Json
 Copy-Item -LiteralPath "$PSScriptRoot/native/native.json","$nativeBuild/$($manifest.dlls[0])",`
     "$PSScriptRoot/client/mod-icon.png","$PSScriptRoot/LICENSE.txt","$PSScriptRoot/THIRD-PARTY-NOTICES.txt" -Destination $support
+if ($ClientSupportVersion) {
+    $manifest.version = $ClientSupportVersion
+    $manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath "$support/native.json" -Encoding utf8NoBOM
+}
 
 $null = New-Item -ItemType Directory -Path $output -Force
 [IO.Compression.ZipFile]::CreateFromDirectory($clientBundle, (Join-Path $output $clientName))

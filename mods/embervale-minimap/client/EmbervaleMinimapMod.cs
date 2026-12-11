@@ -55,6 +55,7 @@ public sealed class EmbervaleMinimapMod : Mod
     private ModConfig<MinimapSettings>? _config;
 #endif
     private MapAnnotations? _annotations;
+    private readonly HashSet<LoreProgressKey> _collectedLore = [];
     private MapMarks _marks = new(0, []);
     private IDisposable? _playerPoseProgram;
     private IDisposable? _survivorProgram;
@@ -78,11 +79,15 @@ public sealed class EmbervaleMinimapMod : Mod
     private long _drawFrame;
     private float _radius = 225;
     private int _baseRadius = 225;
+    private IDisposable? _discoveryRangeOverride;
+    private int _appliedDiscoveryRange = MinimapSettings.DefaultDiscoveryRangePercent;
+    private long _nextDiscoveryRangeAttempt;
     private uint _session;
     private int _loggedRevisions;
     private bool _loggedMarkers, _loggedEnvironment, _loggedCharacter, _loggedFacing, _loggedFogUnavailable;
     private bool _loggedCameraProjection, _loggedLiveCenter;
     private bool _loggedSurvivors;
+    private int _loggedLoreCount = -1;
     private long _nextMarkers, _nextName;
 
     public override void OnLoad()
@@ -144,6 +149,8 @@ public sealed class EmbervaleMinimapMod : Mod
         lock (_display)
         {
             _stopping = true;
+            _discoveryRangeOverride?.Dispose();
+            _discoveryRangeOverride = null;
             ClearImages();
             _artwork?.Dispose();
             _artwork = null;
@@ -165,7 +172,11 @@ public sealed class EmbervaleMinimapMod : Mod
             if (load.IsCompletedSuccessfully && load.Result is { } atlas)
             {
                 _terrain = atlas.Pixels;
-                _annotations = new MapAnnotations(atlas.Catalog);
+#if EMBERVALE_KILN_PACKAGE
+                _annotations = new MapAnnotations(atlas.Catalog, Context.Files.Open);
+#else
+                _annotations = new MapAnnotations(atlas.Catalog, path => File.OpenRead(Path.Combine(_modDirectory, path)));
+#endif
                 Log.Info($"Minimap loaded terrain from {atlas.Source}.");
                 return;
             }
@@ -304,6 +315,7 @@ public sealed class EmbervaleMinimapMod : Mod
             _nextName = 0;
             _loggedMarkers = _loggedEnvironment = _loggedCharacter = _loggedFacing = _loggedFogUnavailable = false;
             _loggedSurvivors = false;
+            _loggedLoreCount = -1;
             Volatile.Write(ref _marks, new(session, []));
             Volatile.Write(ref _activeCharacter, settings.CharacterName ?? "");
             lock (_display)
@@ -398,6 +410,16 @@ public sealed class EmbervaleMinimapMod : Mod
             var marks = live.Where(row => row.ShowWithFog(fog, settings.ShowQuestObjectives));
             // Leave room for movement between marker refreshes. The HUD enforces the exact range each frame.
             if (settings.ChestRange > 0) marks = marks.Concat(annotations.NearbyChests(center, settings.ChestRange + 24));
+            if (settings.ShowLore)
+            {
+                if (ClientDetails.CollectedLore(annotations.LoreKeys, _collectedLore) &&
+                    _loggedLoreCount != _collectedLore.Count)
+                {
+                    Log.Info($"Client journal lore progress read ({_collectedLore.Count} collected).");
+                    _loggedLoreCount = _collectedLore.Count;
+                }
+                marks = marks.Concat(annotations.NearbyLore(center, radius * 1.42f + 24, fog, _collectedLore));
+            }
             Volatile.Write(ref _marks, new(session, marks.ToArray()));
         }
 
@@ -443,6 +465,11 @@ public sealed class EmbervaleMinimapMod : Mod
 
     private void OnFrame(RenderFrameEvent e)
     {
+#if EMBERVALE_KILN_PACKAGE
+        UpdateDiscoveryRange(_preferences?.Value.DiscoveryRange ?? MinimapSettings.DefaultDiscoveryRangePercent);
+#else
+        UpdateDiscoveryRange(_config?.Value.DiscoveryRange ?? MinimapSettings.DefaultDiscoveryRangePercent);
+#endif
         if (!_visible || e.Screen.Hud != HudScreen.InGame || e.MenuOpen || e.Capturing) return;
         uint world = Client.ClientWorldSession;
         lock (_display)
@@ -530,10 +557,37 @@ public sealed class EmbervaleMinimapMod : Mod
         }
     }
 
+    private void UpdateDiscoveryRange(int percent)
+    {
+        const int normal = MinimapSettings.DefaultDiscoveryRangePercent;
+        if (percent == _appliedDiscoveryRange) return;
+        long now = Environment.TickCount64;
+        if (now < _nextDiscoveryRangeAttempt && _discoveryRangeOverride is null) return;
+        lock (_display)
+        {
+            if (_stopping || percent == _appliedDiscoveryRange) return;
+            _discoveryRangeOverride?.Dispose();
+            _discoveryRangeOverride = null;
+            _appliedDiscoveryRange = normal;
+            // The default leaves Kiln's discovery range alone, including any other mod's override.
+            if (percent == normal) return;
+
+            _nextDiscoveryRangeAttempt = now + 1000;
+            if (!MapFog.CanReveal) return;
+            try
+            {
+                _discoveryRangeOverride = MapFog.ScaleDiscoveryRange(percent / 100f);
+                _appliedDiscoveryRange = percent;
+                Log.Info($"Discovery Range set to {percent}%.");
+            }
+            catch (KilnUnavailableException) { } // The capability can change between the check and the call.
+        }
+    }
+
     private void DrawMarkers(RenderDraw draw, MapLayout box, Vector2 center, MapView view, MinimapSettings settings,
         Annotation[] markers, FogWindow fog, PlayerPose? player, WorldLootChest[] looted)
     {
-        int drawn = 0, labelCount = 0, heightLabelCount = 0;
+        int drawn = 0, loreDrawn = 0, labelCount = 0, chestHeightLabels = 0, loreHeightLabels = 0;
         int chestRange = settings.ChestRange;
         bool labelsHeld = _labelsHeld;
         bool labels = settings.ShowMarkerLabels || labelsHeld;
@@ -541,50 +595,58 @@ public sealed class EmbervaleMinimapMod : Mod
         {
             bool quest = marker.IsQuest && settings.ShowQuestObjectives;
             int icon = marker.Symbol.Sprite;
-            double? elevation = null;
+            bool lore = icon == MapAnnotations.LoreSprite;
+            if (lore ? loreDrawn >= 12 || !marker.ShowWithFog(fog, false) : drawn >= 32) continue;
             if (marker.Chest is { } chest)
             {
                 if (!settings.ShowsChest(chest.Kind) || player is null ||
                     !MapAnnotations.ShowChest(chest, player.Current.Center, chestRange, fog)) continue;
-                elevation = chest.Height - player.Height;
             }
             else if (!settings.ShowsMarker(icon)) continue;
             bool offMapArrow = quest && settings.QuestArrows;
             bool onMap = MapAnnotations.OnMap(view, marker.X - center.X, marker.Z - center.Y, out var offset, clamp: offMapArrow);
             if (!onMap && !offMapArrow) continue;
-            float size = onMap ? settings.SizeOfMarker(icon, box) : box.MarkerSize(23, settings.OffMapArrowScale);
+            float size = onMap ? settings.SizeOfMarker(icon, box, marker.Chest.HasValue) :
+                box.MarkerSize(23, settings.OffMapArrowScale);
             var at = box.MarkerCenter(offset, size, view.Shape);
             Color? iconTint = quest ? settings.QuestColor(marker.Quest) : marker.Tint;
             if (!onMap)
             {
                 MinimapArtwork.DirectionArrow(draw, at, offset, size, iconTint ?? MinimapSettings.DefaultQuestTint);
-                if (++drawn >= 32) break;
+                drawn++;
                 continue;
             }
             bool empty = marker.Chest is { } placement && MapAnnotations.IsLooted(placement, looted);
-            if (empty && iconTint is { } color)
-                iconTint = new Color(color.R, color.G, color.B, 115);
+            byte visibility = empty ? settings.LootedChestBrightness :
+                marker.LoreCollected ? settings.CollectedLoreAlpha : byte.MaxValue;
+            if (visibility == 0) continue;
+            if (visibility < byte.MaxValue && iconTint is { } color)
+                iconTint = new Color(color.R, color.G, color.B, visibility);
             Color tint = iconTint ?? new Color(248, 217, 142);
-            bool chestDrawn = marker.Chest is { } loot && _artwork?.LootChest(draw, loot.Kind, at, size, empty) == true;
-            if (!chestDrawn && _artwork?.Symbol(draw, icon, at.X, at.Y, size, iconTint) != true)
+            bool iconDrawn = lore ? _artwork?.LoreScroll(draw, at, size, visibility) == true :
+                marker.Chest is { } loot ? _artwork?.LootChest(draw, loot.Kind, at, size, visibility) == true :
+                _artwork?.Symbol(draw, icon, at.X, at.Y, size, iconTint) == true;
+            if (!iconDrawn)
                 draw.FillCircle(at.X, at.Y, size * 4 / 18, tint);
+            double? elevation = marker.ElevationFrom(player?.Height);
             if (elevation is { } difference)
             {
-                int direction = WorldLootChest.ElevationDirection(difference);
-                if (direction != 0) DrawChestElevation(draw, at, size, direction, tint);
-                if (labelsHeld && heightLabelCount++ < 8)
+                int direction = Annotation.ElevationDirection(difference);
+                if (direction != 0) DrawMarkerElevation(draw, at, size, direction, tint);
+                if (labelsHeld && (lore ? loreHeightLabels++ : chestHeightLabels++) < 8)
                 {
-                    string height = WorldLootChest.ElevationLabel(difference);
+                    string height = Annotation.ElevationLabel(difference);
                     DrawLabel(draw, box, at, $"{marker.Label} · {height}", tint, settings.LabelScale, size, height);
                 }
             }
             if ((elevation is null || !labelsHeld) && labels && labelCount++ < 8 && marker.Label.Length > 0)
                 DrawLabel(draw, box, at, marker.Label, tint, settings.LabelScale, size);
-            if (++drawn >= 32) break;
+            if (lore) loreDrawn++;
+            else drawn++;
         }
     }
 
-    private static void DrawChestElevation(RenderDraw draw, Vector2 at, float size, int direction, Color tint)
+    private static void DrawMarkerElevation(RenderDraw draw, Vector2 at, float size, int direction, Color tint)
     {
         // Keep the screen-aligned chevron inside the marker's reserved space in both map shapes.
         var center = at + new Vector2(size * 0.32f, size * -0.31f);

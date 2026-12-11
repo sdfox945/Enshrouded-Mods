@@ -14,6 +14,7 @@ internal sealed class MinimapAppearance : IDisposable
         [("shape", "Shape"), ("corner", "HUD position"), ("orientation", "Map orientation"),
          ("playerArrowFacing", "Player arrow facing"), ("followKilnHudScale", "Follow Kiln HUD scale"),
          ("size", "Minimap size"), ("radiusMetres", "Zoom radius"),
+         ("discoveryRangePercent", "Discovery Range"),
          ("horizontalInset", "Horizontal inset"), ("verticalInset", "Vertical inset"),
          ("reserveQuestTrackerSpace", "Reserve quest tracker space"), ("showTime", "Show time"),
          ("showWeather", "Show weather"), ("textScalePercent", "Time and weather scale")],
@@ -22,8 +23,11 @@ internal sealed class MinimapAppearance : IDisposable
          ("showQuestObjectives", "Show quest objectives"), ("showLandmarks", "Show landmarks"),
          ("showAltars", "Show Flame Altars"), ("showSpires", "Show Ancient Spires"), ("showPings", "Show pings"),
          ("showCustomPins", "Show custom pins"), ("showNpcs", "Show NPCs"),
+         ("showLore", "Show lore"), ("loreIconScalePercent", "Lore icon scale"),
+         ("collectedLoreDimmingPercent", "Collected lore dimming"),
          ("showGoldChests", "Show gold chests"), ("showSilverChests", "Show silver chests"),
-         ("showWoodenChests", "Show wooden chests"), ("worldLootChestRangeMetres", "Chest range")],
+         ("showWoodenChests", "Show wooden chests"), ("worldLootChestRangeMetres", "Chest range"),
+         ("chestIconScalePercent", "Chest icon scale"), ("lootedChestDimmingPercent", "Looted chest dimming")],
         [("showPlayers", "Show other players"), ("showPlayerNames", "Show character names"),
          ("showPlayerDistance", "Show player distances"), ("showLocalWaypoint", "Show my waypoint"),
          ("showTeamWaypoints", "Show shared waypoints"), ("shareWaypoint", "Share my waypoint")],
@@ -47,6 +51,8 @@ internal sealed class MinimapAppearance : IDisposable
     private string _characterName = "";
     private bool _editingName;
     private string? _error;
+    private float _discoveryRangePreview;
+    private bool _editingDiscoveryRange;
     private KeyValuePair<string, object>[] _undo = [];
     private bool _confirmReset;
     private int _reloadColor;
@@ -65,6 +71,7 @@ internal sealed class MinimapAppearance : IDisposable
         // Keep left-bearing glyphs inside Kiln's settings scroll region.
         float left = ui.Cursor.ScreenX + kit.U(10);
         DrawTabs(ui, kit, left, Groups, "section", ref _group);
+        if (_group != 0) _editingDiscoveryRange = false;
         kit.At(left, ui.Cursor.ScreenY);
         DrawActions(ui);
         if ((Volatile.Read(ref _error) ?? _preferences.Error) is { Length: > 0 } error)
@@ -92,7 +99,8 @@ internal sealed class MinimapAppearance : IDisposable
                     if (ui.Toggle(label, ref enabled, new UiWidgetOptions { Disabled = disabled })) Save(path, enabled);
                     break;
                 case int number:
-                    DrawStepper(kit, entry, label, number);
+                    if (path == "discoveryRangePercent") DrawDiscoveryRange(ui, kit, left, entry, label, number);
+                    else DrawStepper(kit, entry, label, number);
                     break;
                 case Enum choice:
                     int index = Array.IndexOf(Enum.GetNames(choice.GetType()), choice.ToString());
@@ -108,6 +116,25 @@ internal sealed class MinimapAppearance : IDisposable
         var widget = ui.LastWidget;
         _editingName = widget.Active;
         if (widget.Submitted) Save("characterName", _characterName.Trim());
+    }
+
+    private void DrawDiscoveryRange(UiDraw ui, UiKit kit, float left, MinimapPreferences.Field entry, string label, int saved)
+    {
+        if (!_editingDiscoveryRange) _discoveryRangePreview = saved;
+        var range = entry.Range!;
+        ui.ValueSlider(label, ref _discoveryRangePreview, (float)range.Min, (float)range.Max, (float)(range.Step ?? 1), "%.0f%%");
+        var state = ui.LastWidget;
+        _editingDiscoveryRange = state.Active || state.GestureBegin;
+        if (state.Committed && !state.Cancelled && (int)_discoveryRangePreview != saved)
+            Save(entry.Path, (int)_discoveryRangePreview);
+
+        kit.At(left, ui.Cursor.ScreenY);
+        ui.TextWrapped("Changes future exploration on both maps. Revealed areas stay saved.");
+        if (Client.InGame && !MapFog.CanReveal)
+        {
+            kit.At(left, ui.Cursor.ScreenY);
+            ui.TextWrapped("Discovery Range is unavailable on this game build or Kiln runtime.");
+        }
     }
 
     private void DrawActions(UiDraw ui)

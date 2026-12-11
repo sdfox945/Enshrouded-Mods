@@ -9,6 +9,7 @@ internal static unsafe partial class ClientDetails
     private static readonly UTF8Encoding Utf8 = new(false, true);
     private static delegate* unmanaged[Cdecl]<byte*, uint, uint> _name;
     private static delegate* unmanaged[Cdecl]<uint> _weather;
+    private static delegate* unmanaged[Cdecl]<LoreProgressKey*, byte*, uint, int> _lore;
 
     [LibraryImport("kernel32.dll", EntryPoint = "GetModuleHandleW", StringMarshalling = StringMarshalling.Utf16)]
     private static partial nint GetModuleHandle(string name);
@@ -23,6 +24,8 @@ internal static unsafe partial class ClientDetails
             _name = (delegate* unmanaged[Cdecl]<byte*, uint, uint>)name;
         if (NativeLibrary.TryGetExport(module, "minimap_weather", out var weather))
             _weather = (delegate* unmanaged[Cdecl]<uint>)weather;
+        if (NativeLibrary.TryGetExport(module, "minimap_lore_progress", out var lore))
+            _lore = (delegate* unmanaged[Cdecl]<LoreProgressKey*, byte*, uint, int>)lore;
     }
 
     public static string? CharacterName()
@@ -44,6 +47,21 @@ internal static unsafe partial class ClientDetails
     {
         if (_weather == null) Bind();
         return _weather != null ? _weather() : 0;
+    }
+
+    public static bool CollectedLore(LoreProgressKey[] keys, HashSet<LoreProgressKey> collected)
+    {
+        collected.Clear();
+        if (keys.Length is 0 or > 640) return false;
+        if (_lore == null) Bind();
+        if (_lore == null) return false;
+        Span<byte> flags = stackalloc byte[keys.Length];
+        fixed (LoreProgressKey* request = keys)
+        fixed (byte* result = flags)
+            if (_lore(request, result, (uint)keys.Length) == 0) return false;
+        for (int i = 0; i < flags.Length; i++)
+            if (flags[i] == 1) collected.Add(keys[i]);
+        return true;
     }
 
     public static byte[]? ReadMapTiles(string tiles, bool heights = false)

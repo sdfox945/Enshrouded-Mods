@@ -2,6 +2,14 @@
 
 The packaged client and dedicated-server relay use separate version numbers. Entries below record project builds and include versions prepared for testing. See the [Nexus listing](https://www.nexusmods.com/enshrouded/mods/473?tab=files) for the files available there.
 
+## 1.1.10
+
+- Added optional lore markers in explored terrain, with a rolled parchment icon. On Enshrouded 1.0.2.4, Client Support 1.0.12 reads the active character's journal and dims collected pages as you read them.
+- Added separate icon scales and dimming controls for collected lore and looted chests.
+- Added lore elevation arrows for differences of at least 3 m. Hold Home to see how far above or below you lore and chests are.
+- Added a 50–200% Discovery Range slider for future map exploration. It defaults to 100%, and revealed terrain stays saved.
+- The existing 1.1.7 dedicated-server relay remains the optional download.
+
 ## 1.1.9
 
 - Restored automatic character names and local weather on Enshrouded 1.0.2.4 (Hotfix 8) with Client Support 1.0.11.

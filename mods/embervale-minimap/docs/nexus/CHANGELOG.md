@@ -2,6 +2,14 @@
 
 The [project changelog](../../CHANGELOG.md) preserves the build history.
 
+## Client 1.1.10 with Client Support 1.0.12
+
+- Turn on **Show lore** to find rolled parchment markers in explored terrain. On Enshrouded 1.0.2.4, the minimap reads your current journal and dims pages as you collect them.
+- Set lore and chest icon sizes independently. Collected lore and looted chests have separate dimming controls. Set either to 0% for full brightness or 100% to hide those markers.
+- Lore markers now show up or down arrows at a height difference of 3 m or more. Hold Home to see how far above or below you a lore page or chest is.
+- **Discovery Range** adjusts how far you uncover fog as you travel, from 50% to 200%. It defaults to 100%, and areas you already explored stay revealed.
+- Client update only. The optional dedicated-server relay stays at 1.1.7.
+
 ## Client 1.1.9 with Client Support 1.0.11
 
 - Restored automatic character names and local weather on Enshrouded 1.0.2.4 (Hotfix 8).

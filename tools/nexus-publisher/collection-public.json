@@ -2,7 +2,7 @@
   "game_domain": "enshrouded",
   "game_id": "5811",
   "observed": "2026-12-08",
-  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated inventory on 2026-12-08, with Skill Point Rewards 1.1.2 verified on 2026-12-09. Enemy Weakness HUD 0.2.4 verified on 2026-12-10",
+  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated inventory on 2026-12-08, with Skill Point Rewards 1.1.2 verified on 2026-12-09. Enemy Weakness HUD 0.2.4 verified on 2026-12-10 and Embervale Minimap 1.1.9 verified on 2026-12-11.",
   "mods": [
     {
       "slug": "backpack-upgrade-sizes",
@@ -64,35 +64,27 @@
       "status": "published listing verified",
       "public_id": "473",
       "mod_id": "24958054957529",
-      "displayed_version": "1.0.9",
-      "main_file_game_id": "3375",
-      "main_file_version_id": "24958054960431",
+      "displayed_version": "1.1.9",
+      "main_file_game_id": "3639",
+      "main_file_version_id": "24958054960695",
       "url": "https://www.nexusmods.com/enshrouded/mods/473",
-      "main_update_chain_id": "8529630",
+      "main_update_chain_id": "8559357",
       "active_files": [
         {
-          "name": "Embervale Minimap 1.0.9 Client",
-          "version": "1.0.9",
+          "name": "Embervale Minimap 1.1.9 Client",
+          "version": "1.1.9",
           "category": "main",
-          "update_chain_id": "8529630",
-          "public_file_id": "3375",
-          "global_version_id": "24958054960431"
+          "update_chain_id": "8559357",
+          "public_file_id": "3639",
+          "global_version_id": "24958054960695"
         },
         {
-          "name": "Embervale Minimap 1.0.7 Dedicated Server",
-          "version": "1.0.7",
+          "name": "Embervale Minimap 1.1.7 Dedicated Server",
+          "version": "1.1.7",
           "category": "optional",
-          "update_chain_id": "8517315",
-          "public_file_id": "3376",
-          "global_version_id": "24958054960432"
-        },
-        {
-          "name": "Embervale Minimap 1.0.7 Client",
-          "version": "1.0.7",
-          "category": "miscellaneous",
-          "update_chain_id": "8517306",
-          "public_file_id": "3320",
-          "global_version_id": "24958054960376"
+          "update_chain_id": "8559330",
+          "public_file_id": "3589",
+          "global_version_id": "24958054960645"
         }
       ]
     },

@@ -10,7 +10,7 @@ internal sealed class MinimapArtwork : IDisposable
     private readonly UiImage? _round, _square, _north, _symbols, _quest, _survivor, _roundPlate, _squarePlate;
     private readonly Dictionary<int, byte[]> _markerMasks = [];
     private readonly Dictionary<int, UiImage> _tintedMarkers = [];
-    private readonly UiImage? _goldChest, _silverChest, _woodenChest;
+    private readonly UiImage? _loreScroll, _goldChest, _silverChest, _woodenChest;
 
     public MinimapArtwork(Func<string, Stream> open)
     {
@@ -29,6 +29,7 @@ internal sealed class MinimapArtwork : IDisposable
             AddMarkerMask(MapAnnotations.QuestSprite, quest);
         }
         _survivor = Load(open, "npc-survivor.rgba", 64, 64);
+        _loreScroll = Load(open, "lore-scroll.rgba", 64, 64);
         _goldChest = Load(open, "chest-gold.rgba", 64, 64);
         _silverChest = Load(open, "chest-silver.rgba", 64, 64);
         _woodenChest = Load(open, "chest-wood.rgba", 64, 64);
@@ -180,7 +181,14 @@ internal sealed class MinimapArtwork : IDisposable
         return true;
     }
 
-    public bool LootChest(RenderDraw draw, ChestKind kind, Vector2 at, float size, bool looted)
+    public bool LoreScroll(RenderDraw draw, Vector2 center, float size, byte opacity)
+    {
+        if (_loreScroll is null) return false;
+        draw.ImageCentered(_loreScroll, center.X, center.Y, size, size, new Color(255, 255, 255, opacity));
+        return true;
+    }
+
+    public bool LootChest(RenderDraw draw, ChestKind kind, Vector2 at, float size, byte brightness)
     {
         var sprite = kind switch
         {
@@ -191,7 +199,7 @@ internal sealed class MinimapArtwork : IDisposable
         };
         if (sprite is null) return false;
         // A neutral multiplier dims the existing colors while retaining the opaque outline.
-        Color tint = looted ? new(158, 158, 158) : Color.White;
+        Color tint = new(brightness, brightness, brightness);
         draw.ImageCentered(sprite, at.X, at.Y, size, size, tint);
         return true;
     }
@@ -245,6 +253,7 @@ internal sealed class MinimapArtwork : IDisposable
         _quest?.Dispose();
         foreach (var marker in _tintedMarkers.Values) marker.Dispose();
         _survivor?.Dispose();
+        _loreScroll?.Dispose();
         _goldChest?.Dispose();
         _silverChest?.Dispose();
         _woodenChest?.Dispose();

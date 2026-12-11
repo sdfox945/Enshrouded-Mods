@@ -8,11 +8,30 @@ namespace EmbervaleMinimap;
 internal readonly record struct MapSymbol(int Sprite, string Name, string Category);
 internal readonly record struct Annotation(float X, float Z, MapSymbol Symbol, string Label, Color? Tint,
     WorldLootChest? Chest = null, QuestMarkerKind Quest = QuestMarkerKind.None,
-    MapGameMarkerVisibility? NativeVisibility = null)
+    MapGameMarkerVisibility? NativeVisibility = null, LoreProgressKey Lore = default, bool LoreCollected = false,
+    float? LoreHeight = null)
 {
     public bool IsQuest => Symbol.Sprite == MapAnnotations.QuestSprite;
 
+    public double? ElevationFrom(double? playerHeight) =>
+        playerHeight is { } origin && double.IsFinite(origin) && (Chest?.Height ?? LoreHeight) is { } height
+            ? height - origin : null;
+
+    public static int ElevationDirection(double difference) => difference switch
+    {
+        >= 3 => 1,
+        <= -3 => -1,
+        _ => 0
+    };
+
+    public static string ElevationLabel(double difference)
+    {
+        double metres = Math.Round(Math.Abs(difference), MidpointRounding.AwayFromZero);
+        return metres == 0 ? "Same height" : $"{metres:0} m {(difference > 0 ? "above" : "below")}";
+    }
+
     public bool ShowWithFog(FogWindow fog, bool showQuestObjectives) =>
+        Symbol.Sprite == MapAnnotations.LoreSprite ? FogMapRaster.Explored(fog, X, Z) :
         IsQuest && showQuestObjectives || Symbol.Sprite is 16 or >= 20 and <= 29 ||
         NativeVisibility is MapGameMarkerVisibility.Visible or MapGameMarkerVisibility.Completed ||
         FogMapRaster.Explored(fog, X, Z);
@@ -23,21 +42,27 @@ internal sealed class MapAnnotations
 {
     internal const int QuestSprite = 33;
     internal const int SurvivorSprite = 34;
+    internal const int LoreSprite = 38;
     private static readonly MapSymbol SurvivorSymbol = new(SurvivorSprite, "Survivor", "");
+    private static readonly MapSymbol LoreSymbol = new(LoreSprite, "Lore", "lore");
     private static readonly Color SurvivorColor = new(165, 207, 235);
     private static readonly Color[] PinColors = [Color.White, new(245, 175, 177), new(148, 192, 136),
         new(175, 179, 230), new(215, 172, 76), new(181, 128, 201), new(109, 191, 184), new(162, 162, 166)];
     private readonly Dictionary<(int, int), List<(float X, float Z, string Category, string Name)>> _names = [];
     private readonly Dictionary<(int, int), List<WorldLootChest>> _chests = [];
+    private readonly List<Annotation> _lore = [];
+    public LoreProgressKey[] LoreKeys { get; } = [];
     private const int ChestCellSize = 64;
 
-    public MapAnnotations(string path)
+    public MapAnnotations(string path, Func<string, Stream>? open = null)
     {
         try
         {
             using var file = File.OpenRead(path);
             if (file.Length > 4_000_000) return;
             using var doc = JsonDocument.Parse(file);
+            LoreCatalog lore = LoreCatalog.Load(doc.RootElement, open);
+            LoreKeys = lore.Keys;
             var categories = doc.RootElement.GetProperty("cats").EnumerateArray()
                 .Select(v => v.ValueKind switch
                 {
@@ -54,6 +79,16 @@ internal sealed class MapAnnotations
                     p[2].ValueKind != JsonValueKind.Number || !p[2].TryGetSingle(out float z)) continue;
                 var point = new MapPoint(x, z);
                 if (!point.Valid) continue;
+                if (category == "lore")
+                {
+                    string? title = p[4].ValueKind == JsonValueKind.String ? p[4].GetString() : null;
+                    float? loreHeight = p[3].ValueKind == JsonValueKind.Number && p[3].TryGetSingle(out float elevation) &&
+                        float.IsFinite(elevation) ? elevation : null;
+                    LoreProgressKey progressKey = loreHeight is { } placedHeight ? lore.At(x, z, placedHeight) : default;
+                    _lore.Add(new(x, z, LoreSymbol, string.IsNullOrWhiteSpace(title) ? "Lore" : title,
+                        new Color(249, 226, 170), Lore: progressKey, LoreHeight: loreHeight));
+                    continue;
+                }
                 var kind = WorldLootChest.FromCategory(category);
                 if (kind != 0 && p[3].ValueKind == JsonValueKind.Number && p[3].TryGetSingle(out float height))
                 {
@@ -74,6 +109,15 @@ internal sealed class MapAnnotations
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException
                                    or KeyNotFoundException or FormatException or IndexOutOfRangeException) { }
+    }
+
+    public IEnumerable<Annotation> NearbyLore(Vector2 center, float range, FogWindow fog, IReadOnlySet<LoreProgressKey> collected)
+    {
+        float rangeSquared = range * range;
+        return _lore.Select(marker => (Marker: marker, Distance: Vector2.DistanceSquared(center, new(marker.X, marker.Z))))
+            .Where(row => row.Distance <= rangeSquared && row.Marker.ShowWithFog(fog, false))
+            .OrderBy(row => row.Distance)
+            .Select(row => row.Marker with { LoreCollected = row.Marker.Lore.Id != 0 && collected.Contains(row.Marker.Lore) });
     }
 
     public IEnumerable<Annotation> NearbyChests(Vector2 center, float range)

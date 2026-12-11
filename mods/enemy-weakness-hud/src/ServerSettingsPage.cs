@@ -5,17 +5,18 @@ namespace EnemyWeaknessHud;
 
 internal sealed class ServerSettingsPage(ModConfig<ServerSettings> config)
 {
-    private static readonly (string Key, string Label)[] Fields =
+    private static readonly (string Group, string Key, string Label)[] Fields =
     [
-        ("enabled", "Enable Enemy Weakness HUD"),
-        ("allowCrosshairPanel", "Allow crosshair panel"),
-        ("allowOverheadStrip", "Allow overhead strip"),
-        ("requireVoxelVisibility", "Require clear voxel line of sight"),
-        ("includeWildlife", "Include wildlife with enemy AI"),
-        ("includeDestructibleSpawners", "Include destructible enemy spawners"),
-        ("maxDistanceMeters", $"Maximum distance (5–{ServerSettings.MaximumDistance} m)"),
-        ("maxOverheadEnemies", "Maximum overhead enemies (1–8)"),
-        ("recentCombatSeconds", "Remember combat targets (2–20 s)"),
+        ("Access", "access.enableHudReadings", "Enable HUD readings"),
+        ("Access", "access.allowCrosshairPanel", "Allow crosshair panel"),
+        ("Access", "access.allowOverheadHud", "Allow overhead HUD"),
+        ("Eligible Targets", "targets.requireClearVoxelLineOfSight", "Require clear voxel line of sight"),
+        ("Eligible Targets", "targets.includeHostileWildlife", "Include hostile wildlife"),
+        ("Eligible Targets", "targets.allowPassiveWildlifeInspection", "Allow passive wildlife inspection"),
+        ("Eligible Targets", "targets.includeDestructibleSpawners", "Include destructible spawners"),
+        ("Limits", "limits.maximumHudDistance", $"Maximum HUD distance (5–{ServerSettings.MaximumDistance} m)"),
+        ("Limits", "limits.maxOverheadTargets", "Max overhead targets (1–8)"),
+        ("Limits", "limits.rememberCombatTargets", "Remember combat targets (2–20 s)"),
     ];
 
     internal ServerWindow Window => new()
@@ -33,9 +34,16 @@ internal sealed class ServerSettingsPage(ModConfig<ServerSettings> config)
     private ServerPage BuildPage()
     {
         List<ServerRow> rows = [];
-        foreach (var (key, label) in Fields)
+        var comments = config.Entries.ToDictionary(entry => entry.Path, entry => entry.Comment);
+        string? previousGroup = null;
+        foreach (var (group, key, label) in Fields)
         {
-            string id = key.ToLowerInvariant();
+            if (group != previousGroup)
+            {
+                rows.Add(new ServerTextRow { Id = $"group-{rows.Count}", Text = group, Style = ServerTextStyle.Heading });
+                previousGroup = group;
+            }
+            string id = key.ToLowerInvariant().Replace('.', '-');
             rows.Add(config.Get(key) is bool enabled
                 ? new ServerToggleRow { Id = id, Label = label, Value = enabled }
                 : new ServerFieldRow
@@ -43,6 +51,8 @@ internal sealed class ServerSettingsPage(ModConfig<ServerSettings> config)
                     Id = id, Label = label, Kind = ServerFieldKind.Number, MaxBytes = 8,
                     Value = Convert.ToString(config.Get(key), CultureInfo.InvariantCulture),
                 });
+            if (comments[key] is { Length: > 0 } help)
+                rows.Add(new ServerTextRow { Id = $"help-{id}", Text = help, Style = ServerTextStyle.Muted });
             rows.Add(new ServerButtonRow { Id = $"save-{id}", Label = "Apply", Sends = [id] });
         }
         return new(rows);
@@ -53,9 +63,9 @@ internal sealed class ServerSettingsPage(ModConfig<ServerSettings> config)
         if (!MayEdit(submit.Viewer.Player))
             return ServerUiReply.Refuse("Only server admins can change these settings.");
 
-        foreach (var (key, label) in Fields)
+        foreach (var (_, key, label) in Fields)
         {
-            string id = key.ToLowerInvariant();
+            string id = key.ToLowerInvariant().Replace('.', '-');
             if (submit.Button != $"save-{id}")
                 continue;
             object? value = config.Get(key) is bool ? submit.Toggle(id) : submit.Text(id);

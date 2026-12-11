@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Nodes;
 using Kiln;
 using Kiln.Testing;
 
@@ -116,6 +117,154 @@ public static class LabChecks
     }
 
     [KilnTest]
+    public static void HealthTotalsAreOptInAndStayWithTheRightTarget()
+    {
+        var aim = new EntityId(2048);
+        var panel = new EnemyReading(aim, "Panel", default, 9, 0.5f, 0, [1, 1, 1, 1, 1, 1, 1, 1],
+            Level: 20, CurrentHealth: 500, MaxHealth: 1000);
+        var overhead = panel with { Entity = new(4096), Level = 10, CurrentHealth = 200, MaxHealth = 400 };
+        var request = new InspectRequest(28, 3, aim, true, true, IncludeHealthTotals: true);
+        var requestWriter = new NetWriter();
+        request.Encode(requestWriter);
+        var requestReader = new NetReader(requestWriter.WrittenSpan);
+        Check(InspectRequest.Decode(ref requestReader) == request, "request flags must round-trip independently");
+
+        foreach (var reply in new[]
+        {
+            new EnemySnapshot(28, 3, aim, true, panel, [overhead], PlayerLevel: 18),
+            new EnemySnapshot(28, 3, aim, true, panel, [], PlayerLevel: 18, IncludeHealthTotals: true),
+            new EnemySnapshot(28, 3, aim, true, null, [overhead], PlayerLevel: 18, IncludeHealthTotals: true),
+            new EnemySnapshot(28, 3, aim, true, panel, [overhead], PlayerLevel: 18, IncludeHealthTotals: true),
+        })
+        {
+            var writer = new NetWriter();
+            reply.Encode(writer);
+            for (int padding = 0; padding <= 3; padding++)
+            {
+                var payload = new byte[writer.WrittenSpan.Length + padding];
+                writer.WrittenSpan.CopyTo(payload);
+                var reader = new NetReader(payload);
+                var decoded = EnemySnapshot.Decode(ref reader);
+                Check(reader.End && decoded.PlayerLevel == 18 && decoded.IncludeHealthTotals == reply.IncludeHealthTotals &&
+                    decoded.Crosshair?.Level == reply.Crosshair?.Level && decoded.Overhead.Length == reply.Overhead.Length,
+                    "adding health must preserve target and level data");
+                if (decoded.Crosshair is { } selected)
+                    Check(selected.CurrentHealth == (reply.IncludeHealthTotals ? 500 : 0) &&
+                        selected.MaxHealth == (reply.IncludeHealthTotals ? 1000 : 0), "panel totals must be negotiated");
+                if (decoded.Overhead is [var label])
+                    Check(label.CurrentHealth == (reply.IncludeHealthTotals ? 200 : 0) &&
+                        label.MaxHealth == (reply.IncludeHealthTotals ? 400 : 0), "overhead totals must be negotiated");
+            }
+        }
+    }
+
+    [KilnTest]
+    public static void GroupedSettingsKeepValuesAndPreferNewKeys()
+    {
+        const string legacy = """
+            {
+                // Values written before settings were grouped.
+                "crosshairPanelPosition": "BottomLeft",
+                "crosshairSizePercent": 160,
+                "overheadSizePercent": 150,
+                "crosshairDotSize": 2,
+                "enemyLevelColorThreshold": 7,
+                "showOverheadStrip": false,
+                "overheadHud": {"showOverheadHud": true},
+                "other": {"preserve": "me"},
+            }
+            """;
+        var grouped = SettingsUpgrade.GroupLegacySettings<ClientSettings>(legacy);
+        var root = JsonNode.Parse(grouped!)!.AsObject();
+        Check(root["crosshairPanel"]!["panelPosition"]!.GetValue<string>() == "BottomLeft", "panel position migrates");
+        var scales = root["scaleAndAppearance"]!;
+        Check(scales["crosshairPanelScale"]!.GetValue<int>() == 160 &&
+            scales["aimDotDiameter"]!.GetValue<int>() == 2 &&
+            scales["overheadBarGroupScale"]!.GetValue<int>() == 150 &&
+            scales["overheadDamageIconScale"]!.GetValue<int>() == 150, "all scales migrate and the icon scale starts at the old scale");
+        Check(root["enemyLevels"]!["enemyLevelColorThreshold"]!.GetValue<int>() == 7, "level threshold migrates");
+        Check(root["overheadHud"]!["showOverheadHud"]!.GetValue<bool>(), "existing grouped values take precedence");
+        Check(root["other"]!["preserve"]!.GetValue<string>() == "me" &&
+            SettingsUpgrade.GroupLegacySettings<ClientSettings>(grouped!) is null, "unknown settings survive and migration is idempotent");
+        var server = JsonNode.Parse(SettingsUpgrade.GroupLegacySettings<ServerSettings>(
+            """{"includeWildlife":false,"maxDistanceMeters":52,"allowCrosshairPanel":false}""")!)!;
+        Check(!server["targets"]!["includeHostileWildlife"]!.GetValue<bool>() &&
+            server["limits"]!["maximumHudDistance"]!.GetValue<int>() == 52 &&
+            !server["access"]!["allowCrosshairPanel"]!.GetValue<bool>(), "server settings migrate independently");
+        var defaults = new ClientSettings().CrosshairPanel;
+        Check(!defaults.KeepPanelOnLockedTarget && !defaults.ShowPanelHealthBar, "new panel options default off");
+    }
+
+    [KilnTest]
+    public static void LockedPanelStaysOnItsTargetAndHealthTextUsesAvailableReadings()
+    {
+        var aim = new EntityId(2048);
+        var other = new EntityId(4096);
+        var settings = new ClientSettings();
+        Check(!EnemyClient.ShowPanel(settings.CrosshairPanel, true, EntityId.None) &&
+            EnemyClient.ShowPanel(settings.CrosshairPanel, true, aim), "a pin bypasses hide during combat");
+        settings.CrosshairPanel.ShowCrosshairPanel = false;
+        Check(!EnemyClient.ShowPanel(settings.CrosshairPanel, false, aim), "the main panel switch overrides a pin");
+        var enemy = new EnemyReading(aim, "Locked", default, 10, 0.73f, 0, [1, 1, 1, 1, 1, 1, 1, 1],
+            CurrentHealth: 730, MaxHealth: 1000);
+        var reply = new EnemySnapshot(1, 2, aim, true, enemy, []);
+        Check(EnemyClient.SelectPanelTarget(reply, aim, aim, 20) == enemy &&
+            EnemyClient.SelectPanelTarget(reply with { Crosshair = enemy with { Entity = other } }, aim, aim, 20) is null &&
+            EnemyClient.SelectPanelTarget(reply, aim, aim, 5) is null &&
+            EnemyClient.SelectPanelTarget(reply with { Crosshair = enemy with { Health = 0 } }, aim, aim, 20) is null,
+            "only a living, in-range matching reading can fill the pinned panel");
+        Check(EnemyDisplay.FormatHealth(enemy, HealthTextMode.Percent) == "73%" &&
+            EnemyDisplay.FormatHealth(enemy, HealthTextMode.CurrentAndMax) == "730 / 1,000" &&
+            EnemyDisplay.FormatHealth(enemy, HealthTextMode.Both) == "730 / 1,000 (73%)" &&
+            EnemyDisplay.FormatHealth(enemy, HealthTextMode.Off) is null, "health mode formatting");
+        Check(EnemyDisplay.FormatHealth(enemy with { MaxHealth = 0 }, HealthTextMode.Both) == "73%" &&
+            EnemyDisplay.FormatHealth(enemy with { MaxHealth = 0 }, HealthTextMode.CurrentAndMax) is null &&
+            EnemyDisplay.FormatHealth(enemy with { MaxHealth = 0, IsSpawner = true }, HealthTextMode.Percent) is null,
+            "health text must not invent totals or a spawner percentage");
+
+        settings.OverheadHud.OverheadHealthText = HealthTextMode.Percent;
+        settings.CrosshairPanel.ShowPanelHealthBar = true;
+        settings.CrosshairPanel.PanelHealthText = HealthTextMode.CurrentAndMax;
+        var style = OverlayStyle.From(settings);
+        Check(EnemyDisplay.Make(enemy, style, detailed: false).HealthLabel == "73%" &&
+            EnemyDisplay.Make(enemy, style, detailed: true).HealthLabel == "730 / 1,000",
+            "both displays use their own health text preference");
+    }
+
+    [KilnTest]
+    public static void PassiveWildlifeEligibilityIsIndependentOfNeutralRows()
+    {
+        Check(EnemyServer.ClassifyTarget(Faction.Wildlife, CreatureKind.Animal, false, true, false) == EnemyServer.HudTargetKind.Excluded &&
+            EnemyServer.ClassifyTarget(Faction.Wildlife, CreatureKind.Animal, false, true, true) == EnemyServer.HudTargetKind.PassiveWildlife,
+            "passive wildlife needs its own permission");
+        Check(EnemyServer.ClassifyTarget(Faction.FarmAnimal, CreatureKind.Animal, false, true, true) == EnemyServer.HudTargetKind.Excluded &&
+            EnemyServer.ClassifyTarget(Faction.PlayerAlly, CreatureKind.Animal, false, true, true) == EnemyServer.HudTargetKind.Excluded,
+            "the passive toggle does not include farm animals or allies");
+        Check(EnemyServer.ClassifyTarget(Faction.WildBeast, CreatureKind.Enemy, true, false, true) == EnemyServer.HudTargetKind.Excluded &&
+            EnemyServer.ClassifyTarget(Faction.WildBeast, CreatureKind.Enemy, true, true, false) == EnemyServer.HudTargetKind.Enemy,
+            "passive inspection does not override hostile wildlife policy");
+        var wildlife = new EnemyReading(new(2048), "Wildlife", default, 5, 0.75f, float.NaN, [1, 1, 1, 1, 1, 1, 1, 1],
+            CurrentHealth: 75, MaxHealth: 100, IsPassiveWildlife: true);
+        var reply = new EnemySnapshot(1, 2, wildlife.Entity, false, wildlife, [wildlife], IncludeHealthTotals: true);
+        var writer = new NetWriter();
+        reply.Encode(writer);
+        var reader = new NetReader(writer.WrittenSpan);
+        var decoded = EnemySnapshot.Decode(ref reader);
+        var style = OverlayStyle.From(new ClientSettings()) with
+        {
+            Neutral = true, PanelHealth = true, PanelHealthText = HealthTextMode.CurrentAndMax,
+            OverheadHealthText = HealthTextMode.Percent,
+        };
+        var panel = EnemyDisplay.Make(decoded.Crosshair!, style, detailed: true);
+        var overhead = EnemyDisplay.Make(decoded.Overhead.Single(), style, detailed: false);
+        Check(panel.HealthLabel == "75 / 100" && overhead.HasOverhead(style) && overhead.HealthLabel == "75%",
+            "both displays can show health for the same passive target");
+        Check(panel.Badges.Length == 8 && overhead.Badges.Length == 0 &&
+            EnemyDisplay.Make(wildlife, style with { Neutral = false }, detailed: true).Badges.Length == 0,
+            "neutral rows are a display preference for an eligible target");
+    }
+
+    [KilnTest]
     public static void NeutralEnemiesAndEmptyStunFollowHudSettings()
     {
         var neutral = new EnemyReading(new(2048), "Enemy", new(), 40, 1f, 0f, [1, 1, 1, 1, 1, 1, 1, 1]);
@@ -152,7 +301,7 @@ public static class LabChecks
         const int playerLevel = 20;
         for (int threshold = 1; threshold <= 10; threshold++)
         {
-            var configured = OverlayStyle.From(new ClientSettings { EnemyLevelColorThreshold = threshold });
+            var configured = OverlayStyle.From(new ClientSettings { EnemyLevels = new() { EnemyLevelColorThreshold = threshold } });
             Check(EnemyOverlay.LevelColor(playerLevel - threshold, playerLevel, configured).Equals(green) &&
                 EnemyOverlay.LevelColor(playerLevel + threshold, playerLevel, configured).Equals(red),
                 $"both boundaries must be inclusive at threshold {threshold}");
@@ -172,10 +321,10 @@ public static class LabChecks
     public static async Task DestructibleSpawnerGetsAHealthOnlyReading()
     {
         var config = Config.All.OfType<ModConfig<ServerSettings>>().Single();
-        const string visibility = "requireVoxelVisibility";
-        const string spawners = "includeDestructibleSpawners";
-        bool beforeVisibility = config.Value.RequireVoxelVisibility;
-        bool beforeSpawners = config.Value.IncludeDestructibleSpawners;
+        const string visibility = "targets.requireClearVoxelLineOfSight";
+        const string spawners = "targets.includeDestructibleSpawners";
+        bool beforeVisibility = config.Value.Targets.RequireVoxelVisibility;
+        bool beforeSpawners = config.Value.Targets.IncludeDestructibleSpawners;
         var origin = new WorldPosition(3805.8, 833.0, 1433.8);
         var player = await Spawn.Entity("1_Player", origin);
         var position = origin with { X = origin.X + 6 };
@@ -213,12 +362,12 @@ public static class LabChecks
     public static async Task ServerReadsLiveEnemyAndRespectsDisplayPolicy()
     {
         var config = Config.All.OfType<ModConfig<ServerSettings>>().Single();
-        const string visibility = "requireVoxelVisibility";
-        const string overhead = "allowOverheadStrip";
-        const string range = "maxDistanceMeters";
-        var beforeVisibility = config.Value.RequireVoxelVisibility;
-        var beforeOverhead = config.Value.AllowOverheadStrip;
-        var beforeRange = config.Value.MaxDistanceMeters;
+        const string visibility = "targets.requireClearVoxelLineOfSight";
+        const string overhead = "access.allowOverheadHud";
+        const string range = "limits.maximumHudDistance";
+        var beforeVisibility = config.Value.Targets.RequireVoxelVisibility;
+        var beforeOverhead = config.Value.Access.AllowOverheadStrip;
+        var beforeRange = config.Value.Limits.MaxDistanceMeters;
         var origin = new WorldPosition(3805.8, 833.0, 1433.8);
         var player = await Spawn.Entity("1_Player", origin);
         var enemy = await Spawn.Entity("Enemy_Vukah_Melee", origin with { X = origin.X + 4 });

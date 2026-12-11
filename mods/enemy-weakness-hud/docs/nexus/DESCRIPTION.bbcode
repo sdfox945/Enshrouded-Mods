@@ -5,10 +5,11 @@ Read an enemy's damage weaknesses before you attack, then follow its health and 
 [b][color=#D5AD66]Features[/color][/b]
 [list]
 [*]See weaknesses, resistances, immunities, and optional damage multipliers. The detailed aim panel hides in combat by default.[/*]
-[*]Track enemy health and stun buildup on a separate overhead strip. Supported destructible enemy spawners get a health-only bar.[/*]
+[*]Track enemy health and stun buildup on the overhead HUD. Add health percentages, current and maximum health, or both. Supported destructible enemy spawners get a health bar.[/*]
+[*]Add a health bar to the crosshair panel and keep the panel visible on a locked target during combat. Both options start off.[/*]
 [*]See the enemy's level beside its health bar and in the crosshair panel. Both numbers share the same configurable colors.[/*]
 [*]Use an optional center aim dot and a lock-on reticle beside the target's health bar.[/*]
-[*]Set HUD scale independently of the Kiln menu. Adjust distance, filters, offsets, opacity, and other display options.[/*]
+[*]Scale overhead damage icons independently of the health bar, stun gauge, level number, and lock-on marker. The grouped settings also cover the crosshair panel, aim dot, display range, and opacity.[/*]
 [/list]
 [b][color=#D5AD66]Recommended In-Game Settings[/color][/b]
 
@@ -38,17 +39,18 @@ Enemy Weakness HUD provides its own enhanced enemy health and stun display. Leav
 [/list]
 [b][color=#D5AD66]Configuration and controls[/color][/b]
 [list]
-[*]Client settings are under [b]Mods → Enemy Weakness HUD → Settings[/b] in Kiln. Enable [b]Show Crosshair Dot[/b] if you want a center aiming marker. Aim at an enemy for the detailed readout.[/*]
+[*]Open [b]Mods → Enemy Weakness HUD → Settings[/b] in Kiln. Enable [b]Show Aim Dot[/b] for a center marker. The HUD moves existing preferences into groups and saves a backup of each original configuration file.[/*]
 [*][b]Enemy Level Color Threshold[/b] defaults to 5 and accepts whole numbers from 1 to 10. Green means the enemy is at least that many levels below you, red means it is at least that many levels above you, and off-white means the difference is smaller. [b]Show Enemy Level[/b] and [b]Color Enemy Levels[/b] are separate toggles.[/*]
 [*]The pause menu's [b]Enemy HUD Legend[/b] explains all damage icons, status markers, health and stun bars.[/*]
-[*]Dedicated-server admins can set distance, visibility, wildlife, spawners and display permissions in the mod's [b]Server[/b] settings page.[/*]
+[*]Dedicated-server admins can set distance, visibility, wildlife, spawners, and display permissions on the mod's [b]Server[/b] settings page.[/*]
+[*]Enable [b]Allow Passive Wildlife Inspection[/b] in server settings to inspect aimed-at passive wildlife on both displays. Enable [b]Show Overhead HUD Outside Combat[/b] on the client to see overhead readings while aiming outside combat.[/*]
 [*]New configurations default to 100 m. The client and server distance limits can each be set up to 160 m. Both limits apply.[/*]
 [/list]
 [b][color=#D5AD66]Multiplayer[/color][/b]
 The dedicated server supplies enemy readings and enforces its visibility and distance settings. The client draws the HUD and controls its appearance. Players without the HUD can join under Kiln's default policy. A stricter server can require matching versions.
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
-The 0.2.4 gameplay code was tested in a joined Windows dedicated-server session on Kiln dev.32.36 / Mod API 0.2.55 (Enshrouded client 27234833, dedicated server 27235125). The author verified the level display in both HUDs, and the logs showed zero Enemy Weakness HUD warnings or faults. The release package passed isolated import with the dev.32.25 tools. Solo lock-on and panel placement were verified in an earlier build. Player-hosted co-op remains unverified.
+The author verified passive wildlife on both HUD displays in solo play. The same 0.2.5 gameplay code ran on the Windows client and dedicated server running Kiln dev.32.36 / Mod API 0.2.55 (Enshrouded client 27234833, dedicated server 27235125). The dedicated join was verified with passive wildlife disabled there. The package passed isolated import with the dev.32.25 tools. Player-hosted co-op remains unverified.
 
 [b][color=#D5AD66]Important Notes[/color][/b]
 The mod draws its own overhead health and stun display independently of Enshrouded's native HUD. Players can configure the mod's overhead display separately from the game's built-in enemy health bars. If you choose to disable the mod's overhead display, you may wish to re-enable the game's native hostile health bars.

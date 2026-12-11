@@ -15,6 +15,10 @@ public sealed class EnemyWeaknessHudMod : Mod
 
     public override void OnLoad()
     {
+        SettingsUpgrade.Upgrade<ServerSettings>(Path.Combine(Config.Directory, "enemy-weakness-hud-server.json"));
+        if (Client.IsClient)
+            SettingsUpgrade.Upgrade<ClientSettings>(Path.Combine(Config.Directory, "enemy-weakness-hud-client.json"));
+
         var serverSettings = Config.Register<ServerSettings>(ConfigKind.Server);
         _server = new(serverSettings);
         if (ServerUi.Available)

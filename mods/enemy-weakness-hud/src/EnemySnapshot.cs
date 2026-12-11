@@ -3,13 +3,15 @@ using Kiln;
 namespace EnemyWeaknessHud;
 
 internal readonly record struct InspectRequest(uint Session, uint Sequence, EntityId Aim, bool Crosshair, bool Overhead,
-    bool IncludeCrosshairLevel = false)
+    bool IncludeCrosshairLevel = false, bool IncludeHealthTotals = false)
     : INetMessage<InspectRequest>
 {
     public void Encode(NetWriter writer)
     {
         writer.UInt32(Session).UInt32(Sequence).Entity(Aim).Bool(Crosshair).Bool(Overhead);
-        if (IncludeCrosshairLevel)
+        if (IncludeCrosshairLevel || IncludeHealthTotals)
+            writer.Byte(IncludeCrosshairLevel ? (byte)1 : (byte)0);
+        if (IncludeHealthTotals)
             writer.Byte(1);
     }
 
@@ -22,12 +24,13 @@ internal readonly record struct InspectRequest(uint Session, uint Sequence, Enti
         bool overhead = reader.Bool();
         // A legacy request may have zero padding here.
         bool includeCrosshairLevel = !reader.End && reader.Byte() == 1;
-        return new(session, sequence, aim, crosshair, overhead, includeCrosshairLevel);
+        bool includeHealthTotals = !reader.End && reader.Byte() == 1;
+        return new(session, sequence, aim, crosshair, overhead, includeCrosshairLevel, includeHealthTotals);
     }
 }
 
 internal sealed record EnemyReading(EntityId Entity, string Name, WorldPosition Head, float Distance, float Health, float Stun, float[] Factors,
-    bool IsSpawner = false, int Level = 0)
+    bool IsSpawner = false, int Level = 0, int CurrentHealth = 0, int MaxHealth = 0, bool IsPassiveWildlife = false)
 {
     internal const int DamageTypes = 8;
 
@@ -55,9 +58,11 @@ internal sealed record EnemyReading(EntityId Entity, string Name, WorldPosition 
 }
 
 internal sealed record EnemySnapshot(uint Session, uint Sequence, EntityId Aim, bool InCombat, EnemyReading? Crosshair,
-    EnemyReading[] Overhead, int PlayerLevel = 0) : INetMessage<EnemySnapshot>
+    EnemyReading[] Overhead, int PlayerLevel = 0, bool IncludeHealthTotals = false) : INetMessage<EnemySnapshot>
 {
     internal const int MaxTargets = 8;
+    // Negative values cannot be player levels in the legacy trailer.
+    private const int HealthTrailer = -1;
 
     public void Encode(NetWriter writer)
     {
@@ -66,6 +71,16 @@ internal sealed record EnemySnapshot(uint Session, uint Sequence, EntityId Aim, 
         writer.Byte((byte)Overhead.Length);
         foreach (var reading in Overhead)
             reading.Encode(writer);
+
+        if (IncludeHealthTotals && (Crosshair is not null || Overhead.Length > 0))
+        {
+            writer.Int32(HealthTrailer).Int32(PlayerLevel);
+            if (Crosshair is { } panel)
+                EncodeVitals(writer, panel);
+            foreach (var reading in Overhead)
+                EncodeVitals(writer, reading);
+            return;
+        }
 
         // Keep the overhead level trailer intact for clients without crosshair level support.
         int crosshairLevel = Crosshair?.Level ?? 0;
@@ -91,21 +106,50 @@ internal sealed record EnemySnapshot(uint Session, uint Sequence, EntityId Aim, 
         for (int i = 0; i < overhead.Length; i++)
             overhead[i] = EnemyReading.Decode(ref reader);
         int playerLevel = 0;
+        bool includeHealthTotals = false;
         // Kiln can add up to three zero bytes to a message. Level fields are whole Int32s.
         int levelWords = reader.Remaining / sizeof(int);
         if (levelWords > 0)
         {
-            bool hasCrosshairLevel = crosshair is not null && levelWords == count + 2;
-            if (!hasCrosshairLevel && (count == 0 || levelWords != count + 1))
-                throw new FormatException("Invalid enemy level data.");
             playerLevel = reader.Int32();
-            for (int i = 0; i < overhead.Length; i++)
-                overhead[i] = overhead[i] with { Level = reader.Int32() };
-            if (hasCrosshairLevel)
-                crosshair = crosshair! with { Level = reader.Int32() };
+            if (playerLevel == HealthTrailer)
+            {
+                includeHealthTotals = true;
+                int readings = count + (crosshair is null ? 0 : 1);
+                if (readings == 0 || levelWords != 2 + readings * 3)
+                    throw new FormatException("Invalid enemy health data.");
+                playerLevel = reader.Int32();
+                if (crosshair is not null)
+                    crosshair = DecodeVitals(crosshair, ref reader);
+                for (int i = 0; i < overhead.Length; i++)
+                    overhead[i] = DecodeVitals(overhead[i], ref reader);
+            }
+            else
+            {
+                bool hasCrosshairLevel = crosshair is not null && levelWords == count + 2;
+                if (!hasCrosshairLevel && (count == 0 || levelWords != count + 1))
+                    throw new FormatException("Invalid enemy level data.");
+                for (int i = 0; i < overhead.Length; i++)
+                    overhead[i] = overhead[i] with { Level = reader.Int32() };
+                if (hasCrosshairLevel)
+                    crosshair = crosshair! with { Level = reader.Int32() };
+            }
         }
         if (reader.Rest().IndexOfAnyExcept((byte)0) >= 0)
             throw new FormatException("Invalid enemy level padding.");
-        return new(session, sequence, aim, inCombat, crosshair, overhead, playerLevel);
+        return new(session, sequence, aim, inCombat, crosshair, overhead, playerLevel, includeHealthTotals);
+    }
+
+    private static void EncodeVitals(NetWriter writer, EnemyReading reading) =>
+        writer.Int32(reading.Level).Int32(reading.CurrentHealth).Int32(reading.MaxHealth);
+
+    private static EnemyReading DecodeVitals(EnemyReading reading, ref NetReader reader)
+    {
+        int level = reader.Int32();
+        int current = reader.Int32();
+        int max = reader.Int32();
+        if (current < 0 || max < 0)
+            throw new FormatException("Invalid enemy health totals.");
+        return reading with { Level = level, CurrentHealth = current, MaxHealth = max };
     }
 }

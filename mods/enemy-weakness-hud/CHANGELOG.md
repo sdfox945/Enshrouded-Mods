@@ -1,5 +1,13 @@
 # Enemy Weakness HUD changelog
 
+## 0.2.5
+
+- Grouped and clarified client and server settings. Existing values are migrated and the original files are backed up.
+- Split overhead damage icon scaling from the health, stun, level, and lock marker group. Both start at the saved overhead scale.
+- Added independent health text modes for the overhead bar and the new optional crosshair panel health bar.
+- Added an option to keep the crosshair panel on a locked target during combat. Panel pinning and the panel health bar default off.
+- Added a server option to show aimed-at passive wildlife on both HUD displays.
+
 ## 0.2.4
 
 - Added enemy level numbers beside the overhead health bar and in the crosshair panel.

@@ -1,11 +1,11 @@
-# Enemy Weakness HUD 0.2.4 file description
+# Enemy Weakness HUD 0.2.5 file description
 
 ## Main File
 
-**Display name** Enemy Weakness HUD 0.2.4  
-**Archive** `enemy-weakness-hud-0.2.4.zip`  
-**Installation** Import in Kiln. Use the same package on the dedicated server and each client using the HUD.
+- Display name **Enemy Weakness HUD 0.2.5**
+- Archive `enemy-weakness-hud-0.2.5.zip`
+- Install by importing the ZIP into Kiln. Use the same build on the dedicated server and clients using the HUD.
 
 ```text
-Adds color-coded enemy levels to the overhead HUD and crosshair panel, a configurable level threshold, and a dedicated-server HUD fix. Import the ZIP in Kiln. Requires Mod API 0.2.49.
+Grouped settings, independent overhead icon scaling, optional health text and locked-target panel, and passive wildlife on both HUD displays. Import the ZIP in Kiln. Requires Mod API 0.2.49.
 ```

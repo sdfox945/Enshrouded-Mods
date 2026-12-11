@@ -59,19 +59,20 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
             (PlayerStates.Available && PlayerStates.Check(player, PlayerStateId.InCombat) == true);
         var empty = new EnemySnapshot(request.Session, request.Sequence, request.Aim, fighting, null, []);
         var settings = config.Value;
-        if (!settings.Enabled || !Creatures.Available || !Capabilities.Is("kiln.world") ||
+        if (!settings.Access.Enabled || !Creatures.Available || !Capabilities.Is("kiln.world") ||
             !World.TryGetPosition(player, out var origin))
             return empty;
 
         try
         {
-            bool overheadAllowed = request.Overhead && settings.AllowOverheadStrip;
-            bool crosshairAllowed = request.Crosshair && settings.AllowCrosshairPanel;
+            bool overheadAllowed = request.Overhead && settings.Access.AllowOverheadStrip;
+            bool crosshairAllowed = request.Crosshair && settings.Access.AllowCrosshairPanel;
             if (!overheadAllowed && !crosshairAllowed)
                 return empty;
 
             var aim = ReadAimed(player, request.Aim, origin, settings);
-            if (aim is null && (crosshairAllowed || (overheadAllowed && RangedAim.IsActive(player))))
+            if (aim is null && (crosshairAllowed || (overheadAllowed &&
+                (settings.Targets.AllowPassiveWildlifeInspection || RangedAim.IsActive(player)))))
                 aim = FindCameraTarget(player, origin, settings, session, now);
             List<EnemyReading> overhead = [];
             if (overheadAllowed)
@@ -79,7 +80,7 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
                 if (aim is not null)
                 {
                     overhead.Add(aim);
-                    if (fighting)
+                    if (fighting && !aim.IsPassiveWildlife)
                         session.Remember(aim.Entity, now);
                 }
 
@@ -87,13 +88,13 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
                 {
                     if (entity == aim?.Entity)
                         continue;
-                    bool expired = now - seen > settings.RecentCombatSeconds * 1000L;
+                    bool expired = now - seen > settings.Limits.RecentCombatSeconds * 1000L;
                     if (expired && (!fighting || !StillTargets(entity, player)))
                     {
                         session.Recent.Remove(entity);
                         continue;
                     }
-                    if (overhead.Count < settings.MaxOverheadEnemies && ReadTarget(player, entity, origin, settings) is { } reading)
+                    if (overhead.Count < settings.Limits.MaxOverheadEnemies && ReadTarget(player, entity, origin, settings) is { } reading)
                         overhead.Add(reading);
                 }
             }
@@ -109,6 +110,7 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
                 Crosshair = crosshair,
                 Overhead = overhead.ToArray(),
                 PlayerLevel = playerLevel,
+                IncludeHealthTotals = request.IncludeHealthTotals,
             };
         }
         catch (KilnUnavailableException)
@@ -125,11 +127,11 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
             return null;
 
         if (now >= session.NextAimScan || session.ScanOrigin.DistanceTo(origin) > 12 ||
-            session.ScanRange != settings.MaxDistanceMeters)
+            session.ScanRange != settings.Limits.MaxDistanceMeters)
         {
-            session.AimCandidates = Creatures.Near(origin, settings.MaxDistanceMeters);
+            session.AimCandidates = Creatures.Near(origin, settings.Limits.MaxDistanceMeters);
             session.NextAimScan = now + AimScanInterval;
-            session.ScanRange = settings.MaxDistanceMeters;
+            session.ScanRange = settings.Limits.MaxDistanceMeters;
             session.ScanOrigin = origin;
         }
 
@@ -148,7 +150,7 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
             if (!World.TryGetPosition(entity, out var position))
                 continue;
             double distance = origin.DistanceTo(position);
-            if (distance > settings.MaxDistanceMeters)
+            if (distance > settings.Limits.MaxDistanceMeters)
                 continue;
             double score = RangedAim.Score(camera, position);
             if (double.IsFinite(score))
@@ -157,7 +159,7 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
 
         foreach (var match in matches.OrderBy(match => match.Score).ThenBy(match => match.Distance).Take(4))
         {
-            if (ReadTarget(player, match.Entity, origin, settings) is { } reading)
+            if (ReadTarget(player, match.Entity, origin, settings, aimed: true) is { } reading)
                 return reading;
         }
         return null;
@@ -175,7 +177,7 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
     {
         for (int level = 0; level < 3 && !candidate.IsNone; level++)
         {
-            if (ReadTarget(player, candidate, origin, settings) is { } reading)
+            if (ReadTarget(player, candidate, origin, settings, aimed: true) is { } reading)
                 return reading;
             if (!Capabilities.Is("kiln.spawn") || Spawn.Inspect(candidate) is not { } discovered)
                 break;
@@ -184,20 +186,23 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
         return null;
     }
 
-    private EnemyReading? ReadTarget(EntityId player, EntityId entity, WorldPosition origin, ServerSettings settings)
+    private EnemyReading? ReadTarget(EntityId player, EntityId entity, WorldPosition origin, ServerSettings settings, bool aimed = false)
     {
         if (!Creatures.Available || entity.IsNone || entity == player || !Capabilities.Is("kiln.world") ||
             !World.TryGetPosition(entity, out var position))
             return null;
 
         double distance = origin.DistanceTo(position);
-        if (!double.IsFinite(distance) || distance > settings.MaxDistanceMeters)
+        if (!double.IsFinite(distance) || distance > settings.Limits.MaxDistanceMeters)
             return null;
 
         var creature = Creatures.Of(entity);
-        if (!creature.Exists || creature.Inspect() is not { Health: > 0, HealthMax: > 0, Dead: false } info ||
-            !CanRead(info, settings.IncludeWildlife))
-            return settings.IncludeDestructibleSpawners ? ReadSpawner(player, entity, position, (float)distance, settings) : null;
+        if (!creature.Exists || creature.Inspect() is not { Health: > 0, HealthMax: > 0, Dead: false } info)
+            return settings.Targets.IncludeDestructibleSpawners ? ReadSpawner(player, entity, position, (float)distance, settings) : null;
+        var kind = ClassifyTarget(info.Faction, info.Kind, info.HasAi, settings.Targets.IncludeWildlife,
+            aimed && settings.Targets.AllowPassiveWildlifeInspection);
+        if (kind == HudTargetKind.Excluded)
+            return settings.Targets.IncludeDestructibleSpawners ? ReadSpawner(player, entity, position, (float)distance, settings) : null;
 
         var template = creature.Template;
         if (template?.Flags.HasFlag(CreatureFlags.Weakspot) == true)
@@ -209,6 +214,28 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
         if (!CanSee(player, entity, height * 0.6, settings))
             return null;
 
+        bool passive = kind == HudTargetKind.PassiveWildlife;
+        float[] factors;
+        try
+        {
+            factors = ReadDamageFactors(creature);
+        }
+        catch (Exception error) when (passive && (error is KeyNotFoundException or NotSupportedException))
+        {
+            factors = NoDamageReadings;
+        }
+
+        string name = string.IsNullOrWhiteSpace(template?.DisplayName)
+            ? (passive ? "Wildlife" : "Enemy") : template.DisplayName;
+        if (name.Length > 48)
+            name = string.Concat(name.EnumerateRunes().Take(48));
+        return new(entity, name, position with { Y = position.Y + height }, (float)distance,
+            Math.Clamp((float)info.Health / info.HealthMax, 0f, 1f), passive ? float.NaN : ReadStun(entity),
+            factors, Level: info.Level, CurrentHealth: info.Health, MaxHealth: info.HealthMax, IsPassiveWildlife: passive);
+    }
+
+    private static float[] ReadDamageFactors(CreatureRef creature)
+    {
         var resistance = creature.Resistance;
         float physical = resistance[DamageKind.Physical];
         // Kiln returns storage slots. The derived Magical slot may be unset until the game evaluates it.
@@ -227,15 +254,11 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
                 factors[i] = float.NaN;
         }
 
-        string name = string.IsNullOrWhiteSpace(template?.DisplayName) ? "Enemy" : template.DisplayName;
-        if (name.Length > 48)
-            name = string.Concat(name.EnumerateRunes().Take(48));
-        return new(entity, name, position with { Y = position.Y + height }, (float)distance,
-            Math.Clamp((float)info.Health / info.HealthMax, 0f, 1f), ReadStun(entity), factors, Level: info.Level);
+        return factors;
     }
 
     private static bool CanSee(EntityId player, EntityId entity, double offset, ServerSettings settings) =>
-        !settings.RequireVoxelVisibility || (Capabilities.Is("queries.line_of_sight") &&
+        !settings.Targets.RequireVoxelVisibility || (Capabilities.Is("queries.line_of_sight") &&
             Queries.VoxelLineOfSight(player, entity,
                 new VoxelSightOptions { FromOffset = new(0, 1.55, 0), ToOffset = new(0, offset, 0) })
             is { Ok: true, Visible: true });
@@ -254,7 +277,8 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
         // Destructible templates can gain their Health component on the first hit.
         float fraction = health is { Max: > 0 } live ? Math.Clamp((float)live.Current / live.Max, 0f, 1f) : 1f;
         return new(entity, "Enemy Spawner", position with { Y = position.Y + 1.55 }, distance, fraction,
-            float.NaN, NoDamageReadings, IsSpawner: true);
+            float.NaN, NoDamageReadings, IsSpawner: true, CurrentHealth: Math.Max(0, health?.Current ?? 0),
+            MaxHealth: Math.Max(0, health?.Max ?? 0));
     }
 
     private bool IsDestructibleSpawner(Guid template, string name)
@@ -286,14 +310,18 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
             ? Math.Clamp((float)(max - current) / (max - min), 0f, 1f)
             : float.NaN;
 
-    private static bool CanRead(CreatureInfo info, bool includeWildlife)
+    internal enum HudTargetKind { Excluded, Enemy, PassiveWildlife }
+
+    internal static HudTargetKind ClassifyTarget(Faction faction, CreatureKind kind, bool hasAi, bool includeWildlife, bool inspectPassive)
     {
-        if (info.Faction is Faction.Player or Faction.PlayerAlly or Faction.FarmAnimal or Faction.AutomatedPlayer ||
-            info.Kind is CreatureKind.Animal or CreatureKind.Villager)
-            return false;
-        if (info.Kind == CreatureKind.Wildlife || info.Faction is Faction.Wildlife or Faction.WildBeast)
-            return includeWildlife && (info.HasAi || info.Kind == CreatureKind.Enemy);
-        return info.Kind == CreatureKind.Enemy || info.HasAi;
+        if (faction is Faction.Player or Faction.PlayerAlly or Faction.FarmAnimal or Faction.AutomatedPlayer ||
+            kind == CreatureKind.Villager)
+            return HudTargetKind.Excluded;
+        bool wild = kind == CreatureKind.Wildlife || faction is Faction.Wildlife or Faction.WildBeast;
+        bool enemyAi = hasAi || kind == CreatureKind.Enemy;
+        if (kind == CreatureKind.Animal || (wild && !enemyAi))
+            return inspectPassive ? HudTargetKind.PassiveWildlife : HudTargetKind.Excluded;
+        return enemyAi && (!wild || includeWildlife) ? HudTargetKind.Enemy : HudTargetKind.Excluded;
     }
 
     private sealed class PlayerSession

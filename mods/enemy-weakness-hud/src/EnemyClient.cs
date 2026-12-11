@@ -46,8 +46,8 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
 
         var settings = config.Value;
         var local = Client.LocalPlayer;
-        Volatile.Write(ref _aimDotSize, settings.ShowCrosshairDot && !local.IsNone ? settings.CrosshairDotSize : 0);
-        if (local.IsNone || (!settings.ShowCrosshairPanel && !settings.ShowOverheadStrip))
+        Volatile.Write(ref _aimDotSize, settings.AimDot.ShowCrosshairDot && !local.IsNone ? settings.ScaleAndAppearance.CrosshairDotSize : 0);
+        if (local.IsNone || (!settings.CrosshairPanel.ShowCrosshairPanel && !settings.OverheadHud.ShowOverheadStrip))
         {
             _targetLock.Reset();
             Volatile.Write(ref _view, null);
@@ -61,19 +61,24 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
         var locked = _targetLock.Read(local, now);
         var aim = !locked.IsNone ? locked : Crosshair.Available && Crosshair.TryGet(out var hit) && hit.IsHit
             ? hit.Entity : EntityId.None;
-        var lockMarker = settings.ShowTargetLockMarker ? locked : EntityId.None;
+        var lockMarker = settings.OverheadHud.ShowTargetLockMarker ? locked : EntityId.None;
         bool fighting = PlayerStates.Available && PlayerStates.Check(local, PlayerStateId.InCombat) == true;
         if (now < _snapshotAt + SnapshotLifetime && _snapshot?.InCombat == true)
             fighting = true;
 
-        bool crosshair = settings.ShowCrosshairPanel && (!settings.HideCrosshairInCombat || !fighting);
-        bool overhead = settings.ShowOverheadStrip &&
-            (fighting || settings.ShowOverheadOutsideCombat || !locked.IsNone || RangedAim.IsActive(local));
+        var pinnedTarget = settings.CrosshairPanel.KeepPanelOnLockedTarget ? locked : EntityId.None;
+        bool crosshair = ShowPanel(settings.CrosshairPanel, fighting, pinnedTarget);
+        bool overhead = settings.OverheadHud.ShowOverheadStrip &&
+            (fighting || settings.OverheadHud.ShowOverheadOutsideCombat || !locked.IsNone || RangedAim.IsActive(local));
         bool aimChanged = aim != _lastAim;
-        if (now >= _nextRequest || (aimChanged && now >= _nextRequest - settings.RefreshMilliseconds + 125))
+        if (now >= _nextRequest || (aimChanged && now >= _nextRequest - settings.PositionAndRange.RefreshMilliseconds + 125))
         {
-            var query = new InspectRequest(_session, ++_sequence, aim, crosshair, settings.ShowOverheadStrip,
-                IncludeCrosshairLevel: crosshair && settings.ShowEnemyLevel);
+            var query = new InspectRequest(_session, ++_sequence, aim, crosshair, settings.OverheadHud.ShowOverheadStrip,
+                IncludeCrosshairLevel: crosshair && settings.EnemyLevels.ShowEnemyLevel,
+                IncludeHealthTotals:
+                    (crosshair && settings.CrosshairPanel.ShowPanelHealthBar &&
+                        settings.CrosshairPanel.PanelHealthText is HealthTextMode.CurrentAndMax or HealthTextMode.Both) ||
+                    (settings.OverheadHud.ShowOverheadStrip && settings.OverheadHud.OverheadHealthText != HealthTextMode.Off));
             if (Client.IsHosting)
                 inspectHost(query);
             else if (Network.Available && Network.Server?.HasChannel(EnemyWeaknessHudMod.ChannelName) == true)
@@ -82,7 +87,7 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
                 _snapshot = null;
 
             _lastAim = aim;
-            _nextRequest = now + settings.RefreshMilliseconds;
+            _nextRequest = now + settings.PositionAndRange.RefreshMilliseconds;
         }
 
         if (_snapshot is not { } current || now >= _snapshotAt + SnapshotLifetime)
@@ -96,14 +101,13 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
         // Rebuild only when the sample, the current target, combat visibility or settings changed.
         if (previousView is not null && previousView.Sequence == current.Sequence && previousView.Aim == aim &&
             previousView.CrosshairVisible == crosshair && previousView.OverheadVisible == overhead &&
-            previousView.LockedTarget == lockMarker && previousView.Style == style)
+            previousView.LockedTarget == lockMarker && previousView.PinnedTarget == pinnedTarget && previousView.Style == style)
             return;
 
-        var panel = crosshair && current.Aim == aim &&
-            current.Crosshair is { } selected && selected.Distance <= style.Distance
+        var panel = crosshair && SelectPanelTarget(current, aim, pinnedTarget, style.Distance) is { } selected
             ? EnemyDisplay.Make(selected, style, detailed: true) : null;
 
-        var labels = settings.ShowOverheadStrip
+        var labels = settings.OverheadHud.ShowOverheadStrip
             ? current.Overhead.Where(enemy => (overhead || enemy.IsSpawner) && enemy.Distance <= style.Distance)
                 .Select(enemy => EnemyDisplay.Make(enemy, style, detailed: false)
                     .Follow(previousView?.Overhead.FirstOrDefault(old => old.Reading.Entity == enemy.Entity), now))
@@ -112,8 +116,15 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
             : [];
 
         Volatile.Write(ref _view, new(current.Sequence, aim, crosshair, overhead, lockMarker, style, panel, labels, current.PlayerLevel,
-            _snapshotAt + SnapshotLifetime));
+            _snapshotAt + SnapshotLifetime, pinnedTarget));
     }
+
+    internal static bool ShowPanel(ClientSettings.CrosshairPanelSettings settings, bool fighting, EntityId pinnedTarget) =>
+        settings.ShowCrosshairPanel && (!settings.HideCrosshairInCombat || !fighting || !pinnedTarget.IsNone);
+
+    internal static EnemyReading? SelectPanelTarget(EnemySnapshot snapshot, EntityId aim, EntityId pinnedTarget, int maxDistance) =>
+        snapshot.Aim == aim && snapshot.Crosshair is { Health: > 0 } target && target.Distance <= maxDistance &&
+        (pinnedTarget.IsNone || target.Entity == pinnedTarget) ? target : null;
 
     internal void Draw(RenderFrameEvent frame)
     {

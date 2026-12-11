@@ -2,7 +2,7 @@
   "game_domain": "enshrouded",
   "game_id": "5811",
   "observed": "2026-12-08",
-  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated inventory on 2026-12-08, with Skill Point Rewards 1.1.2 verified on 2026-12-09",
+  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated inventory on 2026-12-08, with Skill Point Rewards 1.1.2 verified on 2026-12-09. Enemy Weakness HUD 0.2.4 verified on 2026-12-10",
   "mods": [
     {
       "slug": "backpack-upgrade-sizes",
@@ -98,8 +98,25 @@
     },
     {
       "slug": "enemy-weakness-hud",
-      "name": "Enemy Weakness HUD",
-      "status": "publication unverified"
+      "name": "Enemy Weakness HUD (Kiln)",
+      "status": "published listing verified",
+      "public_id": "511",
+      "mod_id": "24958054957567",
+      "displayed_version": "0.2.4",
+      "main_file_game_id": "3681",
+      "main_file_version_id": "24958054960737",
+      "url": "https://www.nexusmods.com/enshrouded/mods/511",
+      "main_update_chain_id": "8564082",
+      "active_files": [
+        {
+          "name": "Enemy Weakness HUD 0.2.4",
+          "version": "0.2.4",
+          "category": "main",
+          "update_chain_id": "8564082",
+          "public_file_id": "3681",
+          "global_version_id": "24958054960737"
+        }
+      ]
     },
     {
       "slug": "food-buff-duration",

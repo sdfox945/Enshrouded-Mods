@@ -2,7 +2,7 @@
   "game_domain": "enshrouded",
   "game_id": "5811",
   "observed": "2026-12-08",
-  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated inventory on 2026-12-08, with Skill Point Rewards 1.1.2 verified on 2026-12-09. Enemy Weakness HUD 0.2.4 verified on 2026-12-10 and Embervale Minimap 1.1.9 verified on 2026-12-11.",
+  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated inventory on 2026-12-08, with Skill Point Rewards 1.1.2 verified on 2026-12-09. Enemy Weakness HUD 0.2.4 verified on 2026-12-10 and Embervale Minimap 1.1.10 verified on 2026-12-11.",
   "mods": [
     {
       "slug": "backpack-upgrade-sizes",
@@ -64,19 +64,19 @@
       "status": "published listing verified",
       "public_id": "473",
       "mod_id": "24958054957529",
-      "displayed_version": "1.1.9",
-      "main_file_game_id": "3639",
-      "main_file_version_id": "24958054960695",
+      "displayed_version": "1.1.10",
+      "main_file_game_id": "3696",
+      "main_file_version_id": "24958054960752",
       "url": "https://www.nexusmods.com/enshrouded/mods/473",
       "main_update_chain_id": "8559357",
       "active_files": [
         {
-          "name": "Embervale Minimap 1.1.9 Client",
-          "version": "1.1.9",
+          "name": "Embervale Minimap 1.1.10 Client",
+          "version": "1.1.10",
           "category": "main",
           "update_chain_id": "8559357",
-          "public_file_id": "3639",
-          "global_version_id": "24958054960695"
+          "public_file_id": "3696",
+          "global_version_id": "24958054960752"
         },
         {
           "name": "Embervale Minimap 1.1.7 Dedicated Server",

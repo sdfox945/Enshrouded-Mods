@@ -5,6 +5,8 @@ import json
 import os
 import re
 import time
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -29,7 +31,40 @@ class ApiError(PublishingError):
         super().__init__(f"Nexus request failed (HTTP {status}).")
 
 
+class ConnectionFailure(PublishingError):
+    pass
+
+
+class StorageRefused(PublishingError):
+    """A local destination check prevented the transfer."""
+
+
+def rejected_write(error):
+    return isinstance(error, StorageRefused) or (
+        isinstance(error, ApiError) and error.status in {400, 401, 403, 404, 405, 413, 415, 422, 429})
+
+
+def retry_delay(value):
+    if not value:
+        return None
+    try:
+        if value.isdigit():
+            return int(value)
+        return max(0, (parsedate_to_datetime(value) - datetime.now(timezone.utc)).total_seconds())
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def object_rows(rows, keys=()):
+    if not isinstance(rows, list) or not all(isinstance(row, dict) and all(
+            isinstance(row.get(key), str) and row[key] for key in keys) for row in rows):
+        raise PublishingError("Nexus returned incomplete or malformed records.")
+    return rows
+
+
 def identifier(value, numeric=False):
+    if type(value) is int and value > 0:
+        value = str(value)
     pattern = r"[1-9][0-9]{0,19}" if numeric else r"[A-Za-z0-9_-]{1,100}"
     if not isinstance(value, str) or not re.fullmatch(pattern, value):
         raise PublishingError("Invalid Nexus identifier.")
@@ -113,9 +148,9 @@ class HttpTransport:
         except HTTPError as error:
             retry = error.headers.get("Retry-After", "")
             error.close()
-            raise ApiError(error.code, int(retry) if retry.isdigit() else None) from None
+            raise ApiError(error.code, retry_delay(retry)) from None
         except (URLError, OSError, ValueError, http.client.HTTPException):
-            raise PublishingError("Nexus connection failed. A write outcome may be uncertain.") from None
+            raise ConnectionFailure("Nexus connection failed or timed out.") from None
 
 
 class Nexus:
@@ -131,15 +166,22 @@ class Nexus:
         headers = {"apikey": self._key, "User-Agent": UA, "Accept": "application/json"}
         if body is not None:
             headers["Content-Type"] = "application/json"
-        for attempt in range(2):
+        for attempt in range(3):
             try:
                 raw, _ = self._transport(method, API + path, headers, body)
                 break
             except ApiError as error:
-                if method != "GET" or attempt or error.status != 429 or not 0 <= (error.retry_after or 0) <= 15:
+                if (method != "GET" or attempt == 2 or error.status not in {408, 429, 500, 502, 503, 504}
+                        or not 0 <= (error.retry_after or 0) <= 15):
                     raise
-                self.wait(error.retry_after if error.retry_after is not None else 2)
+                self.wait(error.retry_after if error.retry_after is not None else 2 ** attempt)
+            except (ConnectionFailure, OSError, http.client.HTTPException):
+                if method != "GET" or attempt == 2:
+                    raise ConnectionFailure("Nexus connection failed or timed out.") from None
+                self.wait(2 ** attempt)
         if not raw:
+            if method == "GET":
+                raise PublishingError("Empty Nexus read response.")
             return None
         try:
             result = json.loads(raw)
@@ -153,26 +195,32 @@ class Nexus:
         response = self.request(method, "/v3" + path, payload)
         if response is None:
             return None
-        if "data" not in response:
-            raise PublishingError("Nexus response did not contain data.")
+        if not isinstance(response.get("data"), dict):
+            raise PublishingError("Nexus response did not contain a data object.")
         return response["data"]
 
     def signed_request(self, method, url, headers, body):
         try:
             target = urlsplit(url)
             host = target.hostname or ""
-            valid = (target.scheme == "https" and not target.username and not target.password
+            s3 = re.fullmatch(r"(?:[a-z0-9-]+\.)*s3(?:-accelerate)?(?:\.dualstack)?"
+                              r"(?:[.-][a-z]{2}(?:-[a-z0-9]+)+-\d+)?\.amazonaws\.com(?:\.cn)?", host)
+            valid = (method in {"PUT", "POST"} and target.scheme == "https" and "@" not in target.netloc
                      and target.port in (443, None) and not target.fragment and bool(target.query)
-                     and (host.endswith((".amazonaws.com", ".amazonaws.com.cn")) or host == NEXUS_R2_UPLOAD_HOST)
-                     and not any(k.lower() in {"apikey", "authorization", "cookie"} for k in headers))
-        except (TypeError, ValueError):
+                     and (s3 or host == NEXUS_R2_UPLOAD_HOST)
+                     and all(k.lower() in {"content-type", "content-md5", "content-disposition"} for k in headers))
+        except (TypeError, ValueError, AttributeError):
             valid = False
         if not valid:
-            raise PublishingError("Nexus provided an unexpected signed storage destination.")
+            raise StorageRefused("Nexus provided an unexpected signed storage destination. No data was sent.")
         try:
             return self._transport(method, url, headers, body)
         except ApiError as error:
-            raise PublishingError(f"Signed storage request failed (HTTP {error.status}).") from None
+            raise ApiError(error.status, error.retry_after) from None
+        except (OSError, http.client.HTTPException, ConnectionFailure):
+            raise ConnectionFailure("Storage connection failed or timed out.") from None
+        except PublishingError:
+            raise PublishingError("Signed storage returned an invalid response.") from None
 
     def identity(self):
         row = self.request("GET", "/v1/users/validate.json")
@@ -184,27 +232,35 @@ class Nexus:
         values = []
         for page in range(1, 51):
             response = self.request("GET", "/v3" + path + "?" + urlencode({**query, "page": page, "page_size": 100}))
-            data, meta = response["data"], response["meta"]
-            rows = data[key] if key else data
-            if not isinstance(rows, list) or not isinstance(meta, dict):
+            data, meta = response.get("data"), response.get("meta", {})
+            rows = data.get(key) if key and isinstance(data, dict) else data
+            if not isinstance(meta, dict) or meta.get("page", page) != page or (key and not isinstance(data, dict)):
                 raise PublishingError("Unexpected Nexus pagination response.")
-            values.extend(rows)
+            object_rows(rows)
             total = meta.get("total_count")
-            if type(total) is int:
-                if len(values) >= total:
-                    return values
-            elif len(rows) < 100:
+            size = meta.get("page_size", 100)
+            if type(size) is not int or not 1 <= size <= 100 or len(rows) > size:
+                raise PublishingError("Invalid Nexus page size.")
+            if total is not None and (type(total) is not int or total < len(values) + len(rows)):
+                raise PublishingError("Inconsistent Nexus pagination total.")
+            values.extend(rows)
+            if len(values) == total or (total is None and len(rows) < size):
                 return values
+            if not rows:
+                raise PublishingError("Nexus pagination ended before the reported total.")
         raise PublishingError("Nexus inventory exceeded the page limit.")
 
     def team_mods(self):
         rows = self.paged("/team-mods", "mods", game_id=GAME_ID)
         matches = []
         for row in rows:
-            mod = row["mod"]
-            if str(mod["game"]["id"]) == GAME_ID and mod["game"]["domain_name"] == GAME:
+            mod = row.get("mod")
+            if (not isinstance(mod, dict) or not isinstance(mod.get("game"), dict)
+                    or not isinstance(row.get("affiliation"), str) or not isinstance(mod.get("name"), str)):
+                raise PublishingError("Malformed Nexus team listing. Recheck access before publication.")
+            if str(mod["game"].get("id")) == GAME_ID and mod["game"].get("domain_name") == GAME:
                 matches.append({
-                    "id": identifier(str(mod["id"])), "public_id": identifier(str(mod["game_scoped_id"]), True),
+                    "id": identifier(mod.get("id")), "public_id": identifier(str(mod.get("game_scoped_id")), True),
                     "name": mod["name"], "affiliation": row["affiliation"],
                 })
         return matches
@@ -213,13 +269,23 @@ class Nexus:
         return self.data("GET", f"/games/{GAME}/mods/{identifier(str(public_id), True)}")
 
     def files(self, mod_id):
-        return self.data("GET", f"/mods/{identifier(mod_id)}/files")["mod_files"]
+        chains = object_rows(self.data("GET", f"/mods/{identifier(mod_id)}/files").get("mod_files"), ("id", "name"))
+        if len({row["id"] for row in chains}) != len(chains):
+            raise PublishingError("Duplicate Nexus file-chain identifiers.")
+        return chains
 
     def versions(self, file_id):
-        return self.data("GET", f"/mod-files/{identifier(file_id)}/versions")["versions"]
+        rows = self.data("GET", f"/mod-files/{identifier(file_id)}/versions").get("versions")
+        object_rows(rows, ("id", "version", "position"))
+        if len({row["id"] for row in rows}) != len(rows):
+            raise PublishingError("Duplicate Nexus file-version identifiers.")
+        for row in rows:
+            if "file" in row and (not isinstance(row["file"], dict) or str(row["file"].get("id")) != file_id):
+                raise PublishingError("Nexus returned a version belonging to another chain.")
+        return rows
 
     def changelogs(self, mod_id):
-        return self.paged(f"/mods/{identifier(mod_id)}/changelogs")
+        return object_rows(self.paged(f"/mods/{identifier(mod_id)}/changelogs"), ("version",))
 
     def listing_fields(self, public_id, mod_id, fields):
         values = {}
@@ -228,13 +294,18 @@ class Nexus:
             if (str(mod.get("id")) != mod_id or str(mod.get("game_scoped_id")) != public_id
                     or str(mod.get("game_id")) != GAME_ID):
                 raise PublishingError("Nexus public and global target identifiers disagree.")
-            values.update({key: mod.get(key) for key in fields - {"summary"}})
+            for key in fields - {"summary"}:
+                if key not in mod or not isinstance(mod[key], str):
+                    raise PublishingError(f"Nexus did not return the requested listing field {key}.")
+                values[key] = mod[key]
         if "summary" in fields:
             legacy = self.request("GET", f"/v1/games/{GAME}/mods/{identifier(public_id, True)}.json")
             if (str(legacy.get("mod_id")) != public_id or str(legacy.get("game_id")) != GAME_ID
                     or legacy.get("domain_name") != GAME):
                 raise PublishingError("Nexus public summary belongs to a different target.")
-            values["summary"] = legacy.get("summary")
+            if not isinstance(legacy.get("summary"), str):
+                raise PublishingError("Nexus did not return the requested summary.")
+            values["summary"] = legacy["summary"]
         return values
 
     def published_file(self, public_id, file_id):

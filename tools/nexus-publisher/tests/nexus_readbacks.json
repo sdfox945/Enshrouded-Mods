@@ -1,0 +1,24 @@
+{
+  "description_517": {
+    "submitted_previously": "[b][color=#D5AD66]Features[/color][/b]\n<br />[list]\n<br />[*]Set food buff duration from 0.5x to 10x its normal value.\n<br />[*]Change the multiplier from the Kiln Server menu while playing.\n<br />[*]Use the same package for solo play or a dedicated server.\n<br />[/list]\n<br />[b][color=#D5AD66]Requirements[/color][/b]",
+    "failed_readback": "[b][color=#D5AD66]Features[/color][/b]\n<br />&lt;br /&gt;[list]\n<br />&lt;br /&gt;[*]Set food buff duration from 0.5x to 10x its normal value.\n<br />&lt;br /&gt;[*]Change the multiplier from the Kiln Server menu while playing.\n<br />&lt;br /&gt;[*]Use the same package for solo play or a dedicated server.\n<br />&lt;br /&gt;[/list]\n<br />&lt;br /&gt;[b][color=#D5AD66]Requirements[/color][/b]",
+    "corrected_input": "[b][color=#D5AD66]Features[/color][/b]\n[list]\n[*]Set food buff duration from 0.5x to 10x its normal value.\n[*]Change the multiplier from the Kiln Server menu while playing.\n[*]Use the same package for solo play or a dedicated server.\n[/list]\n[b][color=#D5AD66]Requirements[/color][/b]",
+    "corrected_readback": "[b][color=#D5AD66]Features[/color][/b]\n<br />[list]\n<br />[*]Set food buff duration from 0.5x to 10x its normal value.[/*]\n<br />[*]Change the multiplier from the Kiln Server menu while playing.[/*]\n<br />[*]Use the same package for solo play or a dedicated server.[/*]\n<br />[/list][b][color=#D5AD66]Requirements[/color][/b]"
+  },
+  "version_pending": {
+    "id": "801",
+    "name": "Enemy Weakness HUD 0.2.5",
+    "version": "0.2.5",
+    "category": "main",
+    "position": "4.0",
+    "game_scoped_id": "8801",
+    "security_scan_status": "unverified",
+    "size_in_bytes": 1234,
+    "is_primary": true,
+    "supports_mod_managers": false
+  },
+  "nexus_names": [
+    "Example Relay 1.1.7 Dedicated Server 22 1.1.7 2026-01-01T12-00Z Fixture01.zip",
+    "Example Client 2.0.0 22 2.0.0 2026-01-01T12-01Z Fixture02.zip"
+  ]
+}

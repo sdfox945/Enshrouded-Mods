@@ -175,6 +175,11 @@
     "retention_versions": {
       "const": 4
     },
+    "description_source": {
+      "enum": ["auto", "raw", "nexus"],
+      "default": "auto",
+      "description": "Use raw for authored BBCode and nexus for captured v3 readback. Auto recognizes Nexus newline and break pairs."
+    },
     "download_check": {
       "type": "boolean",
       "deprecated": true,

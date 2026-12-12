@@ -9,11 +9,12 @@ from datetime import datetime
 from pathlib import Path, PurePosixPath
 from decimal import Decimal, InvalidOperation
 from nexus_api import GAME, GAME_ID, USER, PublishingError, identifier
+from descriptions import comparable_snapshot, convert, equivalent
 
 VERSION = r"[A-Za-z0-9.-]{1,50}"
 SHA256 = r"[0-9a-fA-F]{64}"
 CATEGORIES = {"main", "optional", "miscellaneous"}
-TEXT_FIELDS = {"summary": 350, "description": 1_000_000, "changelog": 100_000}
+TEXT_FIELDS = {"summary": 350, "description": 1_000_000, "changelog": 65_535}
 ACTIVE_CATEGORIES = {"main", "update", "optional", "miscellaneous", "old_version"}
 GATES = {
     "build", "package_inspection", "applicable_runtime_tests", "launcher_import_and_upgrade",
@@ -214,7 +215,9 @@ def build_plan(manifest_path, snapshot=None, *, stamp_to=None):
     manifest = strict_json(manifest_bytes.decode("utf-8-sig"))
     members(manifest, ("schema_version", "mode", "channel", "slug", "mod_name", "version", "target",
                        "packages", "text", "compatibility", "gates", "author_decisions", "retention_versions"),
-            ("download_check", "update_displayed_version"))
+            ("download_check", "update_displayed_version", "description_source"))
+    require(manifest.get("description_source", "auto") in ("raw", "nexus", "auto"),
+            "Description source must be raw, nexus or auto.")
     require(type(manifest["schema_version"]) is int and manifest["schema_version"] == 1
             and type(manifest["retention_versions"]) is int and manifest["retention_versions"] == 4, "Unsupported schema or retention settings.")
     match(manifest["slug"], r"[a-z0-9]+(?:-[a-z0-9]+)*", "Invalid canonical mod slug.")
@@ -243,11 +246,17 @@ def build_plan(manifest_path, snapshot=None, *, stamp_to=None):
     text = manifest["text"]
     members(text, (), TEXT_FIELDS)
     texts = {key: text_input(root, ref, TEXT_FIELDS[key]) for key, ref in text.items()}
-    if "summary" in texts:
-        texts["summary"] = " ".join(texts["summary"].split())
-    if "description" in texts:
-        require(texts["description"].count("Community Feedback & Mod Requests") == 1,
+    submission = dict(texts)
+    manual = {}
+    if "summary" in submission:
+        submission["summary"] = " ".join(submission["summary"].split())
+    if "description" in submission:
+        description, issue = convert(texts["description"], manifest.get("description_source", "auto"))
+        require(description.count("Community Feedback & Mod Requests") == 1,
                 "The full description needs exactly one Community Feedback & Mod Requests heading.")
+        submission["description"] = description
+        if issue:
+            manual["description"] = {"reason": issue, "copy": description}
     gates = manifest["gates"]
     members(gates, (), GATES | {"published_copy_review"})
     evidence_hashes = {}
@@ -295,8 +304,9 @@ def build_plan(manifest_path, snapshot=None, *, stamp_to=None):
         manifest_bytes = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         with stamp_to.open("xb") as file:
             file.write(manifest_bytes)
-    content = {"manifest": manifest, "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
-               "texts": texts, "evidence_sha256": evidence_hashes, "packages": prepared, "archive_existing_file": False,
+    content = {"plan_version": 2, "manifest": manifest, "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+               "source_texts": texts, "texts": submission, "manual": manual,
+               "evidence_sha256": evidence_hashes, "packages": prepared, "archive_existing_file": False,
                "blockers": blockers}
     return bind_snapshot(content, snapshot)
 
@@ -342,8 +352,35 @@ def bind_snapshot(plan, snapshot):
                 if any(item["version"] == row["version"] for item in chain["versions"]):
                     blockers.append("The package version already exists on its update chain.")
     content = {key: value for key, value in plan.items() if key != "approval_sha256"}
-    content.update(remote_snapshot_sha256=digest(snapshot) if snapshot is not None else None, blockers=sorted(set(blockers)))
+    content["metadata_payload"] = {
+        key: text for key, text in texts.items() if key in {"summary", "description"} and key not in plan["manual"]
+        and (snapshot is None or not equivalent(key, snapshot.get(key), text))
+    }
+    content.update(remote_snapshot_sha256=digest(comparable_snapshot(snapshot)) if snapshot is not None else None,
+                   blockers=sorted(set(blockers)))
     return {"approval_sha256": digest(content), **content}
+
+
+def check_recovery_inputs(path, plan):
+    """Recheck exact bytes. The approved first execution already inspected these archives."""
+    require(path.stat().st_size <= 8 * 1024 * 1024, "JSON exceeded size limit.")
+    raw = path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == plan["manifest_sha256"]
+            and strict_json(raw.decode("utf-8-sig")) == plan["manifest"], "Approved manifest bytes have changed.")
+    root = path.parent.resolve(strict=True)
+    for key, reference in plan["manifest"]["text"].items():
+        require(text_input(root, reference, TEXT_FIELDS[key]) == plan["source_texts"][key],
+                "Approved publication texts have changed.")
+    for key, expected in plan["evidence_sha256"].items():
+        with local_path(root, plan["manifest"]["gates"][key]["evidence"]).open("rb") as stream:
+            require(hashlib.file_digest(stream, "sha256").hexdigest() == expected, "Approved evidence bytes have changed.")
+    for package in plan["packages"]:
+        facts = package["facts"]
+        source = local_path(root, package["spec"]["path"])
+        with source.open("rb") as archive:
+            require(source.name == facts["filename"] and source.stat().st_size == facts["bytes"]
+                    and hashlib.file_digest(archive, "sha256").hexdigest() == facts["sha256"],
+                    "Approved archive size or SHA-256 has changed.")
 
 
 def retention(records):

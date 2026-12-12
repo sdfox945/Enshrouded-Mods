@@ -169,6 +169,9 @@ def main(argv=None):
     pub.add_argument("--journal", type=Path, required=True, help="Existing private parent directory for publication records.")
     pub.add_argument("--execute", action="store_true")
     pub.add_argument("--allow-experimental", action="store_true")
+    recovery = pub.add_mutually_exclusive_group()
+    recovery.add_argument("--resume", action="store_true", help="Reconcile and continue the original approval.")
+    recovery.add_argument("--finalize", action="store_true", help="Verify completed operations and release the owned local lock without Nexus writes.")
     rec = commands.add_parser("reconcile", help="Read Nexus state against an interrupted execution journal.")
     rec.add_argument("--plan", type=Path, required=True)
     rec.add_argument("--journal", type=Path, required=True, help="Specific existing execution directory.")
@@ -205,7 +208,8 @@ def main(argv=None):
         elif args.command == "reconcile-history":
             emit(reconcile_history(private_path(args.inventory), args.archives), args.output)
         elif args.command == "publish":
-            require(args.execute and args.allow_experimental, "No write attempted. Explicit execution and experimental approval are required.")
+            require(args.execute and (args.allow_experimental or args.finalize),
+                    "Explicit execution and experimental approval are required for writes.")
             plan_path = private_path(args.plan)
             journal = private_path(args.journal)
             require(journal.is_dir(), "Use an existing private journal parent directory.")
@@ -215,7 +219,8 @@ def main(argv=None):
                     "Plan is blocked or the approval digest differs.")
             nexus, _ = connect(args.credential_provider)
             result = execute(nexus, args.manifest, approved, args.approve, journal,
-                             execute_requested=args.execute, allow_experimental=args.allow_experimental)
+                             execute_requested=args.execute, allow_experimental=args.allow_experimental,
+                             resume=args.resume, finalize_only=args.finalize)
             emit(result)
             if result["outcome"] != "verified":
                 return 2

@@ -12,6 +12,8 @@ Use new private paths outside this checkout. The command validates and hashes ar
 
 Use the [JSON schema](schemas/release.schema.json) when creating a private manifest. Package paths, evidence and publishing drafts are relative to the manifest folder. Copy approved mod-specific BBCode or changelog text into that private folder and reference those files from the manifest. Use `mode: "description-only"` and no packages or changelog for text changes to a verified existing release. [Illustrative draft structure](examples/README.md)
 
+Prefer the author's raw BBCode. The optional `description_source` is `auto` by default. Use `raw` for authored text or `nexus` for an edited Nexus API readback. Review `metadata_payload` in the plan for the exact proposed API text. The plan keeps the source text in `source_texts` and the intended submission in `texts`. Equivalent fields drop out of the PATCH. Ambiguous markup goes into `manual` with the copy and review reason. Execution saves the manual alternative as `manual-description.bbcode` in the private journal. An independent file or changelog operation may still succeed.
+
 Use one private journal parent shared by all publishing sessions. Include the exact Nexus plan digest and any experimental writes in the [consolidated release approval](../../docs/standards/NEXUS_PUBLISHING_STANDARDS.md#complete-release-workflow). That approval covers the listed Nexus operations and the included GitHub steps for a complete release. Run with that approval and the required environment permissions:
 
 ```powershell
@@ -20,7 +22,15 @@ python -B tools/nexus-publisher/nexus_publisher.py publish $privateManifest --pl
 
 The publisher checks the exact approved inputs and upload bytes at execution. A mod-level lock and per-approval journal prevent overlapping writes. Routine readback verifies the listing, file records and names, primary flag, processing and approved metadata. It does not download archives or request signed download links. The legacy `download_check` option is accepted but no longer changes verification.
 
-If processing or verification is pending, `publish` reports a pending outcome and exits with code 2. Keep the journal and lock. Use `reconcile --plan $privateReviewPlan --journal $executionDirectory --output $newPrivateRecord` to check remote state without replaying a write or repeating release preparation. Request new approval only for changes to the approved scope.
+## Recovery
+
+Keep the original plan, manifest, artifacts and journal. For an interrupted run, repeat the same approved `publish` command with **`--resume`**. It checks the journal, local identities, current access and target records before continuing. It can reuse a finalized upload, skip an accepted file and finish a missing changelog. An uncertain request with insufficient remote evidence stays unresolved. Inspect the reported operation before any further action. Only a changed scope or genuine ambiguity needs an author decision.
+
+- For verification and local completion only, add **`--finalize`** instead. It uses read-only Nexus requests, records confirmed completion and releases only this approval's lock.
+- For a read-only report without any journal or lock changes, use `reconcile --plan $privateReviewPlan --journal $executionDirectory --output $newPrivateRecord`. The execution directory is the approval digest under the shared parent. Legacy journals and plans remain readable and need a fresh plan for further writes.
+- Exit 0 means verified. Exit 2 means outstanding operations or checks. Exit 1 reports a failed or interrupted command. The journal distinguishes accepted writes from pending, rejected, conflicting and uncertain results. Never delete a lock to retry.
+
+The standard journal parent is `workspace-docs/nexus-private/publication-journals/` at the workspace root. Each approval keeps `events.jsonl`, its pre-publication snapshot and `publication-record.json`. Verified runs using this parent update the existing private release inventory once per approval. Other journal locations retain their own record. A persistent `.guard` file is used for OS locking only. Its presence does not indicate a running process.
 
 When the target's private ledger exceeds four eligible stable releases, use `retention` to prepare recommendations and verify any proposed archival against target-specific records. Run `reconcile-history` for a concrete inventory issue. Automatic archival stays off.
 

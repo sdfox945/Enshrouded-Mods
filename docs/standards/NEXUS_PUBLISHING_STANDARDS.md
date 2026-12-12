@@ -1,6 +1,6 @@
 # Nexus Mods Publishing Standards — Kelaren
 
-Use this reference when preparing a Nexus Mods release, updating existing publishing documentation, or auditing a release. It supplements the root `AGENTS.md`; it does not authorize unrelated code changes, version bumps, commits, pushes, packaging, or uploads. Follow the requested scope and preserve the repository's existing conventions.
+Use this reference when preparing a Nexus Mods release, updating publishing documentation or auditing a release. Follow the root `AGENTS.md` and [development version rules](TESTING_STANDARDS.md#development-packages). Routine development increments are part of implementation. Public releases require consolidated approval.
 
 ## 1. Repository and release analysis
 
@@ -161,11 +161,11 @@ Provide one entry per upload, including applicable main packages, client/server 
 
 ## 7. Changelog and version history
 
-Compare the intended version with the prior published version of this mod. Verify the comparison baseline with Nexus publication records, prior artifacts, tags, or trustworthy release notes. Report an unavailable or ambiguous baseline rather than fabricate changes. For an initial release, describe available functionality without implying earlier public versions.
+Publish the latest validated development version. A publication request alone never triggers another increment. Intermediate development versions may be skipped publicly. Combine all applicable player-facing changes since the previous published release into the public changelog, preserving the separate development history. Verify that baseline with Nexus publication records, prior artifacts, tags or trustworthy release notes. Report an unavailable or ambiguous baseline. For an initial release, describe the available functionality.
 
 Use the following headings when applicable, in this order: **Added**, **Changed**, **Improved**, **Fixed**, **Compatibility**, **Removed**, **Important Notes**. Omit empty categories. An initial release may use **Initial Release** or **Added**. Explain player-facing changes, meaningful performance/reliability improvements, compatibility updates, breaking changes, required migrations, and necessary user actions. Consolidate related commits; omit internal refactors and tooling changes without player-facing consequences.
 
-Preserve historical entries in the mod's root `CHANGELOG.md`. Keep the Nexus changelog copy focused on the requested release, with its version clear. Do not invent versions, dates, or a release status. No gameplay version bump for a description-only refresh unless expressly requested.
+Preserve historical entries in the mod's root `CHANGELOG.md`. Keep the Nexus changelog copy focused on the requested release, with its version clear. Do not invent versions, dates, or a release status. A description-only refresh keeps the current published version.
 
 ## 8. Nexus policies, AI tags, permissions, and metadata
 
@@ -211,7 +211,7 @@ For a partial request, generate only the relevant deliverables; do not force a f
 
 ### Workspace package locations
 
-Stage final publication artifacts under `releases/<mod-slug>/<version>/` at the workspace root, the parent of this checkout. Keep exact published archives, checksum sidecars and publication records there. Use `dist/<mod-slug>/` for current installable development packages. A development build can share a version with a published archive, so preserve the published bytes and verify the exact paths approved for upload.
+Stage final publication artifacts under `releases/<mod-slug>/<version>/` at the workspace root, the parent of this checkout. Keep exact published archives, checksum sidecars and publication records there. Use `dist/<mod-slug>/` for current installable development packages. Never overwrite a published archive or distribute changed contents under an already published version. Verify the approved upload paths and retain the independent versions of unchanged components.
 
 Keep plans, reviews, logs and supporting evidence under `workspace-docs/` and link to the package locations. Preserve any existing package path required by active publishing manifests, approvals, journals or recovery. The four-version stable retention policy still governs historical releases.
 

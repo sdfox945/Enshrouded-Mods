@@ -1,3 +1,4 @@
 {
-  "multiplier": 4
+  "multiplier": 4,
+  "keepFoodBuffsOnDeath": false
 }

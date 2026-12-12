@@ -1,5 +1,12 @@
 # Nexus Mods release checklist
 
+## 0.2.0 — Keep food buffs on death
+
+- [x] Dedicated server: a food buff applied after enabling the toggle survived death and respawn. A buff already active when the toggle was enabled did not survive.
+- [x] Solo: a food buff gained after enabling the toggle survived death and respawn.
+- [x] Include in the proposed Nexus description: **Enable Keep food buffs on death before eating or drinking. The toggle applies only to buffs gained after it is enabled.**
+- [ ] Verify player-hosted co-op with a real guest and a vanilla-client join in separate tests.
+
 ## 0.1.0 first publication
 
 - [x] Match the version, archive, manifest, install scope, and changelog.

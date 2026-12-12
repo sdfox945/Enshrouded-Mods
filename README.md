@@ -4,7 +4,7 @@ Source and documentation for Kelaren's Enshrouded mods.
 
 | Mod | Version | Installation | Description |
 | --- | --- | --- | --- |
-| [Food Buff Duration (Kiln)](mods/food-buff-duration) | 0.1.0 | Kiln solo or dedicated server | Set food buffs to 0.5×–10× their normal duration from the Kiln menu. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/517) |
+| [Food Buff Duration (Kiln)](mods/food-buff-duration) | 0.2.0 | Kiln solo or dedicated server | Set food buff duration and optionally keep newly applied buffs through death. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/517) · [GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/food-buff-duration-v0.2.0) |
 | [Enemy Weakness HUD](mods/enemy-weakness-hud) | 0.2.5 | Kiln client and dedicated server | Shows enemy defenses, health, and levels, with configurable overhead and locked-target displays. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/511) |
 | [Skill Point Rewards (Kiln)](mods/skill-point-rewards) | 1.1.2 | Kiln client and dedicated server | Configure skill point rewards for levels, Shroud Roots, and Elixir Wells. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/475) |
 | [Durability Multiplier (Kiln)](mods/durability-multiplier) | 1.0.1 | Kiln dedicated server | Scale tool and weapon durability from 1× to 100×. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/476) |

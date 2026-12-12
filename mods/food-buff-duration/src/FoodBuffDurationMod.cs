@@ -8,15 +8,26 @@ public sealed class FoodBuffDurationConfig
     [Comment("Multiplier relative to normal food buff duration. Applies to newly consumed food.")]
     [Range(0.5, 10, 0.25)]
     public double Multiplier { get; set; } = 4;
+
+    [Comment("Keep normal food and drink buffs after respawn with their remaining time.")]
+    public bool KeepFoodBuffsOnDeath { get; set; }
 }
 
 public sealed partial class FoodBuffDurationMod : Mod
 {
     private const string SettingName = "foodBuffDurationFactor";
     private const string MultiplierKey = "multiplier";
+    private const string KeepFoodBuffsOnDeathKey = "keepFoodBuffsOnDeath";
+    private const string FoodRetentionRow = "keep-food-buffs-on-death";
+    private const string SaveDeathSetting = "save-death-setting";
+    private const string DespawnOnDeath = "despawnOnDeath";
+    private const string FoodPoisonFlag = "isFoodPoison";
+    private const uint HungryBuffId = 0x89cb0b34;
 
     private ModConfig<FoodBuffDurationConfig>? _config;
     private IDisposable? _settingsWindow;
+    private readonly HashSet<uint> _foodRetentionLayers = [];
+    private bool _foodRetentionFailed;
     private double _previousMultiplier;
     private double? _appliedMultiplier;
 
@@ -24,6 +35,9 @@ public sealed partial class FoodBuffDurationMod : Mod
     {
         _config = Config.Register<FoodBuffDurationConfig>(ConfigKind.Server);
         _config.Changed += OnConfigChanged;
+        if (Content.Available)
+            Content.OnReady(_ => ApplyFoodRetention());
+
         if (ServerUi.Available)
         {
             _settingsWindow = ServerUi.Register(new ServerWindow
@@ -41,9 +55,18 @@ public sealed partial class FoodBuffDurationMod : Mod
                         MaxBytes = 24
                     },
                     new ServerTextRow { Id = "help", Text = "Applies to food consumed after saving." },
-                    new ServerButtonRow { Id = "save", Label = "Save", Sends = [MultiplierKey] },
+                    new ServerButtonRow { Id = "save", Label = "Save multiplier", Sends = [MultiplierKey] },
+                    new ServerToggleRow
+                    {
+                        Id = FoodRetentionRow,
+                        Label = "Keep food buffs on death",
+                        Value = _config.Value.KeepFoodBuffsOnDeath
+                    },
+                    new ServerButtonRow { Id = SaveDeathSetting, Label = "Save death setting", Sends = [FoodRetentionRow] },
                 ]),
-                Submit = submit => ValueTask.FromResult(SaveMultiplier(submit.Viewer, submit.Text(MultiplierKey)))
+                Submit = submit => ValueTask.FromResult(submit.Button == SaveDeathSetting
+                    ? SaveFoodRetention(submit.Viewer, submit.Toggle(FoodRetentionRow))
+                    : SaveMultiplier(submit.Viewer, submit.Text(MultiplierKey)))
             });
         }
 
@@ -69,7 +92,13 @@ public sealed partial class FoodBuffDurationMod : Mod
         ApplyMultiplier();
     }
 
-    private void OnConfigChanged(ConfigChangedEvent _) => ApplyMultiplier();
+    private void OnConfigChanged(ConfigChangedEvent change)
+    {
+        if (change.Has(MultiplierKey))
+            ApplyMultiplier();
+        if (change.Has(KeepFoodBuffsOnDeathKey))
+            ApplyFoodRetention();
+    }
 
     private static bool CanEditSettings(ServerUiViewer viewer) => !viewer.Player.IsNone &&
         (viewer.Hosted || (Capabilities.Is("kiln.chat") && Commands.IsAdmin(CommandSource.ForPlayer(viewer.Player))));
@@ -86,6 +115,80 @@ public sealed partial class FoodBuffDurationMod : Mod
         return _config!.TrySet(MultiplierKey, multiplier, out var reason)
             ? ServerUiReply.Done(FormattableString.Invariant($"Saved {multiplier:G}×."))
             : ServerUiReply.Refuse(reason);
+    }
+
+    private ServerUiReply SaveFoodRetention(ServerUiViewer viewer, bool? enabled)
+    {
+        if (!CanEditSettings(viewer))
+            return ServerUiReply.Refuse("Only the world host or a server admin can edit this setting.");
+        if (enabled is not bool keepFood)
+            return ServerUiReply.Refuse("Choose whether to keep food buffs on death.");
+        if (keepFood && !CanEditBuffData())
+            return ServerUiReply.Refuse("Kiln's world buff data is unavailable.");
+        if (!_config!.TrySet(KeepFoodBuffsOnDeathKey, keepFood, out var reason))
+            return ServerUiReply.Refuse(reason);
+
+        return _foodRetentionFailed
+            ? ServerUiReply.Refuse("Saved to config, but the food buff change could not be applied. See the server log.")
+            : ServerUiReply.Done(keepFood ? "Keep food buffs on death enabled." : "Keep food buffs on death disabled.");
+    }
+
+    private static bool CanEditBuffData() => Content.Available && Content.Ready && Capabilities.Is("kiln.gamedata");
+
+    private static bool IsNormalFoodBuff(GameDataEntry buff) => buff.Id != HungryBuffId &&
+        buff.Get("slot").Name == "Food" && buff.Get(FoodPoisonFlag) is { Type: ContentValueType.Bool, Bool: false };
+
+    private void ApplyFoodRetention()
+    {
+        if (_config is null || !CanEditBuffData())
+            return;
+
+        _foodRetentionFailed = false;
+        if (!_config.Value.KeepFoodBuffsOnDeath)
+        {
+            ClearFoodRetention();
+            return;
+        }
+
+        try
+        {
+            var buffs = Content.Buffs.Where(IsNormalFoodBuff).ToArray();
+            if (buffs.Length == 0)
+                throw new InvalidOperationException("No normal food buff definitions were found.");
+
+            int changed = 0;
+            foreach (var buff in buffs)
+            {
+                var flag = buff.Get(DespawnOnDeath);
+                if (flag.Type != ContentValueType.Bool)
+                    throw new InvalidOperationException($"{buff.Name} has no food buff death flag.");
+                if (!flag.Bool)
+                    continue;
+
+                buff.Set(DespawnOnDeath, false);
+                _foodRetentionLayers.Add(buff.Id);
+                changed++;
+            }
+
+            if (changed > 0)
+                Log.Info($"Food buffs on death enabled for {changed} food and drink buff types.");
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException or KeyNotFoundException or KilnUnavailableException)
+        {
+            _foodRetentionFailed = true;
+            ClearFoodRetention();
+            Log.Warn($"Could not enable food buff retention: {error.Message}");
+        }
+    }
+
+    private void ClearFoodRetention()
+    {
+        if (!Capabilities.Is("kiln.gamedata"))
+            return;
+
+        foreach (uint id in _foodRetentionLayers)
+            Content.Buffs.Get(id)?.Reset(DespawnOnDeath);
+        _foodRetentionLayers.Clear();
     }
 
     private void ApplyMultiplier()

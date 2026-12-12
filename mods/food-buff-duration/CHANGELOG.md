@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Added an opt-in **Keep food buffs on death** toggle in Kiln's Server menu for normal food and drink buffs.
+- Enable the toggle before eating or drinking. It applies only to buffs gained after it is enabled.
+
 ## 0.1.0 — December 11, 2026
 
 - Added a food buff multiplier from 0.5× to 10× for solo and dedicated worlds, with a 4× default.

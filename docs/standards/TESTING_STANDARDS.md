@@ -18,6 +18,12 @@ Build for the intended runtime. Check the [current compatibility reference](COMP
 
 In the completion response, include the previous and new versions, changes, build and package result, direct local links to the latest importable artifacts in `dist/<mod-slug>/`, runtime compatibility and outstanding testing. Distinguish local package checks from a verified launcher import or gameplay run.
 
+## Kiln MCP tools
+
+Prefer the official Kiln Launcher MCP for package inspection, installed version checks, runtime diagnostics, log retrieval and supported launcher operations. Use the official Kiln Modding MCP when API, release or compatibility research helps a test. Use these tools when they simplify the work. Fall back to existing tools when an MCP tool is unavailable or unsuitable.
+
+Before running a state-changing operation, verify the intended isolated test installation or profile and follow the existing exclusive testing lease. Protect production installations and server configurations. Keep using the existing build, distribution and publishing workflows.
+
 ## Profiles and isolation
 
 Maintain profiles for stock Kiln, individual mods, selected combinations and necessary patched variants. Reserve the pair under its exclusive lease. Check the test executable, runtime and active mod profile. Preserve runtime recovery and hard-link safety. Keep the production installation and launcher profiles outside the test workflow.

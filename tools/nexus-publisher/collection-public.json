@@ -116,20 +116,20 @@
       "status": "published listing verified",
       "public_id": "517",
       "mod_id": "24958054957573",
-      "displayed_version": "0.1.0",
-      "main_file_game_id": "3698",
-      "main_file_version_id": "24958054960754",
+      "displayed_version": "0.2.0",
+      "main_file_game_id": "3715",
+      "main_file_version_id": "24958054960771",
       "url": "https://www.nexusmods.com/enshrouded/mods/517",
-      "github_release_url": "https://github.com/sdfox945/Enshrouded-Mods/releases/tag/food-buff-duration-v0.1.0",
+      "github_release_url": "https://github.com/sdfox945/Enshrouded-Mods/releases/tag/food-buff-duration-v0.2.0",
       "main_update_chain_id": "8577561",
       "active_files": [
         {
-          "name": "Food Buff Duration 0.1.0",
-          "version": "0.1.0",
+          "name": "Food Buff Duration 0.2.0",
+          "version": "0.2.0",
           "category": "main",
           "update_chain_id": "8577561",
-          "public_file_id": "3698",
-          "global_version_id": "24958054960754"
+          "public_file_id": "3715",
+          "global_version_id": "24958054960771"
         }
       ]
     },

@@ -1,0 +1,24 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.32.37">
+  <PropertyGroup>
+    <KilnModId>embervale-cultivation</KilnModId>
+    <KilnModName>Embervale Cultivation</KilnModName>
+    <Version>0.3.2</Version>
+    <KilnApiVersion>0.2.56</KilnApiVersion>
+    <Description>Plan with precision. Plant with confidence. Preview and plant a custom grid of seedlings with separate crop and aisle spacing.</Description>
+    <Authors>Kelaren</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- Kiln infers the client install offer from side=both without opting in to a mandatory join check. -->
+    <KilnSide>both</KilnSide>
+    <KilnServices>Client;Ui;Items;Network;Players;Queries;World;Build;Content</KilnServices>
+    <KilnGameIds>None</KilnGameIds>
+    <EnableSourceLink>false</EnableSourceLink>
+    <KilnPackExclude>*.pdb</KilnPackExclude>
+  </PropertyGroup>
+  <ItemGroup>
+    <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev.32.37" />
+    <KilnIncompatible Include="planting-grid" Version="*" />
+    <None Update="README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../LICENSE" Link="SOFTWARE-LICENSE-MIT.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

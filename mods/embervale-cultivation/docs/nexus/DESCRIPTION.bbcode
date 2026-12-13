@@ -1,0 +1,108 @@
+[b][color=#D5AD66]Introduction[/color][/b]
+
+[b][color=#79AFC4]Plan with precision. Plant with confidence.[/color][/b]
+
+Embervale Cultivation lets you preview and plant organized grids of crops and saplings in Enshrouded. Lay out tidy planting beds, space orchards for easier harvesting, and line up seedlings for paths and landscaping.
+
+[b][color=#D5AD66]Features[/color][/b]
+
+[list]
+[*]See a live grid when you select a plantable seedling or sapling. The grid follows the game's placement cursor and respects its snapping setting.
+[*]See which spots have matching soil, which are occupied and which are still being checked.
+[*]Fit spacing to the selected plant or set independent plant and row spacing manually. Start from Crop patch, Orchard or Long row.
+[*]Resize with the mouse wheel, rotate by 90°, and plant up to 96 spots with one grid command. A single row can contain up to 32 plants.
+[*]Keep regular single-seedling planting with plain left-click.
+[*]See how many attempted spots contain crops when Kiln can verify the outcome.
+[/list]
+
+[b][color=#D5AD66]Requirements[/color][/b]
+
+Requires [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] 0.2.0-dev.32.37 or later and a compatible Enshrouded build. See the [url=https://frostdev.io/kiln/download]Kiln download page[/url] for current game support. One package includes both sides of the mod.
+
+[b][color=#D5AD66]Installation[/color][/b]
+
+[list=1]
+[*]Extract the ZIP, then import and enable the included .kiln in the Kiln Launcher. The direct .kiln on GitHub can be imported as downloaded.
+[*]For a solo world, enable it in the profile you use to start Enshrouded. For a dedicated server, import it on the server as well as participating client profiles. For player-hosted co-op, enable it in the host's profile as well as on participating clients.
+[*]Equip a seedling or sapling and aim at soil. The preview and shortcuts appear automatically.
+[/list]
+
+[b][color=#D5AD66]Configuration[/color][/b]
+
+Open Kiln's Mods page in game (Insert by default), select Embervale Cultivation, then Config. Pick Crop patch, Orchard or Long row, or set the row count, plants per row and spacing. Select Apply layout. Wheel adjustments also save to your profile.
+
+The default is 3 × 3 at 1 m spacing on both axes with Fit spacing to the selected plant enabled. Configured spacing acts as a minimum in this mode. Turn off fitting for exact manual spacing from 0.5 to 8 m, in 0.25 m steps.
+
+For manual edits, close the game and edit embervale-cultivation-client.json in the active Kiln profile config directory. Profileless installs use kiln/config/embervale-cultivation-client.json. Restart with the same profile. Layouts are saved per client.
+
+[b][color=#D5AD66]Controls[/color][/b]
+
+[list]
+[*][b]G + scroll[/b] — Change plants per row.
+[*][b]G + Shift + scroll[/b] — Change rows.
+[*][b]G + R[/b] — Rotate the grid 90°. The rows keep their world alignment when you turn.
+[*][b]G + left-click[/b] — Plant the previewed grid.
+[*][b]G + Backspace[/b] — Cancel the remaining placements in an active batch.
+[*][b]Left-click[/b] — Plant one seedling through the game's usual controls.
+[/list]
+
+[b][color=#D5AD66]Multiplayer[/color][/b]
+
+Install the same version on the world host or dedicated server and on each client that wants the grid. Kiln can offer to add the client copy when you install it on a local server. The server's existing join policy applies. The host or server validates requests and submits each placement through the game's regular placement system. Layout settings belong to each client. Cultivation has no settings in the Kiln Server menu.
+
+[b][color=#D5AD66]Compatibility & Testing[/color][/b]
+
+[b][color=#79AFC4]Verified on Windows with Enshrouded 1.0.2.4 and Kiln dev.32.38.[/color][/b] The author confirmed solo gameplay after the 0.3.2 fix. The exact 0.3.2 package loaded on a dedicated server and a modded client joined it. Earlier dedicated gameplay on 0.3.0 confirmed a complete 28-spot Wheat batch. Remote guests in player-hosted co-op, joins without Cultivation on the client, and Linux/Steam Deck remain unverified.
+
+[b][color=#D5AD66]Important Notes[/color][/b]
+
+[list]
+[*]Different or unreadable terrain, steep ground or crops already at a spot can cause it to be skipped. The game still checks reach, clearance, permissions and how many seedlings are available. A green spot means it passed the soil survey.
+[*]Automatic spacing is based on the seedling's placement footprint. Use wider manual spacing or minimum spacing for mature trees, paths and harvesting access.
+[*]Batch results count attempted spots where a crop was found when the Kiln crop query is available. A batch can leave gaps, particularly near obstacles, bed edges or outside placement reach.
+[*]Disable Planting QoL / Multi Planter on the world host to prevent overlapping placement behavior.
+[/list]
+
+[b][color=#D5AD66]Updating & Uninstalling[/color][/b]
+
+Stop any active batch. Update the host or server and participating clients together and restart them. Use the same Kiln profile to retain settings. If you used the earlier Planting Grid development build, turn it off before enabling Cultivation. To uninstall, disable or remove it from the relevant Kiln profiles and server, then restart. Existing crops are regular game plants.
+
+[b][color=#D5AD66]Support[/color][/b]
+
+Report reproducible problems in Nexus Bugs or [url=https://github.com/sdfox945/Enshrouded-Mods/issues]GitHub Issues[/url]. Include game, Kiln and mod versions, world type, the selected seedling, your snapping setting and steps to reproduce. A screenshot and the relevant Kiln log can help.
+
+[b][color=#D5AD66]Community Feedback & Mod Requests[/color][/b]
+
+I'm always looking for ways to improve my mods and enhance the Enshrouded experience. Community feedback, suggestions, and new ideas are always welcome!
+
+If you have an idea for any of the following, feel free to share it in the Posts section:
+
+[list]
+[*]New features or enhancements.
+[*]Gameplay and quality-of-life improvements.
+[*]Additional customization options.
+[*]User interface and usability improvements.
+[*]Ideas for entirely new Enshrouded mods.
+[/list]
+
+If you have a specific mod idea that you'd like to see developed, I'd love to hear about it. Please describe what you have in mind and how it would improve your gameplay experience.
+
+While I can't guarantee every suggestion will be implemented, I'll consider ideas based on their feasibility, available Kiln capabilities, and overall benefit to the community.
+
+[b][color=#79AFC4]Thank you for sharing your ideas and helping shape the future of my mods![/color][/b]
+
+[b][color=#D5AD66]License & Source Code[/color][/b]
+
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/embervale-cultivation]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.3.2]GitHub release and downloads[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]
+
+The package includes the MIT license notice. That license covers the software. The listing artwork and game captures have separate rights. Embervale Cultivation is an unofficial community mod.
+
+[b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
+
+Kelaren directed development and tested the mod in game. Thanks to [url=https://www.nexusmods.com/enshrouded/mods/349]fafawanji, author of Planting QoL[/url], for inspiring grid planting. Embervale Cultivation is an independent Kiln implementation. It uses no code or assets from Planting QoL. Thanks to the Kiln developers for the framework and Keen Games for Enshrouded.
+
+OpenAI Codex generated most of the mod's code, including its overlay, and helped draft this page. The banner is original promotional artwork generated with OpenAI ImageGen. Screenshots and the animated demo are Kelaren's gameplay captures.
+
+[b][color=#D5AD66]More Mods by Kelaren[/color][/b]
+
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]See Kelaren's Enshrouded mods on Nexus[/url].

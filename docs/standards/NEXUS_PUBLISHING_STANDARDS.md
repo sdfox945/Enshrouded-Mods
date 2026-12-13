@@ -13,6 +13,7 @@ Use the implemented and packaged behavior as evidence, and report discrepancies.
 - Author: Kelaren. Game: Enshrouded. Framework: Kiln when applicable.
 - GitHub source: https://github.com/sdfox945/Enshrouded-Mods
 - Nexus profile: https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811
+- Official Kelaren Ko-fi: https://ko-fi.com/kelaren
 - Use established mod names, typically `Mod Name (Kiln)` for Nexus listings of Kiln-based mods. Do not rename published listings, mod IDs, directories, or package filenames solely to enforce a naming style.
 - Write in clear American English. Be professional, approachable, concise, technically accurate, and useful to first-time mod users as well as dedicated-server administrators. Use established Enshrouded and Kiln terminology. Avoid exaggerated claims, redundant explanations, excessive marketing, emojis, and decorative separators.
 - Use the same organization and visual style across the collection, while omitting sections and statements that do not apply.
@@ -107,7 +108,7 @@ Explain update, config preservation/migration, safe removal, restart, and rollba
 
 ### Support
 
-Direct users to the Nexus Bugs or Posts tab as applicable. Request mod/game/Kiln versions, environment, installation method, relevant sanitized settings, reproduction steps, and useful sanitized log excerpts. Do not solicit endorsements or donations; a brief thank-you is appropriate if desired and permitted by current Nexus rules. Do not request credentials or private server information.
+Direct users to the Nexus Bugs or Posts tab as applicable. Request mod/game/Kiln versions, environment, installation method, relevant sanitized settings, reproduction steps, and useful sanitized log excerpts. Keep donations and endorsements out of technical support. Use the separate Support My Work section for the standard voluntary donation notice. Do not request credentials or private server information.
 
 ### Community Feedback & Mod Requests
 
@@ -149,6 +150,26 @@ Follow the current Nexus AI policy (section 8). Provide a clear, truthful disclo
 
 Include a concise list of other verified published Enshrouded mods by Kelaren, optionally with a short purpose for each, or a single collection link when a list would be excessive. Exclude the current mod, unverified or unpublished releases, and invented URLs. Use the Nexus collection URL above. Keep the section informational, not an advertisement for unrelated services.
 
+### Support My Work
+
+Place this section exactly once at the bottom of the full description, immediately after More Mods by Kelaren. Include it in first publications, in each existing mod's next public update, and in description-only updates when the author specifically requests them. Do not initiate a collection-wide description update solely to add it. Keep it separate from technical support and Community Feedback & Mod Requests.
+
+Kelaren mods remain free and open source under their applicable licenses. Donations are voluntary and confer no preferential treatment. Downloads, updates, new features, early access, beta builds, technical support, feature requests and mod functionality are available independently of donations. Do not imply that continued development depends on donations or offer paid mod content, commissions or modding services through Ko-fi. The standard section is permitted as a voluntary support notice. Active solicitation of donations or endorsements remains prohibited.
+
+Use this BBCode verbatim:
+
+```bbcode
+[b][color=#D5AD66]Support My Work[/color][/b]
+
+Creating, testing, and maintaining mods is something I genuinely enjoy. I use paid AI development tools as part of my workflow, and voluntary donations help offset those expenses.
+
+My [url=https://ko-fi.com/kelaren]Ko-fi page[/url] is available for anyone who wishes to show their appreciation for my work. Every contribution, no matter the amount, is appreciated.
+
+All my mods and updates remain completely free for everyone, regardless of donations.
+
+[b][color=#79AFC4]Thank you for supporting my work and being part of the Enshrouded modding community![/color][/b]
+```
+
 ## 6. Release file entries
 
 Inspect each intended distributable file and record:
@@ -172,6 +193,8 @@ Preserve historical entries in the mod's root `CHANGELOG.md`. Keep the Nexus cha
 Consult current official guidance when preparing a release, particularly when platform rules have changed:
 
 - File Submission Guidelines: https://help.nexusmods.com/article/28-file-submission-guidelines
+- Donation Options & Guidelines: https://help.nexusmods.com/article/77-donation-options-guidelines
+- [Keen Games Enshrouded Fan Project Guidelines](https://seafile.keengames.com/f/fb6dd5e1ca764daf9a99/?dl=1)
 - AI Policy Changes 2026: https://help.nexusmods.com/article/180-ai-policy-changes-2026
 - Best Practices for Mod Authors: https://help.nexusmods.com/article/136-best-practices-for-mod-authors
 
@@ -180,7 +203,7 @@ As of December 7, 2026, Nexus has announced a transition ending January 2, 2027 
 - Determine the applicable AI tags from actual provenance: `AI-Generated Content` when AI produced the majority of relevant mod content (e.g., code or UI, as defined by Nexus); `AI Media` for AI-created promotional media or page text; `AI Assisted` for genuinely human-led work with qualifying limited AI involvement. Apply the appropriate tag(s) in accordance with the current form. Codex-written publishing copy is relevant to the AI Media classification even when mod code is classified differently.
 - For an AI Assisted classification, document the tools/models used, the specific AI contributions present in the final mod, and required evidence of human-led development and understanding. Use actual records; ask the author to confirm uncertain provenance. Do not invent a model, claim human authorship unsupported by history, or use one generic disclosure for every release.
 - Recommend accurate Nexus categories, dependency entries, tags, and explicit fork/parallel-version and AI-use/training permission settings. Verify the author's intended permissions against actual software and artwork licenses. Nexus hosting rules are separate from rights already granted by a software license. Do not silently change permissions, assert platform restrictions revoke MIT rights, or extend artwork terms to MIT source code. Flag mixed-license conflicts that need an author or platform decision.
-- Keep public copy and required metadata accurate, lawful, and attributable. Avoid active requests for endorsements/donations. Verify relevant platform/game distribution requirements and rights for each upload. If external access is unavailable, mark the relevant checks as pending manual verification.
+- Keep public copy and required metadata accurate, lawful, and attributable. Use the standard Support My Work notice for voluntary donations. Do not actively solicit donations or endorsements. Verify relevant platform/game distribution requirements and rights for each upload. If external access is unavailable, mark the relevant checks as pending manual verification.
 
 ## 9. Required deliverables and file locations
 
@@ -257,6 +280,7 @@ Before representing a release as ready, check applicable items that affect the r
 - [ ] Build/test results and versions are supported by evidence; untested scenarios and meaningful risks are disclosed.
 - [ ] No unreleased features, unsupported promises, internal notes, secrets, prohibited assets, or unintended lab/build artifacts are included.
 - [ ] The standard Community Feedback & Mod Requests section appears exactly once after Support and before License & Source Code. Technical support and enhancement suggestions have their correct destinations.
+- [ ] Where applicable, Support My Work appears verbatim at the bottom after More Mods by Kelaren. Verify the official Ko-fi link and confirm the public page still offers only voluntary support with no paid mod content, access, perks or services under the applicable Nexus and Keen Games guidelines.
 - [ ] MIT and any separate artwork/third-party licenses are accurately scoped; applicable license notices and credits/source links are included in the repository, descriptions, and archives as required.
 - [ ] AI disclosures, tags, fork/AI-use permissions, categories, dependencies, and other Nexus metadata are prepared accurately and conflicts flagged.
 - [ ] Short/file description lengths, BBCode, links, and actual editor preview are verified or explicitly pending author verification.

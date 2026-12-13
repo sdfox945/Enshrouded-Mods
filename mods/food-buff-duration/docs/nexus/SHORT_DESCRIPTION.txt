@@ -1,1 +1,1 @@
-Extend food buffs from 0.5x to 10x in solo or on a dedicated server. Defaults to 4x, with live changes in the Kiln Server menu.
+Change food buff duration and optionally keep food buffs through death. Set a separate timer multiplier for supported flasks and buff scrolls in the Kiln Server menu.

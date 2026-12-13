@@ -1,5 +1,10 @@
 # Nexus Mods changelog
 
+## 0.3.0
+
+- Added a separate **Timed consumable duration multiplier** for supported flasks and buff scrolls in the Kiln Server menu. It defaults to 1x and applies the next time you use a supported item.
+- Both timed effects of the Mysterious Flask scale together. Food, drink, instant potions, and bandages keep their existing behavior.
+
 ## 0.2.0
 
 - Added **Keep food buffs on death** in Kiln's Server menu. It defaults to off.

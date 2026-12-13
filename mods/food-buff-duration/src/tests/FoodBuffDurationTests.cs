@@ -97,4 +97,56 @@ public sealed partial class FoodBuffDurationMod
             Assert.True(config.TrySet(KeepFoodBuffsOnDeathKey, original, out var error), error);
         }
     }
+
+    [KilnTest]
+    public void TimedConsumableMultiplierAppliesOnLoad()
+    {
+        Assert.Equal(1d, new FoodBuffDurationConfig().TimedConsumableDurationMultiplier);
+        Assert.True(CanEditBuffData());
+        var multiplier = _config!.Value.TimedConsumableDurationMultiplier;
+        foreach (uint id in TimedConsumableBuffs)
+        {
+            var buff = Content.Buffs.Get(id) ?? throw new InvalidOperationException($"Buff {id:x8} is missing.");
+            var original = buff.Original(BuffLifetime).AsDouble;
+            Assert.True(original > 0);
+            Assert.Equal(original * multiplier, buff.Get(BuffLifetime).AsDouble);
+        }
+    }
+
+    [KilnTest]
+    public void TimedConsumableMenuChangesOnlySupportedBuffDurations()
+    {
+        var config = _config!;
+        var original = config.Value.TimedConsumableDurationMultiplier;
+        var foodMultiplier = (double)Settings.Get(SettingName);
+        var viewer = new ServerUiViewer(new EntityId(900), "Settings fixture", 0, 0, false);
+        var host = viewer with { Hosted = true };
+
+        try
+        {
+            Assert.True(SaveTimedConsumableMultiplier(host, "1").Ok);
+            var buffs = Content.Buffs.ToArray();
+            var baseline = buffs.ToDictionary(buff => buff.Id, buff => buff.Get(BuffLifetime).AsDouble);
+            Assert.False(SaveTimedConsumableMultiplier(viewer, "2").Ok);
+            Assert.False(SaveTimedConsumableMultiplier(host, "NaN").Ok);
+            Assert.False(SaveTimedConsumableMultiplier(host, "0.25").Ok);
+            Assert.False(SaveTimedConsumableMultiplier(host, "10.01").Ok);
+            Assert.Equal(1d, config.Value.TimedConsumableDurationMultiplier);
+
+            foreach (var (text, multiplier) in new[] { ("2.5", 2.5), ("0.5", 0.5), ("1", 1d) })
+            {
+                var saved = SaveTimedConsumableMultiplier(host, text);
+                Assert.True(saved.Ok, saved.Message);
+                Assert.Equal(multiplier, config.Value.TimedConsumableDurationMultiplier);
+                Assert.Equal(foodMultiplier, (double)Settings.Get(SettingName));
+                foreach (var buff in buffs)
+                    Assert.Equal(baseline[buff.Id] * (TimedConsumableBuffs.Contains(buff.Id) ? multiplier : 1),
+                        buff.Get(BuffLifetime).AsDouble);
+            }
+        }
+        finally
+        {
+            Assert.True(config.TrySet(TimedConsumableDurationKey, original, out var error), error);
+        }
+    }
 }

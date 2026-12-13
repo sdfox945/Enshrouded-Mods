@@ -1,10 +1,10 @@
 # Food Buff Duration
 
-Food Buff Duration sets the world's food buff multiplier from **0.5× to 10×**, with a default of **4×**. A food buff that normally lasts 20 minutes lasts 80 minutes at 4×. Players need to eat again for the new multiplier to apply.
+Food Buff Duration sets the world's food buff multiplier from **0.5× to 10×**, with a default of **4×**. A separate **1×**-by-default setting controls supported timed flasks and buff scrolls. Both settings apply to newly gained effects.
 
 ## Install
 
-Download version 0.2.0 from [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/517?tab=files) or [GitHub Releases](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/food-buff-duration-v0.2.0). The package requires Kiln `0.2.0-dev.32.28` or newer and Mod API `0.2.50` or a compatible newer API.
+Download version 0.3.0 from [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/517?tab=files) or [GitHub Releases](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/food-buff-duration-v0.3.0). The package requires Kiln `0.2.0-dev.32.28` or newer and Mod API `0.2.50` or a compatible newer API.
 
 - **Dedicated server.** Stop the server, place the intact `.kiln` from the ZIP into `kiln/mods`, then start the server. Players joining the server do not need a copy of Food Buff Duration. Older folder-layout ZIPs use `kiln/mods/food-buff-duration/kiln.mod.json`.
 - **Solo.** Install the same `.kiln` in the player's Kiln game profile, launch the game, and open the solo world. Kiln loads the mod when the local world starts.
@@ -15,12 +15,15 @@ The solo or co-op host and dedicated-server admins can open **Kiln → Server �
 
 **Keep food buffs on death** defaults to off. Turn it on and choose **Save death setting** before eating or drinking. The toggle applies only to food and drink buffs gained after it is enabled. Those buffs keep their remaining time through respawn. Food poisoning and hunger follow the base game's rules. In the config file, this is `keepFoodBuffsOnDeath`.
 
-Kiln creates `kiln/config/food-buff-duration-server.json` on first load. If the server uses a Kiln profile with a custom config directory, look there for the same filename. Set `multiplier` and save. Running servers pick up the edit automatically.
+Set **Timed consumable duration multiplier** to a value from **0.5× to 10×** and choose **Save consumable multiplier**. The default is **1×**. The multiplier applies the next time you use a Shroud Survival Flask, Greater Shroud Survival Flask, Flask of the Fell, Mysterious Flask, Drak Soulward Flask, Diver's Endurance Flask, Prayer of the Flame Scroll, or Sacred Vukah Scroll. It scales both timed effects of the Mysterious Flask. Food, drink, instant potions, bandages, and other scrolls keep their existing behavior. In the config file, this is `timedConsumableDurationMultiplier`.
+
+Kiln creates `kiln/config/food-buff-duration-server.json` on first load. If the server uses a Kiln profile with a custom config directory, look there for the same filename. Running servers pick up config edits automatically. Keep the config file when upgrading from 0.2.0. Existing food settings carry forward, and the new setting starts at 1× when its key is absent.
 
 ```json
 {
   "multiplier": 6.25,
-  "keepFoodBuffsOnDeath": false
+  "keepFoodBuffsOnDeath": false,
+  "timedConsumableDurationMultiplier": 1
 }
 ```
 
@@ -38,7 +41,7 @@ kiln build ./src -c Release
 kiln pack ./src -c Release -o ./dist
 ```
 
-The development package is `food-buff-duration-0.2.0.kiln`. The SDK also writes a release ZIP wrapper. The build generates `kiln.mod.json` from `src/FoodBuffDuration.csproj`. The runtime config schema comes from `FoodBuffDurationConfig` in `src/FoodBuffDurationMod.cs`.
+The development package is `food-buff-duration-0.3.0.kiln`. The SDK also writes a ZIP wrapper. The build generates `kiln.mod.json` from `src/FoodBuffDuration.csproj`. The runtime config schema comes from `FoodBuffDurationConfig` in `src/FoodBuffDurationMod.cs`.
 
 To verify the live setting, deploy the build to a disposable dedicated server, start the server, then run the included Kiln test.
 
@@ -50,6 +53,8 @@ kiln test food-buff-duration --server $testServer
 ```
 
 ## Verification
+
+**0.3.0 timed consumables.** On Windows with Kiln dev.32.37 and Enshrouded dedicated server build 27235125, the author saved 2× and restored 4× from the in-game menu and observed extended timers on several consumables. The dedicated server recorded both saves. Its registry showed 4× for all eight supported effects, including both Mysterious Flask effects. The author also confirmed the new multiplier works in solo play. All five fixtures passed on isolated dedicated Kiln dev.32.29 with a fresh config and a preconfigured 2.5× multiplier. Player-hosted co-op gameplay with a real guest remains unverified.
 
 - **Dedicated server.** The startup and settings fixtures passed on Windows with Kiln `0.2.0-dev.32.29`, including ten hot reloads with zero leaked mod contexts. On dev.32.36 and game data build `1321983`, a joined admin saved 6.25× from the Kiln menu. The server applied it live and wrote it to the config. An earlier live session on the same game and Kiln versions showed extended food timers on a joined client. A vanilla-client join remains unverified.
 - **Solo.** On Windows with Kiln `0.2.0-dev.32.36` and game data build `1321983`, the local world changed from 1× to 4× after settings became ready. A subsequent menu save applied 6.25× immediately and wrote it to the local Kiln profile's config. Solo world reload and unload remain unverified.

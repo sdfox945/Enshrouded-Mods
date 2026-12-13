@@ -1,5 +1,14 @@
 # Nexus Mods release checklist
 
+## 0.3.0 — Timed consumables
+
+- [x] The exact package ran on a joined dedicated server. The in-game menu saved 2x and 4x, and the server applied each value to eight buff types. The author observed extended timers on several consumables.
+- [x] Verify a clean import, replacement of 0.2.0, and rollback selection in disposable Kiln profiles. The pre-existing config stays intact.
+- [x] Verify the shared ZIP, standalone `.kiln`, SHA-256 checksums, manifest, and MIT notice.
+- [x] The author confirmed the new timed consumable multiplier works in solo play.
+- [ ] Verify the new setting and a fresh consumable timer with a real guest in player-hosted co-op.
+- [ ] Check the Nexus formatting preview and verify published links and assets after upload.
+
 ## 0.2.0 — Keep food buffs on death
 
 - [x] Dedicated server: a food buff applied after enabling the toggle survived death and respawn. A buff already active when the toggle was enabled did not survive.

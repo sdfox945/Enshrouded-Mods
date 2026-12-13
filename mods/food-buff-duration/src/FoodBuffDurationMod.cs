@@ -11,6 +11,10 @@ public sealed class FoodBuffDurationConfig
 
     [Comment("Keep normal food and drink buffs after respawn with their remaining time.")]
     public bool KeepFoodBuffsOnDeath { get; set; }
+
+    [Comment("Multiplier for newly applied timed flask and buff scroll effects. 1 keeps the game's durations.")]
+    [Range(0.5, 10, 0.25)]
+    public double TimedConsumableDurationMultiplier { get; set; } = 1;
 }
 
 public sealed partial class FoodBuffDurationMod : Mod
@@ -36,7 +40,11 @@ public sealed partial class FoodBuffDurationMod : Mod
         _config = Config.Register<FoodBuffDurationConfig>(ConfigKind.Server);
         _config.Changed += OnConfigChanged;
         if (Content.Available)
-            Content.OnReady(_ => ApplyFoodRetention());
+            Content.OnReady(_ =>
+            {
+                ApplyFoodRetention();
+                ApplyTimedConsumableMultiplier();
+            });
 
         if (ServerUi.Available)
         {
@@ -63,10 +71,32 @@ public sealed partial class FoodBuffDurationMod : Mod
                         Value = _config.Value.KeepFoodBuffsOnDeath
                     },
                     new ServerButtonRow { Id = SaveDeathSetting, Label = "Save death setting", Sends = [FoodRetentionRow] },
+                    new ServerFieldRow
+                    {
+                        Id = TimedConsumableDurationRow,
+                        Label = "Timed consumable duration multiplier (0.5–10)",
+                        Kind = ServerFieldKind.Text,
+                        Value = _config.Value.TimedConsumableDurationMultiplier.ToString(CultureInfo.InvariantCulture),
+                        MaxBytes = 24
+                    },
+                    new ServerTextRow
+                    {
+                        Id = "consumable-help",
+                        Text = "Applies to timed flasks and buff scrolls used after saving. 1× uses normal durations."
+                    },
+                    new ServerButtonRow
+                    {
+                        Id = SaveTimedConsumableDuration,
+                        Label = "Save consumable multiplier",
+                        Sends = [TimedConsumableDurationRow]
+                    },
                 ]),
-                Submit = submit => ValueTask.FromResult(submit.Button == SaveDeathSetting
-                    ? SaveFoodRetention(submit.Viewer, submit.Toggle(FoodRetentionRow))
-                    : SaveMultiplier(submit.Viewer, submit.Text(MultiplierKey)))
+                Submit = submit => ValueTask.FromResult(submit.Button switch
+                {
+                    SaveDeathSetting => SaveFoodRetention(submit.Viewer, submit.Toggle(FoodRetentionRow)),
+                    SaveTimedConsumableDuration => SaveTimedConsumableMultiplier(submit.Viewer, submit.Text(TimedConsumableDurationRow)),
+                    _ => SaveMultiplier(submit.Viewer, submit.Text(MultiplierKey))
+                })
             });
         }
 
@@ -98,6 +128,8 @@ public sealed partial class FoodBuffDurationMod : Mod
             ApplyMultiplier();
         if (change.Has(KeepFoodBuffsOnDeathKey))
             ApplyFoodRetention();
+        if (change.Has(TimedConsumableDurationKey))
+            ApplyTimedConsumableMultiplier();
     }
 
     private static bool CanEditSettings(ServerUiViewer viewer) => !viewer.Player.IsNone &&
@@ -108,14 +140,17 @@ public sealed partial class FoodBuffDurationMod : Mod
         if (!CanEditSettings(viewer))
             return ServerUiReply.Refuse("Only the world host or a server admin can edit this setting.");
 
-        if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var multiplier) ||
-            !double.IsFinite(multiplier))
+        if (!TryParseMultiplier(text, out var multiplier))
             return ServerUiReply.Refuse("Enter a multiplier between 0.5 and 10, such as 4 or 6.25.");
 
         return _config!.TrySet(MultiplierKey, multiplier, out var reason)
             ? ServerUiReply.Done(FormattableString.Invariant($"Saved {multiplier:G}×."))
             : ServerUiReply.Refuse(reason);
     }
+
+    private static bool TryParseMultiplier(string? text, out double multiplier) =>
+        double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out multiplier) &&
+        double.IsFinite(multiplier);
 
     private ServerUiReply SaveFoodRetention(ServerUiViewer viewer, bool? enabled)
     {

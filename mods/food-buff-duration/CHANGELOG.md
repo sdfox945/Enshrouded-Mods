@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0
+
+- Added a separate **Timed consumable duration multiplier** in the Kiln Server menu. It defaults to **1×** and applies to supported flasks and buff scrolls used after saving.
+- Scales both timed effects of the Mysterious Flask together. Instant potions, bandages, and food and drink keep their existing behavior.
+
 ## 0.2.0
 
 - Added an opt-in **Keep food buffs on death** toggle in Kiln's Server menu for normal food and drink buffs.

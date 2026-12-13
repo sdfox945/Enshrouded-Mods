@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: MIT
 using Kiln;
 using EmbervaleMinimap;
+using System.Collections.Immutable;
 using System.Diagnostics;
+using System.IO.Compression;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -45,6 +47,181 @@ byte[] Draw(Vector2 center)
 }
 
 var hidden = Draw(sampleCenter);
+// A lower corridor, a separate room beyond a wall, and a second floor directly overhead.
+const int hallRowOffset = 24 + 256 * 4 + 6 * 32;
+(ushort X, ushort Length, ushort Surface, byte Hall)[] runs =
+    [(100, 13, 0x2064, 0), (114, 2, 0x2064, 0), (100, 13, 0x2070, 0),
+     (120, 1, 0x2064, 1), (140, 1, 0x2064, 2), (160, 1, 0x2064, 3),
+     (180, 1, 0x2064, 4), (200, 1, 0x2064, 5)];
+const int hallRunOffset = hallRowOffset + 8;
+int hallOwnerOffset = hallRunOffset + runs.Length * 6;
+var hallBytes = new byte[hallOwnerOffset + 2 * runs.Length];
+"HAL4"u8.CopyTo(hallBytes);
+BitConverter.GetBytes(8000).CopyTo(hallBytes, 4);
+BitConverter.GetBytes(1).CopyTo(hallBytes, 8);
+BitConverter.GetBytes(runs.Length).CopyTo(hallBytes, 12);
+BitConverter.GetBytes(6).CopyTo(hallBytes, 16);
+BitConverter.GetBytes(runs.Length).CopyTo(hallBytes, hallRowOffset + 4);
+for (int i = 0; i < runs.Length; i++)
+{
+    var run = runs[i];
+    BitConverter.GetBytes(run.X).CopyTo(hallBytes, hallRunOffset + i * 6);
+    BitConverter.GetBytes(run.Length).CopyTo(hallBytes, hallRunOffset + i * 6 + 2);
+    BitConverter.GetBytes(run.Surface).CopyTo(hallBytes, hallRunOffset + i * 6 + 4);
+    hallBytes[hallOwnerOffset + i] = run.Hall;
+}
+Check(HollowHallLayout.Parse(hallBytes.AsSpan(0, hallBytes.Length - 1)) is null, "A truncated Hall layout was accepted.");
+var hallLayout = HollowHallLayout.Parse(hallBytes) ?? throw new InvalidOperationException("Valid Hall layout refused.");
+var hallPlayer = new Vector2(101.5f, 8000.5f);
+Check(hallLayout.FindPlayerFloor(new(101, 6000), 100) is null, "A player outside the halls entered the dungeon view.");
+var lowerFloor = hallLayout.FindPlayerFloor(hallPlayer, 100) ?? throw new InvalidOperationException("Hall floor missing.");
+var upperFloor = hallLayout.FindPlayerFloor(hallPlayer, 112) ?? throw new InvalidOperationException("Upper Hall floor missing.");
+Check(lowerFloor.Height == 100 && upperFloor.Height == 112, "Stacked Hall floors were not distinguished by elevation.");
+var lowerVisit = new HollowHallView(hallLayout, lowerFloor, ImmutableHashSet<HallCell>.Empty).Explore();
+var corridorChest = new WorldLootChest(new(111, 8000), 100, ChestKind.Gold);
+var walledChest = new WorldLootChest(new(115, 8000), 100, ChestKind.Silver);
+var upperChest = new WorldLootChest(new(111, 8000), 112, ChestKind.Wood);
+Check(lowerVisit.ShowsChest(corridorChest) && !lowerVisit.ShowsChest(walledChest) && !lowerVisit.ShowsChest(upperChest),
+    "The lower survey should expose the corridor farther than 4 m and hide chests in unexplored spaces.");
+var upperVisit = (lowerVisit with { Floor = upperFloor }).Explore();
+var unopened = lowerVisit with { Visited = ImmutableHashSet<HallCell>.Empty };
+var directlyAbove = new Vector2(115, 8000);
+Check(!unopened.ShowsChest(walledChest, directlyAbove, 112) &&
+      unopened.ShowsChest(walledChest, directlyAbove, 112, proximity: 12) &&
+      !unopened.ShowsChest(walledChest, directlyAbove, 113, proximity: 12) &&
+      !unopened.ShowsChest(walledChest with { Point = new(120, 8000) }, directlyAbove, 112, proximity: 25),
+    "Proximity should use 3D range, obey its toggle and never expose another Hall's chest.");
+Check((unopened with { RevealMetres = 8 }).Explore().Visited.Count <
+      (unopened with { RevealMetres = 18 }).Explore().Visited.Count,
+    "Dungeon exploration range should control the amount of connected floor revealed.");
+var heightWire = new NetWriter();
+var selfCharacter = Guid.NewGuid();
+var altitudeRoster = new RosterReply(1, [new(new(105, 8000), "Other", null, 112)], null, 0, 0)
+    { SelfCharacterId = selfCharacter };
+new DungeonRosterReply(altitudeRoster).Encode(heightWire);
+var heightReader = new NetReader(heightWire.WrittenSpan);
+var extendedRoster = DungeonRosterReply.Decode(ref heightReader).Roster;
+Check(heightReader.End && extendedRoster.SelfCharacterId == selfCharacter &&
+      extendedRoster.Players[0].Height == 112 &&
+      hallLayout.HallOf(extendedRoster.Players[0].Position, extendedRoster.Players[0].Height) == lowerFloor.Hall,
+    "Dungeon roster should carry a private recipient character key and the peer's elevation.");
+var legacyWire = new NetWriter();
+altitudeRoster.Encode(legacyWire);
+var legacyReader = new NetReader(legacyWire.WrittenSpan);
+var legacyRoster = RosterReply.Decode(ref legacyReader);
+Check(legacyReader.End && legacyRoster.SelfCharacterId == Guid.Empty && legacyRoster.Players[0].Height is null,
+    "The original roster should remain compatible with previous releases.");
+
+string savedDungeon = Path.Combine(output, "test-hall-state", "exploration.gz");
+DungeonExplorationStore.Write(savedDungeon, upperVisit.Visited);
+var restoredDungeon = DungeonExplorationStore.Read(savedDungeon);
+Check(restoredDungeon.SetEquals(upperVisit.Visited) && (unopened with { Visited = restoredDungeon }).ShowsChest(upperChest),
+    "Reopening the dungeon cache should restore discovered floors and chest visibility.");
+string characterCache = Path.Combine(output, "test-hall-characters");
+var priorSession = new HollowHallExploration();
+priorSession.Merge(upperVisit.Visited);
+var firstStore = new DungeonExplorationStore(characterCache);
+long saveClock = 0;
+Check(SpinWait.SpinUntil(() =>
+{
+    firstStore.Poll("id:synthetic-first", hallLayout, priorSession, saveClock += 2500);
+    return Directory.Exists(characterCache) && Directory.EnumerateFiles(characterCache, "*.gz").Any();
+}, 3000), "A dungeon session should eventually save explored floor cells.");
+firstStore.Leave(priorSession);
+var nextSession = new HollowHallExploration();
+var reopenedStore = new DungeonExplorationStore(characterCache);
+Check(SpinWait.SpinUntil(() =>
+{
+    reopenedStore.Poll("id:synthetic-first", hallLayout, nextSession, saveClock += 2500);
+    return nextSession.Visited.SetEquals(upperVisit.Visited);
+}, 3000), "A dungeon relog with the same character and layout should load the prior session's exploration.");
+Check(upperVisit.ShowsChest(upperChest) && upperVisit.ShowsChest(corridorChest) &&
+      (upperVisit with { Floor = lowerFloor }).ShowsChest(upperChest) && !upperVisit.ShowsChest(walledChest),
+    "Known chests should stay visible 12 m above or below the player in the same Hall, while unexplored chests remain hidden.");
+var otherHallFloor = hallLayout.FindPlayerFloor(new(120.5f, 8000.5f), 100)
+    ?? throw new InvalidOperationException("The neighboring Hall fixture is missing.");
+var otherHallChest = corridorChest with { Point = new(120, 8000) };
+var visitAcrossHalls = (upperVisit with { Floor = otherHallFloor }).Explore();
+Check(visitAcrossHalls.ShowsChest(otherHallChest) && !visitAcrossHalls.ShowsChest(corridorChest) &&
+      !(visitAcrossHalls with { Floor = lowerFloor }).ShowsChest(otherHallChest),
+    "A chest discovered in one Hall should stay off the map in another Hall.");
+Annotation wallLore = new(99.8f, 8000.5f, new(MapAnnotations.LoreSprite, "Lore", ""), "Plaque", null, LoreHeight: 102);
+Check(lowerVisit.ShowsLore(wallLore) &&
+      !lowerVisit.ShowsLore(wallLore with { X = 115.5f }) &&
+      !lowerVisit.ShowsLore(wallLore with { LoreHeight = 114 }) &&
+      upperVisit.ShowsLore(wallLore with { LoreHeight = 114 }),
+    "Hollow Hall lore should match the walkable floor beside its wall and respect exploration and height.");
+var hallExploration = new HollowHallExploration();
+Check(SpinWait.SpinUntil(() => hallExploration.Track(hallLayout, hallPlayer, 100)?.ShowsChest(corridorChest) == true, 2000),
+    "The background survey did not publish the lower corridor.");
+var gratePosition = new Vector2(104.5f, 8001.5f);
+Check(hallLayout.FindPlayerFloor(gratePosition, 108) is null &&
+      hallExploration.Track(hallLayout, gratePosition, 108) is { } onGrate &&
+      onGrate.Floor == lowerFloor && onGrate.ShowsChest(corridorChest) && !onGrate.ShowsChest(walledChest),
+    "Crossing a grate with no floor data should keep the explored view without revealing the other room.");
+Check(hallExploration.Track(hallLayout, new(108.5f, 8001.5f), 109) is { } inAir && inAir.Floor == lowerFloor &&
+      hallExploration.Track(hallLayout, new(108.5f, 8000.5f), 112) is { } landed && landed.Floor.Height == 112,
+    "A jump should keep the Hall map until the player lands on another mapped level.");
+Check(hallExploration.Track(hallLayout, new(380, 8001), 112) is null &&
+      hallExploration.Track(hallLayout, gratePosition, 108) is null,
+    "The last known floor should not follow a player outside the local gap or after a teleport.");
+hallExploration.Reset();
+Check(hallExploration.Track(hallLayout, hallPlayer, 112) is { } reset && !reset.Visited.Contains(lowerFloor),
+    "Dungeon exploration leaked across sessions.");
+const int hallSide = FogMapRaster.SourceSide;
+var hallPixels = new byte[hallSide * hallSide * 4];
+lowerVisit.Draw(hallPlayer, 18, hallPixels);
+Check(hallPixels[4 * (hallSide / 2 * hallSide + hallSide / 2)] > 22 && hallPixels[0] == 22,
+    "The Hall texture did not show explored floor with dark unexplored surroundings.");
+HollowHallLayout? actualHalls = null;
+if (Environment.GetEnvironmentVariable("EMBERVALE_TEST_DUNGEON_PACKAGE") is { Length: > 0 } package &&
+    Environment.GetEnvironmentVariable("EMBERVALE_TEST_GAME") is { Length: > 0 } game)
+{
+    using var archive = ZipFile.OpenRead(package);
+    Stream OpenPack(string path) => (archive.GetEntry(path) ?? throw new FileNotFoundException(path)).Open();
+    string data = Path.Combine(output, "cold-floor-cache");
+    var stopwatch = Stopwatch.StartNew();
+    var generated = DungeonFloorCache.Load(data, game, "", OpenPack, CancellationToken.None).GetAwaiter().GetResult();
+    actualHalls = generated.Layout ?? throw new InvalidOperationException(generated.Status);
+    Console.WriteLine($"PASS: imported resources generated {generated.Status} Cold cache took {stopwatch.Elapsed.TotalSeconds:F1} s.");
+    var reused = DungeonFloorCache.Load(data, game, "", _ => throw new InvalidOperationException("The cache should already exist."),
+        CancellationToken.None).GetAwaiter().GetResult();
+    Check(reused.Layout?.Fingerprint == actualHalls.Fingerprint, "Reload did not reuse the generated floor file.");
+    Console.WriteLine("PASS: reloading reuses the local floor cache without starting the extractor.");
+}
+else if (Environment.GetEnvironmentVariable("EMBERVALE_HALL_TEST_LAYOUT") is { Length: > 0 } localLayout)
+    actualHalls = HollowHallLayout.Load(localLayout) ?? throw new InvalidOperationException("Local Hollow Halls layout refused.");
+if (actualHalls is not null)
+{
+    (float X, float Y, float Z)[] arrivals =
+        [(1396.5f, 285, 8916), (1146.5f, 221, 9341.5f), (1789.5f, 405.5f, 9934.5f),
+         (1234.25f, 706.5f, 8311.5f), (493.5f, 715, 9168), (308, 555, 9604.5f)];
+    var halls = new HashSet<byte>();
+    var entranceCoverage = new List<int>();
+    foreach (var arrival in arrivals)
+    {
+        var floor = actualHalls.FindPlayerFloor(new(arrival.X, arrival.Z), arrival.Y)
+            ?? throw new InvalidOperationException("A known Hollow Hall arrival is missing.");
+        Check(halls.Add(floor.Hall), "Multiple arrivals were assigned to one Hollow Hall.");
+        entranceCoverage.Add(new HollowHallView(actualHalls, floor, ImmutableHashSet<HallCell>.Empty).Explore().Visited.Count);
+    }
+    int beaconCount = 0;
+    foreach (byte hall in halls)
+    {
+        var beacons = actualHalls.Beacons(hall);
+        Check(beacons.Count > 0, "An actual Hall has no locally extracted Return Beacons.");
+        beaconCount += beacons.Count;
+        Check(beacons.Any(beacon =>
+        {
+            var floor = actualHalls.FindPlayerFloor(new(beacon.X, beacon.Z), beacon.Height);
+            return floor is { } at && at.Hall == hall &&
+                new HollowHallView(actualHalls, at, ImmutableHashSet<HallCell>.Empty).Explore().ShowsBeacon(beacon);
+        }), "No explored Return Beacon can be displayed for a Hall.");
+    }
+    Console.WriteLine($"PASS: the six Hollow Hall arrivals reveal {string.Join(", ", entranceCoverage)} floor cells.");
+    Console.WriteLine($"PASS: the map has {beaconCount} Return Beacons with discovered markers verified in all six Halls.");
+}
+Console.WriteLine("PASS: Hollow Halls retain explored terrain over gaps and show discovered chests across floors of the same Hall.");
 var center = Pixel(96, 96);
 Check(hidden.AsSpan(center, 4).SequenceEqual(new byte[] { 22, 22, 22, 255 }), "Hidden fog exposed terrain.");
 Check(hidden[3] == 0 && hidden[Pixel(size - 1, size - 1) + 3] == 0, "Round corners are not transparent.");
@@ -709,6 +886,59 @@ Check(savedMarkerOptions.CollectedLoreAlpha == 0 && savedMarkerOptions.LootedChe
     "Marker controls must persist and affect only the selected marker category.");
 Console.WriteLine("PASS: independent lore and chest dimming and icon scales persist.");
 
+var sharingPath = Path.Combine(fixtureKiln, "exploration-sharing-client.json");
+var sharingPrefs = new MinimapPreferences(sharingPath);
+sharingPrefs.Poll(0);
+Check(!sharingPrefs.Value.ShareExploration && sharingPrefs.TrySet("shareExploration", true, out _),
+    "Sharing must default to off and permit explicit opt-in.");
+var reopenedSharing = new MinimapPreferences(sharingPath);
+reopenedSharing.Poll(0);
+Check(reopenedSharing.Value.ShareExploration, "The exploration opt-in did not survive a preference reload.");
+
+var offer = new ExplorationOffer(41, true, new ExplorationDisc(200, 300, 24));
+writer.Clear();
+offer.Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+Check(ExplorationOffer.Decode(ref reader) == offer, "The exploration opt-in or area failed its wire round trip.");
+writer.Clear();
+new ExplorationOffer(41, false, offer.Area).Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+try
+{
+    ExplorationOffer.Decode(ref reader);
+    Check(false, "An opted-out peer may not submit an area.");
+}
+catch (FormatException) { }
+writer.Clear();
+new ExplorationUpdate(41, new ExplorationDisc(200, 300, 513)).Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+try
+{
+    ExplorationUpdate.Decode(ref reader);
+    Check(false, "An out-of-bounds exploration radius was accepted.");
+}
+catch (FormatException) { }
+var testArea = offer.Area!.Value;
+Check(testArea.Near(testArea.Center) &&
+      !testArea.Near(new WorldPosition(testArea.Center.X + 97, 0, testArea.Center.Z)),
+    "The relay must reject areas outside the sender's position window.");
+
+var explorationGrid = new MapFogGrid(1, 8, 10240, 1280, 1280, 128);
+byte[] explorationBytes = Enumerable.Repeat((byte)255, 17 * 17).ToArray();
+explorationBytes[8 * 17 + 12] = 0; // A dark texel 32 m east caps the send radius at 24 m.
+var explorationSample = (MapFogMask)Activator.CreateInstance(typeof(MapFogMask),
+    System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+    null, [explorationGrid, 192, 292, 17, 17, explorationBytes], null)!;
+byte[] explorationSeen = new byte[1280 * 1280];
+Check(ExplorationFog.MatchesGrid(explorationSample.Grid) &&
+      ExplorationFog.NewArea(explorationSample, 200, 300, explorationSeen) == testArea &&
+      ExplorationFog.AlreadyExplored(explorationSample, testArea),
+    "A share must fit the explored area with an allowance for its soft edge.");
+ExplorationFog.Remember(testArea, explorationSeen, received: true);
+Check(ExplorationFog.NewArea(explorationSample, 200, 300, explorationSeen) is null,
+    "Terrain received from a teammate must not trigger another share.");
+Console.WriteLine("PASS: exploration opt-in defaults and persists, payloads and player bounds are checked, and received fog cannot trigger a repeat.");
+
 if (args.Length >= 3)
 {
     var extracted = new MapAnnotations(args[2], path => File.OpenRead(Path.Combine(AppContext.BaseDirectory, path)));
@@ -725,6 +955,60 @@ if (args.Length >= 3)
             .Any(row => row.Chest?.Kind == kind), $"The extracted Kiln catalog did not load the sampled {kind} chest.");
     }
     Console.WriteLine("PASS: all three chest types loaded from the installed Kiln game-art catalog.");
+    if (actualHalls is not null && doc.RootElement.GetProperty("build").ToString() == "1321983")
+    {
+        var hallMatches = new Dictionary<byte, int>();
+        foreach (var marker in extracted.NearbyChests(new(1350, 9070), 1800))
+        {
+            if (marker.Chest is not { } chest ||
+                actualHalls.FindPlayerFloor(new(chest.Point.X, chest.Point.Z), chest.Height) is not { } floor)
+                continue;
+            var exploration = new HollowHallView(actualHalls, floor, ImmutableHashSet<HallCell>.Empty).Explore();
+            if (exploration.ShowsChest(chest))
+                hallMatches[floor.Hall] = hallMatches.GetValueOrDefault(floor.Hall) + 1;
+        }
+        Check(hallMatches.Count == 6, "Expected catalog chests that become visible on each Hall's floor.");
+        Console.WriteLine($"PASS: {hallMatches.Values.Sum()} catalog chests aligned with explored floors across all six Hollow Halls.");
+
+        int loreCategory = Enumerable.Range(0, categories.GetArrayLength()).Single(i =>
+            (categories[i].ValueKind == JsonValueKind.Object ? categories[i].GetProperty("id").GetString() :
+                categories[i].GetString()) == "lore");
+        int visibleLore = 0, dimmedLore = 0;
+        var journal = new HashSet<LoreProgressKey>();
+        foreach (var row in points.EnumerateArray())
+        {
+            if (row[0].GetInt32() != loreCategory || row[3].ValueKind != JsonValueKind.Number ||
+                !row[3].TryGetSingle(out float height)) continue;
+            var position = new Vector2(row[1].GetSingle(), row[2].GetSingle());
+            if (actualHalls.FindPlayerFloor(position, height) is not { } floor) continue;
+            var exploration = new HollowHallView(actualHalls, floor, ImmutableHashSet<HallCell>.Empty).Explore();
+            var marker = extracted.NearbyLore(position, 1, null, journal, exploration)
+                .FirstOrDefault(marker => marker.X == position.X && marker.Z == position.Y);
+            if (marker.Symbol.Sprite != MapAnnotations.LoreSprite) continue;
+            visibleLore++;
+            if (marker.Lore.Id == 0) continue;
+            journal.Add(marker.Lore);
+            if (extracted.NearbyLore(position, 1, null, journal, exploration)
+                .Any(collected => collected.Lore == marker.Lore && collected.LoreCollected)) dimmedLore++;
+            journal.Clear();
+        }
+        Check(visibleLore > 0 && dimmedLore > 0, "No installed lore placements could be displayed and dimmed in a Hollow Hall.");
+        Console.WriteLine($"PASS: {visibleLore} installed lore placements matched explored Hall floors and {dimmedLore} dimmed with journal progress.");
+
+        var plaqueRoom = new Vector2(1193.5f, 8915.5f);
+        var plaqueFloor = actualHalls.FindPlayerFloor(plaqueRoom, 266)
+            ?? throw new InvalidOperationException("The Springlands plaque room floor is missing.");
+        var exploredRoom = new HollowHallView(actualHalls, plaqueFloor, ImmutableHashSet<HallCell>.Empty).Explore();
+        const string plaqueTitle = "To My Fellow Flamekeeper";
+        var roomPlaque = extracted.NearbyLore(plaqueRoom, 6, null, journal, exploredRoom)
+            .FirstOrDefault(marker => marker.Label == plaqueTitle);
+        Check(roomPlaque.Lore.Id != 0, "An equally close ledge concealed the lore plaque in the explored Springlands room.");
+        journal.Add(roomPlaque.Lore);
+        Check(extracted.NearbyLore(plaqueRoom, 6, null, journal, exploredRoom)
+                .Any(marker => marker.Label == plaqueTitle && marker.LoreCollected),
+            "The Springlands plaque should remain visible and dim when collected.");
+        Console.WriteLine("PASS: To My Fellow Flamekeeper is visible and dims from its explored room floor.");
+    }
     if (doc.RootElement.GetProperty("build").ToString() == "1321983")
     {
         using var flags = File.OpenText(Path.Combine(AppContext.BaseDirectory, "art", "lore-flags-1321983.tsv"));

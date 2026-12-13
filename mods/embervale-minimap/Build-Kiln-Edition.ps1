@@ -6,22 +6,33 @@ param(
     [string] $KilnHostDir,
     [Parameter(Mandatory)]
     [string] $KilnNativeAbi,
+    [Parameter(Mandatory)]
+    [string] $KilnKfcTools,
+    [Parameter(Mandatory)]
+    [string] $DungeonPythonArchive,
     [string] $KilnServerHostDir = $KilnHostDir,
     [string] $DotNet = 'dotnet',
     [string] $Compiler = 'cl.exe',
-    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.1.10",
+    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.3.0",
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
-    [string] $ClientVersion = '1.1.10',
+    [string] $ClientVersion = '1.3.0',
+    [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
+    [string] $RelayVersion = '1.3.0',
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
     [string] $ClientSupportVersion,
     [switch] $ClientOnly
 )
 
 $ErrorActionPreference = 'Stop'
-$relayVersion = '1.1.7'
-$sdk = '0.2.0-dev.32.28'
+$sdk = '0.2.0-dev.32.37'
 $feed = (Resolve-Path -LiteralPath $KilnSdkFeed).Path
 $hostDir = (Resolve-Path -LiteralPath $KilnHostDir).Path
+$kfcTools = (Resolve-Path -LiteralPath $KilnKfcTools).Path
+$python = (Resolve-Path -LiteralPath $DungeonPythonArchive).Path
+$pythonHash = '52B9775FE08EB7344068FB2EA161482CD78FDCCBBE921603271CD60AAAEC5964'
+if ((Get-FileHash -LiteralPath $python -Algorithm SHA256).Hash -ne $pythonHash) {
+    throw 'Provide the verified official Python 3.14.11 Windows x64 embeddable archive.'
+}
 $output = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
 $work = Join-Path "$PSScriptRoot/.out" ("kiln-edition-" + [Guid]::NewGuid().ToString('N'))
 $packages = Join-Path $work 'packages'
@@ -57,12 +68,12 @@ $projectTemplate = @'
     <KilnModName>{3}</KilnModName>
     <Description>{4}</Description>
     <KilnSide>{5}</KilnSide>
-    <KilnApiVersion Condition="'$(KilnSide)' == 'server'">0.2.50</KilnApiVersion>
+    <KilnApiVersion>0.2.56</KilnApiVersion>
     <KilnClients>none</KilnClients>
     <KilnServices>{6}</KilnServices>
     <KilnGameIds>false</KilnGameIds>
     <KilnGameTypes>false</KilnGameTypes>
-    <KilnModFolders>art</KilnModFolders>
+    <KilnModFolders>art;dungeon-tool</KilnModFolders>
   </PropertyGroup>
   <ItemGroup>
     <None Update="LICENSE.txt;THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
@@ -96,7 +107,16 @@ $clientSources = Get-ChildItem -LiteralPath "$PSScriptRoot/client" -Filter '*.cs
 Copy-Item -LiteralPath $clientSources.FullName -Destination $client
 Copy-Item -LiteralPath "$PSScriptRoot/client/art" -Destination $client -Recurse
 Copy-Item -LiteralPath "$PSScriptRoot/client/kiln.programs.json" -Destination $client
-foreach ($file in 'MinimapRoster.cs','WorldLootChest.cs','WorldLootChestRelay.cs','QuestMarkers.cs') {
+$dungeonTool = Join-Path $client 'dungeon-tool'
+$reader = Join-Path $dungeonTool 'kfc'
+$null = New-Item -ItemType Directory -Path $dungeonTool,$reader
+Copy-Item -LiteralPath "$PSScriptRoot/scripts/Generate-DungeonFloors.py" -Destination $dungeonTool
+Copy-Item -LiteralPath $python -Destination (Join-Path $dungeonTool 'python-3.14.11-embed-amd64.zip')
+foreach ($file in '__init__.py','archive.py','blob.py','mapmarkers.py','pe.py','refl.py','util.py','voxeltile.py','voxelworld.py') {
+    Copy-Item -LiteralPath (Join-Path $kfcTools "kfc/$file") -Destination $reader
+}
+Copy-Item -LiteralPath "$kfcTools/../../LICENSE" -Destination (Join-Path $reader 'KILN-LICENSE.txt')
+foreach ($file in 'MinimapRoster.cs','WorldLootChest.cs','WorldLootChestRelay.cs','QuestMarkers.cs','ExplorationRelay.cs') {
     Copy-Item -LiteralPath "$PSScriptRoot/client/$file" -Destination $server
 }
 Copy-Item -LiteralPath "$PSScriptRoot/server/EmbervaleMinimapRelayMod.cs" -Destination $server
@@ -111,7 +131,7 @@ $projectTemplate -f $sdk,$clientVersion,'kiln-fog-minimap','Embervale Minimap',
     'client','Client;Content;Map;Markers;Network;Time;Players;Quests;Spawn;World;Ui' |
     Set-Content -LiteralPath $clientProject -Encoding utf8
 $projectTemplate -f $sdk,$relayVersion,'embervale-minimap-server','Embervale Minimap Server Relay',
-    'Optional dedicated-server relay for character names, player markers, quest marker categories and world loot chest status.',
+    'Optional dedicated-server relay for multiplayer player markers, world loot chest status and opt-in shared exploration.',
     'server','Client;Network;Time;Players;Quests;Spawn;World' |
     Set-Content -LiteralPath $serverProject -Encoding utf8
 

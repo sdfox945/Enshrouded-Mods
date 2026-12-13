@@ -8,7 +8,8 @@ namespace EmbervaleMinimap;
 internal sealed class MinimapAppearance : IDisposable
 {
     private const int Colors = 4;
-    private static readonly string[] Groups = ["Layout", "Markers", "Multiplayer", "Off-screen arrows", "Colors"];
+    private const int Dungeon = 5;
+    private static readonly string[] Groups = ["Layout", "Markers", "Multiplayer", "Off-screen arrows", "Colors", "Dungeon"];
     private static readonly (string Path, string Label)[][] Fields =
     [
         [("shape", "Shape"), ("corner", "HUD position"), ("orientation", "Map orientation"),
@@ -30,10 +31,19 @@ internal sealed class MinimapAppearance : IDisposable
          ("chestIconScalePercent", "Chest icon scale"), ("lootedChestDimmingPercent", "Looted chest dimming")],
         [("showPlayers", "Show other players"), ("showPlayerNames", "Show character names"),
          ("showPlayerDistance", "Show player distances"), ("showLocalWaypoint", "Show my waypoint"),
-         ("showTeamWaypoints", "Show shared waypoints"), ("shareWaypoint", "Share my waypoint")],
+         ("showTeamWaypoints", "Show shared waypoints"), ("shareWaypoint", "Share my waypoint"),
+         ("shareExploration", "Share exploration")],
         [("showOffMapArrows", "Show off-screen arrows"), ("showQuestOffMapArrows", "Quest arrows"),
          ("showPlayerOffMapArrows", "Player arrows"), ("showWaypointOffMapArrows", "Waypoint arrows"),
-         ("offMapArrowScalePercent", "Off-screen arrow scale")]
+         ("offMapArrowScalePercent", "Off-screen arrow scale")],
+        [],
+        [("dungeonChestProximity", "Show nearby chests on unexplored floors"),
+         ("dungeonChestProximityMetres", "Chest proximity range"),
+         ("dungeonExplorationMetres", "Exploration range"),
+         ("dungeonZoomMetres", "Dungeon zoom radius"),
+         ("hideTeammatesOutsideDungeon", "Show teammates in this dungeon only"),
+         ("showDungeonBeacons", "Show discovered Return Beacons"),
+         ("saveDungeonExploration", "Save dungeon exploration")]
     ];
 
     private static readonly string[] ColorNames = ["Main quests", "Side quests", "My waypoint", "Shared waypoints"];
@@ -42,6 +52,7 @@ internal sealed class MinimapAppearance : IDisposable
     private readonly ModContext _context;
     private readonly MinimapPreferences _preferences;
     private readonly MinimapArtwork _art;
+    private readonly Func<string> _dungeonStatus;
     private readonly UiKit _kit = new();
     private readonly IDisposable _page;
     private int _group, _colorChoice, _loadedColor = -1;
@@ -53,15 +64,18 @@ internal sealed class MinimapAppearance : IDisposable
     private string? _error;
     private float _discoveryRangePreview;
     private bool _editingDiscoveryRange;
+    private float _dungeonExplorationPreview;
+    private bool _editingDungeonExploration;
     private KeyValuePair<string, object>[] _undo = [];
     private bool _confirmReset;
     private int _reloadColor;
 
-    public MinimapAppearance(ModContext context, MinimapPreferences preferences, MinimapArtwork art)
+    public MinimapAppearance(ModContext context, MinimapPreferences preferences, MinimapArtwork art, Func<string> dungeonStatus)
     {
         _context = context;
         _preferences = preferences;
         _art = art;
+        _dungeonStatus = dungeonStatus;
         _page = Ui.AddConfigPage(context.Info.Id, Draw);
     }
 
@@ -72,6 +86,7 @@ internal sealed class MinimapAppearance : IDisposable
         float left = ui.Cursor.ScreenX + kit.U(10);
         DrawTabs(ui, kit, left, Groups, "section", ref _group);
         if (_group != 0) _editingDiscoveryRange = false;
+        if (_group != Dungeon) _editingDungeonExploration = false;
         kit.At(left, ui.Cursor.ScreenY);
         DrawActions(ui);
         if ((Volatile.Read(ref _error) ?? _preferences.Error) is { Length: > 0 } error)
@@ -100,6 +115,8 @@ internal sealed class MinimapAppearance : IDisposable
                     break;
                 case int number:
                     if (path == "discoveryRangePercent") DrawDiscoveryRange(ui, kit, left, entry, label, number);
+                    else if (path == "dungeonExplorationMetres")
+                        DrawDungeonExploration(ui, entry, label, number);
                     else DrawStepper(kit, entry, label, number);
                     break;
                 case Enum choice:
@@ -109,13 +126,33 @@ internal sealed class MinimapAppearance : IDisposable
                     break;
             }
         }
+        if (_group == Dungeon)
+        {
+            kit.At(left, ui.Cursor.ScreenY);
+            ui.TextWrapped("Dungeon settings currently apply in the Hollow Halls. Proximity uses 3D distance, including height.");
+            kit.At(left, ui.Cursor.ScreenY);
+            ui.TextWrapped(_dungeonStatus());
+        }
         if (_group != 2) { _editingName = false; return; }
+        kit.At(left, ui.Cursor.ScreenY);
+        ui.TextWrapped("Shared discoveries are permanent for this character and carry into other worlds. Dedicated servers need the updated relay.");
         if (!_editingName) _characterName = settings.CharacterName;
         kit.At(left, ui.Cursor.ScreenY);
         ui.TextBox("Character name fallback", ref _characterName, "Use the game's character name", maxBytes: 128);
         var widget = ui.LastWidget;
         _editingName = widget.Active;
         if (widget.Submitted) Save("characterName", _characterName.Trim());
+    }
+
+    private void DrawDungeonExploration(UiDraw ui, MinimapPreferences.Field entry, string label, int saved)
+    {
+        if (!_editingDungeonExploration) _dungeonExplorationPreview = saved;
+        var range = entry.Range!;
+        ui.ValueSlider(label, ref _dungeonExplorationPreview, (float)range.Min, (float)range.Max, 1, "%.0f m");
+        var state = ui.LastWidget;
+        _editingDungeonExploration = state.Active || state.GestureBegin;
+        if (state.Committed && !state.Cancelled && (int)_dungeonExplorationPreview != saved)
+            Save(entry.Path, (int)_dungeonExplorationPreview);
     }
 
     private void DrawDiscoveryRange(UiDraw ui, UiKit kit, float left, MinimapPreferences.Field entry, string label, int saved)

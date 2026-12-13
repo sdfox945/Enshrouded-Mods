@@ -15,6 +15,11 @@ public sealed class MinimapSettings
     internal const int DefaultDiscoveryRangePercent = 100;
     internal const int MinimumDiscoveryRangePercent = 50;
     internal const int MaximumDiscoveryRangePercent = 200;
+    internal const int DefaultDungeonReveal = 18;
+    internal const int MinimumDungeonReveal = 8;
+    internal const int MaximumDungeonReveal = 36;
+    internal const int MinimumDungeonZoom = 12;
+    internal const int MaximumDungeonZoom = 240;
 
     public MinimapShape Shape { get; set; } = MinimapShape.Round;
     public MinimapCorner Corner { get; set; } = MinimapCorner.TopRight;
@@ -42,6 +47,16 @@ public sealed class MinimapSettings
     [Comment("Range the game explores around you on both maps. Revealed areas stay saved."),
         Range(MinimumDiscoveryRangePercent, MaximumDiscoveryRangePercent, 5)]
     public int DiscoveryRangePercent { get; set; } = DefaultDiscoveryRangePercent;
+    [Range(MinimumDungeonReveal, MaximumDungeonReveal, 1)]
+    public int DungeonExplorationMetres { get; set; } = DefaultDungeonReveal;
+    [Range(MinimumDungeonZoom, MaximumDungeonZoom, 1)]
+    public int DungeonZoomMetres { get; set; } = 45;
+    public bool DungeonChestProximity { get; set; }
+    [Range(5, 100, 1)]
+    public int DungeonChestProximityMetres { get; set; } = 25;
+    public bool HideTeammatesOutsideDungeon { get; set; } = true;
+    public bool ShowDungeonBeacons { get; set; } = true;
+    public bool SaveDungeonExploration { get; set; } = true;
     public bool ShowTime { get; set; } = true;
     public bool ShowWeather { get; set; } = true;
     public bool ShowMarkerLabels { get; set; }
@@ -91,6 +106,8 @@ public sealed class MinimapSettings
     [Comment("Other players' waypoint icons and off-screen arrows. Use the picker in Embervale's grouped settings.")]
     public string TeamWaypointColor { get; set; } = "#64DDCD";
     public bool ShareWaypoint { get; set; } = true;
+    [Comment("Share newly explored terrain with players who also enable this. Shared reveals are saved to the character and carry to other worlds.")]
+    public bool ShareExploration { get; set; }
     [Comment("Character name shared with the party when no name is available from the game.")]
     public string CharacterName { get; set; } = "";
 
@@ -101,6 +118,10 @@ public sealed class MinimapSettings
     internal byte CollectedLoreAlpha => ApplyDimming(CollectedLoreDimmingPercent);
     internal byte LootedChestBrightness => ApplyDimming(LootedChestDimmingPercent);
     internal int DiscoveryRange => Math.Clamp(DiscoveryRangePercent, MinimumDiscoveryRangePercent, MaximumDiscoveryRangePercent);
+    internal int DungeonExploration => Math.Clamp(DungeonExplorationMetres, MinimumDungeonReveal, MaximumDungeonReveal);
+    internal int DungeonZoom => Math.Clamp(DungeonZoomMetres, MinimumDungeonZoom, MaximumDungeonZoom);
+    internal int DungeonProximity => DungeonChestProximity && ChestRange > 0
+        ? Math.Clamp(DungeonChestProximityMetres, 5, 100) : 0;
     internal bool QuestArrows => ShowOffMapArrows && ShowQuestOffMapArrows;
     internal bool PlayerArrows => ShowOffMapArrows && ShowPlayerOffMapArrows;
     internal bool WaypointArrows => ShowOffMapArrows && ShowWaypointOffMapArrows;
@@ -126,6 +147,7 @@ public sealed class MinimapSettings
         MapAnnotations.QuestSprite => ShowQuestObjectives,
         MapAnnotations.SurvivorSprite => ShowNpcs,
         MapAnnotations.LoreSprite => ShowLore,
+        MapAnnotations.BeaconSprite => ShowDungeonBeacons,
         _ => ShowLandmarks
     };
 

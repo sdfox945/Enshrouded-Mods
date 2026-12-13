@@ -2,6 +2,58 @@
 
 The packaged client and dedicated-server relay use separate version numbers. Entries below record project builds and include versions prepared for testing. See the [Nexus listing](https://www.nexusmods.com/enshrouded/mods/473?tab=files) for the files available there.
 
+## 1.3.0 client and dedicated-server relay
+
+- Adds automatic floor plans for the six Hollow Halls, discovered Return Beacons, and saved dungeon exploration across relogs.
+- Adds a Dungeon tab for separate zoom and exploration range, opt-in 3D chest proximity, and a toggle to hide teammates outside the current dungeon. The relay supplies teammate elevation for height arrows and more precise filtering.
+- Adds opt-in overworld exploration sharing. Shared reveals carry over with the character.
+- Reduces terrain rendering allocations and moves map catalog loading and configuration polling off the gameplay tick. Chest status uses loaded entities and avoids placement archive reads during relay requests.
+- Uses the active game archive for local extraction. This prevents older loader backups from supplying floor data after a game update.
+- Targets Kiln dev.32.37 and Mod API 0.2.56. Client Support remains 1.0.12.
+
+## 1.3.0-dev.1 client and dedicated-server relay
+
+- Generates Hollow Hall floor plans and Return Beacon locations from the installed Windows client. Generation runs in a background process and caches the result by the game archive and extractor revision.
+- Adds a Dungeon tab with opt-in 3D chest proximity, independent zoom and exploration range, and controls for teammate filtering, Return Beacons, and saving exploration.
+- Shows discovered Return Beacons and saves dungeon exploration locally across relogs.
+- Adds an optional roster channel for player elevation and the recipient's own character ID. The previous roster channel still serves older clients. Client Support stays at 1.0.12.
+
+## 1.2.1-dev.6 client
+
+- Hollow Hall lore plaques choose the floor below them when an upper ledge is equally close. This restores the marker for **To My Fellow Flamekeeper** in its explored room and keeps journal-based dimming.
+
+## 1.2.1-dev.5 client
+
+- Keeps discovered Hollow Hall chest markers visible from other floors of the same hall while they are in range. Height arrows and labels show whether the chest is above or below you.
+- Keeps explored terrain visible while crossing grates, standing on props or jumping over small gaps in the mapped floor.
+
+## 1.2.1-dev.4 client
+
+- Adds cataloged lore to explored Hollow Hall floors. Wall plaques can match the floor beside them. The Show Lore setting, journal dimming and height indicators apply in the halls.
+
+## 1.2.1-dev.3 client
+
+- Enlarges the local Hollow Hall reveal from roughly 4 m to up to 18 m along walkable sightlines. Walls and separate floors still limit what the map reveals.
+- Brings the Hollow Hall view closer while preserving the usual zoom controls. The client computes the larger reveal on a background worker.
+
+## 1.2.1-dev.2 client
+
+- Switches to a closer interior minimap in the six Hollow Halls when local HAL4 floor data is installed.
+- Draws floors and shows cataloged loot chests as you explore connected walkable areas during the current session. Chest type settings, range and looted dimming still apply.
+- The client accepts a local floor-data file as described in the README.
+
+## 1.2.1-dev.1 client and dedicated-server relay
+
+- Targets official Kiln dev.32.37 and Mod API 0.2.56.
+- Reads live looted-chest state from a shared snapshot of loaded entities. Chest status requests no longer read placement archives or search for a live entity per placement.
+- Reads settings and parses map annotations off the gameplay tick. Reuses terrain raster buffers, avoids copying Kiln's immutable fog data, and skips redundant fog reads during raster work.
+- Bounds shared exploration work per step and avoids polling multiplayer subscriptions every step. Client Support remains at 1.0.12.
+
+## 1.2.0-dev.1 client and dedicated-server relay
+
+- Added **Share exploration** under Multiplayer, off by default. Opted-in players share newly explored terrain. Received discoveries use the game's native fog and carry into other worlds with the character.
+- Added a separate optional relay channel for shared exploration. Dedicated servers need the updated relay to enable the feature. The client includes its own host-side relay for hosted co-op.
+
 ## 1.1.10
 
 - Added optional lore markers in explored terrain, with a rolled parchment icon. On Enshrouded 1.0.2.4, Client Support 1.0.12 reads the active character's journal and dims collected pages as you read them.

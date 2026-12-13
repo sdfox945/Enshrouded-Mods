@@ -28,6 +28,10 @@ internal sealed class MinimapPreferences(string path)
     private MinimapSettings _value = new();
     private string? _source, _error;
     private long _nextRead;
+    private int _editRevision;
+    private readonly object _publication = new();
+    private Task<(string? Source, MinimapSettings? Settings, string? Error)>? _pendingRead;
+    private int _readRevision;
     public MinimapSettings Value => Volatile.Read(ref _value);
     public string? Error => Volatile.Read(ref _error);
 
@@ -45,6 +49,44 @@ internal sealed class MinimapPreferences(string path)
         {
             Volatile.Write(ref _error, $"Could not read Embervale settings. {ex.Message}");
         }
+    }
+
+    public void PollInBackground(long now)
+    {
+        if (_pendingRead is { } read)
+        {
+            if (!read.IsCompleted) return;
+            _pendingRead = null;
+            var (source, settings, error) = read.GetAwaiter().GetResult();
+            lock (_publication)
+            {
+                if (_readRevision == _editRevision)
+                {
+                    if (settings is not null) Publish(source!, settings);
+                    Volatile.Write(ref _error, error);
+                }
+            }
+        }
+        if (now < _nextRead) return;
+        _nextRead = now + 2000;
+        string? previous;
+        lock (_publication)
+        {
+            _readRevision = _editRevision;
+            previous = _source;
+        }
+        _pendingRead = Task.Run(() =>
+        {
+            try
+            {
+                string source = Read();
+                return (source, source != previous ? Parse(source) : null, (string?)null);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+            {
+                return ((string?)null, (MinimapSettings?)null, $"Could not read Embervale settings. {ex.Message}");
+            }
+        });
     }
 
     public bool TrySet(string key, object value, out string error) =>
@@ -90,7 +132,11 @@ internal sealed class MinimapPreferences(string path)
                     File.Delete(pending);
                 }
             }
-            Publish(edited, current);
+            lock (_publication)
+            {
+                Publish(edited, current);
+                _editRevision++;
+            }
             undo = previous.ToArray();
             error = "";
             return true;

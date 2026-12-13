@@ -17,7 +17,7 @@ internal readonly record struct MapPoint(float X, float Z)
     }
 }
 
-internal sealed record RosterPlayer(MapPoint Position, string Name, MapPoint? Waypoint);
+internal sealed record RosterPlayer(MapPoint Position, string Name, MapPoint? Waypoint, float? Height = null);
 internal sealed record RosterRequest(ulong Sequence, string Character, bool ShareWaypoint) : INetMessage<RosterRequest>
 {
     public void Encode(NetWriter w) => w.UInt64(Sequence).String(Character).Bool(ShareWaypoint);
@@ -27,6 +27,8 @@ internal sealed record RosterRequest(ulong Sequence, string Character, bool Shar
 internal sealed record RosterReply(ulong Sequence, RosterPlayer[] Players, MapPoint? LocalWaypoint, short Minute, byte Weather) :
     INetMessage<RosterReply>
 {
+    public Guid SelfCharacterId { get; init; }
+
     public void Encode(NetWriter w)
     {
         w.UInt64(Sequence).Int16(Minute).Byte(Weather).Bool(LocalWaypoint.HasValue);
@@ -61,6 +63,34 @@ internal sealed record RosterReply(ulong Sequence, RosterPlayer[] Players, MapPo
     }
 }
 
+internal sealed record DungeonRosterReply(RosterReply Roster) : INetMessage<DungeonRosterReply>
+{
+    public void Encode(NetWriter w)
+    {
+        Roster.Encode(w);
+        w.Guid(Roster.SelfCharacterId);
+        foreach (var player in Roster.Players)
+        {
+            w.Bool(player.Height.HasValue);
+            if (player.Height is { } height) w.Single(height);
+        }
+    }
+
+    public static DungeonRosterReply Decode(ref NetReader r)
+    {
+        var roster = RosterReply.Decode(ref r) with { SelfCharacterId = r.Guid() };
+        for (int i = 0; i < roster.Players.Length; i++)
+        {
+            if (!r.Bool()) continue;
+            float height = r.Single();
+            if (!float.IsFinite(height) || height is < -256 or > 4096)
+                throw new FormatException("Invalid minimap player height.");
+            roster.Players[i] = roster.Players[i] with { Height = height };
+        }
+        return new(roster);
+    }
+}
+
 internal sealed class MinimapRoster : IDisposable
 {
     private sealed record Profile(uint Handle, long NextRequest, string Character, bool ShareWaypoint);
@@ -72,6 +102,9 @@ internal sealed class MinimapRoster : IDisposable
     private static readonly Func<Player, bool>? InGameplay = BindGameplayFlag("IsInGameplay");
     private readonly Dictionary<uint, Profile> _profiles = [];
     private readonly NetChannel _net;
+#if EMBERVALE_KILN_PACKAGE
+    private readonly NetChannel _dungeonNet;
+#endif
     private readonly ModContext _context;
     private readonly Func<string> _character;
     private readonly Func<bool> _shareWaypoint;
@@ -87,8 +120,13 @@ internal sealed class MinimapRoster : IDisposable
         _character = character ?? (() => "");
         _shareWaypoint = shareWaypoint ?? (() => false);
         _net = Network.Channel(Channel, "1", required: false, maxMessageBytes: 4096)
-            .Register<RosterRequest>(OnRequest, NetDirection.ToServer)
+            .Register<RosterRequest>((request, context) => OnRequest(request, context, extended: false), NetDirection.ToServer)
             .Register<RosterReply>(OnReply, NetDirection.ToClient);
+#if EMBERVALE_KILN_PACKAGE
+        _dungeonNet = Network.Channel("embervale-minimap:dungeon-roster", "1", required: false, maxMessageBytes: 4096)
+            .Register<RosterRequest>((request, context) => OnRequest(request, context, extended: true), NetDirection.ToServer)
+            .Register<DungeonRosterReply>((reply, context) => OnReply(reply.Roster, context), NetDirection.ToClient);
+#endif
         _context.Tick.Post += HostTick;
     }
 
@@ -110,7 +148,11 @@ internal sealed class MinimapRoster : IDisposable
         long now = Environment.TickCount64;
         if (!Client.IsRemote || now < _nextSend) return;
         _nextSend = now + 500;
-        _net.SendToServer(new RosterRequest(++_sequence, SafeName(_character()), _shareWaypoint()));
+        var request = new RosterRequest(++_sequence, SafeName(_character()), _shareWaypoint());
+#if EMBERVALE_KILN_PACKAGE
+        if (_dungeonNet.ReachesServer && _dungeonNet.SendToServer(request)) return;
+#endif
+        _net.SendToServer(request);
     }
 
     private void OnReply(RosterReply reply, NetContext context)
@@ -145,7 +187,7 @@ internal sealed class MinimapRoster : IDisposable
         _nextHost = 0;
     }
 
-    private void OnRequest(RosterRequest request, NetContext context)
+    private void OnRequest(RosterRequest request, NetContext context, bool extended)
     {
         CheckServerWorld();
         if (context.Player.IsNone || !Players.Available) return;
@@ -156,7 +198,9 @@ internal sealed class MinimapRoster : IDisposable
         var name = SafeName(request.Character);
         if (name.Length == 0 && profile?.Handle == player.Handle) name = profile.Character;
         _profiles[player.Entity.Value] = new(player.Handle, now + 300, name, request.ShareWaypoint);
-        context.Reply(Snapshot(player.Entity, request.Sequence));
+        var roster = Snapshot(player.Entity, request.Sequence);
+        if (extended) context.Reply(new DungeonRosterReply(roster));
+        else context.Reply(roster);
     }
 
     private RosterReply Snapshot(EntityId self, ulong sequence)
@@ -164,10 +208,18 @@ internal sealed class MinimapRoster : IDisposable
         var peers = new List<RosterPlayer>(16);
         MapPoint? local = Waypoint(self);
         EntityId localPlayer = Client.LocalPlayer;
+        Guid character = Guid.Empty;
         foreach (var p in Players.Connected)
         {
             bool host = p.Entity == localPlayer;
-            if (p.Entity == self || p.Position is not { } position || peers.Count == 16 || !ReadyForMarker(p, host)) continue;
+            if (p.Entity == self)
+            {
+#if EMBERVALE_KILN_PACKAGE
+                character = p.CharacterId;
+#endif
+                continue;
+            }
+            if (p.Position is not { } position || peers.Count == 16 || !ReadyForMarker(p, host)) continue;
             var point = new MapPoint((float)position.X, (float)position.Z);
             if (!point.Valid) continue;
             var profile = _profiles.GetValueOrDefault(p.Entity.Value);
@@ -177,7 +229,8 @@ internal sealed class MinimapRoster : IDisposable
             name = SelectCharacterName(GameCharacterName(p.Entity), name);
 #endif
             bool share = host ? _shareWaypoint() : hasProfile && profile!.ShareWaypoint;
-            peers.Add(new(point, name.Length == 0 ? $"Player {p.Slot + 1}" : name, share ? Waypoint(p.Entity) : null));
+            float? elevation = double.IsFinite(position.Y) && position.Y is >= -256 and <= 4096 ? (float)position.Y : null;
+            peers.Add(new(point, name.Length == 0 ? $"Player {p.Slot + 1}" : name, share ? Waypoint(p.Entity) : null, elevation));
         }
         short minute = Kiln.Time.TryGetState(out var state) && double.IsFinite(state.Hours)
             ? (short)Math.Clamp((int)(state.Hours * 60), 0, 1439) : (short)-1;
@@ -198,7 +251,7 @@ internal sealed class MinimapRoster : IDisposable
             }
             catch (KilnUnavailableException) { weather = 0; }
         }
-        return new(sequence, peers.ToArray(), local, minute, weather);
+        return new(sequence, peers.ToArray(), local, minute, weather) { SelfCharacterId = character };
     }
 
     internal static bool ReadyForMarker(Player player, bool localHost) =>
@@ -251,6 +304,9 @@ internal sealed class MinimapRoster : IDisposable
     public void Dispose()
     {
         _context.Tick.Post -= HostTick;
+#if EMBERVALE_KILN_PACKAGE
+        _dungeonNet.Dispose();
+#endif
         _net.Dispose();
     }
 }

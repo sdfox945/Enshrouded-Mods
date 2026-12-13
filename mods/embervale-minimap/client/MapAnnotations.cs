@@ -43,6 +43,7 @@ internal sealed class MapAnnotations
     internal const int QuestSprite = 33;
     internal const int SurvivorSprite = 34;
     internal const int LoreSprite = 38;
+    internal const int BeaconSprite = 39;
     private static readonly MapSymbol SurvivorSymbol = new(SurvivorSprite, "Survivor", "");
     private static readonly MapSymbol LoreSymbol = new(LoreSprite, "Lore", "lore");
     private static readonly Color SurvivorColor = new(165, 207, 235);
@@ -111,11 +112,14 @@ internal sealed class MapAnnotations
                                    or KeyNotFoundException or FormatException or IndexOutOfRangeException) { }
     }
 
-    public IEnumerable<Annotation> NearbyLore(Vector2 center, float range, FogWindow fog, IReadOnlySet<LoreProgressKey> collected)
+    public IEnumerable<Annotation> NearbyLore(Vector2 center, float range, FogWindow? fog,
+        IReadOnlySet<LoreProgressKey> collected, HollowHallView? hall = null)
     {
         float rangeSquared = range * range;
         return _lore.Select(marker => (Marker: marker, Distance: Vector2.DistanceSquared(center, new(marker.X, marker.Z))))
-            .Where(row => row.Distance <= rangeSquared && row.Marker.ShowWithFog(fog, false))
+            .Where(row => row.Distance <= rangeSquared &&
+                (hall is { } interior ? interior.ShowsLore(row.Marker) :
+                    fog is not null && row.Marker.ShowWithFog(fog, false)))
             .OrderBy(row => row.Distance)
             .Select(row => row.Marker with { LoreCollected = row.Marker.Lore.Id != 0 && collected.Contains(row.Marker.Lore) });
     }
@@ -146,8 +150,10 @@ internal sealed class MapAnnotations
     }
 
     internal static bool ShowChest(WorldLootChest chest, Vector2 player, int range, FogWindow fog) =>
-        range > 0 && chest.DistanceSquared(player.X, player.Y) <= range * range &&
-        FogMapRaster.Explored(fog, chest.Point.X, chest.Point.Z);
+        ChestInRange(chest, player, range) && FogMapRaster.Explored(fog, chest.Point.X, chest.Point.Z);
+
+    internal static bool ChestInRange(WorldLootChest chest, Vector2 player, int range) =>
+        range > 0 && chest.DistanceSquared(player.X, player.Y) <= range * range;
 
     internal static bool IsLooted(WorldLootChest placement, WorldLootChest[] looted)
     {

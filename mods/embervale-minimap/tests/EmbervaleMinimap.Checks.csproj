@@ -6,6 +6,8 @@
   <ItemGroup>
     <Compile Include="../client/FogMapRaster.cs;../client/MinimapSettings.cs;../client/MapAnnotations.cs;../client/MinimapRoster.cs;../client/PngImage.cs;../client/WorldLootChest.cs;../client/WorldLootChestRelay.cs;../client/ChestConfigUpgrade.cs;../client/QuestMarkers.cs" />
     <Compile Include="../client/WorldMapTerrain.cs;../client/GameTerrain.cs;../client/ClientDetails.cs;../client/MinimapPreferences.cs;../client/LoreCatalog.cs" />
+    <Compile Include="../client/ExplorationRelay.cs;../client/ExplorationSharing.cs" />
+    <Compile Include="../client/HollowHallMap.cs;../client/DungeonExplorationStore.cs;../client/DungeonFloorCache.cs" />
     <None Include="../client/art/chest-*.rgba;../client/art/lore-scroll.rgba" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../client/art/lore-flags-1321983.tsv" Link="art/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../client/kiln.programs.json" Link="kiln.programs.json" CopyToOutputDirectory="PreserveNewest" />

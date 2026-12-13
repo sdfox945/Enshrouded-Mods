@@ -75,10 +75,16 @@ internal readonly record struct MapView(MinimapShape Shape, float Radius, float 
 // Kiln returns a cropped copy in north-to-south rows. Coordinates here are full-atlas texel indices.
 internal sealed record FogWindow(int Column, int Row, int Width, int Height, byte[] Texels)
 {
+    private Kiln.MapFogMask? Native { get; init; }
+    public ReadOnlySpan<byte> Pixels => Native is { } mask ? mask.Texels : Texels;
+
+    public static FogWindow FromMask(Kiln.MapFogMask mask) =>
+        new(mask.Column, mask.Row, mask.Width, mask.Height, []) { Native = mask };
+
     public byte At(int column, int row)
     {
         int x = column - Column, y = row - Row;
-        return (uint)x < (uint)Width && (uint)y < (uint)Height ? Texels[y * Width + x] : (byte)0;
+        return (uint)x < (uint)Width && (uint)y < (uint)Height ? Pixels[y * Width + x] : (byte)0;
     }
 }
 

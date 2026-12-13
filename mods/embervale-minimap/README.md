@@ -2,17 +2,17 @@
 
 Embervale Minimap adds a configurable HUD map to Enshrouded through Kiln. It renders the game's terrain and your character's existing exploration fog in a round or square Flame Altar frame. [Nexus Mods listing](https://www.nexusmods.com/enshrouded/mods/473)
 
-| Component | Current source | Current development target |
+| Component | Version | Runtime |
 | --- | --- | --- |
-| Embervale Minimap | 1.1.10 | dev.32.28 minimum (Mod API 0.2.50). dev.32.36 recommended |
+| Embervale Minimap | 1.3.0 | Kiln dev.32.37 (Mod API 0.2.56) |
 | Embervale Minimap Client Support | 1.0.12, included in the client ZIP | Installed with the client |
-| Embervale Minimap Server Relay | 1.1.7 | dev.32.29 (mod API 0.2.50) |
+| Embervale Minimap Server Relay | 1.3.0 | Kiln dev.32.37 (Mod API 0.2.56) |
 
 This table describes the maintained packaged edition. The classic line is historical. See the [changelog](CHANGELOG.md) for older versions and the relevant Nexus Files entry for each published package’s requirements.
 
-[GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-minimap-v1.1.10) · [Client ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.1.10/Embervale-Minimap-1.1.10-Kiln-Client.zip) · [Optional dedicated-server ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.1.8/Embervale-Minimap-1.1.7-Kiln-Dedicated-Server.zip)
+[GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-minimap-v1.3.0) · [Client ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.0/Embervale-Minimap-1.3.0-Kiln-Client.zip) · [Optional dedicated-server ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.0/Embervale-Minimap-1.3.0-Kiln-Dedicated-Server.zip)
 
-For Enshrouded 1.0.2.4, use Kiln dev.32.31 or newer for built-in game support. The client update was tested on Kiln dev.32.36. The journal reader supports Steam client build 27234833 with game data 1321983.
+Use official Kiln dev.32.37 on Enshrouded 1.0.2.4. The release candidate was tested on a Windows client joined to a dedicated server with the matching relay. The journal reader and automatic Hall floor extraction were verified on Steam client build 27234833 with game data 1321983.
 
 ## Features
 
@@ -28,7 +28,7 @@ For Enshrouded 1.0.2.4, use Kiln dev.32.31 or newer for built-in game support. T
 
 1. In Kiln, select your Enshrouded profile and import the client ZIP through **Play → Add mods**. Enable **Embervale Minimap** and **Embervale Minimap Client Support**.
 2. Let **Settings → Game art** finish preparing the local cache. Start the game through Kiln.
-3. Open **Settings → Embervale Minimap** in Kiln's in-game menu. The settings are grouped under Layout, Markers, Multiplayer, Off-screen arrows, and Colors.
+3. Open **Settings → Embervale Minimap** in Kiln's in-game menu. The settings are grouped under Layout, Markers, Multiplayer, Off-screen arrows, Colors, and Dungeon.
 
 The defaults are **F6** to toggle the map, **Page Up / Page Down** to zoom, and **hold Home** for labels and chest or lore height differences. Rebind them on Kiln's **Keys** page.
 
@@ -42,9 +42,26 @@ Embervale stores preferences in `kiln-fog-minimap-client.json` in the active Kil
 
 The client ZIP includes a Windows x64 support DLL for detailed terrain tiles, selected character names, local weather, and journal lore progress. Client Support recognizes Steam client builds 27093864 and 27234833. Journal dimming is available on 27234833. [Packaged edition instructions](docs/KILN-EDITION.md) · [Classic edition notes](docs/CLASSIC-EDITION.md)
 
+### Hollow Halls
+
+Embervale generates floor plans and Return Beacon positions for all six Hollow Halls from the active Windows game archive. Import the client ZIP into Kiln and launch normally. Look under **Settings → Embervale Minimap → Dungeon** for generation status. The first run prepares the floors in the background, and later launches reuse the local cache. A change to the game archive triggers a fresh extraction.
+
+**Dungeon** settings include:
+
+- **Show nearby chests on unexplored floors** is off by default. Turn it on to see enabled chest types within the **Chest proximity range** (25 m by default), including the height difference. The chest icon can appear over fog. The floor remains hidden until explored.
+- **Exploration range** is 18 m by default and can be set from 8 m to 36 m. The survey follows walkable sightlines along the floor as you move.
+- **Dungeon zoom radius** is 45 m by default. Page Up and Page Down adjust the current dungeon view independently of the overworld.
+- **Show teammates in this dungeon only** filters the roster to the current Hall. The 1.3.0 relay provides elevation for more precise filtering and teammate height arrows. Older relays use horizontal position where only one Hall matches.
+- **Show discovered Return Beacons** shows save-point markers after you explore their location.
+- **Save dungeon exploration** saves explored floors on this PC and restores them for the character and floor data after relogging. The new relay and local hosts supply a character ID. When an ID is unavailable, the client uses the game-reported character name within its Kiln data directory, so identical names in the same profile can share exploration.
+
+The existing chest rules still apply on explored floors. Discovered chests stay visible from other floors of the same Hall while in range. Hold **Home** to see the height difference.
+
 ## Multiplayer
 
-Hosted co-op uses the relay in the host's client. For a dedicated server, import the server relay ZIP through **Servers → your server → Mods → Add mods**, then restart. Players who want the minimap install the client ZIP. The relay is optional for joining the world and supplies player markers, shared waypoint data, quest categories, and live chest status.
+Turn on **Settings → Embervale Minimap → Multiplayer → Share exploration** to exchange newly explored overworld terrain with other opted-in players. The setting is off by default. Shared reveals permanently uncover your character's game map and carry into other worlds. Turning sharing off stops future exchange. Hollow Hall exploration is stored locally on the client.
+
+For a dedicated server, import the optional 1.3.0 relay ZIP through **Servers → your server → Mods → Add mods**, then restart. Players who want the minimap install the client ZIP. The relay supplies player markers, shared waypoints, quest categories, live chest status, and opt-in overworld exploration sharing. The client includes the host-side relay for player-hosted worlds. Solo installs use the client ZIP.
 
 Chest dimming requires the game to report an opened, empty chest while its area is loaded. Character names and quest colors use fallback presentation when the corresponding data is unavailable. Selecting and clearing a tracked quest does not expose a tracked-quest ID to Embervale, so the map colors the native objectives it can associate with the journal.
 
@@ -54,16 +71,16 @@ Build on Windows x64 using PowerShell 7, the .NET 10 SDK, the x64 MSVC tools and
 
 | Input | Source |
 | --- | --- |
-| Kiln SDK and API NuGet packages | [Kiln dev.32.28 MDK](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28) |
-| Client and relay host assemblies | [Kiln dev.32.29 runtime](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.29) |
-| Native headers | `native/core/abi` in the [Kiln dev.32.29 source](https://github.com/frostdev-ops/kiln/tree/v0.2.0-dev.32.29/native/core/abi) |
+| Kiln SDK, API and runtime host assemblies | [Kiln dev.32.37](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.37) |
+| Native headers | `native/core/abi` in the [Kiln dev.32.37 source](https://github.com/frostdev-ops/kiln/tree/v0.2.0-dev.32.37/native/core/abi) |
+| Dungeon data tools | `tools/kfc` from the same Kiln source and the [official Python 3.14.11 Windows x64 embeddable archive](https://www.python.org/downloads/release/python-31411/) |
 
 ```powershell
-./Build-Kiln-Edition.ps1 -KilnSdkFeed <local-nuget-feed> -KilnHostDir <dev32.29-kiln-host> -KilnNativeAbi <kiln-native-abi>
-./scripts/Test.ps1 -KilnHostDir <dev32.29-kiln-host>
+./Build-Kiln-Edition.ps1 -KilnSdkFeed <local-nuget-feed> -KilnHostDir <dev32.37-kiln-host> -KilnNativeAbi <kiln-native-abi> -KilnKfcTools <kiln-tools-kfc> -DungeonPythonArchive <python-embed-zip>
+./scripts/Test.ps1 -KilnHostDir <dev32.37-kiln-host>
 ```
 
-The build writes separate client and server ZIPs to `dist/kiln-1.1.10`. Add `-ClientOnly` to build the client. The installed Kiln runtimes supply the framework assemblies and game data.
+The build writes packages to `dist/kiln-1.3.0`. Use `-ClientOnly` to build just the client. The installed Kiln runtime supplies the framework assemblies and overworld game data.
 Use `-ClientVersion` and `-ClientSupportVersion` with `-OutputDirectory` when building a private client with changes to both components.
 
 The lore lookup contains only the extracted coordinates and numeric journal requirement IDs. [Extract-LoreCatalog.py](scripts/Extract-LoreCatalog.py) reproduces it from the verified game's local archive, Kiln's game-art marker cache, and the matching Kiln `tools/kfc` source.

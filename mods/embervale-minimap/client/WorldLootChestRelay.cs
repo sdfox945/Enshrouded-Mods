@@ -51,6 +51,8 @@ internal sealed class WorldLootChestRelay : IDisposable
     private sealed record Received(uint Session, long At, WorldLootChest[] Looted);
     private const int PollMs = 2000;
     private const int ReplyLifetimeMs = 6500;
+    private const int SnapshotMs = 1000;
+    private readonly record struct InventoryEmptyState(byte ToggleVfx, byte IsEmpty);
     private readonly ModContext _context;
     private readonly Func<int>? _localRange;
     private readonly NetChannel? _net;
@@ -60,6 +62,9 @@ internal sealed class WorldLootChestRelay : IDisposable
     private long _nextPoll, _nextHost;
     private int _remoteRange, _hostRange;
     private Received? _received;
+    private WorldLootChest[] _loadedLooted = [];
+    private uint _snapshotWorld;
+    private long _nextSnapshot;
 
     public WorldLootChestRelay(ModContext context, Func<int>? localRange = null)
     {
@@ -144,21 +149,43 @@ internal sealed class WorldLootChestRelay : IDisposable
     private void Publish(uint session, WorldLootChest[] looted) =>
         Volatile.Write(ref _received, new(session, Environment.TickCount64, looted));
 
-    private static WorldLootChest[] ReadLooted(WorldPosition position, int range)
+    private WorldLootChest[] ReadLooted(WorldPosition position, int range)
     {
-        // PlacesReady starts the index without blocking the world tick on its initial build.
-        if (!World.Available || !Spawn.Available || !WorldProgress.PlacesReady) return [];
+        var now = Environment.TickCount64;
+        uint world = Client.ServerWorldSession;
+        if (_snapshotWorld != world || now >= _nextSnapshot)
+        {
+            _snapshotWorld = world;
+            _nextSnapshot = now + SnapshotMs;
+            _loadedLooted = ScanLoadedLooted();
+        }
+        return WithinRange(_loadedLooted, position, range);
+    }
+
+    internal static WorldLootChest[] WithinRange(WorldLootChest[] chests, WorldPosition position, int range)
+    {
+        float x = (float)position.X, z = (float)position.Z;
+        return chests.Where(chest => chest.DistanceSquared(x, z) <= range * range)
+            .OrderBy(chest => chest.DistanceSquared(x, z)).Take(ChestStatusReply.MaxRows).ToArray();
+    }
+
+    private static WorldLootChest[] ScanLoadedLooted()
+    {
+        if (!World.Available || !Spawn.Available) return [];
         try
         {
             var result = new List<WorldLootChest>();
-            foreach (var row in WorldProgress.Chests(position, range))
+            // One on-demand pass shared by all requesters. Read live ECS data only:
+            // WorldProgress.Chests can open cold KFC chunks and locate entities per placement.
+            foreach (var entity in World.Find("RandomLootContainer"))
             {
-                if (row.Looted != true) continue;
-                var chest = new WorldLootChest(new((float)row.Position.X, (float)row.Position.Z),
-                    (float)row.Position.Y, WorldLootChest.FromTemplate(row.Template));
+                if (!World.TryRead<uint>(entity, "RandomLootContainer", out var version) || version == 0 ||
+                    !World.TryRead<InventoryEmptyState>(entity, "InventoryEmptyState", out var empty) || empty.IsEmpty == 0 ||
+                    Spawn.Inspect(entity) is not { TemplateName: { } name } live) continue;
+                var chest = new WorldLootChest(new((float)live.Position.X, (float)live.Position.Z),
+                    (float)live.Position.Y, WorldLootChest.FromTemplate(name));
                 if (!chest.Valid) continue;
                 result.Add(chest);
-                if (result.Count == ChestStatusReply.MaxRows) break;
             }
             return result.ToArray();
         }

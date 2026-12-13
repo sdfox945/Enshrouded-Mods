@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 using Kiln;
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Numerics;
@@ -9,7 +10,9 @@ namespace EmbervaleMinimap;
 
 public sealed class EmbervaleMinimapMod : Mod
 {
-    private sealed record MapRender(uint World, Vector2 Center, float Radius, FogWindow Fog, ulong Revision);
+    private sealed record MapRender(uint World, Vector2 Center, float Radius, FogWindow? Fog,
+        HollowHallView? Interior, ulong Revision, int TerrainGeneration);
+    private sealed record TerrainContent(GameTerrain Terrain, MapAnnotations Annotations);
     private sealed record MapImage(UiImage Image, MapRender Map, long FirstFrame);
     private sealed record MapMarks(uint World, Annotation[] Rows);
     private sealed record EnvironmentDisplay(string Text, uint Weather);
@@ -43,7 +46,17 @@ public sealed class EmbervaleMinimapMod : Mod
     private readonly object _display = new();
     private byte[]? _terrain;
     private string _modDirectory = "";
-    private Task<GameTerrain?>? _terrainLoad;
+    private Task<TerrainContent?>? _terrainLoad;
+    private HollowHallLayout? _hallLayout;
+    private readonly HollowHallExploration _hallExploration = new();
+    private readonly CancellationTokenSource _floorCancellation = new();
+    private Task<DungeonFloorResult>? _floorLoad;
+    private DungeonExplorationStore? _dungeonStore;
+    private string? _hallSaveIdentity, _observedCharacter;
+    private long _characterFallbackAt;
+    private (RosterReply Source, byte Hall, RosterPlayer[] Players)? _hallRoster;
+    private string _dungeonStatus = "Preparing local dungeon floors.";
+    private int _activeHall = -1, _terrainGeneration;
     private long _nextTerrainLoad;
     private bool _reportedTerrainPending;
     private MinimapSettings _layout = new();
@@ -63,6 +76,7 @@ public sealed class EmbervaleMinimapMod : Mod
     private bool _canReadDialogueName, _canReadLocationName;
     private PlayerPose? _playerPose;
     private MinimapRoster? _roster;
+    private ExplorationSharing? _exploration;
     private WorldLootChestRelay? _chestRelay;
     private QuestMarkers? _questMarkers;
     private string _activeCharacter = "";
@@ -79,6 +93,8 @@ public sealed class EmbervaleMinimapMod : Mod
     private long _drawFrame;
     private float _radius = 225;
     private int _baseRadius = 225;
+    private float _dungeonRadius = 45;
+    private int _baseDungeonRadius = 45;
     private IDisposable? _discoveryRangeOverride;
     private int _appliedDiscoveryRange = MinimapSettings.DefaultDiscoveryRangePercent;
     private long _nextDiscoveryRangeAttempt;
@@ -92,6 +108,7 @@ public sealed class EmbervaleMinimapMod : Mod
 
     public override void OnLoad()
     {
+        _dungeonStore = new(Path.Combine(Context.DataDirectory, "dungeon-exploration"));
         string configPath = Path.Combine(Config.Directory, Context.Info.Id + "-client.json");
         try
         {
@@ -110,15 +127,19 @@ public sealed class EmbervaleMinimapMod : Mod
         _layout = _config.Value;
 #endif
         if (Network.Available)
+        {
             _roster = new MinimapRoster(Context, () => Volatile.Read(ref _activeCharacter),
                 () => Volatile.Read(ref _layout).ShareWaypoint);
+            _exploration = new ExplorationSharing(Context);
+        }
         _chestRelay = new(Context, () => _visible ? Volatile.Read(ref _layout).ChestRange : 0);
         _questMarkers = new(Context, () => _visible && Volatile.Read(ref _layout).ShowQuestObjectives);
         _modDirectory = Context.Info.Directory;
         LoadTerrain();
+        LoadDungeonFloors();
 #if EMBERVALE_KILN_PACKAGE
         _artwork = new MinimapArtwork(Context.Files.Open);
-        _appearance = new MinimapAppearance(Context, _preferences, _artwork);
+        _appearance = new MinimapAppearance(Context, _preferences, _artwork, () => Volatile.Read(ref _dungeonStatus));
 #else
         _artwork = new MinimapArtwork(path => File.OpenRead(Path.Combine(_modDirectory, path)));
 #endif
@@ -138,9 +159,12 @@ public sealed class EmbervaleMinimapMod : Mod
     public override void OnUnload()
     {
         Client.Tick -= OnTick;
+        _floorCancellation.Cancel();
+        _dungeonStore?.Leave(_hallExploration, _layout.SaveDungeonExploration);
         _playerPoseProgram?.Dispose();
         _survivorProgram?.Dispose();
         _roster?.Dispose();
+        _exploration?.Dispose();
         _chestRelay?.Dispose();
         _questMarkers?.Dispose();
 #if EMBERVALE_KILN_PACKAGE
@@ -160,7 +184,29 @@ public sealed class EmbervaleMinimapMod : Mod
     private void LoadTerrain()
     {
         string directory = _modDirectory;
-        _terrainLoad = Task.Run(() => GameTerrain.Load(directory));
+#if EMBERVALE_KILN_PACKAGE
+        Func<string, Stream> open = Context.Files.Open;
+#else
+        Func<string, Stream> open = path => File.OpenRead(Path.Combine(directory, path));
+#endif
+        _terrainLoad = Task.Run(() => GameTerrain.Load(directory) is { } terrain
+            ? new TerrainContent(terrain, new MapAnnotations(terrain.Catalog, open))
+            : null);
+    }
+
+    private void LoadDungeonFloors()
+    {
+        string directory = _modDirectory;
+#if EMBERVALE_KILN_PACKAGE
+        string data = Context.DataDirectory;
+        string game = Path.GetDirectoryName(Environment.ProcessPath) ?? "";
+        Func<string, Stream> open = Context.Files.Open;
+        var cancellation = _floorCancellation.Token;
+        _floorLoad = Task.Run(() => DungeonFloorCache.Load(data, game, GameTerrain.LegacyHallsPath(directory), open, cancellation));
+#else
+        _floorLoad = Task.Run(() => new DungeonFloorResult(HollowHallLayout.Load(GameTerrain.LegacyHallsPath(directory)),
+            "Dungeon floors loaded from the local file."));
+#endif
     }
 
     private void PollTerrain(long now)
@@ -169,15 +215,11 @@ public sealed class EmbervaleMinimapMod : Mod
         if (_terrainLoad is { IsCompleted: true } load)
         {
             _terrainLoad = null;
-            if (load.IsCompletedSuccessfully && load.Result is { } atlas)
+            if (load.IsCompletedSuccessfully && load.Result is { } content)
             {
-                _terrain = atlas.Pixels;
-#if EMBERVALE_KILN_PACKAGE
-                _annotations = new MapAnnotations(atlas.Catalog, Context.Files.Open);
-#else
-                _annotations = new MapAnnotations(atlas.Catalog, path => File.OpenRead(Path.Combine(_modDirectory, path)));
-#endif
-                Log.Info($"Minimap loaded terrain from {atlas.Source}.");
+                _terrain = content.Terrain.Pixels;
+                _annotations = content.Annotations;
+                Log.Info($"Minimap loaded terrain from {content.Terrain.Source}.");
                 return;
             }
             if (!_reportedTerrainPending)
@@ -277,7 +319,11 @@ public sealed class EmbervaleMinimapMod : Mod
 
     private void Zoom(float factor)
     {
-        if (Client.InGame) Volatile.Write(ref _radius, Math.Clamp(Volatile.Read(ref _radius) * factor, 40, 1200));
+        if (!Client.InGame) return;
+        if (Volatile.Read(ref _activeHall) >= 0)
+            Volatile.Write(ref _dungeonRadius, Math.Clamp(Volatile.Read(ref _dungeonRadius) * factor,
+                MinimapSettings.MinimumDungeonZoom, MinimapSettings.MaximumDungeonZoom));
+        else Volatile.Write(ref _radius, Math.Clamp(Volatile.Read(ref _radius) * factor, 40, 1200));
     }
 
     private void ClearImages()
@@ -287,13 +333,44 @@ public sealed class EmbervaleMinimapMod : Mod
         _shown = _pending = null;
     }
 
+    private void ChangeTerrain(int hall)
+    {
+        if (_activeHall == hall) return;
+        _activeHall = hall;
+        _terrainGeneration++;
+        _submitted = null;
+        _nextMarkers = 0;
+        Volatile.Write(ref _marks, new(_session, []));
+        lock (_display) ClearImages();
+        if (hall >= 0) Log.Info("Minimap switched to the local Hollow Hall floor plan.");
+    }
+
     private void OnTick(in TickInfo _)
     {
         var now = Environment.TickCount64;
-        if (!Client.InGame || now < _nextTick) return;
+        if (_floorLoad is { IsCompleted: true } load)
+        {
+            _floorLoad = null;
+            var result = load.IsCompletedSuccessfully ? load.Result :
+                new(null, $"Dungeon floors could not be prepared. {load.Exception?.GetBaseException().Message}");
+            _hallLayout = result.Layout;
+            Volatile.Write(ref _dungeonStatus, result.Status);
+            if (_hallLayout is not null) Log.Info(result.Status);
+            else Log.Warn(result.Status);
+        }
+        if (!Client.InGame)
+        {
+            if (_hallSaveIdentity is not null && Client.ClientWorldSession != _session)
+            {
+                _dungeonStore?.Leave(_hallExploration, _layout.SaveDungeonExploration);
+                _hallSaveIdentity = null;
+            }
+            return;
+        }
+        if (now < _nextTick) return;
         _nextTick = now + RefreshMs;
 #if EMBERVALE_KILN_PACKAGE
-        _preferences?.Poll(now);
+        _preferences?.PollInBackground(now);
         var settings = _preferences?.Value ?? _layout;
 #else
         var settings = _config?.Value ?? _layout;
@@ -305,10 +382,21 @@ public sealed class EmbervaleMinimapMod : Mod
             Volatile.Write(ref _radius, Math.Clamp(_baseRadius, 40, 1200));
         }
         float radius = Volatile.Read(ref _radius);
+        if (settings.DungeonZoom != _baseDungeonRadius)
+        {
+            _baseDungeonRadius = settings.DungeonZoom;
+            Volatile.Write(ref _dungeonRadius, _baseDungeonRadius);
+        }
         uint session = Client.ClientWorldSession;
         if (_session != session)
         {
             _session = session;
+            _activeHall = -1;
+            _terrainGeneration++;
+            _dungeonStore?.Leave(_hallExploration, settings.SaveDungeonExploration);
+            _hallExploration.Reset();
+            _hallSaveIdentity = _observedCharacter = null;
+            _characterFallbackAt = now + 5000;
             _fogRevision = 0;
             _submitted = null;
             _nextMarkers = 0;
@@ -337,6 +425,7 @@ public sealed class EmbervaleMinimapMod : Mod
             _nextName = now + 500;
             if (ClientDetails.CharacterName() is { } character)
             {
+                _observedCharacter = character;
                 Volatile.Write(ref _activeCharacter, character);
                 if (!_loggedCharacter)
                 {
@@ -350,9 +439,32 @@ public sealed class EmbervaleMinimapMod : Mod
             }
         }
         _roster?.Poll(session);
+        _exploration?.Poll(session, settings.ShareExploration, pose is null ? null :
+            new WorldPosition(pose.Current.Center.X, pose.Height, pose.Current.Center.Y), now);
         _chestRelay?.Poll(session);
         _questMarkers?.Poll(session);
         PollTerrain(now);
+        HollowHallView? interior = null;
+        if (pose is not null)
+        {
+            if (_hallLayout is { } layout)
+            {
+                if (settings.SaveDungeonExploration)
+                {
+                    if (_hallSaveIdentity is null)
+                    {
+                        Guid character = _roster?.Latest(session)?.SelfCharacterId ?? Guid.Empty;
+                        if (character != Guid.Empty) _hallSaveIdentity = "id:" + character.ToString("N");
+                        else if (now >= _characterFallbackAt && _observedCharacter is { Length: > 0 } name)
+                            _hallSaveIdentity = "name:" + name;
+                    }
+                    _dungeonStore?.Poll(_hallSaveIdentity, layout, _hallExploration, now);
+                }
+                else _dungeonStore?.Leave(_hallExploration, save: false);
+                interior = _hallExploration.Track(layout, pose.Current.Center, pose.Height, settings.DungeonExploration);
+            }
+            ChangeTerrain(interior?.Floor.Hall ?? -1);
+        }
         if (!_visible || _terrain is not { } terrain) return;
         int minutes = ClientTime.TryGetState(out var clock) ? Math.Clamp((int)(clock.Hours * 60), 0, 1439) : -1;
         uint weather = ClientDetails.Weather();
@@ -364,11 +476,18 @@ public sealed class EmbervaleMinimapMod : Mod
         Volatile.Write(ref _environment, EnvironmentLabel(settings, _roster?.Latest(session), minutes, weather));
 
         UploadTerrain(session);
-        if (pose is null || !MapFog.CanRead ||
+        if (_rasterTask is not null && now < _nextMarkers) return;
+        if (pose is null) return;
+        if (interior is { } hall)
+        {
+            UpdateHallMap(session, now, pose, Volatile.Read(ref _dungeonRadius), settings, hall);
+            return;
+        }
+        if (!MapFog.CanRead ||
             MapFog.Grid is not { Width: FogMapRaster.AtlasSide, Height: FogMapRaster.AtlasSide,
                 TexelMetres: FogMapRaster.TexelMetres, WorldDepth: FogMapRaster.WorldMetres })
         {
-            if (pose is not null && !_loggedFogUnavailable)
+            if (!_loggedFogUnavailable)
             {
                 Log.Warn("Kiln's exploration fog is unavailable or has a different terrain grid.");
                 _loggedFogUnavailable = true;
@@ -390,9 +509,10 @@ public sealed class EmbervaleMinimapMod : Mod
         }
         if (mask is null) return;
         var last = _submitted;
-        bool sameFog = last is not null && last.Fog.Column == mask.Column && last.Fog.Row == mask.Row &&
-            last.Fog.Width == mask.Width && last.Fog.Height == mask.Height && mask.Texels.SequenceEqual(last.Fog.Texels);
-        var fog = sameFog ? last!.Fog : new FogWindow(mask.Column, mask.Row, mask.Width, mask.Height, mask.Texels.ToArray());
+        var previousFog = last?.Fog;
+        bool sameFog = previousFog is not null && previousFog.Column == mask.Column && previousFog.Row == mask.Row &&
+            previousFog.Width == mask.Width && previousFog.Height == mask.Height && mask.Texels.SequenceEqual(previousFog.Pixels);
+        var fog = sameFog ? previousFog! : FogWindow.FromMask(mask);
         if (now >= _nextMarkers && _annotations is { } annotations)
         {
             _nextMarkers = now + 500;
@@ -411,28 +531,70 @@ public sealed class EmbervaleMinimapMod : Mod
             // Leave room for movement between marker refreshes. The HUD enforces the exact range each frame.
             if (settings.ChestRange > 0) marks = marks.Concat(annotations.NearbyChests(center, settings.ChestRange + 24));
             if (settings.ShowLore)
-            {
-                if (ClientDetails.CollectedLore(annotations.LoreKeys, _collectedLore) &&
-                    _loggedLoreCount != _collectedLore.Count)
-                {
-                    Log.Info($"Client journal lore progress read ({_collectedLore.Count} collected).");
-                    _loggedLoreCount = _collectedLore.Count;
-                }
-                marks = marks.Concat(annotations.NearbyLore(center, radius * 1.42f + 24, fog, _collectedLore));
-            }
+                marks = marks.Concat(ReadNearbyLore(annotations, center, radius, fog));
             Volatile.Write(ref _marks, new(session, marks.ToArray()));
         }
 
         if (_rasterTask is not null || sameFog && last!.Radius == radius && Vector2.DistanceSquared(center, last.Center) < 16)
             return;
         if (!sameFog) _fogRevision++;
-        _rasterInput = _submitted = new MapRender(session, center, radius, fog, _fogRevision);
+        SubmitMap(new(session, center, radius, fog, null, _fogRevision, _terrainGeneration), terrain);
+    }
+
+    private void UpdateHallMap(uint session, long now, PlayerPose pose, float radius, MinimapSettings settings, HollowHallView hall)
+    {
+        var center = pose.Current.Center;
+        if (now >= _nextMarkers && _annotations is { } annotations)
+        {
+            _nextMarkers = now + 500;
+            IEnumerable<Annotation> marks = settings.ChestRange > 0
+                ? annotations.NearbyChests(center, Math.Max(settings.ChestRange, settings.DungeonProximity) + 24)
+                    .Where(marker => marker.Chest is { } chest &&
+                        hall.ShowsChest(chest, center, pose.Height, settings.DungeonProximity, settings.ChestRange))
+                : [];
+            if (settings.ShowLore) marks = marks.Concat(ReadNearbyLore(annotations, center, radius, null, hall));
+            if (settings.ShowDungeonBeacons)
+                marks = marks.Concat(hall.Layout.Beacons(hall.Floor.Hall).Where(hall.ShowsBeacon).Select(beacon =>
+                    new Annotation(beacon.X, beacon.Z, new(MapAnnotations.BeaconSprite, "Return Beacon", ""),
+                        "Return Beacon", new Color(249, 210, 137), LoreHeight: beacon.Height)));
+            Volatile.Write(ref _marks, new(session, marks.ToArray()));
+        }
+
+        var last = _submitted;
+        if (_rasterTask is not null ||
+            last?.Interior is { } previous && ReferenceEquals(previous.Visited, hall.Visited) &&
+            previous.Floor.Height == hall.Floor.Height && last.Radius == radius &&
+            Vector2.DistanceSquared(center, last.Center) < 4) return;
+        SubmitMap(new(session, center, radius, null, hall, 0, _terrainGeneration), null);
+    }
+
+    private IEnumerable<Annotation> ReadNearbyLore(MapAnnotations annotations, Vector2 center, float radius,
+        FogWindow? fog, HollowHallView? hall = null)
+    {
+        if (ClientDetails.CollectedLore(annotations.LoreKeys, _collectedLore) && _loggedLoreCount != _collectedLore.Count)
+        {
+            Log.Info($"Client journal lore progress read ({_collectedLore.Count} collected).");
+            _loggedLoreCount = _collectedLore.Count;
+        }
+        return annotations.NearbyLore(center, radius * 1.42f + 24, fog, _collectedLore, hall);
+    }
+
+    private void SubmitMap(MapRender map, byte[]? terrain)
+    {
+        _rasterInput = _submitted = map;
         _rasterTask = Task.Run(() =>
         {
             int side = FogMapRaster.SourceSide;
-            var pixels = new byte[side * side * 4];
-            FogMapRaster.DrawSource(center, fog, terrain, pixels, radius);
-            return PngImage.Encode(pixels, side, side);
+            int length = side * side * 4;
+            byte[] pixels = ArrayPool<byte>.Shared.Rent(length);
+            try
+            {
+                var image = pixels.AsSpan(0, length);
+                if (map.Interior is { } hall) hall.Draw(map.Center, map.Radius, image);
+                else FogMapRaster.DrawSource(map.Center, map.Fog!, terrain, image, map.Radius);
+                return PngImage.Encode(image, side, side);
+            }
+            finally { ArrayPool<byte>.Shared.Return(pixels); }
         });
     }
 
@@ -448,7 +610,7 @@ public sealed class EmbervaleMinimapMod : Mod
             _submitted = null;
             return;
         }
-        if (map is null || map.World != session) return;
+        if (map is null || map.World != session || map.TerrainGeneration != _terrainGeneration) return;
         lock (_display)
         {
             if (_stopping) return;
@@ -481,7 +643,9 @@ public sealed class EmbervaleMinimapMod : Mod
                 _shown = next;
                 _pending = null;
                 last?.Image.Dispose();
-                if (_loggedRevisions < 2 && last?.Map.Revision != next.Map.Revision)
+                if (next.Map.Interior is { } hall && last?.Map.Interior is null)
+                    Log.Info($"Minimap drew the Hollow Hall floor plan at {next.Map.Radius:0} m radius ({hall.Visited.Count} explored cells this session).");
+                if (next.Map.Interior is null && _loggedRevisions < 2 && last?.Map.Revision != next.Map.Revision)
                 {
                     _loggedRevisions++;
                     Log.Info($"Native fog revision {next.Map.Revision} uploaded for the Kiln terrain minimap.");
@@ -538,7 +702,7 @@ public sealed class EmbervaleMinimapMod : Mod
             if (marks.World == world)
                 DrawMarkers(e.Draw, box, center, view, settings, marks.Rows, shown.Map.Fog, pose,
                     _chestRelay?.Latest(world) ?? []);
-            if (roster is not null) DrawRoster(e.Draw, box, center, view, settings, roster);
+            if (roster is not null) DrawRoster(e.Draw, box, center, view, settings, roster, shown.Map.Interior, pose?.Height);
             float playerSize = box.MarkerSize(16, settings.MarkerScale);
             float rotation = view.PlayerArrowRotation(settings.PlayerArrowFacing, pose?.Current.Heading ?? float.NaN, cameraHeading);
             if (float.IsFinite(rotation))
@@ -585,7 +749,7 @@ public sealed class EmbervaleMinimapMod : Mod
     }
 
     private void DrawMarkers(RenderDraw draw, MapLayout box, Vector2 center, MapView view, MinimapSettings settings,
-        Annotation[] markers, FogWindow fog, PlayerPose? player, WorldLootChest[] looted)
+        Annotation[] markers, FogWindow? fog, PlayerPose? player, WorldLootChest[] looted)
     {
         int drawn = 0, loreDrawn = 0, labelCount = 0, chestHeightLabels = 0, loreHeightLabels = 0;
         int chestRange = settings.ChestRange;
@@ -596,13 +760,15 @@ public sealed class EmbervaleMinimapMod : Mod
             bool quest = marker.IsQuest && settings.ShowQuestObjectives;
             int icon = marker.Symbol.Sprite;
             bool lore = icon == MapAnnotations.LoreSprite;
-            if (lore ? loreDrawn >= 12 || !marker.ShowWithFog(fog, false) : drawn >= 32) continue;
+            bool beacon = icon == MapAnnotations.BeaconSprite;
+            if (lore ? loreDrawn >= 12 || fog is not null && !marker.ShowWithFog(fog, false) : drawn >= 32) continue;
             if (marker.Chest is { } chest)
             {
                 if (!settings.ShowsChest(chest.Kind) || player is null ||
-                    !MapAnnotations.ShowChest(chest, player.Current.Center, chestRange, fog)) continue;
+                    !(fog is null ? MapAnnotations.ChestInRange(chest, player.Current.Center, Math.Max(chestRange, settings.DungeonProximity)) :
+                        MapAnnotations.ShowChest(chest, player.Current.Center, chestRange, fog))) continue;
             }
-            else if (!settings.ShowsMarker(icon)) continue;
+            else if ((!lore && !beacon && fog is null) || !settings.ShowsMarker(icon)) continue;
             bool offMapArrow = quest && settings.QuestArrows;
             bool onMap = MapAnnotations.OnMap(view, marker.X - center.X, marker.Z - center.Y, out var offset, clamp: offMapArrow);
             if (!onMap && !offMapArrow) continue;
@@ -623,9 +789,10 @@ public sealed class EmbervaleMinimapMod : Mod
             if (visibility < byte.MaxValue && iconTint is { } color)
                 iconTint = new Color(color.R, color.G, color.B, visibility);
             Color tint = iconTint ?? new Color(248, 217, 142);
-            bool iconDrawn = lore ? _artwork?.LoreScroll(draw, at, size, visibility) == true :
+            if (beacon) DrawReturnBeacon(draw, at, size, tint);
+            bool iconDrawn = beacon || (lore ? _artwork?.LoreScroll(draw, at, size, visibility) == true :
                 marker.Chest is { } loot ? _artwork?.LootChest(draw, loot.Kind, at, size, visibility) == true :
-                _artwork?.Symbol(draw, icon, at.X, at.Y, size, iconTint) == true;
+                _artwork?.Symbol(draw, icon, at.X, at.Y, size, iconTint) == true);
             if (!iconDrawn)
                 draw.FillCircle(at.X, at.Y, size * 4 / 18, tint);
             double? elevation = marker.ElevationFrom(player?.Height);
@@ -646,6 +813,13 @@ public sealed class EmbervaleMinimapMod : Mod
         }
     }
 
+    private static void DrawReturnBeacon(RenderDraw draw, Vector2 at, float size, Color tint)
+    {
+        draw.FillCircle(at.X, at.Y, size * 0.30f, new Color(29, 23, 19));
+        draw.Circle(at.X, at.Y, size * 0.24f, tint, size * 0.06f, 16);
+        draw.FillCircle(at.X, at.Y, size * 0.08f, tint);
+    }
+
     private static void DrawMarkerElevation(RenderDraw draw, Vector2 at, float size, int direction, Color tint)
     {
         // Keep the screen-aligned chevron inside the marker's reserved space in both map shapes.
@@ -661,7 +835,7 @@ public sealed class EmbervaleMinimapMod : Mod
     }
 
     private void DrawRoster(RenderDraw draw, MapLayout box, Vector2 center, MapView view, MinimapSettings settings,
-        RosterReply roster)
+        RosterReply roster, HollowHallView? interior, double? playerHeight)
     {
         void Waypoint(MapPoint point, int symbol, Color color)
         {
@@ -681,7 +855,16 @@ public sealed class EmbervaleMinimapMod : Mod
         if (settings.ShowLocalWaypoint && roster.LocalWaypoint is { } local) Waypoint(local, 14, settings.WaypointColor(local: true));
         Color team = new(100, 221, 205);
         Color sharedWaypoint = settings.WaypointColor(local: false);
-        foreach (var player in roster.Players)
+        var players = roster.Players;
+        if (settings.HideTeammatesOutsideDungeon && interior is { } hall)
+        {
+            byte current = hall.Floor.Hall;
+            if (_hallRoster is not { } filtered || !ReferenceEquals(filtered.Source, roster) || filtered.Hall != current)
+                _hallRoster = (roster, current, roster.Players.Where(player =>
+                    hall.Layout.HallOf(player.Position, player.Height) == current).ToArray());
+            players = _hallRoster.Value.Players;
+        }
+        foreach (var player in players)
         {
             float dx = player.Position.X - center.X, dz = player.Position.Z - center.Y;
             bool inside = MapAnnotations.OnMap(view, dx, dz, out var direction, clamp: settings.PlayerArrows);
@@ -697,6 +880,11 @@ public sealed class EmbervaleMinimapMod : Mod
                 }
                 else if (_artwork?.Symbol(draw, 13, at.X, at.Y, size) != true)
                     draw.FillCircle(at.X, at.Y, size * 4 / 18, team);
+                if (inside && interior is not null && playerHeight is { } origin && player.Height is { } height)
+                {
+                    int vertical = Annotation.ElevationDirection(height - origin);
+                    if (vertical != 0) DrawMarkerElevation(draw, at, size, vertical, team);
+                }
                 var name = settings.ShowPlayerNames ? player.Name : "";
                 if (settings.ShowPlayerDistance) name = (name + $" {MathF.Sqrt(dx * dx + dz * dz):0} m").Trim();
                 if (name.Length > 0) DrawLabel(draw, box, at, name, team, settings.LabelScale, size);

@@ -4,7 +4,7 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../client/MinimapRoster.cs;../client/WorldLootChest.cs;../client/WorldLootChestRelay.cs;../client/QuestMarkers.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../client/MinimapRoster.cs;../client/WorldLootChest.cs;../client/WorldLootChestRelay.cs;../client/QuestMarkers.cs;../client/ExplorationRelay.cs" Link="%(Filename)%(Extension)" />
     <KilnAssembly Include="Api;Client;Network;Time;Players;Quests;Spawn;World" />
     <Reference Include="@(KilnAssembly->'$(KilnHostDir)/Kiln.%(Identity).dll')" Private="false" />
     <None Update="kiln.mod.json" CopyToOutputDirectory="PreserveNewest" />

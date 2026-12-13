@@ -2,6 +2,27 @@
 
 The [project changelog](../../CHANGELOG.md) preserves the build history.
 
+## Client and dedicated-server relay 1.3.0
+
+Changes since client 1.1.10 and server relay 1.1.7
+
+### Added
+
+- All six Hollow Halls have floor plans generated automatically from the installed game. The client caches the plans for later launches.
+- The Dungeon tab adds a separate exploration range and zoom, opt-in 3D chest proximity, a teammate filter, discovered Return Beacons, and exploration saved across relogs.
+- Discovered chests show from other floors within range. Nearby chests can appear over dungeon fog with the proximity setting enabled. Hold Home for their height difference.
+- Opt-in overworld exploration sharing reveals new terrain for participating players. Shared discoveries stay on the character's game map and carry into other worlds.
+
+### Improved
+
+- Chest status comes from loaded game entities, reducing the work done on the server tick. Terrain updates allocate less memory, and the client loads settings and catalogs in the background.
+- Hall terrain stays visible over nearby grates and jumps. Wall-mounted lore plaques use the explored floor beside them and collected lore dims from journal progress.
+
+### Compatibility
+
+- Requires Kiln dev.32.37 (Mod API 0.2.56). Tested on Enshrouded 1.0.2.4 with a dedicated server. Client Support stays at 1.0.12.
+- Dedicated-server users can update the optional relay to get the full dungeon roster, teammate elevation, and shared overworld exploration.
+
 ## Client 1.1.10 with Client Support 1.0.12
 
 - Turn on **Show lore** to find rolled parchment markers in explored terrain. On Enshrouded 1.0.2.4, the minimap reads your current journal and dims pages as you collect them.

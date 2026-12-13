@@ -23,6 +23,10 @@ internal sealed record GameTerrain(byte[] Pixels, string Catalog, string Source)
         return null;
     }
 
+    public static string LegacyHallsPath(string modDirectory) => MapCaches(modDirectory)
+        .Select(cache => Path.GetFullPath(Path.Combine(cache, "..", "embervale-minimap", "halls.bin")))
+        .FirstOrDefault(File.Exists) ?? "";
+
     private static bool HasTiles(string directory) => Enumerable.Range(0, 100)
         .All(i => File.Exists(Path.Combine(directory, $"{i / 10}_{i % 10}.webp")));
 

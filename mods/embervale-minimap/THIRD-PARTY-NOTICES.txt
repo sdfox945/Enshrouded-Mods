@@ -2,6 +2,15 @@ Kiln API and hook headers
 Copyright (c) 2026 Kiln contributors
 https://github.com/frostdev-ops/kiln
 
+The optional dungeon generator uses the Kiln dev.32.37 KFC reader.
+Its MIT notice is included in dungeon-tool/kfc/KILN-LICENSE.txt.
+The Hall extraction bounds follow the MIT-licensed reference by Greeneye0,
+Copyright (c) 2026 Greeneye0. The full MIT terms appear below.
+https://github.com/Greeneye0/hollow-halls-progression-enshrouded
+For the Windows extractor, the client includes the redistributable CPython
+3.14.11 embeddable package. Its license is inside the original archive.
+https://www.python.org/downloads/release/python-31411/
+
 The original prototype drew on Enshrouded Minimap by elxokker and the fork
 maintained by Aerox912. Aerox912 also submitted ShroudForge PR #116, which
 the prototype used to access the game's native map data.

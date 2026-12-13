@@ -13,6 +13,8 @@ internal sealed class ServerSettingsPage(ModConfig<ServerSettings> config)
         ("Eligible Targets", "targets.requireClearVoxelLineOfSight", "Require clear voxel line of sight"),
         ("Eligible Targets", "targets.includeHostileWildlife", "Include hostile wildlife"),
         ("Eligible Targets", "targets.allowPassiveWildlifeInspection", "Allow passive wildlife inspection"),
+        ("Eligible Targets", "targets.showPVPOpponents", "Show PvP opponents"),
+        ("Eligible Targets", "targets.showPlayerHealthOverhead", "Show player health overhead"),
         ("Eligible Targets", "targets.includeDestructibleSpawners", "Include destructible spawners"),
         ("Limits", "limits.maximumHudDistance", $"Maximum HUD distance (5–{ServerSettings.MaximumDistance} m)"),
         ("Limits", "limits.maxOverheadTargets", "Max overhead targets (1–8)"),
@@ -44,16 +46,22 @@ internal sealed class ServerSettingsPage(ModConfig<ServerSettings> config)
                 previousGroup = group;
             }
             string id = key.ToLowerInvariant().Replace('.', '-');
-            rows.Add(config.Get(key) is bool enabled
-                ? new ServerToggleRow { Id = id, Label = label, Value = enabled }
+            var value = config.Get(key);
+            rows.Add(value is bool enabled
+                ? new ServerButtonRow
+                {
+                    Id = enabled ? $"disable-{id}" : $"enable-{id}",
+                    Label = enabled ? $"{label} · On (turn off)" : $"{label} · Off (turn on)",
+                }
                 : new ServerFieldRow
                 {
                     Id = id, Label = label, Kind = ServerFieldKind.Number, MaxBytes = 8,
-                    Value = Convert.ToString(config.Get(key), CultureInfo.InvariantCulture),
+                    Value = Convert.ToString(value, CultureInfo.InvariantCulture),
                 });
             if (comments[key] is { Length: > 0 } help)
                 rows.Add(new ServerTextRow { Id = $"help-{id}", Text = help, Style = ServerTextStyle.Muted });
-            rows.Add(new ServerButtonRow { Id = $"save-{id}", Label = "Apply", Sends = [id] });
+            if (value is not bool)
+                rows.Add(new ServerButtonRow { Id = $"save-{id}", Label = "Apply", Sends = [id] });
         }
         return new(rows);
     }
@@ -63,12 +71,28 @@ internal sealed class ServerSettingsPage(ModConfig<ServerSettings> config)
         if (!MayEdit(submit.Viewer.Player))
             return ServerUiReply.Refuse("Only server admins can change these settings.");
 
+        return ApplySetting(submit.Button, submit.Text);
+    }
+
+    private ServerUiReply ApplySetting(string button, Func<string, string?> readText)
+    {
         foreach (var (_, key, label) in Fields)
         {
             string id = key.ToLowerInvariant().Replace('.', '-');
-            if (submit.Button != $"save-{id}")
+            if (config.Get(key) is bool current)
+            {
+                bool? enabled = button == $"enable-{id}" ? true : button == $"disable-{id}" ? false : null;
+                if (enabled is not bool desired)
+                    continue;
+                // Send the desired state so a repeated or stale click cannot invert a newer value.
+                return current == desired || config.TrySet(key, desired, out var toggleError)
+                    ? ServerUiReply.Done($"{label} is {(desired ? "on" : "off")}.")
+                    : ServerUiReply.Refuse(toggleError);
+            }
+
+            if (button != $"save-{id}")
                 continue;
-            object? value = config.Get(key) is bool ? submit.Toggle(id) : submit.Text(id);
+            string? value = readText(id);
             if (value is null)
                 return ServerUiReply.Refuse("Enter a value to save.");
             return config.TrySet(key, value, out var reason)

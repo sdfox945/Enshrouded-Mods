@@ -58,6 +58,13 @@ public sealed class ServerSettings
         [Comment("Show aimed-at passive wildlife in the crosshair panel and overhead HUD. Each display follows its own visibility settings. Farm animals and friendly creatures stay excluded.")]
         public bool AllowPassiveWildlifeInspection { get; set; }
 
+        [ConfigKey("showPVPOpponents")]
+        [Comment("Show name, level, and health for hostile players. Uses the server's PvP rules, including teams and safe zones.")]
+        public bool ShowPvpOpponents { get; set; }
+
+        [Comment("Show nearby players' names and health above them, including allies and when PvP is off. Uses the overhead HUD's limits.")]
+        public bool ShowPlayerHealthOverhead { get; set; }
+
         [Comment("Allow health readouts for destructible enemy spawners.")]
         public bool IncludeDestructibleSpawners { get; set; } = true;
     }

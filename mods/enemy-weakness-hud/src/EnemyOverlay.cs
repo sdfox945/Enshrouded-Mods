@@ -31,11 +31,13 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, 
     private WorldPosition? From { get; init; }
     private long MoveStarted { get; init; }
 
-    internal bool ShowsStun(OverlayStyle style) => style.Stun && float.IsFinite(Reading.Stun) &&
+    internal bool ShowsStun(OverlayStyle style) => !Reading.IsPlayer && style.Stun && float.IsFinite(Reading.Stun) &&
         (style.EmptyStun || Reading.Stun > 0f);
 
     internal bool ShowsHealth(OverlayStyle style) => Reading.IsSpawner ? style.SpawnerHealth : style.Health;
-    internal bool HasOverhead(OverlayStyle style) => ShowsHealth(style) || ShowsStun(style) || Badges.Length != 0;
+    internal bool ShowsPanelHealth(OverlayStyle style) => Reading.IsPlayer || style.PanelHealth;
+    internal bool HasOverhead(OverlayStyle style) =>
+        Reading.IsPlayer || ShowsHealth(style) || ShowsStun(style) || Badges.Length != 0;
 
     internal EnemyDisplay Follow(EnemyDisplay? previous, long now)
     {
@@ -58,7 +60,7 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, 
     internal static EnemyDisplay Make(EnemyReading reading, OverlayStyle style, bool detailed)
     {
         List<DamageBadge> badges = [];
-        for (int type = 0; type < reading.Factors.Length; type++)
+        for (int type = 0; !reading.IsPlayer && type < reading.Factors.Length; type++)
         {
             float factor = reading.Factors[type];
             if (!float.IsFinite(factor))
@@ -79,10 +81,11 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, 
             }
         }
 
-        string? levelLabel = (detailed || style.Health) && style.EnemyLevel && !reading.IsSpawner && reading.Level > 0
+        string? levelLabel = (detailed || style.Health || reading.IsPlayer) &&
+            style.EnemyLevel && !reading.IsSpawner && reading.Level > 0
             ? reading.Level.ToString(CultureInfo.InvariantCulture) : null;
         var healthMode = detailed
-            ? (style.PanelHealth ? style.PanelHealthText : HealthTextMode.Off)
+            ? (style.PanelHealth || reading.IsPlayer ? style.PanelHealthText : HealthTextMode.Off)
             : (reading.IsSpawner ? style.SpawnerHealth : style.Health) ? style.OverheadHealthText : HealthTextMode.Off;
         return new(reading, badges.OrderBy(badge => badge.Affinity)
             .ThenBy(badge => badge.Affinity == Affinity.Weakness ? -reading.Factors[badge.Type] : reading.Factors[badge.Type])
@@ -133,7 +136,7 @@ internal static class EnemyOverlay
         foreach (var enemy in view.Overhead)
         {
             if (DrawOverhead(frame, view.Style, enemy, drawn[..count], viewportScale, symbols, view.PlayerLevel,
-                enemy.Reading.Entity == view.LockedTarget) is { } bounds)
+                !enemy.Reading.IsPlayer && enemy.Reading.Entity == view.LockedTarget) is { } bounds)
                 drawn[count++] = bounds;
         }
         if (view.Panel is { } panel)
@@ -157,39 +160,52 @@ internal static class EnemyOverlay
             barWidthPoints = Math.Max(barWidthPoints, draw.MeasureText(healthText, 11).Width + 15);
         float lockWidthPoints = locked ? 20 : 0;
         float levelWidthPoints = display.LevelLabel is { } level ? draw.MeasureText(level, 12).Width + 12 : 0;
+        float nameWidthPoints = display.Reading.IsPlayer ? draw.MeasureText(display.Reading.Name, 12).Width + 12 : 0;
         float bars = lockWidthPoints + levelWidthPoints + barWidthPoints;
         float cells = display.Badges.Length * cellWidth;
-        if (bars + cells == 0)
+        if (bars + cells + nameWidthPoints == 0)
             return null;
 
         float scale = viewportScale * style.OverheadScale / 100f;
         float iconScale = viewportScale * style.IconScale / 100f;
-        float outerScale = Math.Max(bars > 0 ? scale : 0, cells > 0 ? iconScale : 0);
-        float fit = Math.Min(1f, frame.Width / (bars * scale + cells * iconScale + 12 * outerScale));
+        float outerScale = Math.Max(bars > 0 || nameWidthPoints > 0 ? scale : 0, cells > 0 ? iconScale : 0);
+        float totalWidth = Math.Max(bars * scale + cells * iconScale, nameWidthPoints * scale);
+        float fit = Math.Min(1f, frame.Width / (totalWidth + 12 * outerScale));
         scale *= fit;
         iconScale *= fit;
         float margin = 6 * outerScale * fit;
         float halfHeight = Math.Max(bars > 0 ? (display.HealthLabel is null ? 10 : 12) * scale : 0,
             cells > 0 ? 10 * iconScale : 0);
+        float nameHeight = nameWidthPoints > 0 ? 18 * scale : 0;
         float x = point.X + style.OverheadX * viewportScale;
         float y = point.Y - style.OverheadY * viewportScale;
-        if (x < margin || x > frame.Width - margin || y < halfHeight + 2 * outerScale * fit ||
+        if (x < margin || x > frame.Width - margin || y < halfHeight + nameHeight + 2 * outerScale * fit ||
             y > frame.Height - halfHeight - 2 * outerScale * fit)
             return null;
 
         float width = cellWidth * iconScale;
         float barWidth = barWidthPoints * scale;
-        float groupWidth = bars * scale + cells * iconScale;
+        float groupWidth = totalWidth * fit;
+        float rowsOffset = (groupWidth - bars * scale - cells * iconScale) / 2;
         float lockWidth = lockWidthPoints * scale;
         float levelWidth = levelWidthPoints * scale;
         float anchor = levelWidth + barWidth / 2;
-        float start = Math.Clamp(x - anchor - lockWidth, margin, Math.Max(margin, frame.Width - margin - groupWidth));
-        var bounds = new PanelBounds(start, y - halfHeight, start + groupWidth, y + halfHeight);
+        float start = Math.Clamp(x - anchor - lockWidth - rowsOffset, margin, Math.Max(margin, frame.Width - margin - groupWidth));
+        var bounds = new PanelBounds(start, y - halfHeight - nameHeight, start + groupWidth, y + halfHeight);
         foreach (var prior in drawn)
         {
             if (bounds.Intersects(prior))
                 return null;
         }
+        if (nameHeight > 0)
+        {
+            float center = start + groupWidth / 2;
+            float nameHalfWidth = nameWidthPoints * scale / 2;
+            float bottom = y - halfHeight - 2 * scale;
+            draw.FillRect(center - nameHalfWidth, bottom - 16 * scale, center + nameHalfWidth, bottom, Back(style), 3 * scale);
+            draw.Text(center, bottom - 8 * scale, display.Reading.Name, Text, 12 * scale, TextAlign.Center, middle: true);
+        }
+        start += rowsOffset;
         if (locked)
         {
             draw.FillRect(start, y - 8 * scale, start + 16 * scale, y + 8 * scale, Back(style), 3 * scale);
@@ -265,7 +281,9 @@ internal static class EnemyOverlay
         if (display.HealthLabel is { } health)
             headerWidth = Math.Max(headerWidth, draw.MeasureText(health, 11 * scale).Width + 32 * scale);
         float width = Math.Max(196 * scale, headerWidth);
-        float height = (36 + Math.Max(1, display.Badges.Length) * 19 + (style.PanelHealth ? 19 : 0)) * scale;
+        bool panelHealth = display.ShowsPanelHealth(style);
+        int damageRows = display.Reading.IsPlayer ? 0 : Math.Max(1, display.Badges.Length);
+        float height = (36 + damageRows * 19 + (panelHealth ? 19 : 0)) * scale;
         float fit = Math.Min(1f, Math.Min((frame.Width - 12) / width, (frame.Height - 12) / height));
         scale *= fit;
         width *= fit;
@@ -283,11 +301,13 @@ internal static class EnemyOverlay
         }
         draw.Line(x + 9 * scale, y + 29 * scale, x + width - 9 * scale, y + 29 * scale, new Color(167, 145, 106, 105));
         y += 41 * scale;
-        if (style.PanelHealth)
+        if (panelHealth)
         {
             DrawHealthMeter(draw, x + 11 * scale, y, width - 22 * scale, scale, display, style);
             y += 19 * scale;
         }
+        if (display.Reading.IsPlayer)
+            return;
         if (display.Badges.Length == 0)
             draw.Text(x + 11 * scale, y, display.Reading.Factors.Any(float.IsFinite) ? "No matching defenses" : "Damage modifiers unavailable",
                 Muted, 13 * scale, middle: true);

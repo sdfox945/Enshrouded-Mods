@@ -2,11 +2,11 @@
 
 Kelaren's Enshrouded HUD shows enemy levels, health, stun buildup, and damage susceptibilities before and during combat. See the [changelog](CHANGELOG.md) for version history.
 
-Download [Enemy Weakness HUD 0.2.5 on GitHub](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.2.5) as a standalone `.kiln` or importable ZIP. The ZIP is also available on [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/511?tab=files).
+Download [Enemy Weakness HUD 0.3.1 on GitHub](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.3.1) as a standalone `.kiln` or importable ZIP. The ZIP is also available on [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/511?tab=files).
 
 ## Installation
 
-Version **0.2.5** targets [Kiln](https://frostdev.io/kiln/) **0.2.0-dev.32.25** or later. Import `enemy-weakness-hud-0.2.5.kiln` into the client profile for solo or locally hosted play. Guests who want the HUD install the same package.
+Version **0.3.1** targets [Kiln](https://frostdev.io/kiln/) **0.2.0-dev.32.25** or later. Import `enemy-weakness-hud-0.3.1.kiln` into the client profile for solo or locally hosted play. Guests who want the HUD install the same package.
 
 For a dedicated server, drop the package onto the server's **Mods** page in Kiln and use the dialog's offer to add it to your client profile. You can also copy it into the server's `kiln/mods` folder and restart, then import it separately for each client that wants the HUD. Players without the HUD can join under Kiln's default policy. Update the client and dedicated server to use the same release. The mod uses the same network protocol as 0.2.0. Servers with strict mod version checks may require matching versions.
 
@@ -26,7 +26,7 @@ Open **Enemy HUD Legend** from the in-game pause menu for all eight damage symbo
 ## In-game settings
 
 - **Client.** Open **Kiln → Mods → Enemy Weakness HUD → Settings**. Settings are grouped under **Crosshair Panel**, **Overhead HUD**, **Aim Dot**, **Scale and Appearance**, **Position and Range**, **Enemy Levels**, and **Damage Readings**.
-- **Dedicated server.** Admins open **Kiln → Server → Enemy Weakness HUD**. Choose a setting under **Access**, **Eligible Targets**, or **Limits**, then select its **Apply** button.
+- **Dedicated server.** Admins open **Kiln → Server → Enemy Weakness HUD**. Select an On/Off control under **Access** or **Eligible Targets** to save and apply it immediately. Under **Limits**, finish entering a number and select **Apply**.
 - **Range.** Fresh installs use 100 m. **HUD Display Distance** on the client and **Maximum HUD Distance** on the server each go up to 160 m. Both limits apply.
 - **Scale.** **Crosshair Panel Scale** controls the detailed panel. **Aim Dot Diameter** controls the center marker. **Overhead Bar Group Scale** controls health, stun, level and lock marker. **Overhead Damage Icon Scale** controls weaknesses, resistances, immunities and their overhead multipliers. The old overhead scale becomes the starting value for both overhead sliders.
 - **Crosshair panel position.** **Panel Position** selects an anchor. **Panel Gap Pixels** sets the gap from it. **Keep Panel on Locked Target** and **Show Panel Health Bar** start off.
@@ -34,6 +34,16 @@ Open **Enemy HUD Legend** from the in-game pause menu for all eight damage symbo
 - **Wildlife.** Turn on **Allow Passive Wildlife Inspection** in the server settings to show aimed-at passive wildlife on both displays. Enable **Show Overhead HUD Outside Combat** on the client to see its overhead bar while aiming outside combat. Passive wildlife appears while targeted. **Show Neutral Damage in Panel** controls whether near-normal damage is listed there. Friendly creatures and farm animals stay excluded.
 - **Enemy level colors:** **Enemy Level Color Threshold** controls the minimum difference needed for green or red on both displays. It ranges from 1 to 10 in steps of 1 and defaults to 5, including on upgrade. **Show Enemy Level** and **Color Enemy Levels** are separate client toggles and keep their saved values.
 - Settings take effect live and persist in `kiln/config/enemy-weakness-hud-client.json` and `kiln/config/enemy-weakness-hud-server.json` on the respective installations. Existing flat configs move into groups and keep their saved values. The original config is kept alongside the migrated file as a `.before-hud-groups.bak` backup.
+
+## PvP opponents
+
+Install the same release on the server and every client using the player HUD. Enable **Show PvP Opponents** under **Kiln → Server → Enemy Weakness HUD → Eligible Targets**, and activate PvP through your server's PvP controls. The HUD option defaults to off. The server supplies readouts only for players Kiln currently considers hostile to the viewer, within the configured range and voxel visibility limits.
+
+Aim at an opponent to see their name, level, and health. The panel uses its usual combat visibility setting and includes a PvP health bar. The overhead display can stay on opponents who recently hit you or took a hit from you. It uses **Remember Combat Targets** as its timeout. PvP readouts lack lock-on markers, stun gauges, and damage badges.
+
+## Player health overhead
+
+Enable **Show Player Health Overhead** under **Eligible Targets** to show nearby players, including allies, when PvP is off. This server setting starts off and only adds overhead readouts. Clients use their existing overhead health, level and text options, and the server's range, visibility and target limits still apply. To use these bars in place of Enshrouded's friendly bars, set **Friendly Health Bars** to **Hidden** under **Settings → Game → HUD Visibility** on the client.
 
 ## Build
 
@@ -58,7 +68,7 @@ dotnet build -c Release -t:KilnDeploy -p:EnemyHudLabTests=true "-p:KilnServer=<i
 
 Start the test server, then write `test enemy-weakness-hud` to `kiln/control/enemy-hud-tests.cmd` in the server directory. Kiln writes the result to `kiln/control/enemy-hud-tests.result.json`. These checks spawn test entities and briefly edit the mod's test-server configuration. Use a disposable world.
 
-The 0.2.2 lab checks cover lock-target selection, affinity classification, the wire format, neutral and stun display rules, destructible-spawner recognition, and ranged enemy readings. The package was also exercised on a dedicated server with a simulated client. The 0.2.3 gameplay code was verified in solo for lock-on and panel placement. For 0.2.4, the author checked both enemy level displays in-game and the same gameplay code ran on both sides of a dedicated-server join on Kiln dev.32.36. For 0.2.5, the author verified passive wildlife on both displays. The same gameplay code ran in solo and on both sides of a dedicated-server join on Kiln dev.32.36. Offline checks covered grouped config migration, independent sizing, lock-on, health text, and padded network messages. Player-hosted co-op remains unverified.
+The 0.2.2 lab checks cover lock-target selection, affinity classification, the wire format, neutral and stun display rules, destructible-spawner recognition, and ranged enemy readings. The package was also exercised on a dedicated server with a simulated client. The 0.2.3 gameplay code was verified in solo for lock-on and panel placement. For 0.2.4, the author checked both enemy level displays in-game and the same gameplay code ran on both sides of a dedicated-server join on Kiln dev.32.36. For 0.2.5, the author verified passive wildlife on both displays. The same gameplay code ran in solo and on both sides of a dedicated-server join on Kiln dev.32.36. Offline checks covered grouped config migration, independent sizing, lock-on, health text, and padded network messages. The author tested the 0.3.1 player HUD and server controls. The same gameplay code ran on both sides of a successful dedicated-server join on Kiln dev.32.37, with zero HUD warnings, decode errors, or sampled faults. Offline checks covered immediate settings persistence, player HUD rendering, and compatibility with older request formats. Player-hosted co-op remains unverified.
 
 ## Credits and license
 

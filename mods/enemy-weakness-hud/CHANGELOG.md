@@ -1,5 +1,15 @@
 # Enemy Weakness HUD changelog
 
+## 0.3.1
+
+- Server On/Off controls save and apply in one click. Numeric limits still have Apply buttons.
+- Added **Show Player Health Overhead** for nearby players, including allies, independently of PvP.
+
+## 0.3.0
+
+- Added **Show PvP Opponents**, a server option that starts off. Shows hostile players' names, levels, and health in both HUD displays.
+- Keep recent PvP opponents overhead for the configured combat target duration, subject to current hostility, distance, and visibility checks.
+
 ## 0.2.5
 
 - Grouped and clarified client and server settings. Existing values are migrated and the original files are backed up.

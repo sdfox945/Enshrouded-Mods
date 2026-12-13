@@ -1,11 +1,9 @@
-# Enemy Weakness HUD 0.2.5 file description
+# Enemy Weakness HUD 0.3.1 file description
 
-## Main File
-
-- Display name **Enemy Weakness HUD 0.2.5**
-- Archive `enemy-weakness-hud-0.2.5.zip`
-- Install by importing the ZIP into Kiln. Use the same build on the dedicated server and clients using the HUD.
+- Display name **Enemy Weakness HUD 0.3.1**
+- Archive `enemy-weakness-hud-0.3.1.zip`
+- Import the ZIP in Kiln. For dedicated play, install the same version on both sides.
 
 ```text
-Grouped settings, independent overhead icon scaling, optional health text and locked-target panel, and passive wildlife on both HUD displays. Import the ZIP in Kiln. Requires Mod API 0.2.49.
+Optional PvP opponent details and nearby player health bars, plus one-click server controls. Import the ZIP in Kiln. Requires Mod API 0.2.49.
 ```

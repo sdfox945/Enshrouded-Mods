@@ -3,15 +3,17 @@ using Kiln;
 namespace EnemyWeaknessHud;
 
 internal readonly record struct InspectRequest(uint Session, uint Sequence, EntityId Aim, bool Crosshair, bool Overhead,
-    bool IncludeCrosshairLevel = false, bool IncludeHealthTotals = false)
+    bool IncludeCrosshairLevel = false, bool IncludeHealthTotals = false, bool IncludePlayerReadings = false)
     : INetMessage<InspectRequest>
 {
     public void Encode(NetWriter writer)
     {
         writer.UInt32(Session).UInt32(Sequence).Entity(Aim).Bool(Crosshair).Bool(Overhead);
-        if (IncludeCrosshairLevel || IncludeHealthTotals)
+        if (IncludeCrosshairLevel || IncludeHealthTotals || IncludePlayerReadings)
             writer.Byte(IncludeCrosshairLevel ? (byte)1 : (byte)0);
-        if (IncludeHealthTotals)
+        if (IncludeHealthTotals || IncludePlayerReadings)
+            writer.Byte(IncludeHealthTotals ? (byte)1 : (byte)0);
+        if (IncludePlayerReadings)
             writer.Byte(1);
     }
 
@@ -25,7 +27,8 @@ internal readonly record struct InspectRequest(uint Session, uint Sequence, Enti
         // A legacy request may have zero padding here.
         bool includeCrosshairLevel = !reader.End && reader.Byte() == 1;
         bool includeHealthTotals = !reader.End && reader.Byte() == 1;
-        return new(session, sequence, aim, crosshair, overhead, includeCrosshairLevel, includeHealthTotals);
+        bool includePlayerReadings = !reader.End && reader.Byte() == 1;
+        return new(session, sequence, aim, crosshair, overhead, includeCrosshairLevel, includeHealthTotals, includePlayerReadings);
     }
 }
 
@@ -33,6 +36,7 @@ internal sealed record EnemyReading(EntityId Entity, string Name, WorldPosition 
     bool IsSpawner = false, int Level = 0, int CurrentHealth = 0, int MaxHealth = 0, bool IsPassiveWildlife = false)
 {
     internal const int DamageTypes = 8;
+    internal bool IsPlayer => Entity.IsPlayer;
 
     internal void Encode(NetWriter writer)
     {

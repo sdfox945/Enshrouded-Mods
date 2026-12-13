@@ -59,6 +59,8 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
 
         long now = Environment.TickCount64;
         var locked = _targetLock.Read(local, now);
+        if (locked.IsPlayer)
+            locked = EntityId.None;
         var aim = !locked.IsNone ? locked : Crosshair.Available && Crosshair.TryGet(out var hit) && hit.IsHit
             ? hit.Entity : EntityId.None;
         var lockMarker = settings.OverheadHud.ShowTargetLockMarker ? locked : EntityId.None;
@@ -76,9 +78,9 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
             var query = new InspectRequest(_session, ++_sequence, aim, crosshair, settings.OverheadHud.ShowOverheadStrip,
                 IncludeCrosshairLevel: crosshair && settings.EnemyLevels.ShowEnemyLevel,
                 IncludeHealthTotals:
-                    (crosshair && settings.CrosshairPanel.ShowPanelHealthBar &&
-                        settings.CrosshairPanel.PanelHealthText is HealthTextMode.CurrentAndMax or HealthTextMode.Both) ||
-                    (settings.OverheadHud.ShowOverheadStrip && settings.OverheadHud.OverheadHealthText != HealthTextMode.Off));
+                    (crosshair && settings.CrosshairPanel.PanelHealthText is HealthTextMode.CurrentAndMax or HealthTextMode.Both) ||
+                    (settings.OverheadHud.ShowOverheadStrip && settings.OverheadHud.OverheadHealthText != HealthTextMode.Off),
+                IncludePlayerReadings: true);
             if (Client.IsHosting)
                 inspectHost(query);
             else if (Network.Available && Network.Server?.HasChannel(EnemyWeaknessHudMod.ChannelName) == true)
@@ -108,7 +110,7 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
             ? EnemyDisplay.Make(selected, style, detailed: true) : null;
 
         var labels = settings.OverheadHud.ShowOverheadStrip
-            ? current.Overhead.Where(enemy => (overhead || enemy.IsSpawner) && enemy.Distance <= style.Distance)
+            ? current.Overhead.Where(enemy => (overhead || enemy.IsSpawner || enemy.IsPlayer) && enemy.Distance <= style.Distance)
                 .Select(enemy => EnemyDisplay.Make(enemy, style, detailed: false)
                     .Follow(previousView?.Overhead.FirstOrDefault(old => old.Reading.Entity == enemy.Entity), now))
                 .Where(enemy => enemy.HasOverhead(style) || enemy.Reading.Entity == lockMarker)

@@ -159,6 +159,65 @@ public static class LabChecks
     }
 
     [KilnTest]
+    public static void PvpRequestIsOptInAndPreservesOlderRequestFlags()
+    {
+        var viewer = new EntityId(1);
+        for (int flags = 0; flags < 8; flags++)
+        {
+            var request = new InspectRequest(1, 2, viewer, true, true,
+                IncludeCrosshairLevel: (flags & 1) != 0, IncludeHealthTotals: (flags & 2) != 0,
+                IncludePlayerReadings: (flags & 4) != 0);
+            var writer = new NetWriter();
+            request.Encode(writer);
+            for (int padding = 0; padding <= 3; padding++)
+            {
+                var payload = new byte[writer.WrittenSpan.Length + padding];
+                writer.WrittenSpan.CopyTo(payload);
+                var reader = new NetReader(payload);
+                Check(InspectRequest.Decode(ref reader) == request, "request flags must stay independent even with transport padding");
+            }
+        }
+
+        var defaults = new ServerSettings().Targets;
+        Check(!defaults.ShowPvpOpponents && !defaults.ShowPlayerHealthOverhead &&
+            !new InspectRequest(1, 2, viewer, true, true).IncludePlayerReadings,
+            "both player display settings start off and an old client cannot opt in");
+    }
+
+    [KilnTest]
+    public static void PvpReadingsReuseHealthAndLevelWithoutCreatureIndicators()
+    {
+        var opponent = new EnemyReading(new(2), "Opponent", new(0, 1.9, 10), 10, 0.75f, 0.5f,
+            [2, 1, 0, 1, 0.5f, 1, 2, 1], Level: 24, CurrentHealth: 75, MaxHealth: 100);
+        var writer = new NetWriter();
+        new EnemySnapshot(1, 2, opponent.Entity, true, opponent, [opponent], PlayerLevel: 18, IncludeHealthTotals: true).Encode(writer);
+        var reader = new NetReader(writer.WrittenSpan);
+        var reply = EnemySnapshot.Decode(ref reader);
+        var style = OverlayStyle.From(new ClientSettings()) with
+        {
+            Neutral = true, PanelHealthText = HealthTextMode.CurrentAndMax, OverheadHealthText = HealthTextMode.Percent,
+        };
+        var panel = EnemyDisplay.Make(reply.Crosshair!, style, detailed: true);
+        var overhead = EnemyDisplay.Make(reply.Overhead.Single(), style, detailed: false);
+        Check(reader.End && panel.Reading.IsPlayer && overhead.Reading.IsPlayer &&
+            panel.Reading.Name == "Opponent" && overhead.Reading.Name == "Opponent" &&
+            panel.LevelLabel == "24" && overhead.LevelLabel == "24",
+            "the existing response format preserves the opponent's identity, name, and level in both displays");
+        Check(panel.ShowsPanelHealth(style) && panel.HealthLabel == "75 / 100" &&
+            overhead.HasOverhead(style) && overhead.HealthLabel == "75%",
+            "PvP panels have a health bar and each display uses its own health text mode");
+        Check(panel.Badges.Length == 0 && overhead.Badges.Length == 0 && !overhead.ShowsStun(style),
+            "player targets never draw creature damage or stun indicators");
+        var friendly = new EnemySnapshot(1, 3, EntityId.None, false, null, [opponent], IncludeHealthTotals: true);
+        writer = new NetWriter();
+        friendly.Encode(writer);
+        reader = new NetReader(writer.WrittenSpan);
+        var nearby = EnemySnapshot.Decode(ref reader);
+        Check(!nearby.InCombat && nearby.Crosshair is null && nearby.Overhead.Single() is { IsPlayer: true, MaxHealth: 100 },
+            "nearby player health can travel overhead on its own outside combat");
+    }
+
+    [KilnTest]
     public static void GroupedSettingsKeepValuesAndPreferNewKeys()
     {
         const string legacy = """

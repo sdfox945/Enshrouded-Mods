@@ -30,6 +30,7 @@ public sealed partial class GliderUpdraftMod : Mod
         Context.Tick.Pre += GrantReadyBoosts;
         RegisterCommands();
         RegisterSettingsWindow();
+        RegisterGliderZoom();
         // Kiln registers the WorldLoad entry point after OnLoad returns.
         Context.Scheduler.Post(QueueRegistryUpdate);
     }
@@ -38,6 +39,7 @@ public sealed partial class GliderUpdraftMod : Mod
     {
         _config.Changed -= ConfigChanged;
         Context.Tick.Pre -= GrantReadyBoosts;
+        UnregisterGliderZoom();
         _settingsWindow?.Dispose();
         ClearDelayedBoost();
         _assists?.Dispose();
@@ -82,7 +84,7 @@ public sealed partial class GliderUpdraftMod : Mod
 
     public override void OnRegistry(RegistryContext context)
     {
-        if (context.Phase != RegistryPhase.Alter || !Registries.Available ||
+        if (Client.IsRemote || context.Phase != RegistryPhase.Alter || !Registries.Available ||
             _registrySettings is not { } settings)
             return;
 
@@ -132,6 +134,9 @@ public sealed partial class GliderUpdraftMod : Mod
 
     private void ApplyAssists()
     {
+        if (Client.IsRemote)
+            return;
+
         var settings = _config.Value.Assists;
         if (!Rules.Available)
         {

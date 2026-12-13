@@ -2,11 +2,11 @@
   <PropertyGroup>
     <KilnModId>glider-updraft</KilnModId>
     <KilnModName>Glider &amp; Updraft Tweaks</KilnModName>
-    <Version>1.2.0</Version>
-    <Description>Dedicated-server settings and admin commands for gliding and the Updraft skill.</Description>
-    <KilnSide>server</KilnSide>
-    <KilnClients>kiln</KilnClients>
-    <KilnServices>Chat;Players;Registry;Rules;Stations</KilnServices>
+    <Version>1.3.2</Version>
+    <Description>Server settings for gliding and Updraft, with optional client glider zoom.</Description>
+    <KilnSide>both</KilnSide>
+    <!-- Let Kiln offer this both-side package for the client profile while keeping zoom optional. -->
+    <KilnServices>Chat;Players;Registry;Rules;Stations;Client;Ui;Camera</KilnServices>
     <KilnGameIds>false</KilnGameIds>
     <!-- The central repository uses SHA-256 Git object IDs, which the bundled GitHub SourceLink task rejects. -->
     <EnableSourceLink>false</EnableSourceLink>

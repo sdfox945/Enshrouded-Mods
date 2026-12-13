@@ -6,9 +6,15 @@ Build and check the .kiln package using the [build instructions](../README.md#bu
 
 1. Start with the [default example](../config/glider-updraft-server.example.json) or let Kiln generate a fresh config. Confirm the load in `kiln.log` and verify the default values with `/glide status`.
 2. As an admin, change a single setting and confirm the running value and the saved config agree. For example, `/glide set updraft.manaCost 0.8` updates the existing ability cost so a normal 100-mana activation costs 80 mana. Reset the setting and verify the default is restored.
-3. With a compatible Kiln client, open **Kiln menu → Server → Glider & Updraft Tweaks**. Check that a player without `/glide` permission has no settings entry. As an admin, save a decimal, toggle a boolean, and try an out-of-range value. Check that the invalid value does not persist.
+3. With a compatible Kiln client, open **Kiln menu → Server → Glider & Updraft Tweaks**. Check that a player without `/glide` permission has no settings entry. As an admin, open a decimal and a boolean directly from their settings buttons. Save a decimal, toggle a boolean, and try an out-of-range value. Use **← Back** to return from the editor to the same section and from the section to the section list. Check that Back discards an unsaved draft and that the section shows new values after saving. Check that the invalid value does not persist.
 4. Have two admins open the same setting. After one saves a different value, the second editor should show the newer value and require another save.
 5. Hot-reload the mod and confirm the window, commands, and configured values return. Restart the disposable server and confirm it reads the same config file.
+
+## Glider zoom (1.3.2)
+
+- Install the package on the test client and verify that an existing glider zoom binding carries forward. On a clean profile, bind **Toggle zoom while gliding** in Kiln Keys.
+- In standard and assisted glides, toggle zoom on and off. Land while zoomed and check that the view resets. Check that the key does nothing outside a glide.
+- On the dedicated server's **Mods** page in Kiln Launcher, add the 1.3.2 .kiln and check that the install dialog offers to add it to your client profile. Check that a Kiln guest without the package can still join under default mod-sync rules. Check solo and hosted play separately.
 
 ## Joined-client flight checks
 

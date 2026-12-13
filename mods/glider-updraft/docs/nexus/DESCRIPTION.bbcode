@@ -9,23 +9,24 @@ Tune the four vanilla gliders and the learned Updraft skill. Adjust glider handl
 [*]Tune acceleration, drag, turn speed, pitch response, and banking across all gliders or by tier.
 [*]Adjust Updraft's vertical push, push duration, and mana cost.
 [*]Configure glide stamina, glide gravity, optional upward steering and Sprint Boost, including the delay after each glider opening.
-[*]Use the in-game admin window, admin commands, or the host's config file.
+[*]Click any setting in the in-game admin window to edit it. Admin commands and config files remain available.
+[*]Bind the optional local camera zoom to get a closer look during standard or assisted gliding.
 [/list]
 
 [b][color=#D5AD66]Requirements & Installation[/color][/b]
 The package requires [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] 0.2.0-dev.32.28 or newer and targets Mod API 0.2.50. Use Kiln appropriate to your Enshrouded build.
 
 [list=1]
-[*]Close your game or stop your dedicated server. Extract glider-updraft-1.2.0.zip to get the intact glider-updraft-1.2.0.kiln file.
-[*][b]Dedicated server.[/b] Put the .kiln in the server's kiln/mods folder, or add the .kiln through the server's Mods page in Kiln Launcher. Start the server. Joining players need compatible Kiln clients. The server supplies the mod.
+[*]Close your game or stop your dedicated server. Extract glider-updraft-1.3.2.zip to get the intact glider-updraft-1.3.2.kiln file.
+[*][b]Dedicated server.[/b] Put the .kiln in the server's kiln/mods folder, or add the .kiln through the server's Mods page in Kiln Launcher. Start the server. Players who want zoom also install the package in their Kiln client profile. When you add the package through the server Mods page, accept Kiln's offer to add it to your client profile.
 [*][b]Solo.[/b] Add the .kiln to your active Kiln Launcher profile with Add mods, confirm it is enabled, then open your world. Kiln loads it when the world starts.
 [*][b]Player-hosted co-op.[/b] The host installs the package in their Kiln profile. Guests need compatible Kiln. Actual guest gameplay and synchronization are pending validation.
 [/list]
 
 [b][color=#D5AD66]Configuration[/color][/b]
-Open [b]Kiln menu > Server > Glider & Updraft Tweaks[/b] in the world. Enable Server windows for the server if the entry is hidden. Choose a section and setting, then select Edit setting and Save setting. Restore default resets that setting. The window uses the same admin permission as /glide. If another admin changes the value while you're editing, review the new value before saving again.
+Open [b]Kiln menu > Server > Glider & Updraft Tweaks[/b] in the world. Enable Server windows for the server if the entry is hidden. Choose a section, then click a setting's name and current value to open its editor. Select Save setting or Restore default. Use the Back arrow to return to the section or section list. The window uses the same admin permission as /glide. If another admin changes the value while you're editing, review the new value before saving again.
 
-On a dedicated server, use the launcher's server Configs view or edit kiln/config/glider-updraft-server.json. For solo or hosted play, use the active Kiln profile's config folder. On Windows that is typically %LOCALAPPDATA%/Kiln/profiles/<profile>/config/. Kiln creates the file when the mod loads. Valid changes save to the host's config. Compare the next glide or Updraft activation after an edit.
+On a dedicated server, use the launcher's server Configs view or edit kiln/config/glider-updraft-server.json. For solo or hosted play, use the active Kiln profile's config folder. On Windows that is typically the config folder inside your profile under %LOCALAPPDATA%/Kiln/profiles/. Kiln creates the file when the mod loads. Valid changes save to the host's config. Compare the next glide or Updraft activation after an edit.
 
 [b]Start here for familiar gliding.[/b] Keep Sprint Boost, Upward Steering and Unlimited Glide Stamina off. Leave Sink at 1. Try Vertical Drag at 1.10 for a slightly gentler descent. If you still want more time aloft, test Sink at 0.95 separately. For a small Updraft improvement, try Lift at 1.20 with Duration and Mana Cost at 1.
 
@@ -49,6 +50,9 @@ On a dedicated server, use the launcher's server Configs view or edit kiln/confi
 
 [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/mods/glider-updraft/docs/SETTINGS.md]Full settings guide with ranges, defaults, units and troubleshooting[/url]
 
+[b][color=#D5AD66]Optional glider zoom[/color][/b]
+With the package installed in your client profile, open [b]Kiln menu > Keys[/b] and bind [b]Toggle zoom while gliding[/b] under Glider & Updraft Tweaks. It starts unbound. Press once for a closer view and again to restore your camera. It works in standard and assisted gliding and resets when you land or close the glider. Zoom requires Kiln's local camera capability.
+
 [b][color=#D5AD66]Admin Commands[/color][/b]
 [list]
 [*][b]/glide status[/b] shows changes from defaults.
@@ -58,7 +62,7 @@ On a dedicated server, use the launcher's server Configs view or edit kiln/confi
 [/list]
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
-The pre-rename dev.32.28 package loaded on Windows with stock Kiln dev.32.29 and Enshrouded dedicated server build 27094742. Admin permissions and settings edits were exercised with simulated clients on an earlier build. A Windows solo session on Backpack-patched dev.32.25 verified loading and settings application with the earlier installed build. These checks cover specific builds and scenarios. Joined flight, actual hosted co-op, and the renamed package's in-game validation remain open.
+Version 1.3.2 was tested by the author in a Windows dedicated-server session with Kiln dev.32.38 (Steam client 27234833 and dedicated server 27235125). Logs confirm the matching packages loaded and in-game settings edits saved. Solo and player-hosted co-op gameplay with this version remain unverified.
 
 [b][color=#D5AD66]Updating & Uninstalling[/color][/b]
 Close the game or stop the server. Keep glider-updraft-server.json to preserve your settings, and replace the old package. Move any older unpacked glider-updraft folder out of the active mods directory because Kiln gives it priority. To uninstall, disable or remove the package and restart.

@@ -2,6 +2,11 @@
 
 These entries track the development packages. Public release dates are recorded when available.
 
+## 1.3.2
+
+- Click a server setting to edit it and use the Back arrows to return to its section or the section list. The existing glider and Updraft tuning settings carry forward.
+- Added an optional local zoom toggle for standard and assisted gliding, with the same keybind ID so assigned keys carry forward. Kiln Launcher can offer to add the package to your client profile when you install it on a server.
+
 ## 1.2.0
 
 - Added the admin settings window under **Kiln menu → Server → Glider & Updraft Tweaks**.

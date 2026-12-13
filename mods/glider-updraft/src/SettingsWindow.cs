@@ -74,23 +74,14 @@ public sealed partial class GliderUpdraftMod
 
     private ServerPage SettingsSection(ServerChoice group)
     {
-        var entries = _config.Entries.Where(entry => InGroup(entry, group)).ToArray();
         return new ServerPage([
+            new ServerButtonRow { Id = "home", Label = "← Back to all sections" },
             new ServerTextRow { Id = "section", Text = group.Label, Style = ServerTextStyle.Heading },
-            new ServerTableRow
+            .._config.Entries.Where(entry => InGroup(entry, group)).Select(entry => new ServerButtonRow
             {
-                Id = "values",
-                Columns = ["Setting", "Current value"],
-                Rows = entries.Select(entry => (IReadOnlyList<string>)[SettingName(entry), Format(entry.Value)]).ToArray()
-            },
-            new ServerChoiceRow
-            {
-                Id = "setting",
-                Label = "Setting to edit",
-                Options = entries.Select(entry => new ServerChoice(entry.Path, SettingName(entry))).ToArray()
-            },
-            new ServerButtonRow { Id = $"edit-{group.Value}", Label = "Edit setting", Sends = ["setting"] },
-            new ServerButtonRow { Id = "home", Label = "All sections" }
+                Id = $"edit-{SettingId(entry)}",
+                Label = $"{SettingName(entry)} · {Format(entry.Value)}"
+            })
         ]);
     }
 
@@ -114,12 +105,12 @@ public sealed partial class GliderUpdraftMod
 
         var setting = $"{SettingId(entry)}-{VersionOf(entry)}";
         return new ServerPage([
+            GroupButton(group, $"← Back to {group.Label}"),
             new ServerTextRow { Id = "setting-label", Text = name, Style = ServerTextStyle.Heading },
             new ServerTextRow { Id = "setting-help", Text = entry.Comment ?? label, Style = ServerTextStyle.Muted },
             field,
-            new ServerButtonRow { Id = $"save-{setting}", Label = "Save setting", Sends = ["value"] },
             new ServerButtonRow { Id = $"reset-{setting}", Label = "Restore default" },
-            GroupButton(group, $"Back to {group.Label}")
+            new ServerButtonRow { Id = $"save-{setting}", Label = "Save setting", Sends = ["value"] }
         ]);
     }
 
@@ -135,9 +126,9 @@ public sealed partial class GliderUpdraftMod
         if (button.StartsWith("group-", StringComparison.Ordinal) && FindGroup(button[6..]) is { } category)
             return ServerUiReply.Done() with { Page = SettingsSection(category) };
 
-        if (button.StartsWith("edit-", StringComparison.Ordinal) && FindGroup(button[5..]) is { } group &&
-            submit.Text("setting") is { } path && Find(path) is { } field && InGroup(field, group))
-            return ServerUiReply.Done() with { Page = SettingsEditor(field, group) };
+        if (button.StartsWith("edit-", StringComparison.Ordinal) && FindWindowSetting(button[5..]) is { } entry &&
+            FindGroup(entry.Path.Split('.')[0]) is { } group)
+            return ServerUiReply.Done() with { Page = SettingsEditor(entry, group) };
 
         var reset = button.StartsWith("reset-", StringComparison.Ordinal);
         if (reset || button.StartsWith("save-", StringComparison.Ordinal))
@@ -153,8 +144,7 @@ public sealed partial class GliderUpdraftMod
         if (separator < 0)
             return ServerUiReply.Refuse("Choose a setting from the menu.");
 
-        var id = target[..separator];
-        var entry = _config.Entries.FirstOrDefault(candidate => SettingId(candidate) == id);
+        var entry = FindWindowSetting(target[..separator]);
         if (entry is null || FindGroup(entry.Path.Split('.')[0]) is not { } group)
             return ServerUiReply.Refuse("Choose a setting from the menu.");
         if (VersionOf(entry) != target[(separator + 1)..])
@@ -190,6 +180,9 @@ public sealed partial class GliderUpdraftMod
         var key = entry.Path[(entry.Path.LastIndexOf('.') + 1)..];
         return SettingNames.GetValueOrDefault(key, key);
     }
+
+    private ConfigEntry? FindWindowSetting(string id) =>
+        _config.Entries.FirstOrDefault(entry => SettingId(entry) == id);
 
     private static string SettingId(ConfigEntry entry) => entry.Path.Replace('.', '-').ToLowerInvariant();
 

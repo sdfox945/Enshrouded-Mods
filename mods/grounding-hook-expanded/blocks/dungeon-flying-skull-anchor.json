@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "resourcePatches": {
+    "skeleton-flying-skull-dungeon": {
+      "resource": "3128c157-c871-48f1-a98d-e617178ed1dc",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "921f7d17-dc9a-4b12-9554-90a2ff414933"
+      },
+      "set": {
+        "HookShotAnchorSubEntity.attachmentOffset.localOffset.y": 0.0,
+        "HookShotAnchorSubEntity.attachmentOffset.worldOffset.y": 1.4
+      }
+    }
+  }
+}

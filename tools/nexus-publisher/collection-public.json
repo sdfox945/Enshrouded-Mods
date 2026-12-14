@@ -2,7 +2,7 @@
   "game_domain": "enshrouded",
   "game_id": "5811",
   "observed": "2026-12-08",
-  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated inventory on 2026-12-08, with Skill Point Rewards 1.1.2 verified on 2026-12-09. Enemy Weakness HUD 0.3.1 verified on 2026-12-12 and Embervale Minimap 1.1.10 verified on 2026-12-11.",
+  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated inventory on 2026-12-08, with Skill Point Rewards 1.1.2 verified on 2026-12-09. Enemy Weakness HUD 0.3.1 verified on 2026-12-12 and Embervale Minimap 1.1.10 verified on 2026-12-11. Grounding Hook Expanded 0.2.4 verified on 2026-12-14.",
   "mods": [
     {
       "slug": "backpack-upgrade-sizes",
@@ -176,6 +176,28 @@
           "update_chain_id": "8572242",
           "public_file_id": "3780",
           "global_version_id": "24958054960836"
+        }
+      ]
+    },
+    {
+      "slug": "grounding-hook-expanded",
+      "name": "Grounding Hook Expanded (Kiln)",
+      "status": "published listing verified",
+      "public_id": "531",
+      "mod_id": "24958054957587",
+      "displayed_version": "0.2.4",
+      "main_file_game_id": "3844",
+      "main_file_version_id": "24958054960900",
+      "url": "https://www.nexusmods.com/enshrouded/mods/531",
+      "main_update_chain_id": "8603850",
+      "active_files": [
+        {
+          "name": "Grounding Hook Expanded 0.2.4",
+          "version": "0.2.4",
+          "category": "main",
+          "update_chain_id": "8603850",
+          "public_file_id": "3844",
+          "global_version_id": "24958054960900"
         }
       ]
     },

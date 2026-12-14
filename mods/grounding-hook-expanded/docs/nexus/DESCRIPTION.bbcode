@@ -1,0 +1,83 @@
+More Targets. Same Hook. New Possibilities.
+
+Grounding Hook can pull more creatures toward you once you unlock the skill. Use your regular grappling hook input to bring eligible grounded enemies and wild animals within reach.
+
+[b][color=#79AFC4]Requires stock Kiln dev.33.3 | Windows x64 | Install on the host or server and all joining clients[/color][/b]
+
+[b][color=#D5AD66]Features[/color][/b]
+[list]
+[*]Pull eligible grounded enemies that already have a pull anchor, including the Fell Archer.
+[*]Use added anchors on ten Drak templates and the Skeleton Flying Skull Dungeon variant.
+[*]Target supported wild animals, including Flightless Redtails, desert birds, goats, mountain goats, rabbits, Coldheights rabbits, fae deer, yaks, and capybaras. The added targeting checks the animal's live faction and tame status.
+[*]Keep your normal inputs. The game handles grapple range, line of sight, stamina, traversal and pull-self behavior.
+[/list]
+
+[b][color=#D5AD66]Requirements[/color][/b]
+[list]
+[*]Enshrouded Hotfix #8, game data build 1321983, on Windows x64.
+[*][url=https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.3]Stock Kiln 0.2.0-dev.33.3, Mod API 0.2.61[/url]. The framework listing is also on [url=https://www.nexusmods.com/enshrouded/mods/301]Nexus Mods[/url].
+[*]A grappling hook and the Grounding Hook skill unlocked on your character.
+[/list]
+
+[b][color=#D5AD66]Installation[/color][/b]
+[list=1]
+[*]Close the game and stop the dedicated server if you use one. Install stock Kiln dev.33.3 on each installation that will run the mod.
+[*]Extract the download ZIP to get [b]grounding-hook-expanded-0.2.4.kiln[/b]. Keep the .kiln file intact.
+[*]Import and enable the .kiln in your Kiln Launcher profile. For a manually managed dedicated server, place the intact .kiln in [b]kiln/mods[/b].
+[*]Start the game and server so Kiln can apply the anchor patches. Equip your grappling hook and use your normal grapple input when the prompt appears.
+[/list]
+
+[b][color=#D5AD66]Multiplayer[/color][/b]
+For solo, install the package in your client profile. For player-hosted co-op, install it on the host and joining clients. For dedicated play, install it on the server and every joining client. Use version 0.2.4 and the same supported Kiln runtime on both sides so Kiln can match the targeting policy.
+
+[b][color=#D5AD66]Compatibility & Testing[/color][/b]
+Kelaren verified 0.2.4 in a live Windows dedicated-server session with a joined Windows client. Several creatures pulled successfully. Both sides registered the policy and logged zero mod faults. The mod's median server cost was about 0.007 ms per step during the joined test. Solo and player-hosted co-op still need live checks on this version.
+
+[b][color=#D5AD66]Updating & Uninstalling[/color][/b]
+If you used the development builds, stop the game and server, update everyone to 0.2.4, and replace the earlier package before restarting. Disable the original Grounded Grapple entry if it is still in your profile. To uninstall, stop the game or server, remove or disable the package on each installation, then restart.
+
+[b][color=#D5AD66]Support[/color][/b]
+Use Bugs for reproducible issues. Include your Enshrouded, Kiln and mod versions, the creature and whether it was wild or tame, your play mode, and the steps you followed. Relevant excerpts from [b]kiln/logs/kiln.log[/b] are helpful after you remove any private information.
+
+[b][color=#D5AD66]Community Feedback & Mod Requests[/color][/b]
+
+I'm always looking for ways to improve my mods and enhance the Enshrouded experience. Community feedback, suggestions, and new ideas are always welcome!
+
+If you have an idea for any of the following, feel free to share it in the Posts section:
+
+[list]
+[*]New features or enhancements.
+[*]Gameplay and quality-of-life improvements.
+[*]Additional customization options.
+[*]User interface and usability improvements.
+[*]Ideas for entirely new Enshrouded mods.
+[/list]
+
+If you have a specific mod idea that you'd like to see developed, I'd love to hear about it. Please describe what you have in mind and how it would improve your gameplay experience.
+
+While I can't guarantee every suggestion will be implemented, I'll consider ideas based on their feasibility, available Kiln capabilities, and overall benefit to the community.
+
+[b][color=#79AFC4]Thank you for sharing your ideas and helping shape the future of my mods![/color][/b]
+
+[b][color=#D5AD66]License & Source Code[/color][/b]
+The mod software is released under the [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT license[/url]. The listing artwork is separate from the software archive. [url=https://github.com/sdfox945/Enshrouded-Mods]Kelaren's Enshrouded Mods source repository[/url].
+
+This is an unofficial fan project. It has no affiliation with or endorsement from Keen Games. Enshrouded and its content belong to Keen Games GmbH.
+
+[b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
+Kelaren led the mod design and carried out live gameplay testing. Thanks to chucklesthesillypiggy, the author of [url=https://www.nexusmods.com/enshrouded/mods/316]Yoink (Greeneye)[/url], for inspiring the grounded-enemy feature. Thanks to the [url=https://github.com/frostdev-ops/kiln]Kiln team[/url] for the framework and GrappleTargets API.
+
+OpenAI Codex generated most of the C# implementation, wrote automated checks, and drafted the listing text. OpenAI ImageGen generated the promotional banner and gallery illustrations.
+
+[b][color=#D5AD66]More Mods by Kelaren[/color][/b]
+Browse [url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Kelaren's Enshrouded mod collection[/url].
+
+[b][color=#D5AD66]Support My Work[/color][/b]
+
+Creating, testing, and maintaining mods is something I genuinely enjoy. I use paid AI development tools as part of my workflow, and voluntary donations help offset those expenses.
+
+My [url=https://ko-fi.com/kelaren]Ko-fi page[/url] is available for anyone who wishes to show their appreciation for my work. Every contribution, no matter the amount, is appreciated.
+
+All my mods and updates remain completely free for everyone, regardless of donations.
+
+[b][color=#79AFC4]Thank you for supporting my work and being part of the Enshrouded modding community![/color][/b]

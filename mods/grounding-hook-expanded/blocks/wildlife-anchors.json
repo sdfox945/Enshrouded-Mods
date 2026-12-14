@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "resourcePatches": {
+    "goat": {
+      "resource": "1a2d46a7-cdc5-4592-829e-c13ebf0e14ae",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "921f7d17-dc9a-4b12-9554-90a2ff414933"
+      },
+      "set": {
+        "HookShotAnchorSubEntity.attachmentOffset.localOffset.y": 0.0,
+        "HookShotAnchorSubEntity.attachmentOffset.worldOffset.y": 0.800000011920929
+      }
+    },
+    "bunny": {
+      "resource": "7e389a60-f74b-4133-a5aa-68e91623985c",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "921f7d17-dc9a-4b12-9554-90a2ff414933"
+      },
+      "set": {
+        "HookShotAnchorSubEntity.attachmentOffset.localOffset.y": 0.0,
+        "HookShotAnchorSubEntity.attachmentOffset.worldOffset.y": 0.5
+      }
+    },
+    "coldheights-bunny": {
+      "resource": "1b8afedd-e02c-4746-88ff-c4367b53fa8e",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "921f7d17-dc9a-4b12-9554-90a2ff414933"
+      },
+      "set": {
+        "HookShotAnchorSubEntity.attachmentOffset.localOffset.y": 0.0,
+        "HookShotAnchorSubEntity.attachmentOffset.worldOffset.y": 0.5
+      }
+    },
+    "fae-deer": {
+      "resource": "b562b0b2-6779-4172-ab01-06136a1b6693",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "921f7d17-dc9a-4b12-9554-90a2ff414933"
+      },
+      "set": {
+        "HookShotAnchorSubEntity.attachmentOffset.localOffset.y": 0.0,
+        "HookShotAnchorSubEntity.attachmentOffset.worldOffset.y": 0.800000011920929
+      }
+    },
+    "flightless-redtail": {
+      "resource": "5b609722-0dae-444b-b96c-283054a05495",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "921f7d17-dc9a-4b12-9554-90a2ff414933"
+      },
+      "set": {
+        "HookShotAnchorSubEntity.attachmentOffset.localOffset.y": 0.0,
+        "HookShotAnchorSubEntity.attachmentOffset.worldOffset.y": 0.20000000298023224
+      }
+    },
+    "desert-bird": {
+      "resource": "4757dca8-d76b-4d1c-8215-cb1e7ee533a2",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "921f7d17-dc9a-4b12-9554-90a2ff414933"
+      },
+      "set": {
+        "HookShotAnchorSubEntity.attachmentOffset.localOffset.y": 0.0,
+        "HookShotAnchorSubEntity.attachmentOffset.worldOffset.y": 0.20000000298023224
+      }
+    },
+    "yak": {
+      "resource": "ae8c6943-f581-43ed-8e66-d1b07b2ea4f5",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "921f7d17-dc9a-4b12-9554-90a2ff414933"
+      },
+      "set": {
+        "HookShotAnchorSubEntity.attachmentOffset.localOffset.y": 0.0,
+        "HookShotAnchorSubEntity.attachmentOffset.worldOffset.y": 1.2000000476837158
+      }
+    },
+    "mountain-goat": {
+      "resource": "397fe913-9307-4001-83ee-ae8a8074c0b7",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "921f7d17-dc9a-4b12-9554-90a2ff414933"
+      },
+      "set": {
+        "HookShotAnchorSubEntity.attachmentOffset.localOffset.y": 0.0,
+        "HookShotAnchorSubEntity.attachmentOffset.worldOffset.y": 0.800000011920929
+      }
+    },
+    "capybara": {
+      "resource": "df787789-d005-42e8-a18f-f4fe2e5d2e42",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "921f7d17-dc9a-4b12-9554-90a2ff414933"
+      },
+      "set": {
+        "HookShotAnchorSubEntity.attachmentOffset.localOffset.y": 0.0,
+        "HookShotAnchorSubEntity.attachmentOffset.worldOffset.y": 0.800000011920929
+      }
+    }
+  }
+}

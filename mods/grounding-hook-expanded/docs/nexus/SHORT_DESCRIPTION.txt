@@ -1,0 +1,1 @@
+Pull eligible grounded enemies and wild animals toward you with Enshrouded’s Grounding Hook skill. Uses your normal grapple input and requires Kiln dev.33.3.

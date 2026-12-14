@@ -1,0 +1,75 @@
+{
+  "format": 1,
+  "resourcePatches": {
+    "lizardpeopledrak00-weakling-melee-skink": {
+      "resource": "de436fdd-8671-460f-a352-9516828bbfc9",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "ec6cc309-5a66-4e10-92b4-85cce6051d03"
+      }
+    },
+    "lizardpeopledrak00-weakling-melee-skink-patrol": {
+      "resource": "718c5e61-70f8-4885-990c-e6373552a06a",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "ec6cc309-5a66-4e10-92b4-85cce6051d03"
+      }
+    },
+    "lizardpeopledrak01-melee-spear": {
+      "resource": "642098d4-fc09-48e2-811e-782d438bf551",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "ec6cc309-5a66-4e10-92b4-85cce6051d03"
+      }
+    },
+    "lizardpeopledrak01-melee-spear-patrol": {
+      "resource": "b860277b-87b2-492f-9085-6e5761239eec",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "ec6cc309-5a66-4e10-92b4-85cce6051d03"
+      }
+    },
+    "lizardpeopledrak02-ranger": {
+      "resource": "1d8b33df-1f90-4b3f-8309-00e4d18069ed",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "ec6cc309-5a66-4e10-92b4-85cce6051d03"
+      }
+    },
+    "lizardpeopledrak02-ranger-patrol": {
+      "resource": "0d67e0a6-bb7e-4ba4-85f1-a2324ce5af9e",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "ec6cc309-5a66-4e10-92b4-85cce6051d03"
+      }
+    },
+    "lizardpeopledrak03-elite-melee": {
+      "resource": "be4bcc20-7808-4f29-a691-6dccf303fc8a",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "ec6cc309-5a66-4e10-92b4-85cce6051d03"
+      }
+    },
+    "lizardpeopledrak03-elite-melee-leader": {
+      "resource": "3af979ff-c83d-41ce-a368-ea2df41ee6e4",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "ec6cc309-5a66-4e10-92b4-85cce6051d03"
+      }
+    },
+    "lizardpeopledrak04-mage": {
+      "resource": "c44c0426-329b-43a8-b8f8-71ba925d038e",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "ec6cc309-5a66-4e10-92b4-85cce6051d03"
+      }
+    },
+    "lizardpeopledrak04-mage-patrol": {
+      "resource": "2f984391-d157-4829-95d0-5ece777040b8",
+      "type": "keen::ecs::TemplateResource",
+      "copyComponents": {
+        "HookShotAnchorSubEntity": "ec6cc309-5a66-4e10-92b4-85cce6051d03"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.33.3">
+  <PropertyGroup>
+    <KilnModId>grounding-hook-expanded</KilnModId>
+    <KilnModName>Grounding Hook Expanded</KilnModName>
+    <Authors>Kelaren</Authors>
+    <Version>0.2.4</Version>
+    <Description>More Targets. Same Hook. New Possibilities. Pull grounded enemies and supported wild animals toward you with Grounding Hook.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <KilnSide>both</KilnSide>
+    <KilnClients>mod</KilnClients>
+    <KilnBoot>true</KilnBoot>
+    <KilnAdvanced>true</KilnAdvanced>
+    <KilnFeatures>mods.boot.resource_patches</KilnFeatures>
+    <KilnServices>Client;Creatures;Gameplay;Players;Skills;World</KilnServices>
+    <KilnBake>false</KilnBake>
+    <KilnGameIds>false</KilnGameIds>
+    <EnableSourceLink>false</EnableSourceLink>
+    <NoWarn>$(NoWarn);KILNX002</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <KilnDependency Include="kiln" Version="=0.2.0-dev.33.3" />
+    <KilnIncompatible Include="grounded-grapple" Version="*" />
+    <None Include="../../LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,20 +1,8 @@
-# Embervale Cultivation 0.4.3
+## Embervale Cultivation 0.5.8
 
-## Added
-
-- Set one growth speed for all planted crops and saplings in a world, including seedlings planted one at a time. Choose 0.25× to 20× from **Kiln → Server → Embervale Cultivation**. Enter 0 to use that world's usual rate. Each world saves its own override.
-- Use the Airborne Architect Spark as the origin for grid checks. The preview adds 5 m of horizontal leeway and checks height separately. The game still validates each planting action.
-
-## Improved
-
-- Show spots that are clearly too far away when the seedling's placement reach is available.
-- Check the result of a planting batch and make one extra pass over empty, reachable, suitable spots when the server can verify them.
-
-## Fixed
-
-- Corrected the growth settings field ID so the Kiln Server window opens and the save action can read the value.
-
-## Important Notes
-
-- Changes to growth speed apply when the game schedules a new growth stage. A stage already on a timer keeps its scheduled time.
-- The author tested 0.4.3 in solo, player-hosted co-op and on a dedicated server. Update the host or dedicated server and clients that use the grid together.
+- Harvest Sweep adds three Alchemist-crafted staff spells. Cast through mature crops to gather produce and chop plants that require a harvesting hit. Each sweep can also pick up loose items along its path. Auto Loot is optional.
+- The host or server admin can set each tier's reach and total width in Kiln → Server → Embervale Cultivation. Defaults are 16 m × 1.5 m, 24 m × 4 m and 32 m × 7 m. Caps are 64 m forward and 15 m total width. The effect shows the configured sweep.
+- Planting starts at 160 ms by default and can slow down if recent placement requests miss. The preview shows how much of the ready grid your selected stack can fill.
+- Occupancy checks account for visible crop growth stages. Grid presets appear in the Kiln settings form alongside the layout controls.
+- The world-wide growth override supports up to 100×. Enter 0 to use the world's own rate.
+- Harvest Sweep has an original green scythe icon and uses Enshrouded's inventory tracking for the New indicator.

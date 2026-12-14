@@ -1,7 +1,8 @@
-# Embervale Cultivation 0.4.3 publication checklist
+# Embervale Cultivation 0.5.8 publication checklist
 
-- Use the exact 0.4.3 artifacts tested by Kelaren. The ZIP contains the standalone package and the package includes the MIT software notice.
-- Keep the documented Kiln floor at 0.2.0-dev.32.37. Limit live compatibility claims to author-tested modes and recorded Enshrouded and Kiln combinations.
-- Append the new primary file to the verified 0.3.2 Nexus chain. Keep manual downloads and retain 0.3.2 for rollback.
-- Verify the public description, changelog and file metadata after publication. The Support My Work section appears once at the end of the Nexus description and links the verified voluntary Ko-fi page.
-- Record the Nexus file IDs and GitHub asset digests in the collection and release inventory.
+- Use the reviewed packages, with their MIT software notice and one identical .kiln inside the ZIP.
+- Keep the Kiln floor at 0.2.0-dev.32.37. Keep compatibility claims within the measured Windows local-host and dedicated-server tests.
+- Append the new primary manual download to the existing Main File chain. Retain the preceding stable versions for rollback.
+- Verify the description, changelog, primary file, scan result and manual-download setting after publication. Keep Support My Work at the end of the description.
+- Disclose the AI-generated spell icon, promotional artwork and page copy. Follow the current Nexus form for AI labels and permissions.
+- Record the Nexus file IDs and GitHub asset digests in the collection and private release inventory.

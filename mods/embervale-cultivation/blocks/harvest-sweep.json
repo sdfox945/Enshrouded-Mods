@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "effects": {
+    "harvest-wisp": {
+      "vfx": "game:Explosion_Player_Spell_IceBolt_1"
+    }
+  },
+  "spells": {
+    "harvest-sweep-i": {
+      "name": "Harvest Sweep I",
+      "description": "Sweep a row of mature planted crops and collect loose items along the path. Default reach 16 m, total width 1.5 m. Adjustable in Kiln Server settings.",
+      "level": 15,
+      "cast": { "animation": "fast-bolt", "manaCost": 20, "chargeSeconds": 0.8 },
+      "delivery": { "type": "projectile", "gravity": 0, "range": 16, "onImpact": ["harvest-wisp"] }
+    },
+    "harvest-sweep-ii": {
+      "name": "Harvest Sweep II",
+      "description": "Sweep nearby rows of mature planted crops and collect loose items along the path. Default reach 24 m, total width 4 m. Adjustable in Kiln Server settings.",
+      "level": 17,
+      "cast": { "animation": "fast-bolt", "manaCost": 30, "chargeSeconds": 0.8 },
+      "delivery": { "type": "projectile", "gravity": 0, "range": 24, "onImpact": ["harvest-wisp"] }
+    },
+    "harvest-sweep-iii": {
+      "name": "Harvest Sweep III",
+      "description": "Sweep a broad swath of mature planted crops and collect loose items along the path. Default reach 32 m, total width 7 m. Adjustable in Kiln Server settings.",
+      "level": 30,
+      "cast": { "animation": "fast-bolt", "manaCost": 40, "chargeSeconds": 0.8 },
+      "delivery": { "type": "projectile", "gravity": 0, "range": 32, "onImpact": ["harvest-wisp"] }
+    }
+  }
+}

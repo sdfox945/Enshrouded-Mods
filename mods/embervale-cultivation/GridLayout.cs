@@ -97,7 +97,8 @@ internal enum CellState : byte
     DifferentGround,
     SteepSlope,
     OutsideSurvey,
-    Occupied
+    Occupied,
+    NearCrop
 }
 
 internal readonly record struct SurveyCell(double Height, CellState State);
@@ -118,6 +119,18 @@ internal readonly record struct PlacementOrigin(WorldPosition Position, bool Use
 
 internal static class GridPlacement
 {
+    internal static int RetryInterval(int requestedInterval) => Math.Max(300, requestedInterval);
+
+    internal static bool MatchesPlacement(WorldPosition expected, WorldPosition actual) =>
+        Math.Abs(expected.Y - actual.Y) <= 0.75 && !OutsideReach(expected, actual, 0.22);
+
+    internal static PlacementTarget[] Targets(WorldPosition[] positions, SurveyCell[] cells, WorldPosition anchor, int? seedlings) =>
+        positions.Select((point, index) => new PlacementTarget(index, point with { Y = cells[index].Height }))
+            .Where(target => cells[target.Index].State == CellState.MatchingGround)
+            .OrderBy(target => target.Position.DistanceTo(anchor))
+            .Take(seedlings ?? positions.Length)
+            .ToArray();
+
     internal static bool OutsideReach(WorldPosition player, WorldPosition spot, double maximum)
     {
         double x = player.X - spot.X, z = player.Z - spot.Z;

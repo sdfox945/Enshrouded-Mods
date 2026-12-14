@@ -16,7 +16,7 @@ public sealed partial class EmbervaleCultivationMod
 
     private static string DescribeSoil(SurveyCell[] cells)
     {
-        int ready = 0, different = 0, steep = 0, outside = 0, unavailable = 0, occupied = 0;
+        int ready = 0, different = 0, steep = 0, outside = 0, unavailable = 0, occupied = 0, nearCrop = 0;
         foreach (var cell in cells)
         {
             switch (cell.State)
@@ -26,12 +26,14 @@ public sealed partial class EmbervaleCultivationMod
                 case CellState.SteepSlope: steep++; break;
                 case CellState.OutsideSurvey: outside++; break;
                 case CellState.Occupied: occupied++; break;
+                case CellState.NearCrop: nearCrop++; break;
                 default: unavailable++; break;
             }
         }
 
-        var labels = new List<string>(6) { $"{ready}/{cells.Length} ready" };
+        var labels = new List<string>(7) { $"{ready}/{cells.Length} ready" };
         if (occupied > 0) labels.Add($"{occupied} already planted");
+        if (nearCrop > 0) labels.Add($"{nearCrop} near existing crops");
         if (different > 0) labels.Add($"{different} different soil");
         if (steep > 0) labels.Add($"{steep} steep");
         if (outside > 0) labels.Add($"{outside} too far");
@@ -99,7 +101,7 @@ public sealed partial class EmbervaleCultivationMod
         float width = 510 * scale;
         float left = center - width * 0.5f;
         float bottom = frame.Height * 0.81f;
-        float top = bottom - 108 * scale;
+        float top = bottom - (overlay.StackStatus is null ? 108 : 128) * scale;
         float rounding = 6 * scale;
         draw.FillRect(left, top, left + width, bottom, PanelFill, rounding);
         draw.Rect(left, top, left + width, bottom, PanelEdge, scale, rounding);
@@ -119,6 +121,11 @@ public sealed partial class EmbervaleCultivationMod
         draw.Text(center, top + 30 * scale, overlay.Status, new Color(242, 223, 187), statusSize, TextAlign.Center);
 
         float keyRow = top + 52 * scale;
+        if (overlay.StackStatus is { } stackStatus)
+        {
+            draw.Text(center, keyRow - 2 * scale, stackStatus, new Color(242, 223, 187), 15 * scale, TextAlign.Center);
+            keyRow += 20 * scale;
+        }
         float first = left + 16 * scale;
         float second = left + 266 * scale;
         DrawShortcut(draw, first, keyRow, "G + Scroll", "Plants per row", scale);

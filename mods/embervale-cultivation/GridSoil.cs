@@ -2,6 +2,8 @@ using Kiln;
 
 namespace EmbervaleCultivation;
 
+internal readonly record struct CropSite(WorldPosition? Root, WorldPosition? Stage = null);
+
 internal static class GridSoil
 {
     internal static byte TerrainId(VoxelRayHit? hit)
@@ -30,14 +32,28 @@ internal static class GridSoil
 
     internal static bool ShouldRetry(string? reason) => reason is "BudgetExceeded" or "FrameBudget" or "WorldNotReady";
 
-    internal static bool HasCrop(WorldPosition spot, ReadOnlySpan<WorldPosition> crops)
+    internal static CellState? CropState(WorldPosition spot, ReadOnlySpan<CropSite> crops, double nearbyRadius)
     {
+        bool nearby = false;
         foreach (var crop in crops)
         {
-            double dx = spot.X - crop.X, dz = spot.Z - crop.Z;
-            if (dx * dx + dz * dz <= 0.22 * 0.22 && Math.Abs(spot.Y - crop.Y) <= 0.75)
-                return true;
+            if (Within(spot, crop.Root, 0.22))
+                return CellState.Occupied;
+
+            nearby |= Within(spot, crop.Root, nearbyRadius) || Within(spot, crop.Stage, nearbyRadius);
         }
-        return false;
+        return nearby ? CellState.NearCrop : null;
     }
+
+    private static bool Within(WorldPosition spot, WorldPosition? crop, double radius)
+    {
+        if (crop is not { } at || Math.Abs(spot.Y - at.Y) > 0.75)
+            return false;
+
+        double dx = spot.X - at.X, dz = spot.Z - at.Z;
+        return dx * dx + dz * dz <= radius * radius;
+    }
+
+    internal static double NearbyCropRadius(GridSettings spacing, double clearance) =>
+        Math.Min(Math.Min(spacing.PlantSpacing, spacing.RowSpacing) * GridSettings.SpacingUnit, clearance) * 0.5;
 }

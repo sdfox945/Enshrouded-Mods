@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "comment": "Player knowledge for the existing Harvest Sweep item IDs so the backpack can clear their New marks.",
+  "knowledge": {
+    "harvest-sweep-i": { "id": "0xab8ca6c6", "track": "pickup", "scope": "player" },
+    "harvest-sweep-ii": { "id": "0x1f8b9e13", "track": "pickup", "scope": "player" },
+    "harvest-sweep-iii": { "id": "0x5045efec", "track": "pickup", "scope": "player" }
+  }
+}

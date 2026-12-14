@@ -31,12 +31,14 @@ internal enum SurveyStatus : byte
 }
 
 internal sealed record SurveyReply(uint Id, SurveyStatus Status, SurveyCell[] Cells, byte PlantSpacing = 0, byte RowSpacing = 0,
-    bool CropsChecked = false, bool EstimatedSpacing = false) : INetMessage<SurveyReply>
+    bool CropsChecked = false, bool EstimatedSpacing = false, int? Seedlings = null,
+    bool TracksPlacements = false) : INetMessage<SurveyReply>
 {
     public void Encode(NetWriter writer)
     {
-        byte flags = (byte)((CropsChecked ? 1 : 0) | (EstimatedSpacing ? 2 : 0));
-        writer.UInt32(Id).Byte((byte)Status).Byte(PlantSpacing).Byte(RowSpacing).Byte(flags).Byte((byte)Cells.Length);
+        byte flags = (byte)((CropsChecked ? 1 : 0) | (EstimatedSpacing ? 2 : 0) | (TracksPlacements ? 4 : 0));
+        writer.UInt32(Id).Byte((byte)Status).Byte(PlantSpacing).Byte(RowSpacing).Byte(flags)
+            .Int32(Seedlings ?? -1).Byte((byte)Cells.Length);
         foreach (var cell in Cells)
             writer.Double(cell.Height).Byte((byte)cell.State);
     }
@@ -48,6 +50,10 @@ internal sealed record SurveyReply(uint Id, SurveyStatus Status, SurveyCell[] Ce
         var plantSpacing = reader.Byte();
         var rowSpacing = reader.Byte();
         byte flags = reader.Byte();
+        int seedlings = reader.Int32();
+        if (seedlings is < -1 or > ushort.MaxValue)
+            throw new FormatException("Invalid selected seedling count.");
+
         int count = reader.Byte();
         if (count > GridSettings.MaxCells)
             throw new FormatException("Too many grid cells.");
@@ -56,6 +62,23 @@ internal sealed record SurveyReply(uint Id, SurveyStatus Status, SurveyCell[] Ce
         for (int i = 0; i < count; i++)
             cells[i] = new SurveyCell(reader.Double(), (CellState)reader.Byte());
 
-        return new SurveyReply(id, status, cells, plantSpacing, rowSpacing, (flags & 1) != 0, (flags & 2) != 0);
+        return new SurveyReply(id, status, cells, plantSpacing, rowSpacing, (flags & 1) != 0, (flags & 2) != 0,
+            seedlings < 0 ? null : seedlings, (flags & 4) != 0);
+    }
+}
+
+internal enum PlacementOutcome : byte { Unknown, Placed, Refused, Protected }
+
+internal readonly record struct PlacementFeedback(uint BatchId, byte Index, PlacementOutcome Outcome)
+    : INetMessage<PlacementFeedback>
+{
+    public void Encode(NetWriter writer) => writer.UInt32(BatchId).Byte(Index).Byte((byte)Outcome);
+
+    public static PlacementFeedback Decode(ref NetReader reader)
+    {
+        var result = new PlacementFeedback(reader.UInt32(), reader.Byte(), (PlacementOutcome)reader.Byte());
+        if (result.Index >= GridSettings.MaxCells || result.Outcome is PlacementOutcome.Unknown || !Enum.IsDefined(result.Outcome))
+            throw new FormatException("Invalid planting feedback.");
+        return result;
     }
 }

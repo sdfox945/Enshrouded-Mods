@@ -2,7 +2,7 @@
 
 [b][color=#79AFC4]Plan with precision. Plant with confidence.[/color][/b]
 
-Embervale Cultivation lets you preview and plant organized grids of crops and saplings in Enshrouded. Lay out tidy planting beds, space orchards for easier harvesting, and line up seedlings for paths and landscaping.
+Embervale Cultivation lets you preview and plant organized grids of crops and saplings in Enshrouded. Lay out tidy planting beds, space orchards for easier harvesting, and line up seedlings for paths and landscaping. Harvest Sweep lets you harvest those beds with a staff and collect loose items along the sweep.
 
 [b][color=#D5AD66]Features[/color][/b]
 
@@ -12,8 +12,9 @@ Embervale Cultivation lets you preview and plant organized grids of crops and sa
 [*]Fit spacing to the selected plant or set independent plant and row spacing manually. Start from Crop patch, Orchard or Long row.
 [*]Resize with the mouse wheel, rotate by 90°, and plant up to 96 spots with one grid command. A single row can contain up to 32 plants.
 [*]Keep regular single-seedling planting with plain left-click.
-[*]Verify which spots contain crops and make one more pass over suitable, reachable gaps when Kiln can verify the outcome.
-[*]Set one growth speed for all crops and saplings in the world from the Kiln Server menu.
+[*]See how many ready spots the selected hotbar stack can plant. The grid starts at 160 ms by default and can slow down when server feedback shows missed placements. Embervale verifies the result and makes one more pass over eligible gaps.
+[*]Craft three tiers of Harvest Sweep at the Alchemist. Sweep mature crops and collect loose items along the path without requiring Auto Loot.
+[*]Set world-wide growth speed up to 100× and customize each Harvest Sweep tier from the Kiln Server menu.
 [*]Use the airborne Spark as the reach reference for the preview while in Airborne Architect mode.
 [/list]
 
@@ -31,7 +32,7 @@ Requires [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] 0.2.0-dev
 
 [b][color=#D5AD66]Configuration[/color][/b]
 
-Open Kiln's Mods page in game (Insert by default), select Embervale Cultivation, then Config. Pick Crop patch, Orchard or Long row, or set the row count, plants per row and spacing. Select Apply layout. Wheel adjustments also save to your profile.
+Open Kiln's Mods page in game (Insert by default), select Embervale Cultivation, then Config. Pick Crop patch, Orchard or Long row, or set the row count, plants per row and spacing. Wheel adjustments also save to your profile. Planting interval ms sets the starting interval for a new grid.
 
 The default is 3 × 3 at 1 m spacing on both axes with Fit spacing to the selected plant enabled. Configured spacing acts as a minimum in this mode. Turn off fitting for exact manual spacing from 0.5 to 8 m, in 0.25 m steps.
 
@@ -39,9 +40,15 @@ For manual edits, close the game and edit embervale-cultivation-client.json in t
 
 [b]World growth speed[/b]
 
-The world host or dedicated server admin can open Kiln → Server → Embervale Cultivation and use Save growth speed. Enter a multiplier from 0.25× to 20×, or enter 0 to use the world's own rate. The override applies to all players' planted crops and saplings, including normal single planting. A growth stage already scheduled keeps its timer.
+The world host or dedicated server admin can open Kiln → Server → Embervale Cultivation and use Save growth speed. Enter a multiplier from 0.25× to 100×, or enter 0 to use the world's own rate. The override applies to all players' planted crops and saplings, including normal single planting. A growth stage already scheduled keeps its timer.
 
 For manual editing, open the folder for your world under kiln/data/worlds in the active Kiln data directory. Set growthMultiplier in config/embervale-cultivation-world.json. The override is saved per world.
+
+[b]Harvest Sweep[/b]
+
+Craft staff charges at the Alchemist. Open Kiln → Server → Embervale Cultivation to save independent reach and total width settings for each tier. The new dimensions apply to the next cast and the spell's green effect shows the sweep. Defaults are 16 × 1.5 m, 24 × 4 m and 32 × 7 m. Reach can be set from 4 to 64 m in whole metres. Total width can be set from 1 to 15 m in 0.5 m steps.
+
+World settings are saved with the world. The same file that holds growthMultiplier contains harvestSweepReachI and harvestSweepWidthI, plus the matching II and III settings.
 
 [b][color=#D5AD66]Controls[/color][/b]
 
@@ -56,11 +63,11 @@ For manual editing, open the folder for your world under kiln/data/worlds in the
 
 [b][color=#D5AD66]Multiplayer[/color][/b]
 
-Install the same version on the world host or dedicated server and on each client that wants the grid. Kiln can offer to add the client copy when you install it on a local server. The server's existing join policy applies. The host or server validates requests and submits each placement through the game's regular placement system. Layout settings belong to each client. Only the world host or a server admin can change the world's growth override.
+Install the same version on the world host or dedicated server and on each client that wants the grid. Kiln can offer to add the client copy when you install it on a local server. The server's existing join policy applies. The host or server validates requests and submits each placement through the game's regular placement system. Layout settings belong to each client. Only the world host or a server admin can change growth speed or Harvest Sweep dimensions.
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
 
-[b][color=#79AFC4]Tested on Windows with Enshrouded 1.0.2.4 and Kiln dev.33.[/color][/b] The author tested 0.4.3 in solo, player-hosted co-op and on a dedicated server. The dedicated log confirmed that a saved growth multiplier reapplied at startup. Guest-specific permissions, joining without Cultivation on the client, and Linux/Steam Deck remain unverified.
+[b][color=#79AFC4]Tested on Windows with Kiln dev.33.[/color][/b] The author tested 0.5.8 in a local hosted world and on a dedicated server. Logs verified saved Harvest Sweep dimensions in both environments and adaptive planting with a joined dedicated client. Player-hosted guest behavior and Linux or Steam Deck operation remain unverified for this build.
 
 [b][color=#D5AD66]Important Notes[/color][/b]
 
@@ -69,6 +76,7 @@ Install the same version on the world host or dedicated server and on each clien
 [*]Automatic spacing is based on the seedling's placement footprint. Use wider manual spacing or minimum spacing for mature trees, paths and harvesting access.
 [*]Batch results count spots where a crop was found. When Kiln can check the result, Cultivation makes one more pass over empty, reachable, suitable spots. The game can still refuse spots near obstacles, across bed edges, or beyond placement reach.
 [*]Airborne Architect grid checks can use the active Spark position. The preview adds 5 m of horizontal leeway and checks height separately. Enshrouded validates actual placement.
+[*]Harvest Sweep can pick up loose items already on the ground. Inventory limits, line of sight and permissions still apply. In a dense bed, the tier's crop target limit can be reached before the end of the sweep.
 [*]Disable Planting QoL / Multi Planter on the world host to prevent overlapping placement behavior.
 [/list]
 
@@ -102,7 +110,7 @@ While I can't guarantee every suggestion will be implemented, I'll consider idea
 
 [b][color=#D5AD66]License & Source Code[/color][/b]
 
-[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/embervale-cultivation]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.4.3]GitHub release and downloads[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/embervale-cultivation]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.5.8]GitHub release and downloads[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]
 
 The package includes the MIT license notice. That license covers the software. The listing artwork and game captures have separate rights. Embervale Cultivation is an unofficial community mod.
 
@@ -110,7 +118,7 @@ The package includes the MIT license notice. That license covers the software. T
 
 Kelaren directed development and tested the mod in game. Thanks to [url=https://www.nexusmods.com/enshrouded/mods/349]fafawanji, author of Planting QoL[/url], for inspiring grid planting. Embervale Cultivation is an independent Kiln implementation. It uses no code or assets from Planting QoL. Thanks to the Kiln developers for the framework and Keen Games for Enshrouded.
 
-OpenAI Codex generated most of the mod's code, including its overlay, and helped draft this page. The banner is original promotional artwork generated with OpenAI ImageGen. Screenshots and the animated demo are Kelaren's gameplay captures.
+OpenAI Codex generated most of the mod's code, including its overlay, and helped draft this page. OpenAI ImageGen created the Harvest Sweep inventory icon, the banner and the separately labeled promotional illustration in the feature image. The feature layout was prepared with Codex. The gameplay panel, screenshots and animated demo use Kelaren's in-game captures.
 
 [b][color=#D5AD66]More Mods by Kelaren[/color][/b]
 

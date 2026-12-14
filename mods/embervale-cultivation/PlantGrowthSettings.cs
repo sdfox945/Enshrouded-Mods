@@ -3,37 +3,24 @@ using Kiln;
 
 namespace EmbervaleCultivation;
 
-public sealed class PlantGrowthSettings
-{
-    internal const double MinMultiplier = 0.25;
-    internal const double MaxMultiplier = 20;
-
-    [Range(0, MaxMultiplier)]
-    [Comment("Absolute plant growth rate for this world (0.25 to 20). Use 0 for the world's own rate.")]
-    public double GrowthMultiplier { get; set; }
-
-    internal static bool IsValid(double multiplier) =>
-        multiplier == 0 || multiplier is >= MinMultiplier and <= MaxMultiplier;
-}
-
 public sealed partial class EmbervaleCultivationMod
 {
     private const string PlantGrowthFactor = "plantGrowthSpeedFactor";
     private const string GrowthMultiplierKey = "growthMultiplier";
     private const string GrowthMultiplierField = "growth-multiplier";
-    private const string GrowthInputHint = "Enter 0 to use the world setting, or a multiplier between 0.25 and 20.";
+    private const string GrowthInputHint = "Enter 0 to use the world setting, or a multiplier between 0.25 and 100.";
 
     private sealed record GrowthOverride(string ConfigPath, double Previous, double Applied);
 
-    private WorldConfig<PlantGrowthSettings>? _growthSettings;
+    private WorldConfig<CultivationWorldSettings>? _worldSettings;
     private IDisposable? _growthWindow;
     private GrowthOverride? _growthOverride;
     private bool _growthPending;
 
     private void LoadGrowthSettings()
     {
-        _growthSettings = Config.RegisterWorld<PlantGrowthSettings>();
-        _growthSettings.Changed += OnGrowthConfigChanged;
+        _worldSettings = Config.RegisterWorld<CultivationWorldSettings>();
+        _worldSettings.Changed += OnGrowthConfigChanged;
         _growthPending = true;
         Context.Tick.Pre += ApplyPendingGrowth;
         Events.On<ServerStartedEvent>(_ => _growthPending = true);
@@ -49,9 +36,9 @@ public sealed partial class EmbervaleCultivationMod
             {
                 Id = "growth",
                 Title = "Embervale Cultivation",
-                Visible = CanEditGrowth,
-                Page = _ => GrowthSettingsPage(),
-                Submit = submit => ValueTask.FromResult(SaveGrowthMultiplier(submit.Viewer, submit.Text(GrowthMultiplierField)))
+                Visible = CanEditWorldSettings,
+                Page = _ => WorldSettingsPage(),
+                Submit = submit => ValueTask.FromResult(SubmitWorldSettings(submit))
             });
         }
     }
@@ -60,12 +47,12 @@ public sealed partial class EmbervaleCultivationMod
     {
         _growthWindow?.Dispose();
         Context.Tick.Pre -= ApplyPendingGrowth;
-        if (_growthSettings is not null)
-            _growthSettings.Changed -= OnGrowthConfigChanged;
+        if (_worldSettings is not null)
+            _worldSettings.Changed -= OnGrowthConfigChanged;
         RestoreGrowthOnExit();
     }
 
-    private static bool CanEditGrowth(ServerUiViewer viewer) => !viewer.Player.IsNone &&
+    private static bool CanEditWorldSettings(ServerUiViewer viewer) => !viewer.Player.IsNone &&
         (viewer.Hosted || (Capabilities.Is("kiln.chat") && Commands.IsAdmin(CommandSource.ForPlayer(viewer.Player))));
 
     private static bool HasGrowthAuthority() => !Client.IsClient || (Client.Available && Client.IsHosting);
@@ -74,7 +61,8 @@ public sealed partial class EmbervaleCultivationMod
         HasGrowthAuthority() && Settings.Available && Settings.Ready && Settings.Has(PlantGrowthFactor) &&
         Settings.Get(PlantGrowthFactor) is double value ? value : null;
 
-    private ServerPage GrowthSettingsPage() => new([
+    private ServerPage WorldSettingsPage() => new([
+        new ServerTextRow { Id = "growth-heading", Style = ServerTextStyle.Heading, Text = "Plant growth" },
         new ServerTextRow
         {
             Id = "current-rate",
@@ -87,7 +75,7 @@ public sealed partial class EmbervaleCultivationMod
             Id = GrowthMultiplierField,
             Label = "Plant growth multiplier",
             Kind = ServerFieldKind.Text,
-            Value = _growthSettings!.Value.GrowthMultiplier.ToString(CultureInfo.InvariantCulture),
+            Value = _worldSettings!.Value.GrowthMultiplier.ToString(CultureInfo.InvariantCulture),
             MaxBytes = 24
         },
         new ServerTextRow
@@ -95,19 +83,30 @@ public sealed partial class EmbervaleCultivationMod
             Id = "growth-help",
             Text = $"{GrowthInputHint} Applies to all planted crops and saplings when a growth stage is scheduled."
         },
-        new ServerButtonRow { Id = "save", Label = "Save growth speed", Sends = [GrowthMultiplierField] }
+        new ServerButtonRow { Id = "save", Label = "Save growth speed", Sends = [GrowthMultiplierField] },
+        .. HarvestSweepSettingsRows()
     ]);
 
-    private ServerUiReply SaveGrowthMultiplier(ServerUiViewer viewer, string? text)
+    private ServerUiReply SubmitWorldSettings(ServerUiSubmit submit)
     {
-        if (!CanEditGrowth(viewer))
-            return ServerUiReply.Refuse("Only the world host or a server admin can edit plant growth.");
+        if (!CanEditWorldSettings(submit.Viewer) || !HasGrowthAuthority())
+            return ServerUiReply.Refuse("Only the world host or a server admin can edit these settings.");
 
+        return submit.Button switch
+        {
+            "save" => SaveGrowthMultiplier(submit.Text(GrowthMultiplierField)),
+            SaveHarvestSweepButton => SaveHarvestSweepSettings(submit),
+            _ => ServerUiReply.Refuse("Unknown setting.")
+        };
+    }
+
+    private ServerUiReply SaveGrowthMultiplier(string? text)
+    {
         if (!double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ||
-            !PlantGrowthSettings.IsValid(value))
+            !CultivationWorldSettings.IsValid(value))
             return ServerUiReply.Refuse(GrowthInputHint);
 
-        if (_growthSettings is not { FilePath.Length: > 0 } config || LiveGrowthMultiplier() is not double current)
+        if (_worldSettings is not { FilePath.Length: > 0 } config || LiveGrowthMultiplier() is not double current)
             return ServerUiReply.Refuse("The world's growth settings are unavailable. Try again after the world finishes loading.");
 
         var previous = config.Value.GrowthMultiplier;
@@ -135,7 +134,7 @@ public sealed partial class EmbervaleCultivationMod
 
     private void ApplyPendingGrowth(in TickInfo _)
     {
-        if (!_growthPending || _growthSettings is not { FilePath.Length: > 0 } config ||
+        if (!_growthPending || _worldSettings is not { FilePath.Length: > 0 } config ||
             !HasGrowthAuthority() || !Settings.Available || !Settings.Ready)
             return;
 
@@ -156,7 +155,7 @@ public sealed partial class EmbervaleCultivationMod
 
     private string? ApplyGrowthMultiplier(string configPath, double requested, double current)
     {
-        if (!PlantGrowthSettings.IsValid(requested))
+        if (!CultivationWorldSettings.IsValid(requested))
             return GrowthInputHint;
 
         var owned = _growthOverride is { } previous && previous.ConfigPath == configPath && previous.Applied == current
@@ -183,7 +182,7 @@ public sealed partial class EmbervaleCultivationMod
     private void RestoreGrowthOnExit()
     {
         var previous = _growthOverride;
-        if (previous is not null && _growthSettings?.FilePath == previous.ConfigPath &&
+        if (previous is not null && _worldSettings?.FilePath == previous.ConfigPath &&
             LiveGrowthMultiplier() is double current &&
             ApplyGrowthMultiplier(previous.ConfigPath, 0, current) is { } error)
             Log.Warn($"Could not restore the world's plant growth speed: {error}");

@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.5.8
+
+- Set each Harvest Sweep tier's forward reach and total width independently in the Kiln Server menu. Defaults are 16, 24 and 32 m of reach, with a world-wide limit of 64 m reach and 15 m total width per tier.
+- Apply the saved dimensions to the sweeping scythe, harvesting and loose-item pickup on the next cast.
+
+## 0.5.7
+
+- Planting starts at the configured interval (160 ms by default). The first pass slows down when recent server results show repeated misses.
+- Show how many ready spots the selected hotbar stack can plant, and cap the confirmed batch to that stack when the server can read it.
+
+## 0.5.6
+
+- Let each Harvest Sweep finish checking loose items in its path even when the harvest scatters more stacks than the old per-cast pickup limit.
+
+## 0.5.5
+
+- Harvest Sweep collects loose items along the cast's path after harvesting. Auto Loot is optional.
+
+## 0.5.4
+
+- Default to 160 ms between planting requests. Existing saved planting intervals are kept.
+
+## 0.5.3
+
+- Raise the world-wide growth override cap to 100×.
+- Widen Harvest Sweep II and III to 4 m and 7 m, increase their respective target caps to 24 and 48, and show the sweep's edges with green trails.
+- Remove the pale backdrop from the Harvest Sweep icon and register all three existing spells with the game's inventory knowledge system.
+- Check both the crop root and its visible growth stage when flagging nearby crops. Report unavailable crop detection and include elapsed time in grid planting logs.
+
+## 0.5.2
+
+- Add an original Harvest Sweep inventory icon and a green swirl that shows the width of each tier.
+- Use Kiln's native settings form with one set of controls and keep the three grid presets as action buttons.
+- Flag nearby planted crops when a grid is slightly offset, and refresh the preview while the cursor stays in place.
+
+## 0.5.1
+
+- Measure the planting delay from dispatch and retry verified empty spots at no less than 300 ms. A fast first pass can recover gaps without repeating the same fast pace.
+
+## 0.5.0
+
+- Add a client setting for the time between placements in a planting batch.
+- Add three Alchemist tiers of Harvest Sweep. Aim the spinning green scythe down a row to harvest mature planted crops using the game's chopping or gather action.
+- Custom spells require joining players to have Kiln. Use matching Embervale Cultivation versions for the grid and the spinning scythe preview.
+
 ## 0.4.3
 
 - Measure grid reach horizontally from the active Airborne Architect Spark, with 5 m of leeway for planting previews and the vertical survey limit.

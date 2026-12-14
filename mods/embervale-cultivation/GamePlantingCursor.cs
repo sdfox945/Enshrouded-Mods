@@ -10,6 +10,7 @@ internal sealed class GamePlantingCursor
     private const double PositionUnitsPerMetre = 4294967296.0;
     private Block? _clientItem;
     private Block? _serverItem;
+    private Block? _serverSpark;
     private Block? _transform;
 
     internal readonly record struct Transform(WorldPosition Position, Quaternion Rotation, byte Material);
@@ -37,7 +38,7 @@ internal sealed class GamePlantingCursor
     private ItemId ClientItem(ConcurrentEntity entity)
     {
         _clientItem ??= Block.Resolve("NetworkCursor", ("currentBuildingItemId", sizeof(uint)));
-        return ReadItem(_clientItem, entity);
+        return new ItemId(ReadId(_clientItem, entity));
     }
 
     internal ItemId ServerItem(EntityId player)
@@ -46,7 +47,16 @@ internal sealed class GamePlantingCursor
             return default;
 
         _serverItem ??= Block.Resolve("ServerCursor", ("currentBuildingItemInstance.itemId", sizeof(uint)));
-        return ReadItem(_serverItem, entity.Value);
+        return new ItemId(ReadId(_serverItem, entity.Value));
+    }
+
+    internal EntityId ServerSpark(EntityId player)
+    {
+        if (WorldConcurrent.Open(player, WorldKind.Server) is not { IsOk: true } entity)
+            return default;
+
+        _serverSpark ??= Block.Resolve("PlayerState", ("buildingSparkEntityId", sizeof(uint)));
+        return new EntityId(ReadId(_serverSpark, entity.Value));
     }
 
     private Transform? ClientTransform(ConcurrentEntity entity)
@@ -84,15 +94,15 @@ internal sealed class GamePlantingCursor
         return new Transform(point, Quaternion.Normalize(rotation), bytes[offsets[3]]);
     }
 
-    private static ItemId ReadItem(Block? layout, ConcurrentEntity entity)
+    private static uint ReadId(Block? layout, ConcurrentEntity entity)
     {
         if (layout is null)
             return default;
 
         Span<byte> bytes = stackalloc byte[layout.Size];
         return WorldConcurrent.ReadBytes(entity, layout.Name, bytes).Status == ReadStatus.Ok
-            ? new ItemId(ReadUInt(bytes, layout.Offsets[0]))
-            : default;
+            ? ReadUInt(bytes, layout.Offsets[0])
+            : 0;
     }
 
     private static double ReadPosition(ReadOnlySpan<byte> bytes, int offset) =>

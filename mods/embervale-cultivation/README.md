@@ -4,7 +4,7 @@
 
 Embervale Cultivation previews and plants customizable grids of crops and saplings in Enshrouded. Lay out straight crop rows, space orchard trees with room for paths, or repeat an even layout across a landscaped area.
 
-[Release 0.3.2](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.3.2) · [Download .kiln](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.3.2/embervale-cultivation-0.3.2.kiln) · [Download ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.3.2/embervale-cultivation-0.3.2.zip) · [SHA-256 checksums](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.3.2/SHA256SUMS.txt) · [Watch the gameplay GIF](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.3.2/embervale-cultivation-planting-demo.gif)
+[Release 0.4.3](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.4.3) · [Download .kiln](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.4.3/embervale-cultivation-0.4.3.kiln) · [Download ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.4.3/embervale-cultivation-0.4.3.zip) · [SHA-256 checksums](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.4.3/SHA256SUMS.txt) · [Watch the gameplay GIF](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.3.2/embervale-cultivation-planting-demo.gif)
 
 ## Features
 
@@ -13,6 +13,7 @@ Embervale Cultivation previews and plants customizable grids of crops and saplin
 - Let the mod fit spacing to the selected plant's placement footprint, or set plant and row spacing independently. Use Crop patch, Orchard and Long row as starting points.
 - Resize with the mouse wheel and plant the batch with **G + left-click**. Layouts support up to 96 spots and up to 32 seedlings in a single row.
 - Plant single seedlings with plain left-click. After a batch, Cultivation reports how many attempted spots contain crops when Kiln can perform the check.
+- Set one world-wide growth speed for planted crops and saplings from the Kiln Server menu.
 
 ## Installation and multiplayer
 
@@ -21,7 +22,7 @@ Install [Kiln](https://www.nexusmods.com/enshrouded/mods/301) **0.2.0-dev.32.37*
 | World | Installation |
 | --- | --- |
 | Solo or local | Import and enable the package in the Kiln client profile used to launch Enshrouded. |
-| Player-hosted co-op | Use matching versions on the host's profile and on each client that wants the grid. Remote guest gameplay is unverified. |
+| Player-hosted co-op | Use matching versions on the host's profile and on each client that wants the grid. |
 | Dedicated server | Import and enable it on the server and on each client that wants the grid. Dropping the file on a local server's Mods page offers to install it in the active client profile too. |
 
 The host or server checks each player's request and submits placement through the game's regular placement system. The server's existing join policy applies. Clients without Cultivation have no grid controls. The package has no separately distributed server component.
@@ -55,15 +56,22 @@ In the game, open Kiln's **Mods** page, then **Embervale Cultivation → Config*
 | Fit spacing to the selected plant | On by default. The configured distances act as minimums. Turn it off to use exact manual distances. |
 | Presets | Crop patch resets to the 3 × 3 crop layout. Orchard uses 3 m between plants and 4 m between rows. Long row starts with 16 plants in one row. |
 
-For manual editing, close the game and edit `embervale-cultivation-client.json` in the active Kiln profile's config directory. Profileless installs use `kiln/config/embervale-cultivation-client.json`. Layout values include `rows`, `columns`, `plantSpacing`, `rowSpacing` and `autoSpacing`. Restart with the same profile. Layout preferences are per client. Cultivation has no settings in the **Kiln Server** menu.
+For manual editing, close the game and edit `embervale-cultivation-client.json` in the active Kiln profile's config directory. Profileless installs use `kiln/config/embervale-cultivation-client.json`. Layout values include `rows`, `columns`, `plantSpacing`, `rowSpacing` and `autoSpacing`. Restart with the same profile. Layout preferences are per client.
+
+### Plant growth speed
+
+As the local world host or a dedicated-server admin, open **Kiln → Server → Embervale Cultivation**. The page shows the current growth rate. Enter a multiplier from **0.25× to 20×** and select **Save growth speed**. For example, `4` sets the world rate to 4× normal speed. Enter `0` to use the world's own rate, the default for each world. The rate is shared by all players, including for seedlings planted with a plain click. Soil and the game's other growing conditions still apply.
+
+The new rate applies live when the game schedules a growth stage. Stages that already have a timer keep their scheduled time. The override is saved with the current world and reapplied when it opens. For file-based configuration, use `growthMultiplier` in `kiln/data/worlds/<world id>/config/embervale-cultivation-world.json` in the active Kiln data directory. Open the world once to let Kiln create the file. A regular game menu difficulty setting or an existing preset supplies the rate whenever the override is off.
 
 ## Compatibility and limitations
 
-Verified on Windows with [Enshrouded 1.0.2.4](https://enshrouded.com/en-US/news/changelog-for-hotfix-8-v1024) and [Kiln dev.32.38](https://frostdev.io/kiln/download). The author confirmed the 0.3.2 solo fix in gameplay. The exact package passed dedicated load and modded client join on those versions. Earlier dedicated gameplay on 0.3.0 verified a complete 28-spot Wheat batch, and 0.3.1 verified stable preview spacing and the compact HUD. Remote guests in player-hosted worlds, guest join with Cultivation absent, and Linux/Steam Deck were unverified.
+The author tested 0.4.3 in solo, player-hosted co-op and on a dedicated server. Logs confirm 0.4.3 on Windows Enshrouded 1.0.2.4 with Kiln dev.33. The dedicated server reapplied its saved 5× growth setting after restart. Guest permissions, joining without Cultivation on the client, and Linux/Steam Deck remain unverified.
 
 - The terrain survey compares soil around each point with the anchor and skips areas with different or unreadable ground, steep slopes and detected crops. The game still checks reach, available seedlings, clearance and permissions for every placement. A green marker means the survey passed.
 - Fitted spacing uses the seedling's placement dimensions and estimates clearance when the dimensions are unavailable. Allow extra space for mature tree canopies, paths and harvesting.
-- Large grids can extend outside the usable bed or placement reach. Batch totals describe crop presence at attempted positions when Kiln can verify them. An unverified result or interrupted batch can leave empty spots.
+- Large grids can extend beyond the usable bed or placement reach. When the seedling's reach can be read, the preview marks spots too far away. Stand near the middle of the bed to reach more spots. After planting, Cultivation makes one more pass over spots the server still reports as empty and suitable. Plants that are already there and unavailable spots are skipped.
+- In Airborne Architect mode, the reach estimate starts at the active Spark when the host or server can read it. The preview adds 5 m of horizontal planting leeway and checks height separately. The game still validates each planting input.
 
 ## Updating and uninstalling
 

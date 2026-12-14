@@ -8,11 +8,13 @@ Embervale Cultivation lets you preview and plant organized grids of crops and sa
 
 [list]
 [*]See a live grid when you select a plantable seedling or sapling. The grid follows the game's placement cursor and respects its snapping setting.
-[*]See which spots have matching soil, which are occupied and which are still being checked.
+[*]See which spots have matching soil, which are occupied, which are too far away and which are still being checked.
 [*]Fit spacing to the selected plant or set independent plant and row spacing manually. Start from Crop patch, Orchard or Long row.
 [*]Resize with the mouse wheel, rotate by 90°, and plant up to 96 spots with one grid command. A single row can contain up to 32 plants.
 [*]Keep regular single-seedling planting with plain left-click.
-[*]See how many attempted spots contain crops when Kiln can verify the outcome.
+[*]Verify which spots contain crops and make one more pass over suitable, reachable gaps when Kiln can verify the outcome.
+[*]Set one growth speed for all crops and saplings in the world from the Kiln Server menu.
+[*]Use the airborne Spark as the reach reference for the preview while in Airborne Architect mode.
 [/list]
 
 [b][color=#D5AD66]Requirements[/color][/b]
@@ -35,6 +37,12 @@ The default is 3 × 3 at 1 m spacing on both axes with Fit spacing to the select
 
 For manual edits, close the game and edit embervale-cultivation-client.json in the active Kiln profile config directory. Profileless installs use kiln/config/embervale-cultivation-client.json. Restart with the same profile. Layouts are saved per client.
 
+[b]World growth speed[/b]
+
+The world host or dedicated server admin can open Kiln → Server → Embervale Cultivation and use Save growth speed. Enter a multiplier from 0.25× to 20×, or enter 0 to use the world's own rate. The override applies to all players' planted crops and saplings, including normal single planting. A growth stage already scheduled keeps its timer.
+
+For manual editing, open the folder for your world under kiln/data/worlds in the active Kiln data directory. Set growthMultiplier in config/embervale-cultivation-world.json. The override is saved per world.
+
 [b][color=#D5AD66]Controls[/color][/b]
 
 [list]
@@ -48,18 +56,19 @@ For manual edits, close the game and edit embervale-cultivation-client.json in t
 
 [b][color=#D5AD66]Multiplayer[/color][/b]
 
-Install the same version on the world host or dedicated server and on each client that wants the grid. Kiln can offer to add the client copy when you install it on a local server. The server's existing join policy applies. The host or server validates requests and submits each placement through the game's regular placement system. Layout settings belong to each client. Cultivation has no settings in the Kiln Server menu.
+Install the same version on the world host or dedicated server and on each client that wants the grid. Kiln can offer to add the client copy when you install it on a local server. The server's existing join policy applies. The host or server validates requests and submits each placement through the game's regular placement system. Layout settings belong to each client. Only the world host or a server admin can change the world's growth override.
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
 
-[b][color=#79AFC4]Verified on Windows with Enshrouded 1.0.2.4 and Kiln dev.32.38.[/color][/b] The author confirmed solo gameplay after the 0.3.2 fix. The exact 0.3.2 package loaded on a dedicated server and a modded client joined it. Earlier dedicated gameplay on 0.3.0 confirmed a complete 28-spot Wheat batch. Remote guests in player-hosted co-op, joins without Cultivation on the client, and Linux/Steam Deck remain unverified.
+[b][color=#79AFC4]Tested on Windows with Enshrouded 1.0.2.4 and Kiln dev.33.[/color][/b] The author tested 0.4.3 in solo, player-hosted co-op and on a dedicated server. The dedicated log confirmed that a saved growth multiplier reapplied at startup. Guest-specific permissions, joining without Cultivation on the client, and Linux/Steam Deck remain unverified.
 
 [b][color=#D5AD66]Important Notes[/color][/b]
 
 [list]
 [*]Different or unreadable terrain, steep ground or crops already at a spot can cause it to be skipped. The game still checks reach, clearance, permissions and how many seedlings are available. A green spot means it passed the soil survey.
 [*]Automatic spacing is based on the seedling's placement footprint. Use wider manual spacing or minimum spacing for mature trees, paths and harvesting access.
-[*]Batch results count attempted spots where a crop was found when the Kiln crop query is available. A batch can leave gaps, particularly near obstacles, bed edges or outside placement reach.
+[*]Batch results count spots where a crop was found. When Kiln can check the result, Cultivation makes one more pass over empty, reachable, suitable spots. The game can still refuse spots near obstacles, across bed edges, or beyond placement reach.
+[*]Airborne Architect grid checks can use the active Spark position. The preview adds 5 m of horizontal leeway and checks height separately. Enshrouded validates actual placement.
 [*]Disable Planting QoL / Multi Planter on the world host to prevent overlapping placement behavior.
 [/list]
 
@@ -93,7 +102,7 @@ While I can't guarantee every suggestion will be implemented, I'll consider idea
 
 [b][color=#D5AD66]License & Source Code[/color][/b]
 
-[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/embervale-cultivation]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.3.2]GitHub release and downloads[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/embervale-cultivation]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.4.3]GitHub release and downloads[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]
 
 The package includes the MIT license notice. That license covers the software. The listing artwork and game captures have separate rights. Embervale Cultivation is an unofficial community mod.
 
@@ -106,3 +115,13 @@ OpenAI Codex generated most of the mod's code, including its overlay, and helped
 [b][color=#D5AD66]More Mods by Kelaren[/color][/b]
 
 [url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]See Kelaren's Enshrouded mods on Nexus[/url].
+
+[b][color=#D5AD66]Support My Work[/color][/b]
+
+Creating, testing, and maintaining mods is something I genuinely enjoy. I use paid AI development tools as part of my workflow, and voluntary donations help offset those expenses.
+
+My [url=https://ko-fi.com/kelaren]Ko-fi page[/url] is available for anyone who wishes to show their appreciation for my work. Every contribution, no matter the amount, is appreciated.
+
+All my mods and updates remain completely free for everyone, regardless of donations.
+
+[b][color=#79AFC4]Thank you for supporting my work and being part of the Enshrouded modding community![/color][/b]

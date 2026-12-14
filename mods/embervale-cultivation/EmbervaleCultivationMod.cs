@@ -18,12 +18,14 @@ public sealed partial class EmbervaleCultivationMod : Mod
         }
 
         Context.Tick.Post += ProcessSurveys;
+        LoadGrowthSettings();
         if (Client.IsClient)
             LoadClient();
     }
 
     public override void OnUnload()
     {
+        UnloadGrowthSettings();
         Context.Tick.Post -= ProcessSurveys;
         if (Client.IsClient)
             UnloadClient();

@@ -2,14 +2,15 @@
   <PropertyGroup>
     <KilnModId>embervale-cultivation</KilnModId>
     <KilnModName>Embervale Cultivation</KilnModName>
-    <Version>0.3.2</Version>
+    <Version>0.4.3</Version>
     <KilnApiVersion>0.2.56</KilnApiVersion>
     <Description>Plan with precision. Plant with confidence. Preview and plant a custom grid of seedlings with separate crop and aisle spacing.</Description>
     <Authors>Kelaren</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <!-- Kiln infers the client install offer from side=both without opting in to a mandatory join check. -->
     <KilnSide>both</KilnSide>
-    <KilnServices>Client;Ui;Items;Network;Players;Queries;World;Build;Content</KilnServices>
+    <!-- Stations supplies the ServerUi assembly without declaring that the mod adds synchronized blocks. -->
+    <KilnServices>Client;Ui;Items;Network;Players;Queries;World;Build;Content;Settings;Saves;Stations;Chat;Rules</KilnServices>
     <KilnGameIds>None</KilnGameIds>
     <EnableSourceLink>false</EnableSourceLink>
     <KilnPackExclude>*.pdb</KilnPackExclude>

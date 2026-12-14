@@ -101,3 +101,38 @@ internal enum CellState : byte
 }
 
 internal readonly record struct SurveyCell(double Height, CellState State);
+
+internal readonly record struct PlacementTarget(int Index, WorldPosition Position);
+
+internal readonly record struct PlacementOrigin(WorldPosition Position, bool UsesSpark = false)
+{
+    private const double SparkAllowance = 5;
+
+    internal bool OutsideSurvey(WorldPosition point, double range) => UsesSpark
+        ? GridPlacement.OutsideReach(Position, point, range) || Math.Abs(Position.Y - point.Y) > range + SparkAllowance
+        : Position.DistanceTo(point) > range;
+
+    internal bool OutsidePlantingReach(WorldPosition point, double range) =>
+        GridPlacement.OutsideReach(Position, point, UsesSpark ? range + SparkAllowance : range);
+}
+
+internal static class GridPlacement
+{
+    internal static bool OutsideReach(WorldPosition player, WorldPosition spot, double maximum)
+    {
+        double x = player.X - spot.X, z = player.Z - spot.Z;
+        return x * x + z * z > maximum * maximum;
+    }
+
+    internal static PlacementTarget[] EmptyTargets(ReadOnlySpan<PlacementTarget> attempted, ReadOnlySpan<SurveyCell> cells)
+    {
+        var empty = new List<PlacementTarget>();
+        foreach (var target in attempted)
+        {
+            var cell = cells[target.Index];
+            if (cell.State == CellState.MatchingGround && double.IsFinite(cell.Height))
+                empty.Add(target with { Position = target.Position with { Y = cell.Height } });
+        }
+        return empty.ToArray();
+    }
+}

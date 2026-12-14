@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.3
+
+- Measure grid reach horizontally from the active Airborne Architect Spark, with 5 m of leeway for planting previews and the vertical survey limit.
+
+## 0.4.2
+
+- Mark grid spots beyond the seedling's placement reach when the game's item data exposes it.
+- Recheck batch placements and retry still-empty, reachable spots once, leaving occupied and unsuitable spots alone.
+
+## 0.4.1
+
+- Fix the growth settings window failing to open in the Kiln Server menu.
+
+## 0.4.0
+
+- Add one world-wide growth speed setting for planted crops and saplings in the Kiln Server menu. Hosts and server admins can set 0.25× to 20×, or leave the world’s existing rate in control. Existing stage timers finish at their scheduled times.
+
 ## 0.3.2
 
 - Initial public release of Embervale Cultivation with the automatic planting preview, plant-specific spacing, manual layout controls and presets, soil and occupancy markers, and batch planting with outcome checks.

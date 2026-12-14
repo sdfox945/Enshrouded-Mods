@@ -7,6 +7,8 @@ public sealed partial class EmbervaleCultivationMod
 {
     private const int SubmitIntervalMs = 240;
     private const int SurveyIntervalMs = 200;
+    private const int ReachRefreshMs = 1500;
+    private const int PlantingSettleMs = 900;
     private const uint GridKey = 'G';
     private const uint RotateKey = 'R';
     private const uint LeftButton = 0x01;
@@ -18,16 +20,26 @@ public sealed partial class EmbervaleCultivationMod
     private sealed record PendingSurvey(uint Id, Plot Plot, Preview Preview, SurveyMode Mode, long Deadline);
     private sealed record Preview(Plot Plot, WorldPosition[] Positions, SurveyCell[]? Cells, string Result = "", GridLayout? DisplayLayout = null);
     private sealed record Overlay(GridSettings Settings, Preview? Preview, string Status);
-    private readonly record struct PlacementTarget(int Index, WorldPosition Position);
     private sealed class PlacementBatch(Preview preview, PlacementTarget[] targets)
     {
         internal readonly Preview Preview = preview;
-        internal readonly PlacementTarget[] Targets = targets;
-        internal int Sent;
+        internal readonly PlacementTarget[] OriginalTargets = targets;
+        internal PlacementTarget[] Pass = targets;
+        internal int SentInPass;
+        internal int SentTotal;
         internal long NextSubmit;
         internal long CheckAfter;
         internal bool Stopping;
+        internal bool Retrying;
         internal BuildingInputRequest? Request;
+
+        internal void Retry(PlacementTarget[] empty)
+        {
+            Pass = empty;
+            SentInPass = 0;
+            CheckAfter = 0;
+            Retrying = true;
+        }
     }
 
     private readonly GamePlantingCursor _gameCursor = new();
@@ -157,6 +169,12 @@ public sealed partial class EmbervaleCultivationMod
     {
         if (!InPlay() || !_controlsActive || _batch is not null || _pending is { Mode: SurveyMode.Confirm })
             return;
+
+        if (_pending is not null)
+        {
+            Hud.Toast("Wait for the ground check before planting.");
+            return;
+        }
 
         if (displayed?.Cells is not { } cells || !ReferenceEquals(displayed, _preview) ||
             displayed.Plot.Layout.Settings != CurrentSettings() || ReadSelectedPlant(out _) != displayed.Plot.Item)
@@ -331,7 +349,8 @@ public sealed partial class EmbervaleCultivationMod
             _surveyMessage = null;
         }
 
-        if (_pending is null && _preview.Cells is null && now >= _nextSurvey)
+        if (_pending is null && now >= _nextSurvey &&
+            (_preview.Cells is null || _preview.Cells.Any(cell => cell.State == CellState.OutsideSurvey)))
             RequestSurvey(_preview, SurveyMode.Preview);
 
         ShowOverlay(settings, _surveyMessage ?? (_preview.DisplayLayout is null ? "Checking spacing…" :
@@ -410,7 +429,7 @@ public sealed partial class EmbervaleCultivationMod
         if (pending.Mode == SurveyMode.CheckBatch)
         {
             if (_batch is { } batch)
-                FinishBatch(batch, reply);
+                CheckBatchResult(batch, reply);
             return;
         }
         if (pending.Plot.Session != Client.ClientWorldSession || !InPlay() || ReadSelectedPlant(out _) != pending.Plot.Item)
@@ -452,6 +471,7 @@ public sealed partial class EmbervaleCultivationMod
         if (reply.EstimatedSpacing)
             summary += "  ·  estimated spacing";
         _preview = pending.Preview with { DisplayLayout = layout, Positions = positions, Cells = reply.Cells, Result = summary };
+        _nextSurvey = Environment.TickCount64 + ReachRefreshMs;
         if (pending.Mode != SurveyMode.Confirm)
             return;
 
@@ -476,6 +496,7 @@ public sealed partial class EmbervaleCultivationMod
         var now = Environment.TickCount64;
         if (_pending is { Mode: SurveyMode.CheckBatch } verification)
         {
+            batch.Stopping |= selected != plot.Item;
             if (now >= verification.Deadline)
                 FinishBatch(batch);
             return;
@@ -492,14 +513,18 @@ public sealed partial class EmbervaleCultivationMod
             }
             batch.Request = null;
             if (state == BuildingInputState.Dispatched)
-                batch.Sent++;
+            {
+                batch.SentInPass++;
+                batch.SentTotal++;
+            }
             else
                 batch.Stopping = true;
         }
 
-        if (batch.Stopping || batch.Sent == batch.Targets.Length || selected != plot.Item)
+        batch.Stopping |= selected != plot.Item;
+        if (batch.Stopping || batch.SentInPass == batch.Pass.Length)
         {
-            if (batch.Sent == 0)
+            if (batch.SentTotal == 0)
             {
                 Hud.Toast("Planting stopped before sending a placement.");
                 ClearPreview();
@@ -507,7 +532,7 @@ public sealed partial class EmbervaleCultivationMod
             }
 
             if (batch.CheckAfter == 0)
-                batch.CheckAfter = now + 550;
+                batch.CheckAfter = now + PlantingSettleMs;
             ShowOverlay(plot.Layout.Settings, "Checking planted spots…");
             if (now >= batch.CheckAfter)
             {
@@ -526,7 +551,7 @@ public sealed partial class EmbervaleCultivationMod
             return;
         }
 
-        var result = BuildingInput.Place(batch.Targets[batch.Sent].Position, plot.Rotation, expectedSession: plot.Session);
+        var result = BuildingInput.Place(batch.Pass[batch.SentInPass].Position, plot.Rotation, expectedSession: plot.Session);
         if (!result.Ok || result.Request is not { } request)
         {
             Hud.Toast($"Planting stopped. {result.Reason}");
@@ -536,24 +561,46 @@ public sealed partial class EmbervaleCultivationMod
 
         batch.Request = request;
         batch.NextSubmit = now + SubmitIntervalMs;
-        ShowOverlay(plot.Layout.Settings, $"Planting {batch.Sent}/{batch.Targets.Length}  ·  G + Backspace to stop");
+        var action = batch.Retrying ? "Filling empty spots" : "Planting";
+        ShowOverlay(plot.Layout.Settings, $"{action} {batch.SentInPass}/{batch.Pass.Length}  ·  G + Backspace to stop");
     }
 
-    private void FinishBatch(PlacementBatch batch, SurveyReply? result = null)
+    private void CheckBatchResult(PlacementBatch batch, SurveyReply result)
     {
-        if (result is { Status: SurveyStatus.Ready, CropsChecked: true } && result.Cells.Length == batch.Preview.Positions.Length)
+        if (result is not { Status: SurveyStatus.Ready, CropsChecked: true } ||
+            result.Cells.Length != batch.Preview.Positions.Length)
         {
-            int filled = 0;
-            for (int i = 0; i < batch.Sent; i++)
-            {
-                if (result.Cells[batch.Targets[i].Index].State == CellState.Occupied)
-                    filled++;
-            }
-            Hud.Toast($"Crops found at {filled} of {batch.Sent} attempted spots.");
+            FinishBatch(batch);
+            return;
         }
-        else
-            Hud.Toast($"Sent {batch.Sent} placement requests. Crop verification was unavailable.");
 
+        var plot = batch.Preview.Plot;
+        if (!batch.Retrying && !batch.Stopping && batch.SentInPass == batch.Pass.Length &&
+            Client.ClientWorldSession == plot.Session && InPlay() && ReadSelectedPlant(out _) == plot.Item)
+        {
+            var empty = GridPlacement.EmptyTargets(batch.Pass, result.Cells);
+            if (empty.Length > 0)
+            {
+                batch.Retry(empty);
+                return;
+            }
+        }
+
+        int filled = batch.OriginalTargets.Count(target => result.Cells[target.Index].State == CellState.Occupied);
+        int outOfReach = result.Cells.Count(cell => cell.State == CellState.OutsideSurvey);
+        var message = $"Crops found at {filled} of {batch.OriginalTargets.Length} batch spots.";
+        if (outOfReach > 0)
+            message += $" {outOfReach} grid spots were out of reach. Move closer to plant them.";
+        else if (filled < batch.OriginalTargets.Length)
+            message += " Check reach, space and your seedling stack before another pass.";
+        FinishBatch(batch, message);
+    }
+
+    private void FinishBatch(PlacementBatch batch, string? message = null)
+    {
+        message ??= $"Sent {batch.SentTotal} placement requests. Crop verification was unavailable.";
+        Log.Info($"{message} Placement requests: {batch.SentTotal}. Retried: {batch.Retrying}.");
+        Hud.Toast(message);
         ClearPreview();
     }
 

@@ -1,7 +1,6 @@
-# Vein Mining 0.6.2
+# Vein Mining 0.6.4
 
-- Added a shared searchable Excavation material picker for Tunnel, Stair Up, and Stair Down. Vein keeps its own list. Open both under Kiln → Server → Vein Mining Settings → Individual materials.
-- Added excavation width and headroom in 0.5 m steps. The original dimensions remain the defaults.
-- Added an optional sticky toggle that stays armed through tool swaps and gliding.
-- Added rebindable controller mode cycling and an optional controller activation bind.
-- Searching for Deep Mud finds the Springlands Dirt rule.
+- Updated the minimum runtime to Kiln dev.33.3 and Mod API 0.2.61.
+- Keyboard and controller can share the mining activation action. Existing remaps carry over. Hold mode stays armed until the last active input is released.
+- Reduced temporary allocations during strike checks, Whole Vein searches, and excavation. Exact terrain selection and protections carry forward.
+- Reduced duplicate server preview messages during held input. Clients can still request the current preview.

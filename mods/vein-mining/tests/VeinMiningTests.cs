@@ -239,6 +239,49 @@ public static class VeinMiningTests
     }
 
     [KilnTest]
+    public static void MixedActivationWaitsForTheFinalReleaseEvenWhenTheFirstDeviceChanges()
+    {
+        if (!VeinMiningClient.IsTap(VeinActivation.Toggle, allowTap: true, used: false, elapsed: 100) ||
+            VeinMiningClient.IsTap(VeinActivation.Hold, allowTap: true, used: false, elapsed: 100) ||
+            VeinMiningClient.IsTap(VeinActivation.Toggle, allowTap: false, used: false, elapsed: 100) ||
+            VeinMiningClient.IsTap(VeinActivation.Toggle, allowTap: true, used: true, elapsed: 100) ||
+            VeinMiningClient.IsTap(VeinActivation.Toggle, allowTap: true, used: false, elapsed: VeinControls.TapMilliseconds))
+            throw new InvalidOperationException("Only a quick unused Toggle gesture should latch on release.");
+
+        var keyboard = new MiningPhysicalInput(0xc0, -1);
+        var controller = new MiningPhysicalInput(0x203, 0);
+        foreach (var (first, second) in new[] { (keyboard, controller), (controller, keyboard) })
+        {
+            var holds = new MiningInputHolds();
+            if (holds.Press(first) != MiningInputAction.Press ||
+                holds.Press(second) != MiningInputAction.None ||
+                holds.Release(first, canceled: false) != MiningInputAction.None ||
+                holds.Release(second, canceled: false) != MiningInputAction.Release ||
+                holds.Release(second, canceled: false) != MiningInputAction.None)
+                throw new InvalidOperationException("Overlapping keys must produce exactly one press and a final release.");
+        }
+    }
+
+    [KilnTest]
+    public static void LosingTheControllerCancelsOnlyItsOwnPress()
+    {
+        var keyboard = new MiningPhysicalInput(0xc0, -1);
+        var controller = new MiningPhysicalInput(0x203, 0);
+        var holds = new MiningInputHolds();
+        holds.Press(controller);
+        holds.Press(keyboard);
+        if (holds.CancelControllers() || holds.Release(controller, canceled: false) != MiningInputAction.None ||
+            holds.Release(keyboard, canceled: false) != MiningInputAction.Release)
+            throw new InvalidOperationException("A keyboard hold must survive a controller-only cancellation.");
+
+        if (holds.Press(controller) != MiningInputAction.Press || !holds.CancelControllers() ||
+            holds.Release(controller, canceled: false) != MiningInputAction.None ||
+            holds.Press(controller) != MiningInputAction.Press ||
+            holds.Release(controller, canceled: true) != MiningInputAction.Cancel)
+            throw new InvalidOperationException("A lost controller press must cancel without generating a tap.");
+    }
+
+    [KilnTest]
     public static void ExcavationClearanceChangesInHalfMeterStepsWithoutMovingFloors()
     {
         var strike = new CellPos(100, 100, 100);
@@ -470,14 +513,66 @@ public static class VeinMiningTests
         const byte ore = 12;
         Voxel[] before = [Voxel.Air, Voxel.Of(ore), Voxel.Of(ore), Voxel.Air, Voxel.Of(ore)];
         Voxel[] after = [Voxel.Air, Voxel.Of(ore), Voxel.Air, Voxel.Air, Voxel.Air];
-        var aimed = VeinSelection.FindSurfaceCell(box, before, ore, 0.65, cell => Math.Abs(cell.X * 0.5 - 0.2));
+        var grid = new VoxelGrid(0.5, new WorldPosition(-0.25, -0.25, -0.25), 64, 64, 8, 0);
+        var aimed = VeinSelection.FindSurfaceCell(box, before, ore, 0.65, grid, new WorldPosition(0.2, 0, 0));
         if (aimed != new CellPos(1, 0, 0))
             throw new InvalidOperationException("The air cell hid the adjacent solid ore.");
 
-        var struck = VeinSelection.FindStruckCell(box, before, after, aimed.Value, ore, 3,
-            cell => Math.Abs(cell.X * 0.5 - 2));
+        var struck = VeinSelection.FindStruckCell(box, before, after, aimed.Value, ore, 3, grid, new WorldPosition(2, 0, 0));
         if (struck != new CellPos(2, 0, 0))
             throw new InvalidOperationException("The adjacent ore strike was missed or crossed an air gap.");
+    }
+
+    [KilnTest]
+    public static void SurfaceSelectionUsesThreeDimensionalGridAndRequiresTheHitMaterial()
+    {
+        const byte ore = 12, stone = 4;
+        var grid = new VoxelGrid(0.5, new WorldPosition(-4, 12, -16), 64, 64, 8, 0);
+        var box = new CellBox(1, 2, 3, 3, 3, 3);
+        var low = new CellPos(1, 2, 4);
+        var high = new CellPos(2, 3, 4);
+        var cells = new Voxel[box.Count];
+        cells[VeinSelection.Index(box, low)] = Voxel.Of(stone);
+        cells[VeinSelection.Index(box, high)] = Voxel.Of(ore);
+
+        // The near stone is at a different height and must remain the authoritative material when the ray hit it.
+        var near = new WorldPosition(-3.25, 13.25, -13.75);
+        if (VeinSelection.FindSurfaceCell(box, cells, stone, 0.65, grid, near) != low ||
+            VeinSelection.FindSurfaceCell(box, cells, ore, 0.65, grid, near) is not null)
+            throw new InvalidOperationException("The surface search confused materials or ignored its 3D range.");
+
+        var steep = new WorldPosition(-2.73, 13.80, -13.77);
+        if (VeinSelection.FindSurfaceCell(box, cells, ore, 0.65, grid, steep) != high)
+            throw new InvalidOperationException("The surface search missed the ore on the raised face.");
+    }
+
+    [KilnTest]
+    public static void ExcavationSlicePreservesEveryFloorRowAndRefusesProtectedMaterials()
+    {
+        const byte dirt = 4, excluded = 12;
+        var allowed = new bool[128];
+        allowed[dirt] = true;
+        foreach (var box in new[] { new CellBox(3, 5, 7, 3, 5, 1), new CellBox(3, 5, 7, 1, 5, 3) })
+        {
+            var cells = Enumerable.Repeat(Voxel.Of(dirt), (int)box.Count).ToArray();
+            if (!ExcavationShape.TryPrepareSlice(box, cells, allowed, out var write) || write is null)
+                throw new InvalidOperationException("A cut through allowed terrain was refused.");
+            for (int z = 0; z < box.SizeZ; z++)
+            for (int y = 0; y < box.SizeY; y++)
+            for (int x = 0; x < box.SizeX; x++)
+            {
+                if (write.Mask[box.Index(x, y, z)] != (y > 0))
+                    throw new InvalidOperationException("The cut's exact footprint or floor changed.");
+            }
+
+            cells[^1] = Voxel.Of(excluded);
+            if (ExcavationShape.TryPrepareSlice(box, cells, allowed, out write) || write is not null)
+                throw new InvalidOperationException("A cut containing excluded terrain was accepted.");
+
+            cells[^1] = Voxel.Of(128);
+            if (ExcavationShape.TryPrepareSlice(box, cells, allowed, out write) || write is not null)
+                throw new InvalidOperationException("A cut containing a building voxel was accepted.");
+        }
     }
 
     [KilnTest]
@@ -502,7 +597,7 @@ public static class VeinMiningTests
         before[VeinSelection.Index(box, building)] = Voxel.Of(128, 0);
 
         var withoutStrike = VeinSelection.Find(box, before, seed, box, before, ore, 128, 5);
-        if (withoutStrike.Indices.Count != 0)
+        if (withoutStrike.Count != 0)
             throw new InvalidOperationException("An unchanged strike cell yielded extra ore.");
 
         var after = (Voxel[])before.Clone();
@@ -510,15 +605,15 @@ public static class VeinMiningTests
         after[VeinSelection.Index(box, removedNeighbor)] = Voxel.Of(ore, 0);
         var selection = VeinSelection.Find(box, after, seed, box, before, ore, 128, 5);
         int[] expected = [VeinSelection.Index(box, connected), VeinSelection.Index(box, touching)];
-        if (!selection.Indices.SequenceEqual(expected) || selection.Fill != 495)
+        if (!selection.SequenceEqual(expected) || selection.Sum(index => after[index].Fill) != 495)
             throw new InvalidOperationException("The selection crossed a material boundary or paid for empty cells.");
 
         var limited = VeinSelection.Find(box, after, seed, box, before, ore, 1, 5);
-        if (limited.Indices.Count != 1 || limited.Fill != 240)
+        if (limited.Count != 1 || after[limited[0]].Fill != 240)
             throw new InvalidOperationException("The cell limit was ignored.");
 
         var bounded = VeinSelection.Find(box, after, seed, box, before, ore, 128, 2);
-        if (bounded.Indices.Count != 1 || bounded.Fill != 240)
+        if (bounded.Count != 1 || after[bounded[0]].Fill != 240)
             throw new InvalidOperationException("Connected cells beyond the radius were selected.");
     }
 }

@@ -1,17 +1,17 @@
 # Vein Mining
 
-Version **0.6.2** · By **Kelaren** · [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/505) · [GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/vein-mining-v0.6.2) · [Changelog](CHANGELOG.md)
+Version **0.6.4** · By **Kelaren** · [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/505) · [GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/vein-mining-v0.6.4) · [Changelog](CHANGELOG.md)
 
 Vein Mining is one Kiln package for Enshrouded. Whole Vein mode follows face-connected cells of the same terrain material until it reaches the end of the loaded deposit or the cell cap. One swing starts the chain. Large chains discover and write cells over several server ticks. Quarry deposits use a separate, smaller profile.
 
 ## Requirements
 
-Install [Kiln](https://frostdev.io/kiln/wiki/install) for your Enshrouded build. The mod declares Mod API 0.2.49, supplied by Kiln dev.32.25. The Nexus Main File lists [Kiln Launcher (Windows)](https://www.nexusmods.com/enshrouded/mods/301) dev.32.29 through Latest as its file requirement. The mod builds with SDK dev.32.28. Terrain editing requires the corresponding runtime capabilities.
+Vein Mining 0.6.4 requires Mod API 0.2.61, supplied by [Kiln dev.33.3](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.3). Terrain editing requires the corresponding capabilities for your game build. The 0.6.2 package declares Mod API 0.2.49.
 
 ## Install
 
 - **Solo:** Import the Vein Mining ZIP into your Kiln profile, then open your world.
-- **Dedicated server:** Stop the server, extract the intact `vein-mining-0.6.2.kiln` from the ZIP into `kiln/mods/`, and restart. Players can import the matching `vein-mining-0.6.2.zip` for hotkeys, the mode picker and the target hint. The server also provides `/vein` for players joining without the client mod.
+- **Dedicated server:** Stop the server, extract the intact `.kiln` from the ZIP into `kiln/mods/`, and restart. Players can import the matching ZIP for hotkeys, the mode picker and the target hint. The server also provides `/vein` for players joining without the client mod.
 - **Player-hosted co-op:** The host and guest code paths are implemented. Real co-op gameplay is pending verification.
 
 When upgrading, replace the previous Vein Mining version and disable or remove the separate **Vein Mining Keys** add-on. Existing server settings and saved keybinds carry over. The first client launch copies the old add-on's preferences if the combined client config is missing.
@@ -23,7 +23,7 @@ Use backtick (left of **1**) for mining and the mode picker. Rebind it in **Kiln
 - **Toggle** uses a quick tap to latch mining on or off. Holding the same key arms mining for the press and opens the picker. Scroll to select a mode while held. Switching away from a pickaxe or Mining Sieve clears the latch by default. Enable **Keep toggle armed** to pause while gliding or using another tool and resume when a mining tool is ready again.
 - **Hold** arms mining while the key is down. Scroll while held to change mode, and swing to use it. A swing already accepted by the server can finish after release.
 
-- **Controller.** With a pickaxe equipped, **LB + Y** cycles the modes enabled by the world. Change **Cycle mining mode** on the **Keys** page. Bind the optional **Controller mining activation** action to a free controller button or combination. Tap it in Toggle mode, or hold it in Hold mode. **LB + X** may conflict with Find. Check plain **X** against your game's interactions before assigning it. Joined players should use the same version as the server for these controls.
+- **Controller.** With a pickaxe equipped, **LB + Y** cycles the modes enabled by the world. Under **Kiln → Keys → Vein Mining**, use the **Controller** column on **Vein mining and mode picker** alongside its **Keyboard** column. Existing **Controller mining activation** remaps still work. Either device can tap to Toggle or hold to mine. If both inputs are down, release both to end the gesture. **LB + X** may conflict with Find. Check plain **X** against your game's interactions before assigning it.
 
 The picker shows **Vein**, **Tunnel**, **Stair Up**, and **Stair Down** as enabled by the world host. The mouse wheel cycles modes only during the hold. The eligible target appears in pale green below the crosshair. Type `/vein` to toggle mining or `/vein status` to see the selected mode, target, and result of the last strike.
 
@@ -98,13 +98,13 @@ dotnet build src/VeinMining/VeinMining.csproj -c Release
 dotnet build src/VeinMining/VeinMining.csproj -c Release -t:KilnPack -p:KilnPackageOutputPath=../../dist
 ```
 
-NuGet.Config pins the [official dev.32.28 feed](https://frostdev.io/kiln/downloads/0.2.0-dev.32.28/sdk/feed/index.json). KilnPack produces a .kiln and release ZIP wrapper in dist/. The historical standalone Keys 0.4.1 implementation has been retired from active development. Its source and the combined mod’s preference migration are preserved.
+NuGet.Config pins the [official dev.33.3 feed](https://frostdev.io/kiln/downloads/0.2.0-dev.33.3/sdk/feed/index.json). KilnPack produces a `.kiln` and a ZIP wrapper. The historical standalone Keys 0.4.1 implementation has been retired from active development. Its source and the combined mod’s preference migration are preserved.
 
 Kiln generates the configuration files and their schema from the typed settings in the source. The [server defaults](config/vein-mining-server.example.json) and [client defaults](config/vein-mining-client.example.json) are available as provisioning examples.
 
 ## Validation and limitations
 
-Kelaren tested the gameplay code for 0.6.2 in solo and on a dedicated server on Enshrouded 1.0.2.4 (data 1321983, Steam client 27234833 and server 27235125) with Kiln dev.32.36, Mod API 0.2.55. Those sessions used `0.6.2-dev.settings`. The 0.6.2 packaging build uses the same gameplay source. **Player-hosted co-op remains unverified.** Controller inputs and positive extra wear still need dedicated verification. Kiln's tool-wear debit was unavailable in the tested solo runtime. Leave the extra wear multiplier at `0` there.
+Kelaren tested 0.6.4 Toggle and Hold with both keyboard and controller while playing on a dedicated server on Enshrouded 1.0.2.4 (Steam client 27234833 and server 27235125) with Kiln dev.33.3. Earlier solo gameplay was tested on the 0.6.2 code. A fresh 0.6.4 solo run, player-hosted co-op with a real guest, and positive extra wear remain unverified. The tested Windows client runtime reported that optional tool-wear debit was unavailable. Keep the extra wear multiplier at `0` in solo on that runtime.
 
 The [0.6.1 Nexus file](https://www.nexusmods.com/enshrouded/mods/505?tab=files&file_id=3567) was tested in solo and on a dedicated server on Enshrouded 1.0.2.3 with Kiln dev.32.25. Its public archive matched the [0.6.1 GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/vein-mining-v0.6.1).
 

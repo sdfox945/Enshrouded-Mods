@@ -1,6 +1,6 @@
 Mine connected deposits with a pickaxe or Mining Sieve, or carve tunnels and stairs with a pickaxe. Choose the mining mode in-game and tune how far each swing can go.
 
-[b][color=#79AFC4]Requires Kiln | Solo and dedicated server gameplay tested | Player-hosted co-op pending verification[/color][/b]
+[b][color=#79AFC4]Requires Kiln dev.33.3 | Keyboard and controller tested on a dedicated server | Player-hosted co-op pending verification[/color][/b]
 
 [b][color=#D5AD66]Features[/color][/b]
 [list]
@@ -11,13 +11,13 @@ Mine connected deposits with a pickaxe or Mining Sieve, or carve tunnels and sta
 [/list]
 
 [b][color=#D5AD66]Requirements[/color][/b]
-Requires [url=https://frostdev.io/kiln/wiki/install]Kiln[/url] with Mod API 0.2.49 or newer in the 0.2 series. Dev.32.25 supplies API 0.2.49. Terrain editing depends on the capabilities available for the game build.
+Version 0.6.4 requires [url=https://frostdev.io/kiln/wiki/install]Kiln[/url] with Mod API 0.2.61 or newer in the 0.2 series. Kiln dev.33.3 supplies API 0.2.61. Terrain editing depends on the capabilities available for the game build.
 
 [b][color=#D5AD66]Installation[/color][/b]
 [list=1]
 [*]Close the game or stop the dedicated server before replacing a mod.
-[*]For solo play, import vein-mining-0.6.2.zip into the Kiln Launcher and enable Vein Mining in your profile.
-[*]For a dedicated server, extract the intact vein-mining-0.6.2.kiln into kiln/mods and restart the server. Import the matching ZIP on clients that want the hotkey, mode picker, and target hint.
+[*]For solo play, import vein-mining-0.6.4.zip into the Kiln Launcher and enable Vein Mining in your profile.
+[*]For a dedicated server, extract the intact vein-mining-0.6.4.kiln into kiln/mods and restart the server. Import the matching ZIP on clients that want the hotkey, mode picker, and target hint.
 [/list]
 
 [b][color=#D5AD66]Configuration[/color][/b]
@@ -26,10 +26,10 @@ In solo play, load your world first. In the Kiln menu, open [b]Server → Vein M
 Under [b]Excavation and wear[/b] in the same Server panel, set passage width and headroom in 0.5 m steps. Saved settings apply to the next eligible swing. Bonus XP and extra tool wear default to off. The world rules are stored in vein-mining-server.json in the host's Kiln config folder. See the [url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/vein-mining#settings]settings reference[/url] for ranges, defaults, and file editing.
 
 [b][color=#D5AD66]Controls[/color][/b]
-Backtick toggles mining by default. Hold the same key and scroll to choose a mode. Switch Activation to Hold to arm mining while the key is down. [b]Keep toggle armed[/b] under Kiln → Settings → Vein Mining lets the toggle survive tool swaps and gliding. This page also has the mode picker size, position, and hint settings. With a pickaxe equipped, LB + Y cycles modes on a controller. Rebind this or assign optional controller mining activation under Kiln → Keys → Vein Mining. Use /vein status to see the target and last strike.
+Backtick toggles mining by default. Hold the same key and scroll to choose a mode. In [b]Kiln → Keys → Vein Mining[/b], you can assign both a keyboard key and a controller button on the [b]Vein mining and mode picker[/b] row. Existing Controller mining activation remaps carry over. Switch Activation to Hold to arm mining while either assigned input is down. When both are held, mining stays armed until the last one is released. With a pickaxe equipped, LB + Y cycles the enabled modes by default. The [b]Settings → Vein Mining[/b] page controls sticky toggle, picker placement and size, and the crosshair hint. Use /vein status to see the target and last strike.
 
 [b][color=#D5AD66]Multiplayer and testing[/color][/b]
-The dedicated server or local host controls terrain edits, rewards, and gameplay settings. Dedicated players can use /vein without the client package where the server permits them to join. Kelaren tested the 0.6.2 gameplay code in solo and on a dedicated server on Enshrouded 1.0.2.4 with Kiln dev.32.36. Player-hosted co-op with a real guest and controller behavior remain unverified. Kiln's extra wear debit was unavailable in the tested solo runtime. Leave the extra wear multiplier at 0 there.
+The dedicated server or local host controls terrain edits, rewards, and gameplay settings. Dedicated players can use /vein without the client package where the server permits them to join. Kelaren tested 0.6.4 Toggle and Hold with keyboard and controller on a dedicated server on Enshrouded 1.0.2.4 with Kiln dev.33.3. Earlier solo gameplay was tested on the 0.6.2 code. A fresh 0.6.4 solo run and player-hosted co-op with a real guest remain unverified. The tested Windows client runtime reported that its optional extra-wear debit was unavailable. Leave extra wear at 0 in solo on that runtime.
 
 [b][color=#D5AD66]Updating and uninstalling[/color][/b]
 Keep your settings, replace the old package, and disable or remove the standalone Vein Mining Keys add-on when upgrading from development builds. Existing server configuration and bindings carry forward, and the combined mod imports the old client preferences when its new config is absent. To remove the mod, stop the game or server and remove or disable Vein Mining. Previous cuts are saved in the world and remain after removal.
@@ -64,6 +64,16 @@ The software uses the [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main
 Discovering [url=https://www.nexusmods.com/enshrouded/mods/129?tab=description]XHL-Vein-Mining(Kiln) by XiaoHuLi[/url] while looking for vein mining for my dedicated server inspired me to develop an independent implementation for my gameplay needs. Vein Mining is independently maintained as part of the Kelaren collection.
 
 [b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
-OpenAI Codex generated most of the C# gameplay and UI code, helped write tests and documentation, and drafted this listing. Kelaren directed the features and tested gameplay. The mod uses the Kiln framework.
+OpenAI Codex generated most of the C# gameplay and UI code, helped write tests and documentation, and drafted this listing. The banner and promotional illustrations were generated with OpenAI ImageGen. Kelaren directed the features and tested gameplay. The mod uses the Kiln framework.
 
 [url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]More mods by Kelaren[/url]
+
+[b][color=#D5AD66]Support My Work[/color][/b]
+
+Creating, testing, and maintaining mods is something I genuinely enjoy. I use paid AI development tools as part of my workflow, and voluntary donations help offset those expenses.
+
+My [url=https://ko-fi.com/kelaren]Ko-fi page[/url] is available for anyone who wishes to show their appreciation for my work. Every contribution, no matter the amount, is appreciated.
+
+All my mods and updates remain completely free for everyone, regardless of donations.
+
+[b][color=#79AFC4]Thank you for supporting my work and being part of the Enshrouded modding community![/color][/b]

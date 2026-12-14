@@ -43,7 +43,7 @@ internal sealed class VeinMiningClient(
     private KeyBinding? _binding;
     private KeyBinding? _controllerActivation;
     private KeyBinding? _cycleBinding;
-    private KeyBinding? _pressedBinding;
+    private MiningActivationInput? _activationInput;
     private ToolInputSession? _wheel;
     private uint _world;
     private HostedMiningSession _hostedSession;
@@ -68,9 +68,9 @@ internal sealed class VeinMiningClient(
         _legacyChannel = legacyChannel;
         _gestures = gestures;
         _previewChannel = previewChannel;
-        _binding = RegisterActivation(ToggleBinding, DefaultKey, "Vein mining and mode picker");
-        _controllerActivation = RegisterActivation("vein-mining.controller-activate", "None", "Controller mining activation");
-        _controllerActivation.Enabled = false;
+        _binding = KeyBindings.Register(ToggleBinding, DefaultKey, null, "Vein mining and mode picker", "Vein Mining");
+        _controllerActivation = KeyBindings.Register("vein-mining.controller-activate", "None", null, "Controller mining activation", "Vein Mining");
+        _activationInput = new(_binding, _controllerActivation);
         _cycleBinding = KeyBindings.Register("vein-mining.cycle-mode", "Pad:LB+Y", CycleControllerMode, "Cycle mining mode", "Vein Mining");
         _cycleBinding.Enabled = false;
         var config = Config.Register<VeinMiningKeysConfig>(ConfigKind.Client);
@@ -84,35 +84,23 @@ internal sealed class VeinMiningClient(
     {
         EndPress(allowTap: false, send: Client.IsRemote);
         Client.Tick -= OnClientTick;
+        _activationInput?.Dispose();
         _binding?.Dispose();
         _controllerActivation?.Dispose();
         _cycleBinding?.Dispose();
         _hint = null;
     }
 
-    private KeyBinding RegisterActivation(string id, string key, string label)
-    {
-        var binding = KeyBindings.Register(id, key, null, label, "Vein Mining");
-        binding.OnPress = () => BeginPress(binding);
-        binding.OnRelease = () =>
-        {
-            if (_pressedBinding == binding)
-                EndPress(allowTap: true);
-        };
-        return binding;
-    }
-
-    private void BeginPress(KeyBinding binding)
+    private void BeginPress(long pressedAt, bool pulse)
     {
         bool local = sendHostedGesture is not null && Client.IsHosting;
-        if (_held || !Ui.Available || (!local && !Client.IsRemote) ||
-            (binding == _controllerActivation || binding.Key.IsPad) && !ControllerHasPickaxe())
+        if (_held || !Ui.Available || (!local && !Client.IsRemote))
             return;
 
         SyncTogglePreference();
         _activation = _config?.Value.Activation ?? VeinActivation.Toggle;
         // A wheel notch has no release, so it can only act as a toggle binding.
-        if ((!local && (!Network.Available || Network.Server?.HasChannel(VeinControls.GestureChannel) != true)) || !binding.IsDown)
+        if (pulse || (!local && (!Network.Available || Network.Server?.HasChannel(VeinControls.GestureChannel) != true)))
         {
             if (_activation == VeinActivation.Toggle &&
                 (local ? sendHostedToggle?.Invoke() : _legacyChannel?.SendToServer(new VeinToggleRequest())) == true)
@@ -123,7 +111,7 @@ internal sealed class VeinMiningClient(
 
         if (++_pressId == 0)
             _pressId++;
-        _pressedAt = Environment.TickCount64;
+        _pressedAt = pressedAt;
         _nextHold = _pressedAt + 200;
         _held = SendGesture(MiningGestureAction.Hold);
         _used = false;
@@ -134,7 +122,6 @@ internal sealed class VeinMiningClient(
             return;
         }
 
-        _pressedBinding = binding;
         _showSelectionUntil = 0;
         if (ToolInput.Available)
         {
@@ -158,13 +145,12 @@ internal sealed class VeinMiningClient(
             ShowPicker();
     }
 
-    private void EndPress(bool allowTap, bool send = true)
+    private void EndPress(bool allowTap, bool send = true, long? releasedAt = null)
     {
         if (!_held)
             return;
 
         _held = false;
-        _pressedBinding = null;
         _picker = null;
         var wheel = _wheel;
         _wheel = null;
@@ -172,10 +158,13 @@ internal sealed class VeinMiningClient(
         if (!send)
             return;
 
-        bool tap = allowTap && !_used && _activation == VeinActivation.Toggle &&
-            Environment.TickCount64 - _pressedAt < VeinControls.TapMilliseconds && !GameInput.IsHeld(GameAction.PrimaryAttack);
+        bool tap = IsTap(_activation, allowTap, _used, (releasedAt ?? Environment.TickCount64) - _pressedAt) &&
+            !GameInput.IsHeld(GameAction.PrimaryAttack);
         _ = SendGesture(tap ? MiningGestureAction.Tap : MiningGestureAction.Release);
     }
+
+    internal static bool IsTap(VeinActivation activation, bool allowTap, bool used, long elapsed) =>
+        activation == VeinActivation.Toggle && allowTap && !used && elapsed < VeinControls.TapMilliseconds;
 
     private bool SendGesture(MiningGestureAction action)
     {
@@ -213,8 +202,10 @@ internal sealed class VeinMiningClient(
         }
     }
 
-    private static bool ControllerHasPickaxe() => !Ui.MenuOpen &&
-        Ui.Screens.Current is { Kind: ScreenKind.InGame or ScreenKind.None, PopupOpen: false } &&
+    private static bool IsPlaying() => !Ui.MenuOpen &&
+        Ui.Screens.Current is { Kind: ScreenKind.InGame or ScreenKind.None, PopupOpen: false };
+
+    private static bool ControllerHasPickaxe() => IsPlaying() &&
         GameInput.HeldItem is { } item && VeinEligibility.IsPickaxe(item, null, out _);
 
     private void SyncTogglePreference(bool force = false)
@@ -227,7 +218,8 @@ internal sealed class VeinMiningClient(
 
     private void ShowPicker()
     {
-        var modes = _wheel is { Ok: true } || _cycleBinding is { Enabled: true } && !_cycleBinding.Key.IsNone
+        var modes = _wheel is { Ok: true } || _cycleBinding is { Enabled: true } cycle &&
+            (!cycle.KeyboardKey.IsNone || !cycle.PadKey.IsNone)
             ? AllModes.Where(_modes.Allows).ToArray() : [];
         int selected = Array.IndexOf(modes, _mode);
         _picker = selected >= 0
@@ -279,6 +271,7 @@ internal sealed class VeinMiningClient(
         var hosted = readHostedView is not null && Client.IsHosting ? HostedMiningSession.Capture() : default;
         if (world != _world || server != _server || hosted != _hostedSession)
         {
+            _activationInput?.Reset();
             EndPress(allowTap: false, send: false);
             _world = world;
             _server = server;
@@ -308,15 +301,28 @@ internal sealed class VeinMiningClient(
         long now = Environment.TickCount64;
         bool connected = local || server is { State: NetPeerState.Ready } && server.HasChannel(VeinControls.GestureChannel);
         bool canUseController = connected && ControllerHasPickaxe();
-        if (_controllerActivation is { } controllerActivation)
-            controllerActivation.Enabled = canUseController;
         if (_cycleBinding is { } cycleBinding)
             cycleBinding.Enabled = canUseController;
         if (connected)
             SyncTogglePreference(force: !local && now >= _nextRequest && _sentTogglePreference == true);
 
-        if (_held && (_pressedBinding is not { Enabled: true, IsDown: true } || !connected))
+        if (_held && !connected)
             EndPress(allowTap: false);
+        if (_activationInput is { } input)
+        {
+            if (input.SetScope((local || server is { State: NetPeerState.Ready }) && IsPlaying(), canUseController))
+                EndPress(allowTap: false);
+            while (input.TryRead(out var change))
+            {
+                switch (change.Action)
+                {
+                    case MiningInputAction.Press: BeginPress(change.Milliseconds, pulse: false); break;
+                    case MiningInputAction.Pulse: BeginPress(change.Milliseconds, pulse: true); break;
+                    case MiningInputAction.Release: EndPress(allowTap: true, releasedAt: change.Milliseconds); break;
+                    case MiningInputAction.Cancel: EndPress(allowTap: false); break;
+                }
+            }
+        }
         if (_held)
         {
             _used |= GameInput.IsHeld(GameAction.PrimaryAttack);

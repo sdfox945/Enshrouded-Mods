@@ -10,6 +10,28 @@ internal static class ExcavationShape
         ? new CellPos(x < 0 ? -1 : 1, 0, 0)
         : new CellPos(0, 0, z < 0 ? -1 : 1);
 
+    internal static bool TryPrepareSlice(CellBox box, Voxel[] cells, ReadOnlySpan<bool> allowedMaterials, out VeinWrite? write)
+    {
+        write = null;
+        // Cells are stored x first, followed by height and depth. Skip the floor row in each plane.
+        int width = box.SizeX;
+        int plane = width * box.SizeY;
+        for (int start = 0; start < cells.Length; start += plane)
+        for (int at = start + width; at < start + plane; at++)
+        {
+            var cell = cells[at];
+            if (cell.IsAir && !cell.IsBuilding)
+                continue;
+            if (cell.IsBuilding || cell.Material >= allowedMaterials.Length || !allowedMaterials[cell.Material])
+            {
+                write = null;
+                return false;
+            }
+            (write ??= new VeinWrite(box, cells)).Add(at);
+        }
+        return true;
+    }
+
     internal static IEnumerable<ExcavationSlice> Slices(MiningMode mode, CellPos strike, CellPos direction,
         double cellSize, double tunnelLength, int steps,
         double widthMeters = VeinMiningConfig.DefaultWidthMeters, double headroomMeters = VeinMiningConfig.DefaultHeadroomMeters)

@@ -8,6 +8,7 @@ public sealed class VeinMiningMod : Mod
     private const int SampleInterval = 100;
     private const int SampleLifetime = 300;
     private const double ImpactTolerance = 1.5;
+    private const int SampleEdge = 5;
 
     private readonly Dictionary<EntityId, MiningState> _players = new();
     private readonly Dictionary<EntityId, PendingChain> _pending = new();
@@ -15,6 +16,8 @@ public sealed class VeinMiningMod : Mod
     private CommandRegistration? _toggleCommand;
     private CommandRegistration? _settingsCommand;
     private VeinMiningAdminPanel? _adminPanel;
+    private VoxelMaterialCatalog? _excavationCatalog;
+    private bool[]? _excavationMaterials;
     private IDisposable? _adminWindow;
     private NetChannel? _gestures;
     private NetChannel? _previewChannel;
@@ -54,6 +57,7 @@ public sealed class VeinMiningMod : Mod
         Context.Tick.Pre += SampleAim;
         _config.Changed += change =>
         {
+            _excavationMaterials = null;
             foreach (var (player, state) in _players)
             {
                 ChangeMode(state, state.Mode);
@@ -317,9 +321,19 @@ public sealed class VeinMiningMod : Mod
 
     private void PublishPreview(EntityId player)
     {
-        if (!IsLocalHostPlayer(player) && _previewChannel is not null && Network.Available &&
-            Network.PeerOf(player) is { State: NetPeerState.Ready } peer && peer.HasChannel(VeinControls.PreviewChannel) &&
-            !_previewChannel.SendTo(peer, PreviewOf(player)))
+        if (IsLocalHostPlayer(player) || _previewChannel is null || !Network.Available ||
+            !_players.TryGetValue(player, out var state))
+            return;
+
+        var preview = PreviewOf(player);
+        if (state.LastPublishedPreview == preview ||
+            Network.PeerOf(player) is not { State: NetPeerState.Ready } peer || !peer.HasChannel(VeinControls.PreviewChannel))
+            return;
+
+        // Periodic client requests always get a fresh reply, even when this push is unchanged.
+        if (_previewChannel.SendTo(peer, preview))
+            state.LastPublishedPreview = preview;
+        else
             Log.Warn("Could not update a player's vein mining preview.");
     }
 
@@ -362,6 +376,8 @@ public sealed class VeinMiningMod : Mod
 
     private void EndWorld(bool restore)
     {
+        _excavationCatalog = null;
+        _excavationMaterials = null;
         _hostedView = null;
         _players.Clear();
         _adminPanel?.Clear();
@@ -389,14 +405,14 @@ public sealed class VeinMiningMod : Mod
         if (!IsServerWorld)
             return;
 
-        var materials = _players.Count > 0 && CanMineWorld() ? Content.TryGetVoxelMaterials() : null;
+        VoxelMaterialCatalog? materials = null;
         long now = Environment.TickCount64;
         var settings = _config.Value;
         foreach (var (entity, state) in _players)
         {
             if (!state.Active(now))
             {
-                if (state.Aim is not null)
+                if (state.Aim is not null || state.LastPublishedPreview is { Active: true })
                 {
                     state.Aim = null;
                     PublishPreview(entity);
@@ -408,7 +424,7 @@ public sealed class VeinMiningMod : Mod
 
             state.NextSample = now + SampleInterval;
             string? previous = state.Aim?.OreName;
-            state.Aim = ReadAim(entity, state, materials, now, settings, _pending.ContainsKey(entity), out var status);
+            state.Aim = ReadAim(entity, state, ref materials, now, settings, _pending.ContainsKey(entity), out var status);
             state.TargetStatus = status;
             if (state.ToolDisarmed)
             {
@@ -445,7 +461,7 @@ public sealed class VeinMiningMod : Mod
             _hostedView = new(session, modes, preview);
     }
 
-    private static OreAim? ReadAim(EntityId entity, MiningState state, VoxelMaterialCatalog? materials, long now, VeinMiningConfig settings,
+    private static OreAim? ReadAim(EntityId entity, MiningState state, ref VoxelMaterialCatalog? materials, long now, VeinMiningConfig settings,
         bool chainInProgress, out string status)
     {
         status = "server target services unavailable";
@@ -476,15 +492,12 @@ public sealed class VeinMiningMod : Mod
         if (chainInProgress)
             return null;
 
-        status = materials?.Reason is { Length: > 0 } reason ? reason : "waiting for the terrain material catalog";
-        if (materials is not { Available: true })
-            return null;
-
         status = "player aim unavailable";
         if (ReadView(entity) is not { } aim)
             return null;
 
-        // The game's cursor starts near the character along the third-person camera ray.
+        // Pickaxe targeting needs the first voxel and its material. The spell aim point may
+        // return the ground beneath a miss or a creature, and does not expose the hit voxel.
         double maxStrikeDistance = settings.MaxStrikeDistanceMeters;
         double cameraOffset = aim.Origin.DistanceTo(position);
         double start = Math.Max(0, Math.Min(aim.Distance, cameraOffset) - 0.5);
@@ -501,39 +514,56 @@ public sealed class VeinMiningMod : Mod
 
         var hitVoxel = new Voxel(hit.Voxel);
         uint reportedMaterial = hitVoxel.IsAir ? hit.Material : hitVoxel.Material;
-        status = $"aimed surface is not an eligible deposit (material {reportedMaterial})";
         if (reportedMaterial is 0 or >= 128)
+        {
+            status = $"aimed surface is not an eligible deposit (material {reportedMaterial})";
             return null;
+        }
+
+        materials ??= Content.TryGetVoxelMaterials();
+        if (materials is not { Available: true })
+        {
+            status = materials?.Reason is { Length: > 0 } reason ? reason : "waiting for the terrain material catalog";
+            return null;
+        }
 
         byte materialId = (byte)reportedMaterial;
         var material = materials.Get(materialId);
         if (material is null)
+        {
+            status = $"aimed surface is not an eligible deposit (material {reportedMaterial})";
             return null;
+        }
 
         var group = VeinEligibility.GroupOf(material, sieve);
         if (state.Mode == MiningMode.Vein)
         {
-            status = $"{material.DisplayName} is not enabled for this tool";
             if (!settings.Includes(material.LootItem, group))
+            {
+                status = $"{material.DisplayName} is not enabled for this tool";
                 return null;
+            }
         }
         else
         {
-            status = $"{material.DisplayName} is unsuitable for excavation";
             if (sieve || !settings.AllowsExcavation(material))
+            {
+                status = $"{material.DisplayName} is unsuitable for excavation";
                 return null;
+            }
         }
 
         var cell = Build.CellOf(hit.Position);
-        var sampleBox = new CellBox(cell.X - 2, cell.Y - 2, cell.Z - 2, 5, 5, 5);
+        var sampleBox = new CellBox(cell.X - 2, cell.Y - 2, cell.Z - 2, SampleEdge, SampleEdge, SampleEdge);
         status = "target terrain is not fully loaded";
-        if (!Build.TryRead(sampleBox, out var before))
+        // ReadAim returns before this point while a chain owns the accepted strike's snapshot.
+        var before = state.AimCells ??= new Voxel[sampleBox.Count];
+        if (!Build.ReadInto(sampleBox, before))
             return null;
 
         // Terrain triangles can end over an empty interpolation cell. Use the closest matching solid voxel.
         status = "ore was reported but no matching solid cell was near the surface";
-        var seed = VeinSelection.FindSurfaceCell(sampleBox, before, materialId, grid.CellSize * 1.3,
-            candidate => Build.CenterOf(candidate).DistanceTo(hit.Position));
+        var seed = VeinSelection.FindSurfaceCell(sampleBox, before, materialId, grid.CellSize * 1.3, grid, hit.Position);
         if (seed is not { } oreCell)
             return null;
 
@@ -599,14 +629,16 @@ public sealed class VeinMiningMod : Mod
             return;
 
         state.StrikeStatus = "strike did not match the aimed ore";
-        if (e.Position.DistanceTo(aim.Point) > ImpactTolerance || !Build.TryRead(aim.Box, out var after))
+        if (e.Position.DistanceTo(aim.Point) > ImpactTolerance || Build.Grid is not { CellSize: > 0 } grid)
+            return;
+        Span<Voxel> after = stackalloc Voxel[SampleEdge * SampleEdge * SampleEdge];
+        if (!Build.ReadInto(aim.Box, after))
             return;
 
         // Confirm ore loss in the part of the vein connected to the observed surface, even when the
         // game removed an adjacent ore cell instead of the exact one under the center of the cursor.
         state.StrikeStatus = "no connected ore near the impact lost material";
-        var seed = VeinSelection.FindStruckCell(aim.Box, aim.Before, after, aim.Seed, aim.Material, ImpactTolerance,
-            candidate => Build.CenterOf(candidate).DistanceTo(e.Position));
+        var seed = VeinSelection.FindStruckCell(aim.Box, aim.Before, after, aim.Seed, aim.Material, ImpactTolerance, grid, e.Position);
         if (seed is not { } struck)
             return;
 
@@ -866,9 +898,9 @@ public sealed class VeinMiningMod : Mod
         var selection = VeinSelection.Find(box, after, aim.Seed, aim.Box, aim.Before, aim.Material,
             limits.MaxExtraCells, radiusInCells);
         var write = new VeinWrite(box, after);
-        foreach (int index in selection.Indices)
+        foreach (int index in selection)
             write.Add(index);
-        return new([write], selection.Indices.Count == limits.MaxExtraCells, false);
+        return new([write], selection.Count == limits.MaxExtraCells, false);
     }
 
     private async Task<ChainPlan?> PlanExcavation(EntityId player, OreAim aim, VoxelGrid grid,
@@ -878,13 +910,21 @@ public sealed class VeinMiningMod : Mod
             return null;
 
         state.StrikeStatus = "the struck material is not enabled for excavation in this mode";
-        if (materials.Get(aim.Material) is not { } target || !settings.AllowsExcavation(target))
-            return null;
+        if (_excavationMaterials is null || !ReferenceEquals(_excavationCatalog, materials))
+        {
+            _excavationCatalog = materials;
+            _excavationMaterials = new bool[128];
+            foreach (var material in materials)
+            {
+                if (settings.AllowsExcavation(material))
+                    _excavationMaterials[material.CellId] = true;
+            }
+        }
 
-        // Keep each cut's material rules consistent if an admin changes them between scan slices.
-        var allowedMaterials = new HashSet<int>(materials
-            .Where(settings.AllowsExcavation)
-            .Select(material => material.CellId));
+        // A running cut retains the rules it started with if an admin changes them between slices.
+        var allowedMaterials = _excavationMaterials;
+        if (!allowedMaterials[aim.Material])
+            return null;
         var writes = new List<VeinWrite>();
         const int slicesPerTick = 8;
         int slicesRead = 0;
@@ -909,29 +949,10 @@ public sealed class VeinMiningMod : Mod
             if (floor.IsAir)
                 break;
 
-            var write = new VeinWrite(slice.Box, cells);
-            var end = slice.Box.End;
-            bool unsafeTerrain = false;
-            for (int z = slice.Box.Z; z < end.Z && !unsafeTerrain; z++)
-            for (int y = slice.Box.Y + 1; y < end.Y && !unsafeTerrain; y++)
-            for (int x = slice.Box.X; x < end.X; x++)
-            {
-                int at = VeinSelection.Index(slice.Box, new CellPos(x, y, z));
-                var cell = cells[at];
-                if (cell.IsAir && !cell.IsBuilding)
-                    continue;
-                if (cell.IsBuilding || !allowedMaterials.Contains(cell.Material))
-                {
-                    unsafeTerrain = true;
-                    break;
-                }
-                write.Add(at);
-            }
-
             state.StrikeStatus = "excavation stopped at terrain not enabled for this mode";
-            if (unsafeTerrain)
+            if (!ExcavationShape.TryPrepareSlice(slice.Box, cells, allowedMaterials, out var write))
                 break;
-            if (write.Count > 0)
+            if (write is not null)
                 writes.Add(write);
         }
 
@@ -1009,6 +1030,8 @@ public sealed class VeinMiningMod : Mod
         public bool ToolDisarmed { get; set; }
         public MiningMode Mode { get; set; }
         public OreAim? Aim { get; set; }
+        public Voxel[]? AimCells { get; set; }
+        public VeinPreviewState? LastPublishedPreview { get; set; }
         public string TargetStatus { get; set; } = "waiting for first aim sample";
         public string StrikeStatus { get; set; } = "no pickaxe strike observed yet";
         public bool IsHeld(long now) => HoldUntil > now;

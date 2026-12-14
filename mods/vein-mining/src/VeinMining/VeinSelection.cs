@@ -2,7 +2,7 @@ using Kiln;
 
 namespace VeinMining;
 
-internal sealed record VeinSelection(List<int> Indices, bool[] Mask, int Fill)
+internal static class VeinSelection
 {
     internal static readonly CellPos[] Neighbors =
     [
@@ -10,21 +10,22 @@ internal sealed record VeinSelection(List<int> Indices, bool[] Mask, int Fill)
         new(0, -1, 0), new(0, 0, 1), new(0, 0, -1),
     ];
 
-    internal static CellPos? FindSurfaceCell(CellBox box, Voxel[] cells, byte material, double maxDistance,
-        Func<CellPos, double> distanceToHit)
+    internal static CellPos? FindSurfaceCell(CellBox box, ReadOnlySpan<Voxel> cells, byte material, double maxDistance,
+        VoxelGrid grid, WorldPosition hit)
     {
         CellPos? closest = null;
         double bestDistance = maxDistance;
         var end = box.End;
+        int index = 0;
         for (int z = box.Z; z < end.Z; z++)
         for (int y = box.Y; y < end.Y; y++)
-        for (int x = box.X; x < end.X; x++)
+        for (int x = box.X; x < end.X; x++, index++)
         {
-            var cell = new CellPos(x, y, z);
-            if (!Matches(cells[Index(box, cell)], material))
+            if (!Matches(cells[index], material))
                 continue;
 
-            double distance = distanceToHit(cell);
+            var cell = new CellPos(x, y, z);
+            double distance = CellCenter(grid, cell).DistanceTo(hit);
             if (distance <= bestDistance)
             {
                 closest = cell;
@@ -34,20 +35,25 @@ internal sealed record VeinSelection(List<int> Indices, bool[] Mask, int Fill)
         return closest;
     }
 
-    internal static CellPos? FindStruckCell(CellBox box, Voxel[] before, Voxel[] after, CellPos aimCell,
-        byte material, double maxDistance, Func<CellPos, double> distanceToImpact)
+    internal static CellPos? FindStruckCell(CellBox box, ReadOnlySpan<Voxel> before, ReadOnlySpan<Voxel> after, CellPos aimCell,
+        byte material, double maxDistance, VoxelGrid grid, WorldPosition impact)
     {
         if (!box.Contains(aimCell))
             return null;
 
-        var queue = new Queue<CellPos>();
-        var visited = new bool[before.Length];
-        queue.Enqueue(aimCell);
+        const int stackCellLimit = 125;
+        int count = checked((int)box.Count);
+        Span<CellPos> queue = count <= stackCellLimit ? stackalloc CellPos[count] : new CellPos[count];
+        Span<bool> visited = count <= stackCellLimit ? stackalloc bool[count] : new bool[count];
+        visited.Clear();
+        int head = 0, tail = 0;
+        queue[tail++] = aimCell;
         visited[Index(box, aimCell)] = true;
         CellPos? closest = null;
         double bestDistance = maxDistance;
-        while (queue.TryDequeue(out var cell))
+        while (head < tail)
         {
+            var cell = queue[head++];
             int index = Index(box, cell);
             if (!Matches(before[index], material))
                 continue;
@@ -56,7 +62,7 @@ internal sealed record VeinSelection(List<int> Indices, bool[] Mask, int Fill)
             if (!current.IsBuilding && (current.IsAir || current.Material == material) &&
                 current.Fill < before[index].Fill)
             {
-                double distance = distanceToImpact(cell);
+                double distance = CellCenter(grid, cell).DistanceTo(impact);
                 if (distance <= bestDistance)
                 {
                     closest = cell;
@@ -75,27 +81,25 @@ internal sealed record VeinSelection(List<int> Indices, bool[] Mask, int Fill)
                     continue;
 
                 visited[neighborIndex] = true;
-                queue.Enqueue(neighbor);
+                queue[tail++] = neighbor;
             }
         }
 
         return closest;
     }
 
-    internal static VeinSelection Find(CellBox box, Voxel[] cells, CellPos seed, CellBox sampleBox,
+    internal static List<int> Find(CellBox box, Voxel[] cells, CellPos seed, CellBox sampleBox,
         Voxel[] sample, byte material, int limit, double radiusCells)
     {
         var indices = new List<int>();
-        var mask = new bool[cells.Length];
-        int fill = 0;
         if (!box.Contains(seed) || !sampleBox.Contains(seed))
-            return new VeinSelection(indices, mask, fill);
+            return indices;
 
         var seedBefore = sample[Index(sampleBox, seed)];
         var seedAfter = cells[Index(box, seed)];
         if (!Matches(seedBefore, material) || seedAfter.IsBuilding ||
             (!seedAfter.IsAir && seedAfter.Material != material) || seedAfter.Fill >= seedBefore.Fill)
-            return new VeinSelection(indices, mask, fill);
+            return indices;
 
         var queue = new Queue<CellPos>();
         var visited = new bool[cells.Length];
@@ -109,8 +113,6 @@ internal sealed record VeinSelection(List<int> Indices, bool[] Mask, int Fill)
             if (Matches(voxel, material))
             {
                 indices.Add(index);
-                mask[index] = true;
-                fill += voxel.Fill;
             }
             else if (!voxel.IsAir || voxel.IsBuilding || !sampleBox.Contains(cell) ||
                      !Matches(sample[Index(sampleBox, cell)], material))
@@ -137,8 +139,12 @@ internal sealed record VeinSelection(List<int> Indices, bool[] Mask, int Fill)
             }
         }
 
-        return new VeinSelection(indices, mask, fill);
+        return indices;
     }
+
+    private static WorldPosition CellCenter(VoxelGrid grid, CellPos cell) =>
+        new(grid.Origin.X + (cell.X + 0.5) * grid.CellSize, grid.Origin.Y + (cell.Y + 0.5) * grid.CellSize,
+            grid.Origin.Z + (cell.Z + 0.5) * grid.CellSize);
 
     internal static int Index(CellBox box, CellPos cell) => box.Index(cell.X - box.X, cell.Y - box.Y, cell.Z - box.Z);
 

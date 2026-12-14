@@ -32,8 +32,9 @@ internal sealed class WholeVeinScan
     private readonly int _limit;
     private readonly Queue<CellPos> _queue = new();
     private readonly HashSet<CellPos> _visited = new();
-    private readonly Dictionary<CellBox, Voxel[]?> _chunks = new();
-    private readonly Dictionary<CellBox, VeinWrite> _selected = new();
+    private readonly Dictionary<CellBox, ScannedChunk> _chunks = new();
+    private readonly List<VeinWrite> _selected = new();
+    private ScannedChunk? _lastChunk;
 
     internal WholeVeinScan(VoxelGrid grid, CellPos seed, CellBox sampleBox, Voxel[] sample, byte material, int limit)
     {
@@ -46,7 +47,7 @@ internal sealed class WholeVeinScan
         Enqueue(seed);
     }
 
-    internal IReadOnlyCollection<VeinWrite> Writes => _selected.Values;
+    internal IReadOnlyCollection<VeinWrite> Writes => _selected;
     internal int Count { get; private set; }
     internal bool ReachedLimit => Count >= _limit;
     internal bool ReachedUnloadedTerrain { get; private set; }
@@ -55,34 +56,39 @@ internal sealed class WholeVeinScan
     {
         while (visitsPerTick > 0 && !ReachedLimit && _queue.TryPeek(out var cell))
         {
-            var box = ChunkOf(cell);
-            if (!_chunks.TryGetValue(box, out var voxels))
+            var chunk = _lastChunk;
+            if (chunk is null || !chunk.Box.Contains(cell))
             {
-                if (readsPerTick == 0)
-                    return false;
-                readsPerTick--;
-                voxels = read(box);
-                _chunks.Add(box, voxels);
+                var box = ChunkOf(cell);
+                if (!_chunks.TryGetValue(box, out chunk))
+                {
+                    if (readsPerTick == 0)
+                        return false;
+                    readsPerTick--;
+                    chunk = new(box, read(box));
+                    _chunks.Add(box, chunk);
+                }
+                _lastChunk = chunk;
             }
 
             _queue.Dequeue();
             visitsPerTick--;
-            if (voxels is null)
+            if (chunk.Voxels is not { } voxels)
             {
                 ReachedUnloadedTerrain = true;
                 continue;
             }
 
-            int index = VeinSelection.Index(box, cell);
+            int index = VeinSelection.Index(chunk.Box, cell);
             var voxel = voxels[index];
             if (VeinSelection.Matches(voxel, _material))
             {
-                if (!_selected.TryGetValue(box, out var write))
+                if (chunk.Write is null)
                 {
-                    write = new VeinWrite(box, voxels);
-                    _selected.Add(box, write);
+                    chunk.Write = new VeinWrite(chunk.Box, voxels);
+                    _selected.Add(chunk.Write);
                 }
-                write.Add(index);
+                chunk.Write.Add(index);
                 Count++;
             }
             else if (!voxel.IsAir || voxel.IsBuilding || !_sampleBox.Contains(cell) ||
@@ -112,5 +118,10 @@ internal sealed class WholeVeinScan
         int z = cell.Z / _edge * _edge;
         return new CellBox(x, y, z, Math.Min(_edge, _grid.CellsX - x), Math.Min(_edge, GridHeight - y),
             Math.Min(_edge, _grid.CellsZ - z));
+    }
+
+    private sealed record ScannedChunk(CellBox Box, Voxel[]? Voxels)
+    {
+        internal VeinWrite? Write { get; set; }
     }
 }

@@ -1,5 +1,17 @@
 # Vein Mining changelog
 
+## Vein Mining 0.6.4
+
+- Updated for official Kiln dev.33.3 and Mod API 0.2.61.
+- Keyboard and controller slots on the same binding now share an activation gesture, with existing remaps retained. Toggle resolves once on a quick press and release. Hold continues until the last accepted input is released.
+
+## Vein Mining 0.6.3 development build
+
+- Updated the build and manifest to official Kiln dev.32.37 and Mod API 0.2.56.
+- Reused the pickaxe target buffer and reduced temporary allocations during strike checking, radius searches, and excavation. Whole Vein reuses its most recent chunk lookup and keeps the existing tick limits.
+- Removed redundant preview pushes during held-input renewals. Joined clients can still request the current server preview.
+- Retained the first-voxel pickaxe ray, completed-strike check, and exact protected excavation geometry.
+
 ## Vein Mining 0.6.2
 
 - Added a searchable shared Excavation list for Tunnel, Stair Up, and Stair Down alongside the Vein material list. Previously saved per-mode rules carry forward.

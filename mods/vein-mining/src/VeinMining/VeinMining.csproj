@@ -1,4 +1,4 @@
-<Project Sdk="Kiln.Sdk/0.2.0-dev.32.28">
+<Project Sdk="Kiln.Sdk/0.2.0-dev.33.3">
   <!-- A Kiln mod. Build: the output folder is the mod folder (VeinMining.dll + generated kiln.mod.json).
          dotnet build -t:KilnDeploy -p:KilnServer=<server folder> [-p:KilnReload=true]   copy into <server>/kiln/mods/<id>
          dotnet build -t:KilnPack                                                       <id>-<version>.zip
@@ -6,8 +6,8 @@
   <PropertyGroup>
     <KilnModId>vein-mining</KilnModId>
     <KilnModName>Vein Mining</KilnModName>
-    <Version>0.6.2</Version>
-    <KilnApiVersion>0.2.49</KilnApiVersion>
+    <Version>0.6.4</Version>
+    <KilnApiVersion>0.2.61</KilnApiVersion>
     <Authors>Kelaren</Authors>
     <!-- The .NET 10 GitHub Source Link provider rejects this repository's SHA-256 commit IDs. -->
     <EnableSourceLink>false</EnableSourceLink>

@@ -4,7 +4,12 @@
 
 - Stock Kiln dev.33.3 and dev.33.4 loaded the 0.2.5 package in their official offline test harnesses. On dev.33.4, the same harness reproduced the version refusal for 0.2.4.
 - Dev.33.4 lint passed with zero diagnostics. Its CLI imported the package and resolved it in both client and server profile load orders. The runtime floor rejects dev.33.2.
-- The gameplay source and all 20 boot anchor patches match 0.2.4. Live grappling and multiplayer on 0.2.5 remain to be verified.
+- The gameplay source and all 20 boot anchor patches match 0.2.4.
+
+## 0.2.5 live dev.33.4 check
+
+- On December 14, 2026, Kelaren confirmed successful pulls in a limited gameplay test. The Windows client log shows 0.2.5 loading and registering `GrappleTargets` on stock Kiln `0.2.0-dev.33.4+20261214.875e624` (Mod API `0.2.62`). The welcome and lifecycle logs identify the session as a locally hosted world, and the mod logged zero faults.
+- A separate Windows dedicated server on the same Kiln runtime also loaded 0.2.5 and registered the policy with zero mod faults. Joined dedicated-server gameplay, remote hosted guests, Steam Offline Mode, and wider creature coverage remain open for 0.2.5.
 
 ## 0.2.4 live client and dedicated server
 

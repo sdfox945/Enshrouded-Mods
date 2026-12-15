@@ -3,7 +3,7 @@
     <KilnModId>grounding-hook-expanded</KilnModId>
     <KilnModName>Grounding Hook Expanded</KilnModName>
     <Authors>Kelaren</Authors>
-    <Version>0.2.4</Version>
+    <Version>0.2.5</Version>
     <Description>More Targets. Same Hook. New Possibilities. Pull grounded enemies and supported wild animals toward you with Grounding Hook.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <KilnSide>both</KilnSide>
@@ -18,7 +18,7 @@
     <NoWarn>$(NoWarn);KILNX002</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <KilnDependency Include="kiln" Version="=0.2.0-dev.33.3" />
+    <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev.33.3" />
     <KilnIncompatible Include="grounded-grapple" Version="*" />
     <None Include="../../LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

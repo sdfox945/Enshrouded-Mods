@@ -10,13 +10,13 @@ Nine wild animal templates have added anchors, covering Flightless Redtails, des
 
 ## Install
 
-Version 0.2.4 targets stock Kiln `0.2.0-dev.33.3` (Mod API `0.2.61`) on Windows x64 and Enshrouded Hotfix #8 (game build 1321983, Steam client 27234833 and dedicated server 27235125).
+Version 0.2.5 requires stock Kiln `0.2.0-dev.33.3` or newer with a compatible Mod API and game build. It targets Mod API `0.2.61` on Windows x64 and Enshrouded Hotfix #8 (game build 1321983, Steam client 27234833 and dedicated server 27235125). [Nexus download](https://www.nexusmods.com/enshrouded/mods/531) · [GitHub download](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/grounding-hook-expanded-v0.2.5)
 
-1. Stop the game or server. In the Kiln launcher, select the test installation and install the official `0.2.0-dev.33.3` from **Runtime**. For a manually managed dedicated server, use `kilnctl bundle install --dir <server folder> <official runtime ZIP>`.
-2. Import and enable `grounding-hook-expanded-0.2.4.kiln` in the test profile, replacing the earlier version. For a manually managed dedicated server, replace the older package in `kiln/mods/`.
+1. Stop the game or server. In the Kiln launcher, select the test installation and use an official runtime at dev.33.3 or newer. For a manually managed dedicated server, use `kilnctl bundle install --dir <server folder> <official runtime ZIP>`.
+2. Import and enable `grounding-hook-expanded-0.2.5.kiln` in the test profile, replacing the earlier version. For a manually managed dedicated server, replace the older package in `kiln/mods/`.
 3. Fully restart so Kiln applies the anchor patches. Equip a grappling hook and unlock Grounding Hook. Approach a Fell Archer or a wild Flightless Redtail and use your normal grapple input.
 
-Offline solo needs one client installation. For hosted co-op or a dedicated server, update the host or server and every participating client together. Kiln's `GrappleTargets` service matches the policy revision between the server and joining clients. Upgrading to 0.2.4 keeps the same mod ID and requires no save or configuration migration.
+Offline solo needs one client installation. For hosted co-op or a dedicated server, update the host or server and every participating client together. Kiln's `GrappleTargets` service matches the policy revision between the server and joining clients. Upgrading to 0.2.5 keeps the same mod ID and requires no save or configuration migration.
 
 ## Migrate from Grounded Grapple
 
@@ -39,7 +39,7 @@ Use these checks when retesting the package.
 3. Check the Skeleton Flying Skull Dungeon, a Drak with an added anchor, and a normal traversal grapple point.
 4. On the dedicated server, compare the mod's `pre … ms/step` entries in `kiln/logs/kiln.log` during play and the observed step rate in `kiln/logs/tick-stats.jsonl`.
 
-When Kiln's selector first encounters a target, 0.2.4 checks its live faction and tame state on the next world step. The Grounding Hook skill check and the game's own pull mechanics still apply.
+When Kiln's selector first encounters a target, the mod checks its live faction and tame state on the next world step. The Grounding Hook skill check and the game's own pull mechanics still apply.
 
 To build from a fresh checkout, use .NET 10. Put the `Kiln.Sdk` and `Kiln.Api` NuGet packages for `0.2.0-dev.33.3` in `.kiln-feed/` next to `GroundingHookExpanded.csproj`. Run `dotnet build -c Release -t:KilnPack` from this directory to produce the mod and its ZIP wrapper. [Kiln dev.33.3 release](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.3)
 

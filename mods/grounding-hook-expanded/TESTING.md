@@ -1,6 +1,12 @@
-# Grounding Hook Expanded 0.2.4 testing notes
+# Grounding Hook Expanded testing notes
 
-## Live client and dedicated server
+## 0.2.5 stock runtime compatibility
+
+- Stock Kiln dev.33.3 and dev.33.4 loaded the 0.2.5 package in their official offline test harnesses. On dev.33.4, the same harness reproduced the version refusal for 0.2.4.
+- Dev.33.4 lint passed with zero diagnostics. Its CLI imported the package and resolved it in both client and server profile load orders. The runtime floor rejects dev.33.2.
+- The gameplay source and all 20 boot anchor patches match 0.2.4. Live grappling and multiplayer on 0.2.5 remain to be verified.
+
+## 0.2.4 live client and dedicated server
 
 On December 14, 2026, Kelaren upgraded both the Windows dedicated server and the joining Windows client to Grounding Hook Expanded 0.2.4. Both used stock Kiln `0.2.0-dev.33.3+20261214.a53359a` (Mod API `0.2.61`) and Enshrouded Hotfix #8 (game data 1321983, Steam client 27234833 and Steam dedicated server 27235125).
 

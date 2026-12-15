@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5
+
+- Set stock Kiln dev.33.3 as the minimum runtime, allowing newer releases such as dev.33.4.
+
 ## 0.2.4
 
 - Check only targets seen by Kiln's grapple selector on the previous world step, removing the per-step scan of all loaded faction entities.

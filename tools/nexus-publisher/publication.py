@@ -402,11 +402,13 @@ def verify_approval(plan, approval):
 
 
 def execute(nexus, path, approved_plan, approval_digest, journal_directory,
-            *, execute_requested=False, allow_experimental=False, resume=False, finalize_only=False):
+            *, execute_requested=False, allow_experimental=False, resume=False, finalize_only=False,
+            public_changelog_reader=None):
     require(execute_requested and (allow_experimental or finalize_only),
             "Execution requires both explicit write and experimental approval.")
     verify_approval(approved_plan, approval_digest)
-    require(approved_plan.get("plan_version") == 2, "Legacy plans support read-only reconciliation. Prepare a new plan for writes.")
+    plan_version = approved_plan.get("plan_version")
+    require(plan_version in {2, 3}, "Legacy plans support read-only reconciliation. Prepare a new plan for writes.")
     manifest = approved_plan["manifest"]
     target = manifest["target"]
     require(not approved_plan["blockers"], "The approved plan has unresolved blockers.")
@@ -427,7 +429,8 @@ def execute(nexus, path, approved_plan, approval_digest, journal_directory,
         else:
             require(not directory.exists(), "Approval journal already exists. Reconcile before retrying.")
             require(not lock.exists(), "Another approval owns this mod. Reconcile its private journal first.")
-            local = build_plan(path)
+            # Recompute older approvals using the rules they were issued under.
+            local = build_plan(path, plan_version=plan_version)
             require(all(local[key] == approved_plan[key] for key in
                         ("manifest_sha256", "manifest", "source_texts", "texts", "evidence_sha256", "packages", "manual")),
                     "Approved manifest, text or packages have changed.")
@@ -451,7 +454,8 @@ def execute(nexus, path, approved_plan, approval_digest, journal_directory,
                 require(any(e.get("operation") == "file/" + primary["facts"]["filename"]
                             and e["action"] in {"create-file-intent", "create-version-intent"}
                             for e in journal.events), "Displayed version changed outside the approved execution.")
-        result = run_operations(nexus, path, approved_plan, journal, prior, current, finalize_only)
+        result = run_operations(nexus, path, approved_plan, journal, prior, current, finalize_only,
+                                public_changelog_reader)
         if result["outcome"] == "verified":
             record_release(journal, manifest, result)
             require(lock.read_text(encoding="utf-8").strip() == approval_digest, "Publication lock ownership changed.")
@@ -536,11 +540,17 @@ def changelog_step(nexus, plan, journal, finalize_only):
     mod_id = manifest["target"]["mod_id"]
     version = manifest["version"]
 
-    def entries():
-        return [row for row in nexus.changelogs(mod_id) if row["version"] == version]
+    def readback():
+        try:
+            result = changelog_readback(nexus.changelogs(mod_id), version, text)
+        except (PublishingError, OSError, ValueError, KeyError, TypeError, AttributeError):
+            journal.event("changelog-api-readback", version=version, result="unavailable")
+            raise
+        journal.event("changelog-api-readback", version=version, result=result)
+        return result
 
-    matches = entries()
-    if not matches:
+    result = readback()
+    if result == "missing":
         if journal.last("changelog-intent") and journal.latest_state()["state"] != "rejected":
             journal.status("uncertain", issue="A changelog was requested. No matching readback yet. Do not append again.")
             return
@@ -550,13 +560,51 @@ def changelog_step(nexus, plan, journal, finalize_only):
         body = {"version": version, "changelog": text}
         journal.write("changelog-intent", lambda: nexus.data("POST", f"/mods/{mod_id}/changelogs", body),
                       version=version, payload_sha256=digest(body))
-        matches = entries()
-        if not matches:
+        result = readback()
+        if result == "missing":
             journal.status("pending", issue="Changelog accepted. Waiting for readback.")
             return
-    require(len(matches) == 1 and changelog_matches(matches[0].get("entries"), text),
-            "Existing changelog differs from the approved entries. Append withheld.")
+    if result != "confirmed":
+        journal.status("conflict", issue="Authenticated changelog differs from the approval or has multiple rows. Append withheld.")
+        return
     journal.status("confirmed")
+
+
+def changelog_readback(rows, version, text):
+    matches = [row for row in rows if row["version"] == version]
+    if not matches:
+        return "missing"
+    if len(matches) > 1:
+        return "conflicting"
+    return "confirmed" if changelog_matches(matches[0].get("entries"), text) else "incorrect"
+
+
+def changelog_verification(plan, events, api_status, public_reader, public_retry_wait=None):
+    manifest = plan["manifest"]
+    version = manifest["version"]
+    text = plan["texts"]["changelog"]
+    accepted = any(e.get("operation") == "changelog" and e.get("state") == "accepted" for e in events)
+    observations = []
+
+    def check_public():
+        try:
+            result = changelog_readback(public_reader(manifest["target"]["public_id"]), version, text)
+        except (PublishingError, OSError, ValueError, TypeError, KeyError):
+            return "unavailable"
+        return {"confirmed": "verified", "missing": "pending"}.get(result, "different")
+
+    if api_status == "confirmed" and public_reader is not None:
+        observations.append(check_public())
+        if observations[-1] == "pending" and public_retry_wait is not None:
+            public_retry_wait(2)
+            observations.append(check_public())
+    visibility = observations[-1] if observations else "not-checked"
+    result = {"submission_accepted": accepted, "authenticated_readback_confirmed": api_status == "confirmed",
+              "authenticated_readback": api_status, "public_visibility": visibility,
+              "public_observations": observations}
+    if visibility in {"pending", "different"}:
+        result["next"] = "Authenticated text matches the approval. The public view differs. Reconcile without appending."
+    return result
 
 
 def record_failure(journal, error):
@@ -573,12 +621,13 @@ def record_failure(journal, error):
     journal.status(state, issue=issue, last_response=previous.get("state") if previous else None)
 
 
-def run_operations(nexus, path, plan, journal, prior, current, finalize_only):
+def run_operations(nexus, path, plan, journal, prior, current, finalize_only, public_changelog_reader=None):
     manifest = plan["manifest"]
     target = manifest["target"]
     public_files, filenames = [], []
     fatal = False
     pending = None
+    first_event = len(journal.events)
     try:
         for package in sorted(plan["packages"], key=lambda item: item["spec"].get("primary", False)):
             file_id, filename = package_step(nexus, path, package, journal, manifest, current, finalize_only)
@@ -621,6 +670,13 @@ def run_operations(nexus, path, plan, journal, prior, current, finalize_only):
     result = {"outcome": outcome, "mod_name": manifest["mod_name"], "release_version": manifest["version"],
               "listing": f"https://www.nexusmods.com/{target['game_domain']}/mods/{target['public_id']}",
               "public_file_ids": public_files, "published_filenames": filenames}
+    if "changelog" in plan["texts"]:
+        # Website visibility is evidence, never a write or lock-release condition.
+        changelog_status = next((e["result"] for e in reversed(journal.events[first_event:])
+                                 if e["action"] == "changelog-api-readback"), "not-checked")
+        result["changelog_verification"] = changelog_verification(
+            plan, journal.events, changelog_status, public_changelog_reader)
+        journal.event("changelog-verification", **result["changelog_verification"])
     if states.get("listing") == "confirmed":
         result["displayed_version"] = expected
     if unresolved:
@@ -636,15 +692,18 @@ def run_operations(nexus, path, plan, journal, prior, current, finalize_only):
               "artifacts": [p["facts"] for p in plan["packages"]], "archive_hash_verified_remotely": False}
     save_record(journal.path / "publication-record.json", record)
     if fatal:
+        verification = result.get("changelog_verification")
+        detail = (f"Changelog API readback {verification['authenticated_readback']}. "
+                  f"Public visibility {verification['public_visibility']}. " if verification else "")
         raise PublishingError(f"{result.get('issue', 'Publication interrupted.')} "
                               f"Confirmed: {', '.join(result.get('confirmed', [])) or 'none'}. "
                               f"Accepted requests awaiting verification: {', '.join(result.get('accepted', [])) or 'none'}. "
                               f"Outstanding: {', '.join(unresolved) or 'review journal'}. "
-                              "Check the journal and reconcile before continuing.") from None
+                              f"{detail}Check the journal and reconcile before continuing.") from None
     return result
 
 
-def reconcile(nexus, approved_plan, journal_dir):
+def reconcile(nexus, approved_plan, journal_dir, *, public_changelog_reader=None, public_retry_wait=None):
     verify_approval(approved_plan, approved_plan.get("approval_sha256"))
     events = read_events(journal_dir, approved_plan["approval_sha256"])
     target = approved_plan["manifest"]["target"]
@@ -678,7 +737,7 @@ def reconcile(nexus, approved_plan, journal_dir):
                     file_id = identifier(str(row["game_scoped_id"]), True)
                     filenames[file_id] = published_filename(nexus, target["public_id"], file_id, row["version"])
     states = {row["operation"]: row["state"] for row in events if "operation" in row and "state" in row}
-    legacy = approved_plan.get("plan_version") != 2 or events[0].get("format") != 2
+    legacy = approved_plan.get("plan_version") not in {2, 3} or events[0].get("format") != 2
     if not legacy:
         for package, match in zip(approved_plan["packages"], matches, strict=True):
             key = "file/" + package["facts"]["filename"]
@@ -689,12 +748,15 @@ def reconcile(nexus, approved_plan, journal_dir):
                 match["identity"] = "pending"
             except PublishingError:
                 match["identity"] = "conflict"
+    api_status = changelog_readback(changes, version, texts.get("changelog", ""))
+    verification = (changelog_verification(approved_plan, events, api_status, public_changelog_reader, public_retry_wait)
+                    if "changelog" in texts else None)
     return {"journal_last_action": last["action"], "version": snapshot["version"], "planned_package_matches": matches,
             "legacy_read_only": legacy, "journal_operations": states,
             "upload_processing_state": upload_state,
             "known_created_versions": [rows.get(x["version_id"]) for x in events if x["action"] == "version-created"],
             "metadata_matches": {key: equivalent(key, snapshot.get(key), val) for key, val in texts.items() if key != "changelog"},
             "changelog_version_exists": bool(changes),
-            "changelog_matches": len(changes) == 1 and changelog_matches(changes[0].get("entries"), texts.get("changelog", "")),
+            "changelog_matches": api_status == "confirmed", "changelog_verification": verification,
             "published_filenames": filenames,
             "archive_hash_verified_remotely": False, "write_attempted": False}

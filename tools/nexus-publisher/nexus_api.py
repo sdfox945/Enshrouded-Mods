@@ -7,6 +7,7 @@ import re
 import time
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
@@ -134,15 +135,17 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 class HttpTransport:
-    def __init__(self):
+    def __init__(self, timeout=40, response_limit=MAX_RESPONSE):
         self.opener = build_opener(ProxyHandler({}), NoRedirect())
+        self.timeout = timeout
+        self.response_limit = response_limit
 
     def __call__(self, method, url, headers=None, body=None):
         request = Request(url, data=body, headers=headers or {}, method=method)
         try:
-            with self.opener.open(request, timeout=40) as response:
-                data = response.read(MAX_RESPONSE + 1)
-                if len(data) > MAX_RESPONSE:
+            with self.opener.open(request, timeout=self.timeout) as response:
+                data = response.read(self.response_limit + 1)
+                if len(data) > self.response_limit:
                     raise PublishingError("Nexus response exceeded the local size limit.")
                 return data, response.headers
         except HTTPError as error:
@@ -151,6 +154,60 @@ class HttpTransport:
             raise ApiError(error.code, retry_delay(retry)) from None
         except (URLError, OSError, ValueError, http.client.HTTPException):
             raise ConnectionFailure("Nexus connection failed or timed out.") from None
+
+
+class PublicChangelogParser(HTMLParser):
+    """Read the version headings and entries rendered on the public Logs tab."""
+
+    def __init__(self):
+        super().__init__()
+        self.rows = []
+        self.depth = 0
+        self.complete = False
+        self.capture = None
+        self.parts = []
+        self.version = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "ul":
+            if self.depth or "change-logs" in (dict(attrs).get("class") or "").split():
+                self.depth += 1
+        elif (tag, self.depth) in {("h3", 1), ("li", 2)}:
+            self.capture = tag
+            self.parts = []
+
+    def handle_data(self, data):
+        if self.capture:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == self.capture:
+            value = "".join(self.parts).strip()
+            if tag == "h3":
+                self.version = value[8:] if value.startswith("Version ") else None
+                if self.version:
+                    self.rows.append({"version": self.version, "entries": []})
+            elif self.version:
+                self.rows[-1]["entries"].append(value)
+            self.capture = None
+        elif tag == "ul" and self.depth:
+            self.depth -= 1
+            if not self.depth:
+                self.complete = True
+                self.version = None
+
+
+def public_changelogs(public_id, transport=None):
+    """One anonymous GET from the website, with no redirects or API credentials."""
+    url = f"https://www.nexusmods.com/{GAME}/mods/{identifier(str(public_id), True)}?tab=logs"
+    fetch = transport or HttpTransport(timeout=5, response_limit=2 * 1024 * 1024)
+    raw, _ = fetch("GET", url, {"User-Agent": UA, "Accept": "text/html"})
+    parser = PublicChangelogParser()
+    parser.feed(raw.decode("utf-8"))
+    parser.close()
+    if not parser.complete or parser.depth:
+        raise PublishingError("The public Nexus changelog panel could not be read.")
+    return parser.rows
 
 
 class Nexus:

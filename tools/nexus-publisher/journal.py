@@ -55,8 +55,11 @@ def record_release(journal, manifest, result):
             if link in stream.read():
                 return
             ids = ", ".join(result["public_file_ids"]) or "description only"
+            changelog = result.get("changelog_verification")
+            detail = (f" Changelog API confirmed. Public visibility {changelog['public_visibility']}."
+                      if changelog else "")
             stream.write(f"\n- [{manifest['slug']} {manifest['version']}]({result['listing']}) "
-                         f"— Nexus verified ({ids}). [Publication record]({link})\n")
+                         f"— Nexus verified ({ids}).{detail} [Publication record]({link})\n")
             stream.flush()
             os.fsync(stream.fileno())
 

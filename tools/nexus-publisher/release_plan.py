@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path, PurePosixPath
 from decimal import Decimal, InvalidOperation
 from nexus_api import GAME, GAME_ID, USER, PublishingError, identifier
-from descriptions import comparable_snapshot, convert, equivalent
+from descriptions import comparable_snapshot, convert, equivalent, format_changelog
 
 VERSION = r"[A-Za-z0-9.-]{1,50}"
 SHA256 = r"[0-9a-fA-F]{64}"
@@ -208,7 +208,7 @@ def validate_package(root, row, draft=False, *, stamp=False):
     return package_facts(root, row, stamp=stamp)
 
 
-def build_plan(manifest_path, snapshot=None, *, stamp_to=None):
+def build_plan(manifest_path, snapshot=None, *, stamp_to=None, plan_version=3):
     root = manifest_path.parent.resolve(strict=True)
     require(manifest_path.stat().st_size <= 8 * 1024 * 1024, "JSON exceeded size limit.")
     manifest_bytes = manifest_path.read_bytes()
@@ -247,6 +247,9 @@ def build_plan(manifest_path, snapshot=None, *, stamp_to=None):
     members(text, (), TEXT_FIELDS)
     texts = {key: text_input(root, ref, TEXT_FIELDS[key]) for key, ref in text.items()}
     submission = dict(texts)
+    if plan_version >= 3 and "changelog" in submission:
+        submission["changelog"] = format_changelog(submission["changelog"])
+        require(bool(submission["changelog"]), "Nexus changelog has no entries after formatting.")
     manual = {}
     if "summary" in submission:
         submission["summary"] = " ".join(submission["summary"].split())
@@ -304,7 +307,7 @@ def build_plan(manifest_path, snapshot=None, *, stamp_to=None):
         manifest_bytes = (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
         with stamp_to.open("xb") as file:
             file.write(manifest_bytes)
-    content = {"plan_version": 2, "manifest": manifest, "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+    content = {"plan_version": plan_version, "manifest": manifest, "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
                "source_texts": texts, "texts": submission, "manual": manual,
                "evidence_sha256": evidence_hashes, "packages": prepared, "archive_existing_file": False,
                "blockers": blockers}

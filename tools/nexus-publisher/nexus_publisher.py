@@ -9,7 +9,8 @@ from pathlib import Path
 # The isolated Windows embedded distribution omits the script's own directory.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from nexus_api import GAME, ApiError, Nexus, PublishingError, identifier, load_credential
+from nexus_api import GAME, ApiError, Nexus, PublishingError, identifier, load_credential, public_changelogs
+from descriptions import format_changelog
 from publication import execute, reconcile
 from release_plan import bind_snapshot, build_plan, local_path, read_json, require, retention
 
@@ -142,6 +143,8 @@ def main(argv=None):
                         help="Select environment-only authentication for explicitly configured automation.")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("verify", help="Authenticate and verify the intended author without mutations.")
+    changelog = commands.add_parser("format-changelog", help="Print copy-ready Nexus changelog text without authentication.")
+    changelog.add_argument("source", type=Path)
     inv = commands.add_parser("inventory", help="Read authenticated owner/team Enshrouded listings and file history.")
     inv.add_argument("--public-id")
     inv.add_argument("--output", type=Path)
@@ -178,7 +181,11 @@ def main(argv=None):
     rec.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     try:
-        if args.command == "verify":
+        if args.command == "format-changelog":
+            text = format_changelog(args.source.read_text(encoding="utf-8-sig"))
+            require(bool(text), "Nexus changelog has no entries after formatting.")
+            print(text)
+        elif args.command == "verify":
             nexus, provider = connect(args.credential_provider)
             account = nexus.identity()
             team = nexus.team_mods()
@@ -220,13 +227,15 @@ def main(argv=None):
             nexus, _ = connect(args.credential_provider)
             result = execute(nexus, args.manifest, approved, args.approve, journal,
                              execute_requested=args.execute, allow_experimental=args.allow_experimental,
-                             resume=args.resume, finalize_only=args.finalize)
+                             resume=args.resume, finalize_only=args.finalize,
+                             public_changelog_reader=public_changelogs)
             emit(result)
             if result["outcome"] != "verified":
                 return 2
         else:
             nexus, _ = connect(args.credential_provider)
-            emit(reconcile(nexus, read_json(private_path(args.plan)), private_path(args.journal)), args.output)
+            emit(reconcile(nexus, read_json(private_path(args.plan)), private_path(args.journal),
+                           public_changelog_reader=public_changelogs, public_retry_wait=nexus.wait), args.output)
         return 0
     except PublishingError as error:
         print(str(error), file=sys.stderr)

@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import descriptions
 import nexus_publisher
 from journal import Journal, exclusive
-from nexus_api import ApiError, NEXUS_R2_UPLOAD_HOST, Nexus, PublishingError
+from nexus_api import ApiError, NEXUS_R2_UPLOAD_HOST, Nexus, PublishingError, public_changelogs
 from publication import execute, reconcile
 from release_plan import bind_snapshot, build_plan, digest
 
@@ -442,6 +442,135 @@ class Recovery(unittest.TestCase):
         self.assertTrue(descriptions.changelog_matches(["One &amp; two", "Three"], "One & two\n\nThree\n"))
         self.assertFalse(descriptions.changelog_matches(["Three", "One &amp; two"], "One & two\n\nThree\n"))
         self.assertFalse(descriptions.changelog_matches(["One two"], "One  two"))
+
+    def test_plain_text_formatting_preserves_categories_and_literals(self):
+        source = ("## Fixed\n- Fixed `Input_Check` — 2× on **Kiln dev.33.4**.\n"
+                  "## Compatibility\n* Keep `**` and -1.\n"
+                  "## Credits\n+ Thanks to _fafawanji_ & friends.\n"
+                  "+ Thanks to _fafawanji_ & friends.\n")
+        expected = ("Fixed:\nFixed Input_Check — 2× on Kiln dev.33.4.\n"
+                    "Compatibility:\nKeep ** and -1.\nCredits\nThanks to fafawanji & friends.")
+        self.assertEqual(descriptions.format_changelog(source), expected)
+        plain = "Fixed an inventory issue.\nThanks to Kelaren — tested on dev.33.4."
+        self.assertEqual(descriptions.format_changelog(plain), plain)
+        self.assertEqual(descriptions.format_changelog("## Fixed\n- Fixed a hang.\n- Improved startup."),
+                         "Fixed a hang.\nImproved startup.")
+
+    def test_grounding_hook_style_changelog_stays_bound_to_plan(self):
+        source = ("## Fixed\n\n- Grounding Hook Expanded now accepts stock Kiln dev.33.3 or newer.\n"
+                  "- Install 0.2.5 on the host or dedicated server and each joining client.")
+        # A sole heading may remain as a plain label when the following lines do not state the category.
+        expected = ("Fixed:\nGrounding Hook Expanded now accepts stock Kiln dev.33.3 or newer.\n"
+                    "Install 0.2.5 on the host or dedicated server and each joining client.")
+        (self.root / "changelog.txt").write_bytes(source.encode("utf-8"))
+        self.plan()
+        self.assertEqual(self.approved["source_texts"]["changelog"], source)
+        self.assertEqual(self.approved["texts"]["changelog"], expected)
+        result = self.run_plan(public_changelog_reader=lambda _: [])
+        self.assertEqual(self.server.logs[-1]["entries"], expected.splitlines())
+        self.assertEqual(result["outcome"], "verified")
+        evidence = result["changelog_verification"]
+        self.assertTrue(evidence["submission_accepted"])
+        self.assertEqual(evidence["authenticated_readback"], "confirmed")
+        self.assertEqual(evidence["public_observations"], ["pending"])
+        self.assertIn("without appending", evidence["next"])
+        self.assertFalse(self.lock.exists())
+        before = self.server.writes()
+        report = reconcile(self.server.api, self.approved, self.directory,
+                           public_changelog_reader=lambda _: self.server.logs)
+        self.assertEqual(report["changelog_verification"]["public_visibility"], "verified")
+        self.assertEqual(self.server.writes(), before)
+
+    def test_food_buff_release_confirmed_before_public_readback_converges(self):
+        approved_text = (
+            "- Dismiss one eligible food, drink, flask, or buff scroll effect early. "
+            "The host or server admin enables this option, which defaults to off.\n"
+            "- Open Buffs directly from the pause menu when the mod is installed in your game profile. "
+            "Food poisoning and other protected effects stay active.\n"
+            "- Wait for Kiln's Server windows service so the settings and Buffs pages appear when hosting a world."
+        )
+        (self.root / "changelog.txt").write_bytes(approved_text.encode())
+        self.plan()
+        # The historical release used a v2 approval with literal bullets.
+        local = build_plan(self.path, plan_version=2)
+        self.approved = bind_snapshot(local, self.server.api.snapshot("22", "444", self.manifest))
+        self.directory = self.journals / self.approved["approval_sha256"]
+        result = self.run_plan(public_changelog_reader=lambda _: [{"version": "1.0.0", "entries": ["Previous"]}])
+        self.assertEqual(result["changelog_verification"]["authenticated_readback"], "confirmed")
+        self.assertEqual(result["changelog_verification"]["public_visibility"], "pending")
+        self.assertEqual(result["outcome"], "verified")
+        self.assertFalse(self.lock.exists())
+        writes = self.server.writes()
+        public_reads = iter([[], self.server.logs])
+        delays = []
+        report = reconcile(self.server.api, self.approved, self.directory,
+                           public_changelog_reader=lambda _: next(public_reads), public_retry_wait=delays.append)
+        self.assertEqual(report["changelog_verification"]["public_observations"], ["pending", "verified"])
+        self.assertEqual(report["changelog_verification"]["public_visibility"], "verified")
+        self.assertEqual(delays, [2])
+        self.assertEqual(self.server.writes(), writes)
+
+    def test_reconciliation_distinguishes_missing_incorrect_and_conflicting_api_rows(self):
+        self.plan()
+        self.run_plan()
+        expected = self.server.logs[-1]
+        writes = self.server.writes()
+
+        def unexpected(_):
+            self.fail("Public visibility must not override the authenticated mismatch")
+
+        for status, logs in (("missing", []),
+                             ("incorrect", [{**expected, "entries": ["Unexpected text"]}]),
+                             ("conflicting", [expected, expected])):
+            with self.subTest(status=status):
+                self.server.logs = logs
+                report = reconcile(self.server.api, self.approved, self.directory, public_changelog_reader=unexpected)
+                proof = report["changelog_verification"]
+                self.assertEqual(proof["authenticated_readback"], status)
+                self.assertTrue(proof["submission_accepted"])
+                self.assertEqual(proof["public_visibility"], "not-checked")
+                self.assertEqual(self.server.writes(), writes)
+
+    def test_website_unavailable_does_not_make_recovered_changelog_missing(self):
+        self.plan()
+        route = ("POST", "/v3/mods/444/changelogs")
+        self.server.failure_after = route
+        with self.assertRaises(PublishingError):
+            self.run_plan()
+        before = self.server.writes()
+
+        def unavailable(_):
+            raise ApiError(403)
+
+        result = self.run_plan(resume=True, public_changelog_reader=unavailable)
+        self.assertEqual(result["outcome"], "verified")
+        self.assertTrue(result["changelog_verification"]["authenticated_readback_confirmed"])
+        self.assertFalse(result["changelog_verification"]["submission_accepted"])
+        self.assertEqual(result["changelog_verification"]["public_visibility"], "unavailable")
+        self.assertEqual(self.server.writes(), before)
+
+    def test_existing_v2_approval_keeps_its_original_changelog(self):
+        source = "## Fixed\n- Fixed a hang."
+        (self.root / "changelog.txt").write_bytes(source.encode("utf-8"))
+        self.plan()
+        local = build_plan(self.path, plan_version=2)
+        self.approved = bind_snapshot(local, self.server.api.snapshot("22", "444", self.manifest))
+        self.assertEqual(self.run_plan()["outcome"], "verified")
+        self.assertEqual(self.server.logs[-1]["entries"], source.splitlines())
+
+    def test_public_logs_parser_reads_entries_without_sending_credentials(self):
+        def fetch(method, url, headers):
+            self.assertEqual(method, "GET")
+            self.assertEqual(url, "https://www.nexusmods.com/enshrouded/mods/22?tab=logs")
+            self.assertEqual(set(headers), {"User-Agent", "Accept"})
+            return (b'<ul class="change-logs"><li><h3>Version 2.0.0</h3>'
+                    b'<div class="log-change"><ul class="arrowlist">'
+                    b'<li>Fixed A &amp; B.</li><li>Keep build 2.0.0.</li></ul></div></li></ul>', {})
+
+        self.assertEqual(public_changelogs("22", fetch), [
+            {"version": "2.0.0", "entries": ["Fixed A & B.", "Keep build 2.0.0."]}])
+        with self.assertRaises(PublishingError):
+            public_changelogs("22", lambda *_: (b"<html>Just a moment...</html>", {}))
 
     def test_quarantine_is_a_stop_and_keeps_the_marker(self):
         self.plan()

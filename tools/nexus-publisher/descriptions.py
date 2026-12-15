@@ -79,6 +79,49 @@ def equivalent(field, current, intended):
     return current == intended
 
 
+CHANGELOG_HEADING = re.compile(r"^#{1,6}[ \t]+(.+?)(?:[ \t]+#+)?$")
+CHANGELOG_BULLET = re.compile(r"^[-+*][ \t]+")
+CHANGELOG_CATEGORIES = {"added", "changed", "improved", "fixed", "compatibility", "removed", "important notes"}
+
+
+def format_changelog(text):
+    """Convert release-note markup to the lines Nexus renders as list entries."""
+    lines = [line.strip() for line in newlines(text).split("\n") if line.strip()]
+    headings = [m[1] for line in lines if (m := CHANGELOG_HEADING.fullmatch(line))]
+    categories = [h for h in headings if h.casefold() in CHANGELOG_CATEGORIES]
+    result = []
+    for line in lines:
+        heading = CHANGELOG_HEADING.fullmatch(line)
+        if heading:
+            line = heading[1]
+            if line.casefold() in CHANGELOG_CATEGORIES:
+                # Keep categories with their notes, even when Nexus flattens the list.
+                if not (len(categories) == 1 and line.casefold() == "fixed"
+                        and all(re.match(r"(?:Fixed|Improved|Install)\b", CHANGELOG_BULLET.sub("", item))
+                                for item in lines if not CHANGELOG_HEADING.fullmatch(item))):
+                    line += ":"
+                else:
+                    continue
+        else:
+            line = CHANGELOG_BULLET.sub("", line)
+        # Protect exact code literals from emphasis/link conversion.
+        parts = re.split(r"(`+[^`\n]+`+)", line)
+        for index in range(0, len(parts), 2):
+            part = re.sub(r"(?<!!)\[([^\[\]\n]+)\]\((https?://[^()\s]+(?:\([^()\s]*\)[^()\s]*)*)\)",
+                          r"\1 (\2)", parts[index])
+            part = re.sub(r"(?<![\w*])\*\*([^*]+)\*\*(?![\w*])", r"\1", part)
+            part = re.sub(r"(?<![\w*])\*([^*]+)\*(?![\w*])", r"\1", part)
+            parts[index] = re.sub(r"(?<![\w_])(__|_)([^_]+)\1(?![\w_])", r"\2", part)
+        for index in range(1, len(parts), 2):
+            literal = re.fullmatch(r"(`+)([^`]+)\1", parts[index])
+            if literal:
+                parts[index] = literal[2]
+        line = "".join(parts)
+        if line and line not in result:
+            result.append(line)
+    return "\n".join(result)
+
+
 def changelog_matches(entries, text):
     if not isinstance(entries, list) or not all(isinstance(e, str) for e in entries):
         return False

@@ -45,6 +45,22 @@ Share authoritative logic between dedicated, hosted and local worlds. Use suppor
 | Skill Point Rewards | **Verified** dedicated reward fixtures and historical joined comparison on its tested combination | **Expected but unverified**, matching boot settings and real clearing/receipt flow open | **Expected but unverified**, local boot, reward/persistence open | Install matching mod and startup settings on authoritative host/dedicated server and guests. Check grounded Local reward totals, co-op reconnect and exactly-once objectives/receipts, plus KILN150 altar layout. |
 | Vein Mining | **Verified** current server fixtures; simulated controls do not verify real play | **Expected but unverified**, explicit hosted authority/gesture paths | **Expected but unverified**, hosted-local control path | Combined mod on authoritative host/dedicated server. Client package adds keys/HUD; `clients: none`; dedicated `/vein` path is documented for vanilla clients. Test solo/hosted tool switching, co-op late join, picker, quarry and stairs. |
 
+## Targeted Kiln dev.33 validation
+
+December 13, 2026. Tested stock Kiln **0.2.0-dev.33+20261213.99c5f71**, Mod API **0.2.58**, native ABI **1** and bundled .NET **10.0.14** on the isolated Windows dedicated server, Enshrouded 1.0.2.4 game data 1321983, server build 27235125. The runtime bundle and control utility matched the official release digests. The server reached ready state with all six unchanged mod packages and Kiln Admin loaded, zero failed or skipped mods, and no Kiln error entries. The test manager verified restoration of the server baseline. [Kiln dev.33 release](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33)
+
+| Existing package | Verified on dev.33 | Gameplay to verify |
+| --- | --- | --- |
+| Backpack Upgrade Sizes 0.1.0 + Chest Storage Sizes 1.0.1 | Loaded together. Startup patches applied +128 Large Backpack slots and 128 slots for Large and Enormous Magic Chests. Inventory move, transfer and sort capabilities reported available. | Expanded layout, both hotbars, independent panes, last-row sorting/splitting, mouse and controller transfers, Quick Stack Station, R and Move All. |
+| Belt Lantern 0.6.3 | Loaded with player storage enabled and the persistent storage capability available. | Keep one equipped lantern across dedicated → solo → hosted co-op → dedicated. Verify count, slot and intentional unequip separately. |
+| Durability Multiplier 1.1.2 | Loaded with 2× configured and item durability capability available. | Compare the same tool's current and maximum durability, wear and repair after equipment changes and reconnects. |
+| Embervale Cultivation 0.4.3 | Loaded and opened the planting survey channel. | Check snapped placement across a farm-soil edge and compare the actual planted count with the preview in Local and joined play. |
+| Embervale Minimap 1.3.0 | Dedicated relay loaded. The client 1.3.0 and native Client Support 1.0.12 imported into a disposable library using dev.33 kilnctl. | Check relay synchronization after reconnect and compare the same route with the HUD enabled and disabled before drawing performance conclusions. |
+
+Kiln Doctor's documented read-only scan is useful for modified runtime files, missing chain DLLs and profile exclusions. Steam comparison uses local depot records, can skip unavailable checks and checks only the resource file size. Use gameplay evidence for the regressions above. A follow-up read-only Doctor scan through the dev.33 launcher MCP returned zero findings and zero skipped checks on the Windows Steam client (build 27234833). The client scan verifies installation diagnostics. The dev.33 client gameplay checks remain open. [Kiln Doctor guide](https://github.com/frostdev-ops/kiln/blob/v0.2.0-dev.33/docs/kiln/launcher/doctor.md)
+
+This validation records the tested runtime. Existing package and published minimum requirements still apply.
+
 ## Framework update procedure
 
 1. Verify official game and Kiln releases, changelogs, bundle manifests, Steam builds and published digests. Record separate runtime, SDK, API, CLI, .NET and ABI versions.

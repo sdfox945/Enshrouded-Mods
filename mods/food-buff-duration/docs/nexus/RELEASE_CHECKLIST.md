@@ -1,5 +1,13 @@
 # Nexus Mods release checklist
 
+## 0.4.1 — Dismiss individual buffs
+
+- [x] The author verified **Pause → Buffs** and dismissed Sweet as the only player in a player-hosted co-op world.
+- [x] The author verified offline solo. Dismissal queued while paused, and Sweet disappeared on returning to the game.
+- [x] The exact release package dismissed Liquid on a dedicated server while three other active buffs continued counting down on the joined client.
+- [ ] Verify the new feature with a co-op guest and from a dedicated client without the mod.
+- [ ] Verify published Nexus formatting, download, and the GitHub release link after publication.
+
 ## 0.3.0 — Timed consumables
 
 - [x] The exact package ran on a joined dedicated server. The in-game menu saved 2x and 4x, and the server applied each value to eight buff types. The author observed extended timers on several consumables.

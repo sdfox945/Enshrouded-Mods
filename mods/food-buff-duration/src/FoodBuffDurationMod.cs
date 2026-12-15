@@ -15,6 +15,9 @@ public sealed class FoodBuffDurationConfig
     [Comment("Multiplier for newly applied timed flask and buff scroll effects. 1 keeps the game's durations.")]
     [Range(0.5, 10, 0.25)]
     public double TimedConsumableDurationMultiplier { get; set; } = 1;
+
+    [Comment("Let players dismiss their own eligible buffs from the Kiln Server menu.")]
+    public bool AllowBuffDismissal { get; set; }
 }
 
 public sealed partial class FoodBuffDurationMod : Mod
@@ -32,6 +35,8 @@ public sealed partial class FoodBuffDurationMod : Mod
     private IDisposable? _settingsWindow;
     private readonly HashSet<uint> _foodRetentionLayers = [];
     private bool _foodRetentionFailed;
+    private bool _contentUpdatesRegistered;
+    private bool _serverWorld;
     private double _previousMultiplier;
     private double? _appliedMultiplier;
 
@@ -39,16 +44,74 @@ public sealed partial class FoodBuffDurationMod : Mod
     {
         _config = Config.Register<FoodBuffDurationConfig>(ConfigKind.Server);
         _config.Changed += OnConfigChanged;
-        if (Content.Available)
-            Content.OnReady(_ =>
-            {
-                ApplyFoodRetention();
-                ApplyTimedConsumableMultiplier();
-            });
+        RegisterPauseBuffs();
+        if (Client.IsDedicatedServer || Lifecycle.IsServerRunning)
+            StartServerWorld();
+    }
 
-        if (ServerUi.Available)
+    [Subscribe]
+    private void OnServerStarted(ServerStartedEvent _)
+    {
+        StartServerWorld();
+        RegisterContentUpdates();
+        RegisterBuffChannel();
+        RegisterServerWindows();
+    }
+
+    [Subscribe]
+    private void OnServerStopping(ServerStoppingEvent _) => StopServerWorld();
+
+    private void StartServerWorld()
+    {
+        if (_serverWorld)
+            return;
+        _serverWorld = true;
+
+        RegisterContentUpdates();
+        ApplyFoodRetention();
+        ApplyTimedConsumableMultiplier();
+        RegisterServerWindows();
+        if (_settingsWindow is null || _buffsWindow is null)
+            Context.Tick.Pre += RegisterServerWindowsWhenReady;
+
+        if (Settings.Ready)
+            ApplyMultiplier();
+        else
+            Context.Tick.Pre += ApplyWhenSettingsReady;
+    }
+
+    private void RegisterContentUpdates()
+    {
+        if (_contentUpdatesRegistered || !Content.Available)
+            return;
+
+        Content.OnReady(_ =>
         {
-            _settingsWindow = ServerUi.Register(new ServerWindow
+            if (!_serverWorld)
+                return;
+            ApplyFoodRetention();
+            ApplyTimedConsumableMultiplier();
+        });
+        _contentUpdatesRegistered = true;
+    }
+
+    private void RegisterServerWindowsWhenReady(in TickInfo _)
+    {
+        RegisterServerWindows();
+        if (_settingsWindow is not null && _buffsWindow is not null)
+            Context.Tick.Pre -= RegisterServerWindowsWhenReady;
+    }
+
+    private void RegisterServerWindows()
+    {
+        if (!ServerUi.Available || _settingsWindow is not null && _buffsWindow is not null)
+            return;
+
+        try
+        {
+            if (_buffsWindow is null)
+                RegisterBuffsWindow();
+            _settingsWindow ??= ServerUi.Register(new ServerWindow
             {
                 Id = "settings",
                 Title = "Food Buff Duration",
@@ -59,7 +122,7 @@ public sealed partial class FoodBuffDurationMod : Mod
                         Id = MultiplierKey,
                         Label = "Multiplier (0.5–10)",
                         Kind = ServerFieldKind.Text,
-                        Value = _config.Value.Multiplier.ToString(CultureInfo.InvariantCulture),
+                        Value = _config!.Value.Multiplier.ToString(CultureInfo.InvariantCulture),
                         MaxBytes = 24
                     },
                     new ServerTextRow { Id = "help", Text = "Applies to food consumed after saving." },
@@ -90,26 +153,34 @@ public sealed partial class FoodBuffDurationMod : Mod
                         Label = "Save consumable multiplier",
                         Sends = [TimedConsumableDurationRow]
                     },
+                    new ServerToggleRow
+                    {
+                        Id = BuffDismissalRow,
+                        Label = "Allow players to dismiss buffs",
+                        Value = _config.Value.AllowBuffDismissal
+                    },
+                    new ServerButtonRow
+                    {
+                        Id = SaveBuffDismissalSetting,
+                        Label = "Save buff dismissal setting",
+                        Sends = [BuffDismissalRow]
+                    },
                 ]),
                 Submit = submit => ValueTask.FromResult(submit.Button switch
                 {
                     SaveDeathSetting => SaveFoodRetention(submit.Viewer, submit.Toggle(FoodRetentionRow)),
                     SaveTimedConsumableDuration => SaveTimedConsumableMultiplier(submit.Viewer, submit.Text(TimedConsumableDurationRow)),
+                    SaveBuffDismissalSetting => SaveBuffDismissal(submit.Viewer, submit.Toggle(BuffDismissalRow)),
                     _ => SaveMultiplier(submit.Viewer, submit.Text(MultiplierKey))
                 })
             });
+            Log.Info("Registered Food Buff Duration settings and Buffs server windows.");
         }
 
-        if (!Settings.Available)
+        catch (KilnUnavailableException)
         {
-            Log.Warn("Food buff duration could not be applied because Kiln's settings service is unavailable.");
-            return;
+            // Hosted worlds can enter their first ticks before the Server windows service is ready.
         }
-
-        if (Settings.Ready)
-            ApplyMultiplier();
-        else
-            Context.Tick.Pre += ApplyWhenSettingsReady;
     }
 
     private void ApplyWhenSettingsReady(in TickInfo _)
@@ -124,6 +195,8 @@ public sealed partial class FoodBuffDurationMod : Mod
 
     private void OnConfigChanged(ConfigChangedEvent change)
     {
+        if (!_serverWorld)
+            return;
         if (change.Has(MultiplierKey))
             ApplyMultiplier();
         if (change.Has(KeepFoodBuffsOnDeathKey))
@@ -259,12 +332,36 @@ public sealed partial class FoodBuffDurationMod : Mod
 
     public override void OnUnload()
     {
-        _settingsWindow?.Dispose();
-        Context.Tick.Pre -= ApplyWhenSettingsReady;
+        StopServerWorld();
+        DisposePauseBuffs();
         if (_config is not null)
             _config.Changed -= OnConfigChanged;
+    }
 
-        if (_appliedMultiplier is not double applied || !Settings.Ready || !Settings.Has(SettingName) ||
+    private void StopServerWorld()
+    {
+        if (!_serverWorld)
+            return;
+        _serverWorld = false;
+        _settingsWindow?.Dispose();
+        _settingsWindow = null;
+        _buffsWindow?.Dispose();
+        _buffsWindow = null;
+        Context.Tick.Pre -= ApplyWhenSettingsReady;
+        Context.Tick.Pre -= RegisterServerWindowsWhenReady;
+        if (CanEditBuffData())
+        {
+            ClearFoodRetention();
+            ClearTimedConsumableDurations();
+        }
+        _foodRetentionLayers.Clear();
+        _timedConsumableLayers.Clear();
+        _pendingDismissals.Clear();
+        ClearHostedBuffs();
+
+        double? lastApplied = _appliedMultiplier;
+        _appliedMultiplier = null;
+        if (lastApplied is not double applied || !Settings.Ready || !Settings.Has(SettingName) ||
             Settings.Get(SettingName) is not double current || current != applied)
             return;
 

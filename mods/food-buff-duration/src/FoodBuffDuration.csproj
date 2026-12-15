@@ -2,11 +2,11 @@
   <PropertyGroup>
     <KilnModId>food-buff-duration</KilnModId>
     <KilnModName>Food Buff Duration</KilnModName>
-    <Version>0.3.0</Version>
-    <Description>Set separate duration multipliers for food buffs and supported timed consumables.</Description>
-    <KilnSide>server</KilnSide>
+    <Version>0.4.1</Version>
+    <Description>Set duration multipliers and optionally dismiss individual food and timed consumable buffs.</Description>
+    <KilnSide>both</KilnSide>
     <KilnClients>none</KilnClients>
-    <KilnServices>Settings;Stations;Chat;Content;Testing</KilnServices>
+    <KilnServices>Settings;Stations;Chat;Content;Abilities;Client;Ui;Network;Testing</KilnServices>
     <KilnGameIds>false</KilnGameIds>
     <!-- The .NET 10 GitHub Source Link provider rejects this repository's SHA-256 commit IDs. -->
     <EnableSourceLink>false</EnableSourceLink>

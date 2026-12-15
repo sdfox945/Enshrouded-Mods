@@ -1,5 +1,11 @@
 # Nexus Mods changelog
 
+## 0.4.1
+
+- Dismiss one eligible food, drink, flask, or buff scroll effect early. The host or server admin enables this option, which defaults to off.
+- Open Buffs directly from the pause menu when the mod is installed in your game profile. Food poisoning and other protected effects stay active.
+- Wait for Kiln's Server windows service so the settings and Buffs pages appear when hosting a world.
+
 ## 0.3.0
 
 - Added a separate **Timed consumable duration multiplier** for supported flasks and buff scrolls in the Kiln Server menu. It defaults to 1x and applies the next time you use a supported item.

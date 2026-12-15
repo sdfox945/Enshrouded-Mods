@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.1
+
+- Added an opt-in way to dismiss one of your active food, drink, flask, or buff scroll effects. Protected effects such as food poisoning and the Mysterious Flask's drawback remain active.
+- Added **Buffs** as a direct entry in Enshrouded's pause menu when the mod is installed on the client.
+- Wait for the hosted world and Kiln's Server windows service before registering the settings and Buffs pages.
+
+## 0.4.0 — Development
+
+- Added an opt-in **Buffs** page under **Pause → Mods → Server**. Players can dismiss one of their own eligible food, drink, flask or buff scroll effects before it expires.
+- The host or server admin enables dismissal from the Food Buff Duration settings. Food poisoning and harmful effects, including the Mysterious Flask's drawback, are protected.
+
 ## 0.3.0
 
 - Added a separate **Timed consumable duration multiplier** in the Kiln Server menu. It defaults to **1×** and applies to supported flasks and buff scrolls used after saving.

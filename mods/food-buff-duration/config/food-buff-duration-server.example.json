@@ -1,5 +1,6 @@
 {
   "multiplier": 4,
   "keepFoodBuffsOnDeath": false,
-  "timedConsumableDurationMultiplier": 1
+  "timedConsumableDurationMultiplier": 1,
+  "allowBuffDismissal": false
 }

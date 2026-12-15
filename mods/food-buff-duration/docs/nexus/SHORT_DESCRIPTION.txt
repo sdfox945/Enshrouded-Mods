@@ -1,1 +1,1 @@
-Change food buff duration and optionally keep food buffs through death. Set a separate timer multiplier for supported flasks and buff scrolls in the Kiln Server menu.
+Adjust food, flask, and buff scroll timers. Keep food buffs through death or dismiss individual effects early from the pause menu.

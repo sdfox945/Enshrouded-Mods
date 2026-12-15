@@ -1,13 +1,13 @@
 # Food Buff Duration
 
-Food Buff Duration sets the world's food buff multiplier from **0.5× to 10×**, with a default of **4×**. A separate **1×**-by-default setting controls supported timed flasks and buff scrolls. Both settings apply to newly gained effects.
+Food Buff Duration sets the world's food buff multiplier from **0.5× to 10×**, with a default of **4×**. A separate **1×**-by-default setting controls supported timed flasks and buff scrolls. Both settings apply to newly gained effects. The host can also let players dismiss an individual consumable buff early from the pause menu.
 
 ## Install
 
-Download version 0.3.0 from [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/517?tab=files) or [GitHub Releases](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/food-buff-duration-v0.3.0). The package requires Kiln `0.2.0-dev.32.28` or newer and Mod API `0.2.50` or a compatible newer API.
+Download version 0.4.1 from [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/517?tab=files) or [GitHub Releases](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/food-buff-duration-v0.4.1). The package requires Kiln `0.2.0-dev.32.28` or newer and Mod API `0.2.50` or a compatible newer API.
 
-- **Dedicated server.** Stop the server, place the intact `.kiln` from the ZIP into `kiln/mods`, then start the server. Players joining the server do not need a copy of Food Buff Duration. Older folder-layout ZIPs use `kiln/mods/food-buff-duration/kiln.mod.json`.
-- **Solo.** Install the same `.kiln` in the player's Kiln game profile, launch the game, and open the solo world. Kiln loads the mod when the local world starts.
+- **Dedicated server.** Stop the server, place the intact `.kiln` from the ZIP into `kiln/mods`, then start the server. Players who want the direct pause-menu entry also install the package in their own Kiln game profile.
+- **Solo or player-hosted world.** Install the same `.kiln` in the host's Kiln game profile, launch the game, and open the world.
 
 ## Change the multiplier
 
@@ -23,11 +23,22 @@ Kiln creates `kiln/config/food-buff-duration-server.json` on first load. If the 
 {
   "multiplier": 6.25,
   "keepFoodBuffsOnDeath": false,
-  "timedConsumableDurationMultiplier": 1
+  "timedConsumableDurationMultiplier": 1,
+  "allowBuffDismissal": false
 }
 ```
 
 The multiplier is relative to normal food duration. It replaces the world's native value while the mod is active. Kiln clamps numbers outside the supported range. The mod config carries the multiplier across restarts. Unloading the mod restores the preceding world value if the mod's multiplier is still active. A [default config example](config/food-buff-duration-server.example.json) is available for provisioning a server before first load.
+
+## Dismiss an active buff
+
+The world host or a server admin can turn on **Allow players to dismiss buffs** in **Pause → Mods → Server → Food Buff Duration** and choose **Save buff dismissal setting**. The option defaults to off. Its config key is `allowBuffDismissal`.
+
+Once enabled, choose **Pause → Buffs**, pick an effect, and confirm. The direct entry appears when the same `.kiln` is installed in your game profile. Players with Kiln can also use **Pause → Mods → Server → Buffs** when the mod is installed on the server alone. The server dismisses only the selected effect on that player's character. The list shows time remaining when it was loaded. Use **Refresh buffs** to update it. Normal food and drink effects may be labeled by their buff type. The list also includes supported flask and buff scroll benefits. Food poisoning, hunger, and the Mysterious Flask's drawback stay protected. After clearing a slot, use the replacement item through the game as usual.
+
+For a dedicated server with strict Kiln mod sync, put `food-buff-duration` in the server's `optionalMods` list if players may join without the pause-menu shortcut installed. The shortcut requires 0.4.1 or newer on the server and in users' game profiles.
+
+In offline solo, the pause screen shows the last snapshot from the running world. After confirming a dismissal, select **Return to Game** so the local server can apply it.
 
 ## Build, test, and package
 
@@ -41,7 +52,7 @@ kiln build ./src -c Release
 kiln pack ./src -c Release -o ./dist
 ```
 
-The development package is `food-buff-duration-0.3.0.kiln`. The SDK also writes a ZIP wrapper. The build generates `kiln.mod.json` from `src/FoodBuffDuration.csproj`. The runtime config schema comes from `FoodBuffDurationConfig` in `src/FoodBuffDurationMod.cs`.
+The development package is `food-buff-duration-0.4.1.kiln`. The SDK also writes a ZIP wrapper. The build generates `kiln.mod.json` from `src/FoodBuffDuration.csproj`. The runtime config schema comes from `FoodBuffDurationConfig` in `src/FoodBuffDurationMod.cs`.
 
 To verify the live setting, deploy the build to a disposable dedicated server, start the server, then run the included Kiln test.
 
@@ -53,6 +64,10 @@ kiln test food-buff-duration --server $testServer
 ```
 
 ## Verification
+
+**0.4.1 direct pause entry.** On December 14, 2026, the author tested offline solo, the host in a co-op world with no guests, and joined dedicated-server play on Kiln dev.33.4 (Windows client build 27234833 and dedicated server build 27235125). In offline solo, dismissal queued while the game was paused and removed Sweet on resume. The co-op host dismissed Sweet through **Pause → Buffs**. On the dedicated server, the same package dismissed Liquid while Meat, Fruit, and Sweet continued counting down. Co-op guest gameplay and the new Server-tab page on a dedicated client without this mod remain unverified.
+
+**0.4.0 buff dismissal.** All seven fixtures passed on isolated dedicated Kiln dev.32.29 with dismissal off and preconfigured on. Checks covered page eligibility, protected effects, settings permissions, and refusal of a missing buff. The installed package imported into an isolated Kiln library. Menu rendering, dismissing an active buff, and using a replacement item still need a joined-client and solo gameplay check.
 
 **0.3.0 timed consumables.** On Windows with Kiln dev.32.37 and Enshrouded dedicated server build 27235125, the author saved 2× and restored 4× from the in-game menu and observed extended timers on several consumables. The dedicated server recorded both saves. Its registry showed 4× for all eight supported effects, including both Mysterious Flask effects. The author also confirmed the new multiplier works in solo play. All five fixtures passed on isolated dedicated Kiln dev.32.29 with a fresh config and a preconfigured 2.5× multiplier. Player-hosted co-op gameplay with a real guest remains unverified.
 

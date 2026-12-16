@@ -2,6 +2,16 @@
 
 The packaged client and dedicated-server relay use separate version numbers. Entries below record project builds and include versions prepared for testing. See the [Nexus listing](https://www.nexusmods.com/enshrouded/mods/473?tab=files) for the files available there.
 
+## 1.3.1 client
+
+- Restores Client Support on Enshrouded Hotfix 9 (1.0.2.5, Steam client 27410447). Terrain detail remains available on future builds while the character, weather and journal hooks await qualification. Includes Client Support 1.0.13. The optional 1.3.0 dedicated-server relay remains compatible.
+
+## 1.3.1-dev.1 client
+
+- Adds a checked Client Support profile for Enshrouded Hotfix 9, Steam client 27410447. The active game archive yielded the same 506 lore mappings as Hotfix 8.
+- Terrain tile decoding loads on clients without qualified character, weather and journal hooks. Those optional readers still require a verified profile.
+- Includes Client Support 1.0.13-dev.1. Compatible with the existing 1.3.0 dedicated-server relay.
+
 ## 1.3.0 client and dedicated-server relay
 
 - Adds automatic floor plans for the six Hollow Halls, discovered Return Beacons, and saved dungeon exploration across relogs.

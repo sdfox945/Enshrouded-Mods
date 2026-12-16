@@ -118,11 +118,14 @@ bool has_code(uintptr_t address, const std::array<uint8_t, N>& expected) {
 }
 } // namespace
 
-bool minimap::start_lore_progress(const KilnNativeContext& context, uintptr_t journal_query, uintptr_t version) {
+bool minimap::start_lore_progress(const KilnNativeContext& context, uintptr_t journal_query, uintptr_t version,
+                                  uint32_t journal_displacement) {
     if (!journal_query || !version) return false;
     const auto base = reinterpret_cast<uintptr_t>(GetModuleHandleW(nullptr));
-    constexpr std::array<uint8_t, 15> query_entry{0x40, 0x53, 0x48, 0x83, 0xec, 0x30, 0x8b, 0x05,
-        0x78, 0x4e, 0xec, 0x00, 0x48, 0x8b, 0xd9};
+    const std::array<uint8_t, 15> query_entry{0x40, 0x53, 0x48, 0x83, 0xec, 0x30, 0x8b, 0x05,
+        static_cast<uint8_t>(journal_displacement), static_cast<uint8_t>(journal_displacement >> 8),
+        static_cast<uint8_t>(journal_displacement >> 16), static_cast<uint8_t>(journal_displacement >> 24),
+        0x48, 0x8b, 0xd9};
     constexpr std::array<uint8_t, 15> version_entry{0x48, 0x8b, 0x51, 0x10, 0x48, 0x8b, 0x82, 0x60,
         0x01, 0x00, 0x00, 0x80, 0x78, 0x76, 0x00};
     if (!base || !has_code(base + journal_query, query_entry) || !has_code(base + version, version_entry)) return false;

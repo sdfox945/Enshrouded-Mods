@@ -10,7 +10,6 @@ internal readonly record struct LoreProgressKey(uint Id, uint PlayerOnly);
 
 internal sealed class LoreCatalog
 {
-    private const int GameDataBuild = 1321983;
     private readonly Dictionary<(int X, int Z, int Height), LoreProgressKey> _placements = [];
     public LoreProgressKey[] Keys { get; private set; } = [];
 
@@ -18,10 +17,11 @@ internal sealed class LoreCatalog
     {
         var result = new LoreCatalog();
         if (open is null || !catalog.TryGetProperty("build", out var build) ||
-            !int.TryParse(build.ToString(), out int version) || version != GameDataBuild) return result;
+            !int.TryParse(build.ToString(), out int version) || version is not (1321983 or 1326332)) return result;
         try
         {
-            using var stream = open($"art/lore-flags-{GameDataBuild}.tsv");
+            // Extraction from each active archive produced the same 506 placements and journal IDs.
+            using var stream = open("art/lore-flags-1321983.tsv");
             if (stream.CanSeek && stream.Length > 64_000) return result;
             using var reader = new StreamReader(stream);
             while (reader.ReadLine() is { } line)

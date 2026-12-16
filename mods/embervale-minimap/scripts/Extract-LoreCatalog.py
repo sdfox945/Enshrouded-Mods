@@ -19,6 +19,9 @@ def main():
     args.add_argument("--game", type=Path, required=True, help="Installed Enshrouded directory")
     args.add_argument("--markers", type=Path, required=True, help="Kiln's local game/markers.json")
     args.add_argument("--output", type=Path, required=True)
+    args.add_argument("--game-data-build", type=int, default=GAME_DATA_BUILD)
+    args.add_argument("--client-sha256", default=CLIENT_HASH)
+    args.add_argument("--expected-matches", type=int)
     opts = args.parse_args()
     sys.path.insert(0, str(opts.kfc_tools))
     from kfc.archive import Kfc
@@ -27,15 +30,17 @@ def main():
     from kfc.refl import TypeDb
 
     catalog = json.loads(opts.markers.read_text(encoding="utf-8"))
-    if int(catalog["build"]) != GAME_DATA_BUILD:
+    if int(catalog["build"]) != opts.game_data_build:
         raise ValueError("The map-art cache is for a different build.")
     category = next(i for i, row in enumerate(catalog["cats"]) if row["id"] == "lore")
     locations = {tuple(round(n * 10) for n in row[1:4]) for row in catalog["points"] if row[0] == category}
 
     types = TypeDb.from_exe(opts.game / "enshrouded.exe", cache=False)
-    if types.dump["exe_sha256"] != CLIENT_HASH:
+    if types.dump["exe_sha256"] != opts.client_sha256.lower():
         raise ValueError("The client is for a different build.")
-    archive = Kfc(opts.game)
+    archive = Kfc(opts.game / "enshrouded.kfc")
+    if archive.version.partition("|")[0] != str(opts.game_data_build):
+        raise ValueError("The active game archive is for a different build.")
     decode = Decoder(types)
     offset = Offs(types)
 
@@ -127,8 +132,11 @@ def main():
             if tuple(point) in locations:
                 placed[tuple(point)].add(mapping[index])
     rows = [point + next(iter(ids)) for point, ids in sorted(placed.items()) if len(ids) == 1 and None not in ids]
-    if len(rows) != 506:
-        raise ValueError(f"Expected 506 matches for this build, got {len(rows)}.")
+    expected = opts.expected_matches
+    if expected is None and opts.game_data_build == GAME_DATA_BUILD:
+        expected = 506
+    if not 0 < len(rows) <= 640 or (expected is not None and len(rows) != expected):
+        raise ValueError(f"Unexpected number of matches for this build: {len(rows)} (expected {expected}).")
     opts.output.write_text("".join("\t".join(map(str, row)) + "\n" for row in rows), encoding="ascii", newline="\n")
     print(f"Matched {len(rows)} of {len(locations)} lore locations.")
 

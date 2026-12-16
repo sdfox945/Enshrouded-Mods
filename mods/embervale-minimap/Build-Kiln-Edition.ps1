@@ -13,9 +13,9 @@ param(
     [string] $KilnServerHostDir = $KilnHostDir,
     [string] $DotNet = 'dotnet',
     [string] $Compiler = 'cl.exe',
-    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.3.0",
+    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.3.1",
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
-    [string] $ClientVersion = '1.3.0',
+    [string] $ClientVersion = '1.3.1',
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
     [string] $RelayVersion = '1.3.0',
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]

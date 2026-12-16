@@ -20,13 +20,16 @@ struct ClientHookSites {
     uintptr_t local_weather;
     uintptr_t journal_query{};
     uintptr_t knowledge_version{};
+    uint32_t journal_displacement{};
 };
 
 constexpr std::array client_builds{
     // Steam client 27093864 (Enshrouded 1.0.2.3).
     ClientHookSites{"12360f808cd3116e4169269e7f8ffd012cdb37ed38956c8dbfebf3bc0bb4bc33", 0xe00490, 0x30662d},
     // Steam client 27234833 (Enshrouded 1.0.2.4).
-    ClientHookSites{"598f0973a2bc5752f0e9ce1f70a5fccbe1387f9b9a0a19100b8aa80dabdf21d6", 0xe00760, 0x30671d, 0xf2b9a0, 0xf2a020},
+    ClientHookSites{"598f0973a2bc5752f0e9ce1f70a5fccbe1387f9b9a0a19100b8aa80dabdf21d6", 0xe00760, 0x30671d, 0xf2b9a0, 0xf2a020, 0x00ec4e78},
+    // Steam client 27410447 (Enshrouded 1.0.2.5).
+    ClientHookSites{"189a2b130a91ebcd87a5735c48e54ec6f6e29f8c91db6d49c3fece672add8478", 0xe00830, 0x30671d, 0xf2ba70, 0xf2a0f0, 0x00ec4e28},
 };
 constexpr uintptr_t save_manager_character_record = 0x64948;
 constexpr uintptr_t character_record_name = 0x20;
@@ -134,25 +137,33 @@ extern "C" __declspec(dllexport) int KILN_CALL minimap_read_detail_heights(const
 }
 
 extern "C" __declspec(dllexport) int KILN_CALL kiln_native_init(const KilnNativeContext* ctx) {
-    if (!ctx || ctx->size < sizeof(KilnNativeContext) || ctx->side != KILN_SIDE_CLIENT || !ctx->hooks_enabled)
+    if (!ctx || ctx->size < sizeof(KilnNativeContext) || ctx->side != KILN_SIDE_CLIENT || !ctx->api)
         return KILN_NATIVE_INIT_UNSUPPORTED;
+    const auto terrain_only = [ctx]() {
+        constexpr char message[] =
+            "Minimap terrain decoding ready. Character, weather and journal hooks are unavailable on this client.";
+        ctx->api->log(ctx->owner, KILN_LOG_WARN, {message, sizeof message - 1});
+        return KILN_NATIVE_INIT_OK;
+    };
+    if (!ctx->hooks_enabled) return terrain_only();
     KilnBuildInfo build{};
     build.size = sizeof build;
     if (ctx->api->build_info(&build) != KILN_OK || !build.verified)
-        return KILN_NATIVE_INIT_UNSUPPORTED;
+        return terrain_only();
     const auto sites = std::find_if(client_builds.begin(), client_builds.end(), [&build](const auto& candidate) {
         return std::memcmp(build.exe_sha256, candidate.sha256, sizeof candidate.sha256) == 0;
     });
-    if (sites == client_builds.end()) return KILN_NATIVE_INIT_UNSUPPORTED;
+    if (sites == client_builds.end()) return terrain_only();
 
     KilnHandle world{};
     if (ctx->api->subscribe_world(ctx->owner, &on_world, nullptr, &world) != KILN_OK)
-        return KILN_NATIVE_INIT_FAILED;
+        return terrain_only();
     const bool name_ok = install(*ctx, character_hook, sites->selected_character, character_code,
                                  &selected_character, "minimap/SelectedCharacter");
     const bool weather_ok = install(*ctx, weather_hook, sites->local_weather, weather_code,
                                     &observe_weather, "minimap/LocalWeather");
-    const bool lore_ok = minimap::start_lore_progress(*ctx, sites->journal_query, sites->knowledge_version);
+    const bool lore_ok = minimap::start_lore_progress(*ctx, sites->journal_query, sites->knowledge_version,
+                                                      sites->journal_displacement);
     if (!name_ok || !weather_ok) {
         constexpr char names[] = "Minimap character-name observation unavailable.";
         constexpr char climate[] = "Minimap local-weather observation unavailable.";
@@ -163,5 +174,5 @@ extern "C" __declspec(dllexport) int KILN_CALL kiln_native_init(const KilnNative
         constexpr char lore[] = "Minimap client journal lore progress unavailable.";
         ctx->api->log(ctx->owner, KILN_LOG_WARN, {lore, sizeof lore - 1});
     }
-    return name_ok || weather_ok || lore_ok ? KILN_NATIVE_INIT_OK : KILN_NATIVE_INIT_UNSUPPORTED;
+    return KILN_NATIVE_INIT_OK;
 }

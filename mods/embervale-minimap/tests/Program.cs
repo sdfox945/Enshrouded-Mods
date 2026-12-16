@@ -955,7 +955,8 @@ if (args.Length >= 3)
             .Any(row => row.Chest?.Kind == kind), $"The extracted Kiln catalog did not load the sampled {kind} chest.");
     }
     Console.WriteLine("PASS: all three chest types loaded from the installed Kiln game-art catalog.");
-    if (actualHalls is not null && doc.RootElement.GetProperty("build").ToString() == "1321983")
+    string catalogBuild = doc.RootElement.GetProperty("build").ToString();
+    if (actualHalls is not null && catalogBuild is "1321983" or "1326332")
     {
         var hallMatches = new Dictionary<byte, int>();
         foreach (var marker in extracted.NearbyChests(new(1350, 9070), 1800))
@@ -1009,14 +1010,14 @@ if (args.Length >= 3)
             "The Springlands plaque should remain visible and dim when collected.");
         Console.WriteLine("PASS: To My Fellow Flamekeeper is visible and dims from its explored room floor.");
     }
-    if (doc.RootElement.GetProperty("build").ToString() == "1321983")
+    if (catalogBuild is "1321983" or "1326332")
     {
         using var flags = File.OpenText(Path.Combine(AppContext.BaseDirectory, "art", "lore-flags-1321983.tsv"));
         int rows = 0;
         while (flags.ReadLine() is not null) rows++;
         Check(rows == 506 && extracted.LoreKeys.Length is > 0 and <= 506,
             "The packaged lore table did not load for its matching Kiln map-art build.");
-        Console.WriteLine("PASS: 506 placement mappings loaded for game data 1321983.");
+        Console.WriteLine($"PASS: 506 placement mappings loaded for game data {catalogBuild}.");
     }
 }
 

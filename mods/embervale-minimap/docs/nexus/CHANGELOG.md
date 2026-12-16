@@ -2,6 +2,10 @@
 
 The [project changelog](../../CHANGELOG.md) preserves the build history.
 
+## Client 1.3.1 with Client Support 1.0.13
+
+- Restores Client Support on Enshrouded Hotfix 9 (1.0.2.5, Steam client 27410447). Terrain detail remains available on future builds while the character, weather and journal hooks await qualification. Includes Client Support 1.0.13. The optional 1.3.0 dedicated-server relay remains compatible.
+
 ## Client and dedicated-server relay 1.3.0
 
 Changes since client 1.1.10 and server relay 1.1.7

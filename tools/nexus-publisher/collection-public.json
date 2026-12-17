@@ -64,20 +64,20 @@
       "status": "published listing verified",
       "public_id": "526",
       "mod_id": "24958054957582",
-      "displayed_version": "0.5.8",
-      "main_file_game_id": "3843",
-      "main_file_version_id": "24958054960899",
+      "displayed_version": "0.5.9",
+      "main_file_game_id": "4021",
+      "main_file_version_id": "24958054961077",
       "url": "https://www.nexusmods.com/enshrouded/mods/526",
-      "github_release_url": "https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.5.8",
+      "github_release_url": "https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.5.9",
       "main_update_chain_id": "8594436",
       "active_files": [
         {
-          "name": "Embervale Cultivation 0.5.8",
-          "version": "0.5.8",
+          "name": "Embervale Cultivation 0.5.9",
+          "version": "0.5.9",
           "category": "main",
           "update_chain_id": "8594436",
-          "public_file_id": "3843",
-          "global_version_id": "24958054960899"
+          "public_file_id": "4021",
+          "global_version_id": "24958054961077"
         }
       ]
     },

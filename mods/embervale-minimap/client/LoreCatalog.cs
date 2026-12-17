@@ -8,6 +8,34 @@ namespace EmbervaleMinimap;
 [StructLayout(LayoutKind.Sequential)]
 internal readonly record struct LoreProgressKey(uint Id, uint PlayerOnly);
 
+internal readonly record struct LoreScopeCounts(int Requested, int Collected, int Added, int Removed);
+
+internal sealed class LoreProgressTrace
+{
+    private HashSet<LoreProgressKey>? _previous;
+
+    public (LoreScopeCounts Explicit, LoreScopeCounts Default, bool Initial)? Observe(
+        LoreProgressKey[] requested, HashSet<LoreProgressKey> collected)
+    {
+        var previous = _previous;
+        if (previous is not null && previous.SetEquals(collected)) return null;
+
+        var result = (Count(1), Count(0), previous is null);
+        _previous ??= [];
+        _previous.Clear();
+        _previous.UnionWith(collected);
+        return result;
+
+        LoreScopeCounts Count(uint scope) => new(
+            requested.Count(key => key.PlayerOnly == scope),
+            collected.Count(key => key.PlayerOnly == scope),
+            previous is null ? 0 : collected.Count(key => key.PlayerOnly == scope && !previous.Contains(key)),
+            previous is null ? 0 : previous.Count(key => key.PlayerOnly == scope && !collected.Contains(key)));
+    }
+
+    public void Reset() => _previous = null;
+}
+
 internal sealed class LoreCatalog
 {
     private readonly Dictionary<(int X, int Z, int Height), LoreProgressKey> _placements = [];

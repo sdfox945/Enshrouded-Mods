@@ -4,15 +4,15 @@ Embervale Minimap adds a configurable HUD map to Enshrouded through Kiln. It ren
 
 | Component | Version | Runtime |
 | --- | --- | --- |
-| Embervale Minimap | 1.3.1 | Kiln dev.33.7 for Hotfix 9 |
+| Embervale Minimap | 1.3.2 | Kiln dev.33.9 for Hotfix 9 |
 | Embervale Minimap Client Support | 1.0.13, included in the client ZIP | Installed with the client |
 | Embervale Minimap Server Relay | 1.3.0 | Kiln dev.32.37 (Mod API 0.2.56) |
 
 This table describes the maintained packaged edition. The classic line is historical. See the [changelog](CHANGELOG.md) for older versions and the relevant Nexus Files entry for each published package’s requirements.
 
-[GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-minimap-v1.3.1) · [Client ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.1/Embervale-Minimap-1.3.1-Kiln-Client.zip) · [Optional dedicated-server ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.0/Embervale-Minimap-1.3.0-Kiln-Dedicated-Server.zip)
+[GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-minimap-v1.3.2) · [Client ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.2/Embervale-Minimap-1.3.2-Kiln-Client.zip) · [Optional dedicated-server ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.0/Embervale-Minimap-1.3.0-Kiln-Dedicated-Server.zip)
 
-Use Kiln dev.33.7 on Enshrouded Hotfix 9 (1.0.2.5, Steam client 27410447). The release candidate was tested on a Windows client joined to a dedicated server with the matching relay. The journal reader and automatic Hall floor extraction were verified on Steam client build 27234833 with game data 1321983.
+Use Kiln dev.33.9 on Enshrouded Hotfix 9 (1.0.2.5, Steam client 27410447). The 1.3.2 candidate was tested on Windows in solo and on a dedicated-server join with the 1.3.0 relay. The journal reader and automatic Hall floor extraction were also verified in earlier testing on Steam client build 27234833 with game data 1321983.
 
 ## Features
 
@@ -34,7 +34,9 @@ The defaults are **F6** to toggle the map, **Page Up / Page Down** to zoom, and 
 
 In **Layout**, **Discovery Range** adjusts how far around your character the game reveals terrain on both maps. It defaults to **100%**, and the slider ranges from 50% to 200%. Terrain revealed at a wider setting stays explored in your character's save.
 
-Turn on **Markers → Show lore** to see lore within explored terrain. On Steam client builds 27234833 and 27410447, Client Support reads the same progress as the in-game journal and dims confirmed entries. Locations without a matching journal entry stay at full brightness. The lore feature runs on the client and requires no dedicated-server relay.
+Choose **Square** and **North-up**, then turn on **Layout → Use Kiln Canvas** to use the game's terrain and exploration fog in the overworld. It starts off. Round maps, camera-up maps, and Hollow Hall floor plans use Embervale's renderer.
+
+Turn on **Markers → Show lore** to see lore within explored terrain. On Steam client builds 27234833 and 27410447, Client Support reads journal requirements and dims confirmed entries. Some entries use shared progress from the current world. Locations without a matching journal entry stay at full brightness. The lore feature runs on the client and requires no dedicated-server relay.
 
 Under **Markers**, adjust **Lore icon scale** and **Chest icon scale** from 50% to 200% of the general marker size. **Collected lore dimming** and **Looted chest dimming** are independent. At 0%, markers stay at full brightness. At 100%, collected lore or looted chests are hidden. The defaults are 55% for lore and 38% for chests. Lore and chest arrows show elevation differences of 3 m or more, and holding **Home** shows the height difference in metres.
 
@@ -71,16 +73,17 @@ Build on Windows x64 using PowerShell 7, the .NET 10 SDK, the x64 MSVC tools and
 
 | Input | Source |
 | --- | --- |
-| Kiln SDK, API and runtime host assemblies | [Kiln dev.32.37](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.37) |
+| Kiln SDK and local NuGet feed | [Kiln dev.32.37](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.37) |
+| Client runtime host assemblies | [Kiln dev.33.9](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.9) |
 | Native headers | `native/core/abi` in the [Kiln dev.32.37 source](https://github.com/frostdev-ops/kiln/tree/v0.2.0-dev.32.37/native/core/abi) |
 | Dungeon data tools | `tools/kfc` from the same Kiln source and the [official Python 3.14.11 Windows x64 embeddable archive](https://www.python.org/downloads/release/python-31411/) |
 
 ```powershell
-./Build-Kiln-Edition.ps1 -KilnSdkFeed <local-nuget-feed> -KilnHostDir <dev32.37-kiln-host> -KilnNativeAbi <kiln-native-abi> -KilnKfcTools <kiln-tools-kfc> -DungeonPythonArchive <python-embed-zip>
-./scripts/Test.ps1 -KilnHostDir <dev32.37-kiln-host>
+./Build-Kiln-Edition.ps1 -ClientOnly -KilnSdkFeed <local-nuget-feed> -KilnHostDir <dev33.9-kiln-host> -KilnNativeAbi <kiln-native-abi> -KilnKfcTools <kiln-tools-kfc> -DungeonPythonArchive <python-embed-zip>
+./scripts/Test.ps1 -KilnHostDir <dev33.9-kiln-host>
 ```
 
-The build writes packages to `dist/kiln-1.3.1`. Use `-ClientOnly` to build just the client. The installed Kiln runtime supplies the framework assemblies and overworld game data.
+The build writes packages to `dist/kiln-1.3.2`. Use `-ClientOnly` to build just the client. The installed Kiln runtime supplies the framework assemblies and overworld game data.
 Use `-ClientVersion` and `-ClientSupportVersion` with `-OutputDirectory` when building a private client with changes to both components.
 
 The lore lookup contains only the extracted coordinates and numeric journal requirement IDs. [Extract-LoreCatalog.py](scripts/Extract-LoreCatalog.py) reproduces it from the verified game's local archive, Kiln's game-art marker cache, and the matching Kiln `tools/kfc` source.

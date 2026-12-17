@@ -2,6 +2,12 @@
 
 The [project changelog](../../CHANGELOG.md) preserves the build history.
 
+## Client 1.3.2 with Client Support 1.0.13
+
+- Enable **Layout → Use Kiln Canvas** for the game's terrain and exploration fog on a square, north-up overworld minimap. The option starts off.
+- Embervale draws the frame and markers with either renderer. Round maps, camera-up maps, and Hollow Hall floor plans use Embervale's renderer.
+- Tested in solo and on a dedicated-server join with Enshrouded Hotfix 9 and Kiln dev.33.9. This is a client update. Dedicated multiplayer can use the optional 1.3.0 relay.
+
 ## Client 1.3.1 with Client Support 1.0.13
 
 - Restores Client Support on Enshrouded Hotfix 9 (1.0.2.5, Steam client 27410447). Terrain detail remains available on future builds while the character, weather and journal hooks await qualification. Includes Client Support 1.0.13. The optional 1.3.0 dedicated-server relay remains compatible.

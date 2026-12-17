@@ -162,11 +162,19 @@ internal sealed class MinimapPreferences(string path)
         using var json = JsonDocument.Parse(source, ReadOptions);
         if (json.RootElement.ValueKind != JsonValueKind.Object) throw new JsonException("Expected a JSON object.");
         var settings = new MinimapSettings();
+        bool hasCanvasPreference = false, legacyCanvas = false;
         foreach (var entry in json.RootElement.EnumerateObject())
         {
-            if (!Fields.TryGetValue(entry.Name, out var field)) continue;
             var element = entry.Value;
             string? text = element.ValueKind == JsonValueKind.String ? element.GetString() : null;
+            if (entry.Name.Equals("renderingTest", StringComparison.OrdinalIgnoreCase))
+            {
+                legacyCanvas = string.Equals(text?.Trim(), "KilnCanvas", StringComparison.OrdinalIgnoreCase) ||
+                    TryReadInt(element, text, out int mode) && mode == 2;
+                continue;
+            }
+            if (!Fields.TryGetValue(entry.Name, out var field)) continue;
+            hasCanvasPreference |= field.Property.Name == nameof(MinimapSettings.UseKilnCanvas);
             var type = field.Property.PropertyType;
             object? value = null;
             if (type == typeof(string)) value = text;
@@ -188,6 +196,7 @@ internal sealed class MinimapPreferences(string path)
                 value = choice;
             field.Property.SetValue(settings, value ?? field.Default);
         }
+        if (!hasCanvasPreference) settings.UseKilnCanvas = legacyCanvas;
         return settings;
     }
 

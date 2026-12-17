@@ -2,6 +2,24 @@
 
 The packaged client and dedicated-server relay use separate version numbers. Entries below record project builds and include versions prepared for testing. See the [Nexus listing](https://www.nexusmods.com/enshrouded/mods/473?tab=files) for the files available there.
 
+## 1.3.2 client
+
+- Adds **Layout → Use Kiln Canvas** to draw the game's terrain and exploration fog in square, north-up overworld minimaps. It defaults to off. Embervale continues to draw the frame, arrows, and markers.
+- Round maps, camera-up maps, and Hollow Hall floor plans use Embervale's renderer. The client also switches to that renderer when Kiln Canvas is unavailable.
+- Tested in solo and on a dedicated-server join with Enshrouded Hotfix 9 and Kiln dev.33.9. Includes Client Support 1.0.13. Dedicated multiplayer can use the optional 1.3.0 relay.
+
+## 1.3.2-dev.3 client
+
+- Adds **Use Kiln Canvas** as a regular Layout option for square, north-up overworld maps. Carries forward the canvas choice from dev.2 and removes the rendering comparison logs. Round maps, camera-up maps, and dungeon floors use Embervale's renderer.
+
+## 1.3.2-dev.2 client
+
+- Adds an off-by-default rendering comparison for the square, north-up overworld minimap. Compare the Embervale renderer with Kiln's native terrain and fog canvas using the same layout and markers. Both modes log presented-frame timings, and the canvas test falls back to Embervale if Kiln cannot submit terrain.
+
+## 1.3.2-dev.1 client
+
+- Logs explicit-player and default lore query counts separately, with aggregate additions and removals as the collected results change. This captures a comparison baseline for [Kiln #329](https://github.com/frostdev-ops/kiln/issues/329) while using the existing Client Support 1.0.13 reader.
+
 ## 1.3.1 client
 
 - Restores Client Support on Enshrouded Hotfix 9 (1.0.2.5, Steam client 27410447). Terrain detail remains available on future builds while the character, weather and journal hooks await qualification. Includes Client Support 1.0.13. The optional 1.3.0 dedicated-server relay remains compatible.

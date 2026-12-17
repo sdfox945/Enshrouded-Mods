@@ -13,6 +13,7 @@ internal sealed class MinimapAppearance : IDisposable
     private static readonly (string Path, string Label)[][] Fields =
     [
         [("shape", "Shape"), ("corner", "HUD position"), ("orientation", "Map orientation"),
+         ("useKilnCanvas", "Use Kiln Canvas"),
          ("playerArrowFacing", "Player arrow facing"), ("followKilnHudScale", "Follow Kiln HUD scale"),
          ("size", "Minimap size"), ("radiusMetres", "Zoom radius"),
          ("discoveryRangePercent", "Discovery Range"),
@@ -112,6 +113,8 @@ internal sealed class MinimapAppearance : IDisposable
                 case bool enabled:
                     bool disabled = _group == 3 && path != "showOffMapArrows" && !settings.ShowOffMapArrows;
                     if (ui.Toggle(label, ref enabled, new UiWidgetOptions { Disabled = disabled })) Save(path, enabled);
+                    if (path == "useKilnCanvas" && enabled && !settings.UseKilnCanvasForOverworld)
+                        ui.TextWrapped("Kiln Canvas applies to square, north-up overworld maps.");
                     break;
                 case int number:
                     if (path == "discoveryRangePercent") DrawDiscoveryRange(ui, kit, left, entry, label, number);

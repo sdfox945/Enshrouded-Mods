@@ -24,6 +24,8 @@ public sealed class MinimapSettings
     public MinimapShape Shape { get; set; } = MinimapShape.Round;
     public MinimapCorner Corner { get; set; } = MinimapCorner.TopRight;
     public MinimapOrientation Orientation { get; set; } = MinimapOrientation.NorthUp;
+    [Comment("Use Kiln's terrain and exploration fog on a square, north-up overworld minimap.")]
+    public bool UseKilnCanvas { get; set; }
     [Comment("Choose which way the center arrow points. This works independently of map orientation.")]
     public ArrowFacing PlayerArrowFacing { get; set; } = ArrowFacing.Character;
     [Comment("Follow Kiln's HUD size. Display scaling still applies when this is off.")]
@@ -150,6 +152,9 @@ public sealed class MinimapSettings
         MapAnnotations.BeaconSprite => ShowDungeonBeacons,
         _ => ShowLandmarks
     };
+
+    internal bool UseKilnCanvasForOverworld => UseKilnCanvas &&
+        Shape == MinimapShape.Square && Orientation == MinimapOrientation.NorthUp;
 
     internal float SizeOfMarker(int sprite, MapLayout layout, bool lootChest = false)
     {

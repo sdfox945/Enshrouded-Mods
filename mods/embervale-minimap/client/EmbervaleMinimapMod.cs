@@ -69,6 +69,7 @@ public sealed class EmbervaleMinimapMod : Mod
 #endif
     private MapAnnotations? _annotations;
     private readonly HashSet<LoreProgressKey> _collectedLore = [];
+    private readonly LoreProgressTrace _loreProgressTrace = new();
     private MapMarks _marks = new(0, []);
     private IDisposable? _playerPoseProgram;
     private IDisposable? _survivorProgram;
@@ -83,6 +84,11 @@ public sealed class EmbervaleMinimapMod : Mod
     private EnvironmentDisplay _environment = new("", 0);
     private volatile bool _labelsHeld;
     private MapImage? _shown, _pending;
+#if EMBERVALE_KILN_PACKAGE
+    private readonly MinimapCanvas _kilnCanvas = new();
+    private Action<string> _canvasLog = _ => { };
+    private MapRender? _canvasMap;
+#endif
     private volatile bool _visible = true;
     private bool _stopping;
     private long _nextTick;
@@ -103,7 +109,6 @@ public sealed class EmbervaleMinimapMod : Mod
     private bool _loggedMarkers, _loggedEnvironment, _loggedCharacter, _loggedFacing, _loggedFogUnavailable;
     private bool _loggedCameraProjection, _loggedLiveCenter;
     private bool _loggedSurvivors;
-    private int _loggedLoreCount = -1;
     private long _nextMarkers, _nextName;
 
     public override void OnLoad()
@@ -140,6 +145,7 @@ public sealed class EmbervaleMinimapMod : Mod
 #if EMBERVALE_KILN_PACKAGE
         _artwork = new MinimapArtwork(Context.Files.Open);
         _appearance = new MinimapAppearance(Context, _preferences, _artwork, () => Volatile.Read(ref _dungeonStatus));
+        _canvasLog = message => Log.Warn(message);
 #else
         _artwork = new MinimapArtwork(path => File.OpenRead(Path.Combine(_modDirectory, path)));
 #endif
@@ -328,6 +334,10 @@ public sealed class EmbervaleMinimapMod : Mod
 
     private void ClearImages()
     {
+#if EMBERVALE_KILN_PACKAGE
+        _kilnCanvas.Close();
+        Volatile.Write(ref _canvasMap, null);
+#endif
         _shown?.Image.Dispose();
         _pending?.Image.Dispose();
         _shown = _pending = null;
@@ -403,7 +413,7 @@ public sealed class EmbervaleMinimapMod : Mod
             _nextName = 0;
             _loggedMarkers = _loggedEnvironment = _loggedCharacter = _loggedFacing = _loggedFogUnavailable = false;
             _loggedSurvivors = false;
-            _loggedLoreCount = -1;
+            _loreProgressTrace.Reset();
             Volatile.Write(ref _marks, new(session, []));
             Volatile.Write(ref _activeCharacter, settings.CharacterName ?? "");
             lock (_display)
@@ -510,6 +520,9 @@ public sealed class EmbervaleMinimapMod : Mod
         if (mask is null) return;
         var last = _submitted;
         var previousFog = last?.Fog;
+#if EMBERVALE_KILN_PACKAGE
+        if (settings.UseKilnCanvasForOverworld) previousFog = Volatile.Read(ref _canvasMap)?.Fog ?? previousFog;
+#endif
         bool sameFog = previousFog is not null && previousFog.Column == mask.Column && previousFog.Row == mask.Row &&
             previousFog.Width == mask.Width && previousFog.Height == mask.Height && mask.Texels.SequenceEqual(previousFog.Pixels);
         var fog = sameFog ? previousFog! : FogWindow.FromMask(mask);
@@ -535,9 +548,18 @@ public sealed class EmbervaleMinimapMod : Mod
             Volatile.Write(ref _marks, new(session, marks.ToArray()));
         }
 
-        if (_rasterTask is not null || sameFog && last!.Radius == radius && Vector2.DistanceSquared(center, last.Center) < 16)
+#if EMBERVALE_KILN_PACKAGE
+        if (settings.UseKilnCanvasForOverworld)
+        {
+            Volatile.Write(ref _canvasMap, new MapRender(session, center, radius, fog, null, _fogRevision, _terrainGeneration));
+            if (_kilnCanvas.Drawing) return;
+        }
+        else if (Volatile.Read(ref _canvasMap) is not null) Volatile.Write(ref _canvasMap, null);
+#endif
+        bool sameRasterFog = ReferenceEquals(last?.Fog, fog);
+        if (_rasterTask is not null || sameRasterFog && last!.Radius == radius && Vector2.DistanceSquared(center, last.Center) < 16)
             return;
-        if (!sameFog) _fogRevision++;
+        if (!sameRasterFog) _fogRevision++;
         SubmitMap(new(session, center, radius, fog, null, _fogRevision, _terrainGeneration), terrain);
     }
 
@@ -571,10 +593,13 @@ public sealed class EmbervaleMinimapMod : Mod
     private IEnumerable<Annotation> ReadNearbyLore(MapAnnotations annotations, Vector2 center, float radius,
         FogWindow? fog, HollowHallView? hall = null)
     {
-        if (ClientDetails.CollectedLore(annotations.LoreKeys, _collectedLore) && _loggedLoreCount != _collectedLore.Count)
+        if (ClientDetails.CollectedLore(annotations.LoreKeys, _collectedLore) &&
+            _loreProgressTrace.Observe(annotations.LoreKeys, _collectedLore) is { } change)
         {
-            Log.Info($"Client journal lore progress read ({_collectedLore.Count} collected).");
-            _loggedLoreCount = _collectedLore.Count;
+            var (explicitPlayer, defaultQuery, initial) = change;
+            Log.Info($"Client journal lore {(initial ? "baseline" : "change")} ({Client.State}, session {_session}): " +
+                $"explicit-player {explicitPlayer.Collected}/{explicitPlayer.Requested} collected (+{explicitPlayer.Added}/-{explicitPlayer.Removed}); " +
+                $"default {defaultQuery.Collected}/{defaultQuery.Requested} collected (+{defaultQuery.Added}/-{defaultQuery.Removed}).");
         }
         return annotations.NearbyLore(center, radius * 1.42f + 24, fog, _collectedLore, hall);
     }
@@ -632,10 +657,17 @@ public sealed class EmbervaleMinimapMod : Mod
 #else
         UpdateDiscoveryRange(_config?.Value.DiscoveryRange ?? MinimapSettings.DefaultDiscoveryRangePercent);
 #endif
-        if (!_visible || e.Screen.Hud != HudScreen.InGame || e.MenuOpen || e.Capturing) return;
+        if (!_visible || e.Screen.Hud != HudScreen.InGame || e.MenuOpen || e.Capturing || e.Width <= 0 || e.Height <= 0)
+        {
+#if EMBERVALE_KILN_PACKAGE
+            lock (_display) _kilnCanvas.Close();
+#endif
+            return;
+        }
         uint world = Client.ClientWorldSession;
         lock (_display)
         {
+            if (_stopping) return;
             ++_drawFrame;
             if (_pending is { } next && next.Map.World == world && _drawFrame >= next.FirstFrame)
             {
@@ -651,34 +683,57 @@ public sealed class EmbervaleMinimapMod : Mod
                     Log.Info($"Native fog revision {next.Map.Revision} uploaded for the Kiln terrain minimap.");
                 }
             }
-            if (_shown is not { } shown || shown.Map.World != world) return;
+            var shown = _shown?.Map.World == world ? _shown : null;
             var settings = Volatile.Read(ref _layout);
             var roster = _roster?.Latest(world);
             var environment = Volatile.Read(ref _environment);
             // The render frame includes Kiln's UI size setting. Overlay status reports the display scale alone.
             float displayScale = settings.FollowKilnHudScale ? 1 : Ui.Status.Scale;
             var box = MapLayout.Fit(settings, e.Width, e.Height, e.Scale, environment.Text.Length > 0, displayScale);
-            if (box.Side <= 0) return;
+            var pose = PoseFor(world);
+            var map = shown?.Map;
+            bool useCanvas = false;
+            Vector2 canvasCenter = default;
+            float canvasRadius = 0;
+#if EMBERVALE_KILN_PACKAGE
+            if (box.Side > 0 && e.PlayHudShown && settings.UseKilnCanvasForOverworld && pose is not null &&
+                Volatile.Read(ref _canvasMap) is { } candidate && candidate.World == world)
+            {
+                var at = pose.Current.CenterAt(pose.Previous, Stopwatch.GetTimestamp());
+                if (_kilnCanvas.Update(new(box, at, candidate.Radius), new(e.Width, e.Height), _canvasLog) is { } canvas)
+                {
+                    useCanvas = true;
+                    map = candidate;
+                    box = canvas.Box;
+                    canvasCenter = canvas.Center;
+                    canvasRadius = canvas.Radius;
+                }
+            }
+            else _kilnCanvas.Close();
+#endif
+            if (box.Side <= 0 || map is null) return;
             float x = box.Left + box.Side / 2, y = box.Top + box.Side / 2;
             var shape = settings.Shape;
             float cameraHeading = e.Camera.Valid ? (float)(e.Camera.Heading * (Math.PI / 180)) : float.NaN;
             bool cameraUp = settings.Orientation == MinimapOrientation.CameraUp && float.IsFinite(cameraHeading);
-            var view = new MapView(shape, shown.Map.Radius, cameraUp ? cameraHeading : 0);
-            var origin = shown.Map.Center;
-            var pose = PoseFor(world);
-            var center = pose is null ? origin :
+            var view = new MapView(shape, useCanvas ? canvasRadius : map.Radius, cameraUp ? cameraHeading : 0);
+            var origin = map.Center;
+            var center = useCanvas ? canvasCenter : pose is null ? origin :
                 view.CoveredCenter(pose.Current.CenterAt(pose.Previous, Stopwatch.GetTimestamp()), origin);
-            int vertices = view.Outline.Length;
-            Span<Vector2> points = stackalloc Vector2[vertices], samples = stackalloc Vector2[vertices];
-            view.ProjectTerrain(new(x, y), box.Side / 2, points, samples, center - origin);
-            // A fan for an even number of vertices is drawn as pairs of triangles.
-            for (int i = 1; i < vertices - 2; i += 2)
-                e.Draw.ImageQuad(shown.Image, points[0], points[i], points[i + 1], points[i + 2],
-                    samples[0], samples[i], samples[i + 1], samples[i + 2]);
-            if (pose is not null && center != origin && !_loggedLiveCenter)
+            if (!useCanvas && shown is not null)
             {
-                Log.Info("Minimap tracks the character between terrain uploads.");
-                _loggedLiveCenter = true;
+                int vertices = view.Outline.Length;
+                Span<Vector2> points = stackalloc Vector2[vertices], samples = stackalloc Vector2[vertices];
+                view.ProjectTerrain(new(x, y), box.Side / 2, points, samples, center - origin);
+                // A fan for an even number of vertices is drawn as pairs of triangles.
+                for (int i = 1; i < vertices - 2; i += 2)
+                    e.Draw.ImageQuad(shown.Image, points[0], points[i], points[i + 1], points[i + 2],
+                        samples[0], samples[i], samples[i + 1], samples[i + 2]);
+                if (pose is not null && center != origin && !_loggedLiveCenter)
+                {
+                    Log.Info("Minimap tracks the character between terrain uploads.");
+                    _loggedLiveCenter = true;
+                }
             }
             if (cameraUp && !_loggedCameraProjection)
             {
@@ -700,9 +755,9 @@ public sealed class EmbervaleMinimapMod : Mod
                 e.Draw.Text(northX, northY, "N", parchment, 15 * box.Scale, TextAlign.Center, TextStyle.Shadow, middle: true);
             var marks = Volatile.Read(ref _marks);
             if (marks.World == world)
-                DrawMarkers(e.Draw, box, center, view, settings, marks.Rows, shown.Map.Fog, pose,
+                DrawMarkers(e.Draw, box, center, view, settings, marks.Rows, map.Fog, pose,
                     _chestRelay?.Latest(world) ?? []);
-            if (roster is not null) DrawRoster(e.Draw, box, center, view, settings, roster, shown.Map.Interior, pose?.Height);
+            if (roster is not null) DrawRoster(e.Draw, box, center, view, settings, roster, map.Interior, pose?.Height);
             float playerSize = box.MarkerSize(16, settings.MarkerScale);
             float rotation = view.PlayerArrowRotation(settings.PlayerArrowFacing, pose?.Current.Heading ?? float.NaN, cameraHeading);
             if (float.IsFinite(rotation))

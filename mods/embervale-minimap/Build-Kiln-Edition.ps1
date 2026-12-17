@@ -13,9 +13,9 @@ param(
     [string] $KilnServerHostDir = $KilnHostDir,
     [string] $DotNet = 'dotnet',
     [string] $Compiler = 'cl.exe',
-    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.3.1",
+    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.3.2",
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
-    [string] $ClientVersion = '1.3.1',
+    [string] $ClientVersion = '1.3.2',
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
     [string] $RelayVersion = '1.3.0',
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
@@ -68,7 +68,7 @@ $projectTemplate = @'
     <KilnModName>{3}</KilnModName>
     <Description>{4}</Description>
     <KilnSide>{5}</KilnSide>
-    <KilnApiVersion>0.2.56</KilnApiVersion>
+    <KilnApiVersion>{7}</KilnApiVersion>
     <KilnClients>none</KilnClients>
     <KilnServices>{6}</KilnServices>
     <KilnGameIds>false</KilnGameIds>
@@ -128,11 +128,11 @@ $clientProject = Join-Path $client 'EmbervaleMinimap.csproj'
 $serverProject = Join-Path $server 'EmbervaleMinimap.Server.csproj'
 $projectTemplate -f $sdk,$clientVersion,'kiln-fog-minimap','Embervale Minimap',
     'A customizable minimap with native exploration fog, loot chest markers and optional multiplayer player tracking.',
-    'client','Client;Content;Map;Markers;Network;Time;Players;Quests;Spawn;World;Ui' |
+    'client','Client;Content;Map;Markers;Network;Time;Players;Quests;Spawn;World;Ui','0.2.61' |
     Set-Content -LiteralPath $clientProject -Encoding utf8
 $projectTemplate -f $sdk,$relayVersion,'embervale-minimap-server','Embervale Minimap Server Relay',
     'Optional dedicated-server relay for multiplayer player markers, world loot chest status and opt-in shared exploration.',
-    'server','Client;Network;Time;Players;Quests;Spawn;World' |
+    'server','Client;Network;Time;Players;Quests;Spawn;World','0.2.56' |
     Set-Content -LiteralPath $serverProject -Encoding utf8
 
 $projects = if ($ClientOnly) { @($clientProject) } else { @($clientProject, $serverProject) }

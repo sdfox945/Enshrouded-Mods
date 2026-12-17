@@ -665,6 +665,60 @@ Check(staleLore.LoreKeys.Length == 0 &&
     "Lore from a newer map cache must remain visible without using an older progress mapping.");
 Console.WriteLine("PASS: lore toggle defaults, exploration fog, exact placement, dimming, elevation and build fallback.");
 
+var trace = new LoreProgressTrace();
+var explicitRequirement = new LoreProgressKey(123, 1);
+var defaultRequirement = new LoreProgressKey(123, 0);
+LoreProgressKey[] traceRequirements = [explicitRequirement, defaultRequirement];
+var traceCollected = new HashSet<LoreProgressKey>();
+Check(trace.Observe(traceRequirements, traceCollected) is
+    ({ Requested: 1, Collected: 0, Added: 0, Removed: 0 }, { Requested: 1, Collected: 0, Added: 0, Removed: 0 }, true),
+    "The first readable lore snapshot should report a baseline even if nothing was collected.");
+traceCollected.Add(explicitRequirement);
+Check(trace.Observe(traceRequirements, traceCollected) is ({ Collected: 1, Added: 1 }, { Collected: 0, Added: 0 }, false),
+    "A collected explicit-player result should increment only the explicit-player scope.");
+Check(trace.Observe(traceRequirements, traceCollected) is null, "An unchanged snapshot should stay quiet.");
+traceCollected.Clear();
+traceCollected.Add(defaultRequirement);
+Check(trace.Observe(traceRequirements, traceCollected) is
+    ({ Collected: 0, Added: 0, Removed: 1 }, { Collected: 1, Added: 1, Removed: 0 }, false),
+    "A scope change with the same overall count and ID should still be logged.");
+trace.Reset();
+Check(trace.Observe(traceRequirements, traceCollected) is (_, { Collected: 1, Added: 0 }, true),
+    "A new client session should get its own baseline without reporting prior progress as newly collected.");
+Console.WriteLine("PASS: client journal traces report scope-specific baselines and changes.");
+
+var canvasSettings = new MinimapSettings { Shape = MinimapShape.Square };
+Check(!canvasSettings.UseKilnCanvasForOverworld, "Kiln Canvas should default off even on a square north-up map.");
+canvasSettings.UseKilnCanvas = true;
+Check(canvasSettings.UseKilnCanvasForOverworld, "Enabling Kiln Canvas should apply on a square north-up map.");
+canvasSettings.Shape = MinimapShape.Round;
+Check(!canvasSettings.UseKilnCanvasForOverworld && canvasSettings.UseKilnCanvas,
+    "Round maps should use Embervale's renderer and retain the canvas preference.");
+canvasSettings.Shape = MinimapShape.Square;
+canvasSettings.Orientation = MinimapOrientation.CameraUp;
+Check(!canvasSettings.UseKilnCanvasForOverworld, "Camera-up maps should use Embervale's renderer.");
+var canvasBox = new MapLayout(200, 120, 400, 2);
+Check(CanvasLayout.InGameUnits(canvasBox, new(3840, 2160), null) == new MapLayout(100, 60, 200, 2) &&
+      CanvasLayout.InGameUnits(canvasBox, new(2560, 1080), new(1920, 1080)) == new MapLayout(-120, 120, 400, 2),
+    "Canvas placement should scale with the HUD canvas and compensate for a centered inset.");
+var canvasConfig = Path.Combine(output, "canvas-settings.json");
+File.WriteAllText(canvasConfig, "{\n  // Keep the previous diagnostic preference.\n  \"renderingTest\": \"KilnCanvas\", \"shape\": \"Square\"\n}");
+var canvasPreferences = new MinimapPreferences(canvasConfig);
+canvasPreferences.Poll(0);
+Check(canvasPreferences.Value.UseKilnCanvasForOverworld, "The Kiln Canvas diagnostic choice should migrate as enabled.");
+Check(canvasPreferences.TrySet("useKilnCanvas", false, out _), "The migrated canvas setting should be editable.");
+var reloadedCanvas = new MinimapPreferences(canvasConfig);
+reloadedCanvas.Poll(0);
+Check(!reloadedCanvas.Value.UseKilnCanvas && File.ReadAllText(canvasConfig).Contains("// Keep the previous diagnostic preference."),
+    "An explicit choice should override the old diagnostic choice while preserving the config comment.");
+File.WriteAllText(canvasConfig, "{\"renderingTest\": 2}");
+reloadedCanvas.Poll(2000);
+Check(reloadedCanvas.Value.UseKilnCanvas, "The numeric diagnostic choice for Kiln Canvas should also carry forward.");
+File.WriteAllText(canvasConfig, "{\"renderingTest\": \"Embervale\"}");
+reloadedCanvas.Poll(4000);
+Check(!reloadedCanvas.Value.UseKilnCanvas, "The Embervale diagnostic choice should keep Kiln Canvas off.");
+Console.WriteLine("PASS: Kiln Canvas eligibility, layout, dev.2 migration and persistent override.");
+
 var chestRequest = new ChestStatusRequest(23, 100);
 writer.Clear();
 chestRequest.Encode(writer);

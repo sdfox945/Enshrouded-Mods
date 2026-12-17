@@ -25,6 +25,17 @@ Version 0.1.0 targets Kiln mod API 0.2.30. The initial capacity tests used Enshr
 
 See the [vanilla configuration example](config/backpack-upgrade-sizes.example.json). Multiplayer clients need the mod. Copy configuration changes to the host or dedicated server and every joining client before restarting.
 
+### Change the size of an equipped backpack
+
+A backpack left equipped during a restart can keep its old slot count after you lower the setting. Unequip it before restarting with the new size.
+
+1. Back up your character. Move items from the extra backpack rows into storage and leave room to stow the bag.
+2. Unequip the backpack in-game, then quit. For multiplayer, stop the host or dedicated server and the affected clients.
+3. Apply the new setting while the game is closed. Use matching values on the host or dedicated server and all joining clients, then restart them.
+4. Re-equip the same backpack and check the number of inventory slots.
+
+In a dedicated-server test with mod 0.1.0 and official Kiln dev.33.9, this reduced the same Large Backpack from 152 to 120 total slots (+128 to +96). The server verified that all item quantities were preserved.
+
 ## Expanded backpacks and the native UI
 
 [Official Kiln dev.32.30](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.30) adds native Backpack scrolling on supported clients. With stock dev.32.30 on both the Windows client and dedicated server, a +128 Large Backpack exposed 152 inventory slots in 19 rows. Mouse wheel scrolling reached the last row while both hotbars stayed visible. A stack moved by mouse drag-and-drop from the final slot to the hotbar and back. Controller scrolling, solo play, and player-hosted co-op on this stock pairing await separate testing.
@@ -33,13 +44,13 @@ Earlier stock Kiln clients can push the action bars off-screen or leave late slo
 
 ## Existing characters
 
-An equipped Large Backpack grew from 32 to 128 extra slots on character load without an equipment swap. Its original stack stayed in place. After lowering the setting to 8, the saved full backpack retained its overflow rows and all 42,000 test logs on load. Back up the character and move excess items to storage before reducing a setting or joining a game with smaller backpack sizes.
+An equipped Large Backpack grew from 32 to 128 extra slots on character load without an equipment swap. Its original stack stayed in place. After lowering the setting to 8, the saved full backpack retained its overflow rows and all 42,000 test logs on load. Back up the character and move excess items to storage before joining a game with smaller backpack sizes.
 
 In a separate dedicated-server equipment test, swapping a full Large Backpack for a smaller one succeeded when its stacks could merge to fit. With every stack at its limit, the game refused the swap and kept the original backpack and its contents.
 
 ## Update or remove
 
-Keep your settings file when replacing the ZIP. Before removing the mod or lowering any capacity, back up the affected character and clear slots beyond the intended size. The template changes apply at startup. A character saved with an expanded backpack can retain overflow after a reduction. If two mods change the same backpack templates or tooltips, choose one to control those values.
+Keep your settings file when replacing the ZIP. Before removing the mod, back up the affected character and move items out of slots beyond the backpack's vanilla capacity. The template changes apply at startup. To lower a setting while keeping the mod, follow the [backpack resize steps](#change-the-size-of-an-equipped-backpack). If two mods change the same backpack templates or tooltips, choose one to control those values.
 
 ## Build and test
 

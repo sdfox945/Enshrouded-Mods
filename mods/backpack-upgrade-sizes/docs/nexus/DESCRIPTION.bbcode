@@ -1,82 +1,209 @@
-Choose how many extra slots each backpack adds in Enshrouded. Backpack Upgrade Sizes gives all seven current and legacy variants their own setting. The defaults match the base game.
+[size=5][b][color=#79AFC4]Backpack Upgrade Sizes (Kiln)[/color][/b][/size]
 
-[b][color=#79AFC4]Requires Kiln | Client and server | Restart to apply changes[/color][/b]
+Choose how many extra inventory slots each backpack adds in Enshrouded. Backpack Upgrade Sizes gives all seven current and legacy backpack variants their own configurable capacity, with vanilla sizes preserved as the defaults.
 
-[b]Before reducing capacity or uninstalling[/b]
-Back up your character and move items out of any rows you’re about to remove. Do the same before joining a server with smaller backpack settings.
+[b][color=#79AFC4]Requires Kiln | Client and Server | Restart to Apply Changes[/color][/b]
+
+[b][color=#D5AD66]Before changing backpack capacity[/color][/b]
+
+A backpack left equipped during a restart can keep its old slot count after you lower the setting. Unequip the backpack before restarting with the new size.
+
+[list=1]
+[*]Back up your character. Move items out of the extra backpack rows into storage and leave room to stow the bag.
+[*]Unequip the backpack in-game, then quit. For multiplayer, stop the host or dedicated server and the affected clients.
+[*]Apply the new setting while the game is closed. Use matching settings on the host or dedicated server and all joining clients, then restart them.
+[*]Re-equip the same backpack and check the number of inventory slots.
+[/list]
+
+In a dedicated-server test on Kiln dev.33.9, the same Large Backpack went from 152 to 120 total slots after changing its bonus from +128 to +96 this way. All item quantities were preserved.
+
+[size=4][b][color=#66CC66]Compatibility Update — December 12, 2026[/color][/b][/size]
+
+[b]Recommended Kiln Version:[/b] [url=https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.37]0.2.0-dev.32.37[/url] or newer compatible releases.
+
+Following collaboration with the Kiln development team, the previously reported expanded backpack layout, scrolling, sorting, and stack-splitting issues have been addressed in the official Kiln runtime.
+
+[list]
+[*]Native scrolling for expanded backpack inventories.[/*]
+[*]Improved inventory layouts when accessing storage chests and processing stations.[/*]
+[*]Independent mouse-wheel scrolling between inventory panels.[/*]
+[*]Native backpack sorting using the G shortcut, including inventories exceeding 128 slots.[/*]
+[*]Working stack-splitting controls while accessing storage chests.[/*]
+[*]Item dragging and dropping while scrolling through expanded inventories.[/*]
+[*]Improved controller right-stick targeting between inventory panels.[/*]
+[/list]
+I have retested expanded backpack sorting, chest stack splitting, and dragging items while scrolling on Kiln dev.32.37 and confirmed that all three work correctly.
+
+[b][color=#66CC66]No custom runtime or mod update is required.[/color][/b] If you already have Backpack Upgrade Sizes v0.1.0 installed, update your official Kiln runtime.
+
+Additional technical information is available in the resolved upstream issues:
+
+[list]
+[*][url=https://github.com/frostdev-ops/kiln/issues/206]Kiln Issue #206 — Expanded inventory scrolling and layouts[/url][/*]
+[*][url=https://github.com/frostdev-ops/kiln/issues/258]Kiln Issue #258 — Expanded inventory sorting and stack splitting[/url][/*]
+[/list]
+A special thank you to Frostdev and the Kiln development team for their excellent collaboration and for incorporating my research, prototype implementations, and testing into the official framework. Thank you also to everyone who has reported issues and helped improve expanded inventory support for the wider Enshrouded modding community!
 
 [b][color=#D5AD66]Features[/color][/b]
 
 [list]
-[*]Set each current and legacy backpack independently.
-[*]Choose 8 to 128 extra slots per backpack in rows of eight.
-[*]Capacity and item tooltips update together when you change a setting.
-[*]Use the same ZIP for solo play, a hosted session, or a dedicated server.
+[*]Configure each of the seven current and legacy backpacks independently.[/*]
+[*]Choose between 8 and 128 additional inventory slots per backpack.[/*]
+[*]Capacity increases in increments of eight slots, corresponding to complete inventory rows.[/*]
+[*]Supports up to 152 total backpack inventory slots, excluding the two hotbars.[/*]
+[*]Vanilla backpack capacities are preserved as the defaults.[/*]
+[*]Item tooltips reflect the configured backpack capacity.[/*]
+[*]Native inventory scrolling and interaction through the official Kiln runtime.[/*]
+[*]Use the same mod package for solo play, hosted sessions, and dedicated servers.[/*]
 [/list]
+Whether you prefer balanced backpack progression, a modest inventory expansion, or maximum storage capacity from the beginning, you can configure each backpack to suit your preferred playstyle.
 
 [b][color=#D5AD66]Requirements[/color][/b]
 
 [list]
-[*]Enshrouded and [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url]. The package targets Kiln mod API [b]0.2.30[/b]. Use a Kiln runtime compatible with your Enshrouded build.
-[*]In multiplayer, every joining client and the host or dedicated server need the same mod version and matching backpack settings.
+[*]Enshrouded.[/*]
+[*][url=https://www.nexusmods.com/enshrouded/mods/301]Kiln — Universal Mod Framework and Launcher[/url].[/*]
+[*]Kiln dev.32.37 or a newer compatible release is recommended for the complete expanded inventory fixes.[/*]
+[*]For multiplayer, every joining client and the host or dedicated server must have the same mod version and matching backpack settings.[/*]
 [/list]
+The current mod package targets Kiln Mod API 0.2.30. However, earlier Kiln runtimes lack some of the native inventory improvements required for the best experience with larger backpacks.
 
 [b][color=#D5AD66]Installation[/color][/b]
 
 [b]Kiln Launcher[/b]
-[list=1]
-[*]Close Enshrouded and stop the dedicated server if you plan to update it.
-[*]In the launcher, select your Enshrouded profile. Use Play → Add mods to import [b]backpack-upgrade-sizes-0.1.0.zip[/b], then enable the mod.
-[*]Start once to create the settings file. Edit the values you want to change and restart.
-[/list]
 
-[b]Manual install or dedicated server[/b]
 [list=1]
-[*]Stop the game or server.
-[*]Extract the [b]backpack-upgrade-sizes[/b] folder from the same ZIP into the installation’s [b]kiln/mods[/b] directory. If a launcher profile controls the installation, use the launcher method or enable Kiln drop-ins for that profile.
-[*]Start once to create the settings file. Set matching values on the server and all clients, then restart them.
+[*]Close Enshrouded and stop the dedicated server if you are updating it.[/*]
+[*]Ensure your Kiln runtime is up to date.[/*]
+[*]In the Kiln Launcher, select your Enshrouded profile.[/*]
+[*]Use Play → Add mods to import [b]backpack-upgrade-sizes-0.1.0.zip[/b], then enable the mod.[/*]
+[*]Start the game once to generate the configuration file.[/*]
+[*]Configure your desired backpack capacities and restart the game.[/*]
 [/list]
+[b]Manual Installation or Dedicated Server[/b]
 
+[list=1]
+[*]Stop the game or dedicated server.[/*]
+[*]Extract the [b]backpack-upgrade-sizes[/b] folder from the ZIP into your installation's [b]kiln/mods[/b] directory.[/*]
+[*]If a launcher profile controls the installation, use the launcher installation method or enable Kiln drop-ins for that profile.[/*]
+[*]Start once to generate the configuration file.[/*]
+[*]Set matching values on the server and all joining clients.[/*]
+[*]Restart the affected game clients and server.[/*]
+[/list]
 [b][color=#D5AD66]Configuration[/color][/b]
 
-Edit [b]backpack-upgrade-sizes.json[/b] in the active Kiln profile’s config folder or use the launcher’s Configs view. Drop-in installs use [b]kiln/config[/b].
+Edit [b]backpack-upgrade-sizes.json[/b] in your active Kiln profile's configuration folder, or use the launcher's Configs view. Drop-in installations use the [b]kiln/config[/b] directory.
 
-These values are [b]extra slots[/b]. The accepted values are multiples of eight from [b]8 to 128[/b]. The defaults below match vanilla.
+Each setting represents the number of [b]additional inventory slots[/b] provided by that backpack.
+
+Accepted values range from [b]8 to 128[/b] in increments of eight.
+
+[b]Current Backpacks — Vanilla Defaults[/b]
 
 [list]
-[*][b]tiny[/b] — 8
-[*][b]small[/b] — 16
-[*][b]medium[/b] — 24
-[*][b]large[/b] — 32
-[*][b]legacySmall[/b] — 8
-[*][b]legacyMedium[/b] — 16
-[*][b]legacyLarge[/b] — 24
+[*][b]tiny[/b] — 8 additional slots (32 total).[/*]
+[*][b]small[/b] — 16 additional slots (40 total).[/*]
+[*][b]medium[/b] — 24 additional slots (48 total).[/*]
+[*][b]large[/b] — 32 additional slots (56 total).[/*]
 [/list]
+[b]Legacy Backpacks — Vanilla Defaults[/b]
 
-For example, set [b]large[/b] to [b]64[/b] for eight extra rows on the current Large Backpack. Edit settings with the affected game and server stopped. If required startup validation rejects a setting, check [b]kiln/logs/kiln.log[/b] for the reason and correct the file before trying again.
+[list]
+[*][b]legacySmall[/b] — 8 additional slots (32 total).[/*]
+[*][b]legacyMedium[/b] — 16 additional slots (40 total).[/*]
+[*][b]legacyLarge[/b] — 24 additional slots (48 total).[/*]
+[/list]
+[b]Example Configuration[/b]
 
-[b][color=#D5AD66]Multiplayer[/color][/b]
+Setting [b]large[/b] to [b]64[/b] gives the current Large Backpack eight additional inventory rows, resulting in 88 total backpack slots.
 
-Install the same mod version and settings on the host or dedicated server and every joining client. Kiln requires joining players to have the mod. Capacity is applied at startup on each side, so copy settings changes to clients and restart the affected processes.
+Setting any supported backpack to [b]128[/b] provides the maximum supported capacity of 152 total backpack slots across 19 rows, excluding the hotbars.
+
+All capacity changes are applied at startup. Restart the game and server after modifying the configuration.
+
+If startup validation rejects a configuration value, check [b]kiln/logs/kiln.log[/b] for the reason and correct the configuration before restarting.
+
+[b][color=#D5AD66]Multiplayer & Dedicated Servers[/color][/b]
+
+Install the same mod version on the host or dedicated server and every joining client.
+
+Backpack capacities are applied independently at startup on both sides, so matching configuration values are required.
+
+When updating backpack capacities:
+
+[list=1]
+[*]Stop the server and affected clients.[/*]
+[*]Update the backpack configuration.[/*]
+[*]Ensure all clients use matching settings.[/*]
+[*]Restart the server and clients.[/*]
+[/list]
+For the complete expanded inventory improvements, use the recommended official Kiln runtime on both the clients and server.
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
 
-On Windows Steam client build 27093864 and dedicated server build 27094742, official Kiln dev.32.30 was tested on both sides with the Large Backpack set to +128. The Backpack showed 152 slots across 19 rows. Mouse wheel scrolling reached the final row with both hotbars visible, and mouse drag-and-drop moved a stack from the final slot to the hotbar and back. Controller scrolling, solo play, and player-hosted co-op on stock dev.32.30 await separate tests.
+Expanded backpack functionality has been tested using official Kiln runtimes and a Windows client connected to a dedicated multiplayer server.
+
+Testing has included the maximum supported +128 backpack capacity, providing 152 total inventory slots across 19 rows.
+
+Earlier testing verified access to the final inventory row, native scrolling, hotbar visibility, and item transfers. Subsequent Kiln releases introduced improved layouts for storage chests and processing stations, independent mouse-wheel scrolling, and fixes for sorting and stack splitting.
+
+Live testing on Kiln dev.32.37 confirmed:
+
+[list]
+[*]Native sorting of expanded backpacks using G.[/*]
+[*]Stack splitting while a storage chest is open.[/*]
+[*]Picking up an item, scrolling through an expanded backpack, and dropping the item into the intended slot.[/*]
+[/list]
+Kiln dev.32.37 also includes improvements to controller scrolling between inventory panels. Additional controller and gameplay-mode regression testing is ongoing.
+
+If another mod changes the same backpack templates, inventory capacities, or backpack tooltips, conflicts may occur. Choose which mod should control those values.
 
 [b][color=#D5AD66]Important Notes[/color][/b]
 
-[b]Expanded backpacks and the native UI[/b]
-The main ZIP changes capacity. [url=https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.30]Official Kiln dev.32.30[/url] adds native Backpack scrolling on supported clients and enables it by default. Earlier stock Kiln clients can overflow at large settings. See the [url=https://github.com/frostdev-ops/kiln/issues/206]upstream tracking issue[/url].
+[b][color=#FFCC66]Before joining a server with smaller backpacks[/color][/b]
 
-If another mod changes the same backpack templates or tooltips, choose which mod should set those values.
+Back up your character and move items out of any rows that may be removed. Check your actual inventory size after joining.
+
+[b]Expanded Inventory Support[/b]
+
+Backpack Upgrade Sizes changes the native backpack capacity. The official Kiln runtime provides the expanded inventory scrolling, layout, sorting, and interaction improvements.
+
+For this reason, keeping Kiln updated is important when using larger backpack capacities.
+
+Previously distributed experimental custom runtimes are obsolete and are no longer required.
 
 [b][color=#D5AD66]Updating & Uninstalling[/color][/b]
 
-Keep a copy of your config when replacing the ZIP. Before disabling the mod, back up your character and empty slots beyond the vanilla capacity of your equipped backpack. Restore matching settings across clients and server and restart. The mod patches templates at startup. Inventory saved while an expanded backpack was equipped may retain overflow after a reduction, so clear those items before reverting.
+Keep a copy of your configuration when replacing or updating the mod.
+
+Before disabling or uninstalling Backpack Upgrade Sizes:
+
+[list=1]
+[*]Back up your character.[/*]
+[*]Move items out of slots beyond the vanilla capacity of your equipped backpack.[/*]
+[*]Disable or remove the mod from the affected game clients and server.[/*]
+[*]Restore matching settings where applicable.[/*]
+[*]Restart the game and server.[/*]
+[/list]
+Inventory saved while an expanded backpack was equipped may retain overflow after a capacity reduction. Always clear those items before reverting to smaller capacities.
 
 [b][color=#D5AD66]Support[/color][/b]
 
-For a bug report in Bugs or Posts, include the mod version, Enshrouded build, Kiln version, installation method, backpack and setting, whether you’re playing solo or joining a server, steps to reproduce, and a relevant log excerpt. Thanks for testing and sharing feedback.
+If you encounter an issue, please ensure you are using the recommended Kiln runtime before reporting it.
+
+When submitting a bug report in the Bugs or Posts section, please include:
+
+[list]
+[*]Backpack Upgrade Sizes version.[/*]
+[*]Enshrouded game build.[/*]
+[*]Kiln runtime version.[/*]
+[*]Installation method.[/*]
+[*]Equipped backpack and configured capacity.[/*]
+[*]Whether you are playing solo, hosting a session, or joining a dedicated server.[/*]
+[*]Steps to reproduce the issue.[/*]
+[*]Screenshots or relevant log excerpts, where available.[/*]
+[/list]
+Thank you for taking the time to report issues and help improve the mod.
 
 [b][color=#D5AD66]Community Feedback & Mod Requests[/color][/b]
 
@@ -85,13 +212,12 @@ I'm always looking for ways to improve my mods and enhance the Enshrouded experi
 If you have an idea for any of the following, feel free to share it in the Posts section:
 
 [list]
-[*]New features or enhancements.
-[*]Gameplay and quality-of-life improvements.
-[*]Additional customization options.
-[*]User interface and usability improvements.
-[*]Ideas for entirely new Enshrouded mods.
+[*]New features or enhancements.[/*]
+[*]Gameplay and quality-of-life improvements.[/*]
+[*]Additional customization options.[/*]
+[*]User interface and usability improvements.[/*]
+[*]Ideas for entirely new Enshrouded mods.[/*]
 [/list]
-
 If you have a specific mod idea that you'd like to see developed, I'd love to hear about it. Please describe what you have in mind and how it would improve your gameplay experience.
 
 While I can't guarantee every suggestion will be implemented, I'll consider ideas based on their feasibility, available Kiln capabilities, and overall benefit to the community.
@@ -100,18 +226,33 @@ While I can't guarantee every suggestion will be implemented, I'll consider idea
 
 [b][color=#D5AD66]License & Source Code[/color][/b]
 
-[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/backpack-upgrade-sizes]Source code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url].
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/backpack-upgrade-sizes]Source Code[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT Software License[/url]
 
 [b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
 
-Backpack Upgrade Sizes is maintained by Kelaren. Enshrouded is developed by Keen Games. Kiln is developed by Frostdev and the Kiln contributors. OpenAI Codex generated and revised the C# implementation and tests from Kelaren’s design and drafted this listing. OpenAI ImageGen generated the promotional banner.
+Backpack Upgrade Sizes is maintained by Kelaren.
+
+Enshrouded is developed by Keen Games.
+
+Kiln is developed by Frostdev and the Kiln contributors. Special thanks to the Kiln development team for integrating expanded inventory improvements based on research, prototypes, and testing contributed by Kelaren (sdfox945).
+
+OpenAI Codex generated and revised the C# implementation and tests from Kelaren's design, drafted the listing text, and produced the configuration reference graphic from the mod settings. OpenAI ImageGen generated the promotional banner. The gameplay image is an original in-game Steam screenshot.
 
 [b][color=#D5AD66]More Mods by Kelaren[/color][/b]
 
 [list]
-[*][url=https://www.nexusmods.com/enshrouded/mods/474]Chest Storage Sizes (Kiln)[/url] — Set capacities for regular and Magic chests.
-[*][url=https://www.nexusmods.com/enshrouded/mods/475]Skill Point Rewards (Kiln)[/url] — Set rewards for level-ups, Shroud Roots, and Elixir Wells.
-[*][url=https://www.nexusmods.com/enshrouded/mods/476]Durability Multiplier (Kiln)[/url] — Tune tool and weapon durability on dedicated servers.
+[*][url=https://www.nexusmods.com/enshrouded/mods/474]Chest Storage Sizes (Kiln)[/url] — Set capacities for regular and Magic chests.[/*]
+[*][url=https://www.nexusmods.com/enshrouded/mods/475]Skill Point Rewards (Kiln)[/url] — Customize rewards for level-ups, Shroud Roots, and Elixir Wells.[/*]
+[*][url=https://www.nexusmods.com/enshrouded/mods/476]Durability Multiplier (Kiln)[/url] — Tune tool and weapon durability on dedicated servers.[/*]
 [/list]
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Explore More Enshrouded Mods by Kelaren[/url]
 
-[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]More Enshrouded mods by Kelaren[/url]
+[b][color=#D5AD66]Support My Work[/color][/b]
+
+Creating, testing, and maintaining mods is something I genuinely enjoy. I use paid AI development tools as part of my workflow, and voluntary donations help offset those expenses.
+
+My [url=https://ko-fi.com/kelaren]Ko-fi page[/url] is available for anyone who wishes to show their appreciation for my work. Every contribution, no matter the amount, is appreciated.
+
+All my mods and updates remain completely free for everyone, regardless of donations.
+
+[b][color=#79AFC4]Thank you for supporting my work and being part of the Enshrouded modding community![/color][/b]

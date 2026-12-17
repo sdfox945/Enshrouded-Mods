@@ -1,9 +1,12 @@
 {
   "format": 1,
-  "comment": "Player knowledge for the existing Harvest Sweep item IDs so the backpack can clear their New marks.",
+  "comment": "Boot-time player knowledge for the Harvest Sweep spell items and Alchemist recipes.",
   "knowledge": {
     "harvest-sweep-i": { "id": "0xab8ca6c6", "track": "pickup", "scope": "player" },
     "harvest-sweep-ii": { "id": "0x1f8b9e13", "track": "pickup", "scope": "player" },
-    "harvest-sweep-iii": { "id": "0x5045efec", "track": "pickup", "scope": "player" }
+    "harvest-sweep-iii": { "id": "0x5045efec", "track": "pickup", "scope": "player" },
+    "harvest-sweep-i-recipe": { "id": "0x5505cfee", "track": "craft", "scope": "player" },
+    "harvest-sweep-ii-recipe": { "id": "0x021306d6", "track": "craft", "scope": "player" },
+    "harvest-sweep-iii-recipe": { "id": "0x5356c615", "track": "craft", "scope": "player" }
   }
 }

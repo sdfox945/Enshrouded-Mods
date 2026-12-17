@@ -4,7 +4,7 @@
 
 Embervale Cultivation previews and plants customizable grids of crops and saplings in Enshrouded. Lay out straight crop rows, space orchard trees with room for paths, or repeat an even layout across a landscaped area.
 
-[Release 0.5.8](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.5.8) · [Download .kiln](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.5.8/embervale-cultivation-0.5.8.kiln) · [Download ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.5.8/embervale-cultivation-0.5.8.zip) · [SHA-256 checksums](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.5.8/SHA256SUMS.txt) · [Watch the gameplay GIF](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.3.2/embervale-cultivation-planting-demo.gif)
+[Release 0.5.9](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.5.9) · [Download .kiln](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.5.9/embervale-cultivation-0.5.9.kiln) · [Download ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.5.9/embervale-cultivation-0.5.9.zip) · [SHA-256 checksums](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.5.9/SHA256SUMS.txt) · [Watch the gameplay GIF](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.3.2/embervale-cultivation-planting-demo.gif)
 
 ## Features
 

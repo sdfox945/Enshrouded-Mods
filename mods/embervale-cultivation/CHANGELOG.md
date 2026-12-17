@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.9
+
+- Include Harvest Sweep recipe tracking at startup so hovering over the Alchemist recipes can clear their New marks on the first launch.
+
 ## 0.5.8
 
 - Set each Harvest Sweep tier's forward reach and total width independently in the Kiln Server menu. Defaults are 16, 24 and 32 m of reach, with a world-wide limit of 64 m reach and 15 m total width per tier.

@@ -3,17 +3,22 @@ using Kiln;
 namespace EnemyWeaknessHud;
 
 internal readonly record struct InspectRequest(uint Session, uint Sequence, EntityId Aim, bool Crosshair, bool Overhead,
-    bool IncludeCrosshairLevel = false, bool IncludeHealthTotals = false, bool IncludePlayerReadings = false)
+    bool IncludeCrosshairLevel = false, bool IncludeHealthTotals = false, bool IncludePlayerReadings = false,
+    bool IncludeTamingProgress = false, bool IncludeTamingAlert = false)
     : INetMessage<InspectRequest>
 {
     public void Encode(NetWriter writer)
     {
         writer.UInt32(Session).UInt32(Sequence).Entity(Aim).Bool(Crosshair).Bool(Overhead);
-        if (IncludeCrosshairLevel || IncludeHealthTotals || IncludePlayerReadings)
+        if (IncludeCrosshairLevel || IncludeHealthTotals || IncludePlayerReadings || IncludeTamingProgress || IncludeTamingAlert)
             writer.Byte(IncludeCrosshairLevel ? (byte)1 : (byte)0);
-        if (IncludeHealthTotals || IncludePlayerReadings)
+        if (IncludeHealthTotals || IncludePlayerReadings || IncludeTamingProgress || IncludeTamingAlert)
             writer.Byte(IncludeHealthTotals ? (byte)1 : (byte)0);
-        if (IncludePlayerReadings)
+        if (IncludePlayerReadings || IncludeTamingProgress || IncludeTamingAlert)
+            writer.Byte(IncludePlayerReadings ? (byte)1 : (byte)0);
+        if (IncludeTamingProgress || IncludeTamingAlert)
+            writer.Byte(IncludeTamingProgress ? (byte)1 : (byte)0);
+        if (IncludeTamingAlert)
             writer.Byte(1);
     }
 
@@ -28,7 +33,10 @@ internal readonly record struct InspectRequest(uint Session, uint Sequence, Enti
         bool includeCrosshairLevel = !reader.End && reader.Byte() == 1;
         bool includeHealthTotals = !reader.End && reader.Byte() == 1;
         bool includePlayerReadings = !reader.End && reader.Byte() == 1;
-        return new(session, sequence, aim, crosshair, overhead, includeCrosshairLevel, includeHealthTotals, includePlayerReadings);
+        bool includeTamingProgress = !reader.End && reader.Byte() == 1;
+        bool includeTamingAlert = !reader.End && reader.Byte() == 1;
+        return new(session, sequence, aim, crosshair, overhead, includeCrosshairLevel, includeHealthTotals, includePlayerReadings,
+            includeTamingProgress, includeTamingAlert);
     }
 }
 
@@ -37,6 +45,7 @@ internal sealed record EnemyReading(EntityId Entity, string Name, WorldPosition 
 {
     internal const int DamageTypes = 8;
     internal bool IsPlayer => Entity.IsPlayer;
+    internal TamingProgress? Taming { get; init; }
 
     internal void Encode(NetWriter writer)
     {
@@ -61,12 +70,23 @@ internal sealed record EnemyReading(EntityId Entity, string Name, WorldPosition 
     }
 }
 
+internal enum TamingStatus { Wild = 1, PursuingBait, EatingBait, Tamed }
+internal enum TamingAlert { Unavailable, Relaxed, Alert, Danger }
+
+internal readonly record struct TamingProgress(int Completed, int Required, TamingStatus Status)
+{
+    internal TamingAlert Alert { get; init; }
+    internal bool IsValid => Required is > 0 and <= byte.MaxValue && Completed >= 0 && Completed <= Required &&
+        Status is >= TamingStatus.Wild and <= TamingStatus.Tamed && Alert is >= TamingAlert.Unavailable and <= TamingAlert.Danger;
+}
+
 internal sealed record EnemySnapshot(uint Session, uint Sequence, EntityId Aim, bool InCombat, EnemyReading? Crosshair,
     EnemyReading[] Overhead, int PlayerLevel = 0, bool IncludeHealthTotals = false) : INetMessage<EnemySnapshot>
 {
     internal const int MaxTargets = 8;
     // Negative values cannot be player levels in the legacy trailer.
     private const int HealthTrailer = -1;
+    private const int TamingTrailer = -2;
 
     public void Encode(NetWriter writer)
     {
@@ -76,13 +96,14 @@ internal sealed record EnemySnapshot(uint Session, uint Sequence, EntityId Aim, 
         foreach (var reading in Overhead)
             reading.Encode(writer);
 
-        if (IncludeHealthTotals && (Crosshair is not null || Overhead.Length > 0))
+        bool includeTaming = Crosshair?.Taming is not null || Array.Exists(Overhead, reading => reading.Taming is not null);
+        if ((IncludeHealthTotals || includeTaming) && (Crosshair is not null || Overhead.Length > 0))
         {
-            writer.Int32(HealthTrailer).Int32(PlayerLevel);
+            writer.Int32(includeTaming ? TamingTrailer : HealthTrailer).Int32(PlayerLevel);
             if (Crosshair is { } panel)
-                EncodeVitals(writer, panel);
+                EncodeVitals(writer, panel, includeTaming);
             foreach (var reading in Overhead)
-                EncodeVitals(writer, reading);
+                EncodeVitals(writer, reading, includeTaming);
             return;
         }
 
@@ -116,17 +137,18 @@ internal sealed record EnemySnapshot(uint Session, uint Sequence, EntityId Aim, 
         if (levelWords > 0)
         {
             playerLevel = reader.Int32();
-            if (playerLevel == HealthTrailer)
+            if (playerLevel is HealthTrailer or TamingTrailer)
             {
                 includeHealthTotals = true;
+                bool includeTaming = playerLevel == TamingTrailer;
                 int readings = count + (crosshair is null ? 0 : 1);
-                if (readings == 0 || levelWords != 2 + readings * 3)
-                    throw new FormatException("Invalid enemy health data.");
+                if (readings == 0 || levelWords != 2 + readings * (includeTaming ? 6 : 3))
+                    throw new FormatException("Invalid enemy vitals data.");
                 playerLevel = reader.Int32();
                 if (crosshair is not null)
-                    crosshair = DecodeVitals(crosshair, ref reader);
+                    crosshair = DecodeVitals(crosshair, ref reader, includeTaming);
                 for (int i = 0; i < overhead.Length; i++)
-                    overhead[i] = DecodeVitals(overhead[i], ref reader);
+                    overhead[i] = DecodeVitals(overhead[i], ref reader, includeTaming);
             }
             else
             {
@@ -144,16 +166,41 @@ internal sealed record EnemySnapshot(uint Session, uint Sequence, EntityId Aim, 
         return new(session, sequence, aim, inCombat, crosshair, overhead, playerLevel, includeHealthTotals);
     }
 
-    private static void EncodeVitals(NetWriter writer, EnemyReading reading) =>
+    private static void EncodeVitals(NetWriter writer, EnemyReading reading, bool includeTaming)
+    {
         writer.Int32(reading.Level).Int32(reading.CurrentHealth).Int32(reading.MaxHealth);
+        if (includeTaming)
+        {
+            var taming = reading.Taming.GetValueOrDefault();
+            // Older clients opt out of the alert byte and receive the original phase value.
+            writer.Int32(taming.Completed).Int32(taming.Required).Int32((int)taming.Status | ((int)taming.Alert << 8));
+        }
+    }
 
-    private static EnemyReading DecodeVitals(EnemyReading reading, ref NetReader reader)
+    private static EnemyReading DecodeVitals(EnemyReading reading, ref NetReader reader, bool includeTaming)
     {
         int level = reader.Int32();
         int current = reader.Int32();
         int max = reader.Int32();
         if (current < 0 || max < 0)
             throw new FormatException("Invalid enemy health totals.");
-        return reading with { Level = level, CurrentHealth = current, MaxHealth = max };
+        TamingProgress? taming = null;
+        if (includeTaming)
+        {
+            int completed = reader.Int32();
+            int required = reader.Int32();
+            int status = reader.Int32();
+            var value = new TamingProgress(completed, required, (TamingStatus)(status & byte.MaxValue))
+            {
+                Alert = (TamingAlert)(status >> 8),
+            };
+            if (value != default)
+            {
+                if (!value.IsValid || reading.IsPlayer || reading.IsSpawner)
+                    throw new FormatException("Invalid animal taming data.");
+                taming = value;
+            }
+        }
+        return reading with { Level = level, CurrentHealth = current, MaxHealth = max, Taming = taming };
     }
 }

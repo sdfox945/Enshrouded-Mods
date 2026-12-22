@@ -27,9 +27,9 @@ public sealed class ServerSettings
     internal const int DefaultDistance = 100;
     internal const int MaximumDistance = 160;
 
-    public AccessSettings Access { get; set; } = new();
-    public TargetsSettings Targets { get; set; } = new();
-    public LimitsSettings Limits { get; set; } = new();
+    [Synced] public AccessSettings Access { get; set; } = new();
+    [Synced] public TargetsSettings Targets { get; set; } = new();
+    [Synced] public LimitsSettings Limits { get; set; } = new();
 
     public sealed class AccessSettings
     {
@@ -97,6 +97,13 @@ public sealed class ClientSettings
     public PositionAndRangeSettings PositionAndRange { get; set; } = new();
     public EnemyLevelsSettings EnemyLevels { get; set; } = new();
     public DamageReadingsSettings DamageReadings { get; set; } = new();
+    public WildlifeSettings Wildlife { get; set; } = new();
+
+    public sealed class WildlifeSettings
+    {
+        [Comment("Show hearts, completed steps, and alert warnings above an aimed tameable animal. The crosshair panel shows its progress, action, and alert level.")]
+        public bool ShowTamingProgress { get; set; }
+    }
 
     public sealed class CrosshairPanelSettings
     {

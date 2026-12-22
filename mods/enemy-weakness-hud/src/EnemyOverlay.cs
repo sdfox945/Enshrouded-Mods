@@ -8,7 +8,7 @@ internal sealed record OverlayStyle(bool Weakness, bool Resistance, bool Immunit
     bool Health, bool EnemyLevel, bool ColorEnemyLevels, int EnemyLevelColorThreshold, bool SpawnerHealth, bool Stun, bool EmptyStun,
     bool OverheadNumbers, int Threshold, int Distance, int MaxOverhead, int PanelScale, int OverheadScale, int IconScale,
     CrosshairPanelPlacement PanelPosition, int PanelOffset, int OverheadX, int OverheadY, int Opacity,
-    bool PanelHealth, HealthTextMode PanelHealthText, HealthTextMode OverheadHealthText)
+    bool PanelHealth, HealthTextMode PanelHealthText, HealthTextMode OverheadHealthText, bool ShowTamingProgress)
 {
     internal static OverlayStyle From(ClientSettings s) => new(s.DamageReadings.ShowWeaknesses, s.DamageReadings.ShowResistances, s.DamageReadings.ShowImmunities,
         s.DamageReadings.ShowNeutralInCrosshair, s.DamageReadings.ColorCode, s.OverheadHud.ShowOverheadHealthBar, s.EnemyLevels.ShowEnemyLevel, s.EnemyLevels.ColorEnemyLevels, s.EnemyLevels.EnemyLevelColorThreshold,
@@ -17,12 +17,43 @@ internal sealed record OverlayStyle(bool Weakness, bool Resistance, bool Immunit
         s.ScaleAndAppearance.OverheadSizePercent, s.ScaleAndAppearance.OverheadDamageIconScale, s.CrosshairPanel.CrosshairPanelPosition,
         s.CrosshairPanel.CrosshairOffsetPixels, s.PositionAndRange.OverheadHorizontalOffsetPixels,
         s.PositionAndRange.OverheadVerticalOffsetPixels, s.ScaleAndAppearance.OpacityPercent, s.CrosshairPanel.ShowPanelHealthBar,
-        s.CrosshairPanel.PanelHealthText, s.OverheadHud.OverheadHealthText);
+        s.CrosshairPanel.PanelHealthText, s.OverheadHud.OverheadHealthText, s.Wildlife.ShowTamingProgress);
 }
 
 internal enum Affinity { Weakness, Resistance, Immunity, Neutral }
 
 internal sealed record DamageBadge(int Type, string Name, string Number, Affinity Affinity);
+
+internal sealed record TamingReadout(TamingProgress Progress)
+{
+    internal string Count { get; } = string.Create(CultureInfo.InvariantCulture, $"{Progress.Completed} / {Progress.Required}");
+    internal string PanelLabel { get; } = string.Create(CultureInfo.InvariantCulture, $"Taming {Progress.Completed} / {Progress.Required}");
+    private string Phase => Progress.Status switch
+    {
+        TamingStatus.PursuingBait => "Approaching bait",
+        TamingStatus.EatingBait => "Eating bait",
+        TamingStatus.Tamed => "Tamed",
+        _ => "Wild",
+    };
+
+    internal string Status => Progress.Alert switch
+    {
+        TamingAlert.Relaxed => $"{Phase} · Calm",
+        TamingAlert.Alert => $"{Phase} · ? Alert",
+        TamingAlert.Danger => $"{Phase} · ! Danger",
+        _ => Phase,
+    };
+
+    internal string? AlertMark => Progress.Alert switch
+    {
+        TamingAlert.Alert => "?",
+        TamingAlert.Danger => "!",
+        _ => null,
+    };
+
+    internal int HeartCount => Math.Min(Progress.Required, 8);
+    internal int FilledHearts => Progress.Completed * HeartCount / Progress.Required;
+}
 
 internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, string? LevelLabel, string? HealthLabel)
 {
@@ -30,6 +61,7 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, 
     private static readonly string[] Names = ["Cutting", "Piercing", "Blunt", "Poison", "Fire", "Ice", "Shroud", "Shock"];
     private WorldPosition? From { get; init; }
     private long MoveStarted { get; init; }
+    internal TamingReadout? Taming { get; init; }
 
     internal bool ShowsStun(OverlayStyle style) => !Reading.IsPlayer && style.Stun && float.IsFinite(Reading.Stun) &&
         (style.EmptyStun || Reading.Stun > 0f);
@@ -37,7 +69,7 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, 
     internal bool ShowsHealth(OverlayStyle style) => Reading.IsSpawner ? style.SpawnerHealth : style.Health;
     internal bool ShowsPanelHealth(OverlayStyle style) => Reading.IsPlayer || style.PanelHealth;
     internal bool HasOverhead(OverlayStyle style) =>
-        Reading.IsPlayer || ShowsHealth(style) || ShowsStun(style) || Badges.Length != 0;
+        Reading.IsPlayer || ShowsHealth(style) || ShowsStun(style) || Badges.Length != 0 || Taming is not null;
 
     internal EnemyDisplay Follow(EnemyDisplay? previous, long now)
     {
@@ -89,7 +121,10 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, 
             : (reading.IsSpawner ? style.SpawnerHealth : style.Health) ? style.OverheadHealthText : HealthTextMode.Off;
         return new(reading, badges.OrderBy(badge => badge.Affinity)
             .ThenBy(badge => badge.Affinity == Affinity.Weakness ? -reading.Factors[badge.Type] : reading.Factors[badge.Type])
-            .ToArray(), levelLabel, FormatHealth(reading, healthMode));
+            .ToArray(), levelLabel, FormatHealth(reading, healthMode))
+        {
+            Taming = style.ShowTamingProgress && reading.Taming is { IsValid: true } taming ? new(taming) : null,
+        };
     }
 
     internal static string? FormatHealth(EnemyReading reading, HealthTextMode mode)
@@ -124,6 +159,10 @@ internal static class EnemyOverlay
     private static readonly Color Text = new(245, 241, 231);
     private static readonly Color Muted = new(196, 191, 176);
     private static readonly Color HealthFill = new(227, 98, 93);
+    private static readonly Color TamingHeart = new(248, 148, 173);
+    private static readonly Color EmptyHeart = new(129, 119, 128);
+    private const float HeartSpacing = 11;
+    private const float TamingAlertWidth = 13;
 
     internal static void Draw(RenderFrameEvent frame, OverlayView view, UiImage? symbols)
     {
@@ -161,15 +200,18 @@ internal static class EnemyOverlay
         float lockWidthPoints = locked ? 20 : 0;
         float levelWidthPoints = display.LevelLabel is { } level ? draw.MeasureText(level, 12).Width + 12 : 0;
         float nameWidthPoints = display.Reading.IsPlayer ? draw.MeasureText(display.Reading.Name, 12).Width + 12 : 0;
+        float tamingWidthPoints = display.Taming is { } taming
+            ? taming.HeartCount * HeartSpacing + draw.MeasureText(taming.Count, 11).Width + 14 +
+                (taming.AlertMark is null ? 0 : TamingAlertWidth) : 0;
         float bars = lockWidthPoints + levelWidthPoints + barWidthPoints;
         float cells = display.Badges.Length * cellWidth;
-        if (bars + cells + nameWidthPoints == 0)
+        if (bars + cells + nameWidthPoints + tamingWidthPoints == 0)
             return null;
 
         float scale = viewportScale * style.OverheadScale / 100f;
         float iconScale = viewportScale * style.IconScale / 100f;
-        float outerScale = Math.Max(bars > 0 || nameWidthPoints > 0 ? scale : 0, cells > 0 ? iconScale : 0);
-        float totalWidth = Math.Max(bars * scale + cells * iconScale, nameWidthPoints * scale);
+        float outerScale = Math.Max(bars + nameWidthPoints + tamingWidthPoints > 0 ? scale : 0, cells > 0 ? iconScale : 0);
+        float totalWidth = Math.Max(bars * scale + cells * iconScale, Math.Max(nameWidthPoints, tamingWidthPoints) * scale);
         float fit = Math.Min(1f, frame.Width / (totalWidth + 12 * outerScale));
         scale *= fit;
         iconScale *= fit;
@@ -177,10 +219,11 @@ internal static class EnemyOverlay
         float halfHeight = Math.Max(bars > 0 ? (display.HealthLabel is null ? 10 : 12) * scale : 0,
             cells > 0 ? 10 * iconScale : 0);
         float nameHeight = nameWidthPoints > 0 ? 18 * scale : 0;
+        float tamingHeight = tamingWidthPoints > 0 ? 18 * scale : 0;
         float x = point.X + style.OverheadX * viewportScale;
         float y = point.Y - style.OverheadY * viewportScale;
         if (x < margin || x > frame.Width - margin || y < halfHeight + nameHeight + 2 * outerScale * fit ||
-            y > frame.Height - halfHeight - 2 * outerScale * fit)
+            y > frame.Height - halfHeight - tamingHeight - 2 * outerScale * fit)
             return null;
 
         float width = cellWidth * iconScale;
@@ -191,7 +234,7 @@ internal static class EnemyOverlay
         float levelWidth = levelWidthPoints * scale;
         float anchor = levelWidth + barWidth / 2;
         float start = Math.Clamp(x - anchor - lockWidth - rowsOffset, margin, Math.Max(margin, frame.Width - margin - groupWidth));
-        var bounds = new PanelBounds(start, y - halfHeight - nameHeight, start + groupWidth, y + halfHeight);
+        var bounds = new PanelBounds(start, y - halfHeight - nameHeight, start + groupWidth, y + halfHeight + tamingHeight);
         foreach (var prior in drawn)
         {
             if (bounds.Intersects(prior))
@@ -205,6 +248,9 @@ internal static class EnemyOverlay
             draw.FillRect(center - nameHalfWidth, bottom - 16 * scale, center + nameHalfWidth, bottom, Back(style), 3 * scale);
             draw.Text(center, bottom - 8 * scale, display.Reading.Name, Text, 12 * scale, TextAlign.Center, middle: true);
         }
+        if (display.Taming is { } progress)
+            DrawTamingHearts(draw, start + (groupWidth - tamingWidthPoints * scale) / 2, y + halfHeight + 10 * scale,
+                tamingWidthPoints * scale, scale, progress, style);
         start += rowsOffset;
         if (locked)
         {
@@ -241,6 +287,30 @@ internal static class EnemyOverlay
             left += width;
         }
         return bounds;
+    }
+
+    private static void DrawTamingHearts(RenderDraw draw, float x, float y, float width, float scale,
+        TamingReadout taming, OverlayStyle style)
+    {
+        draw.FillRect(x, y - 7 * scale, x + width, y + 7 * scale, Back(style), 3 * scale);
+        int filled = taming.FilledHearts;
+        float center = x + 10 * scale;
+        for (int i = 0; i < taming.HeartCount; i++)
+        {
+            var color = i < filled ? TamingHeart : EmptyHeart;
+            draw.FillCircle(center - 2 * scale, y - scale, 2.5f * scale, color, 12);
+            draw.FillCircle(center + 2 * scale, y - scale, 2.5f * scale, color, 12);
+            draw.FillTriangle(new(center - 4.3f * scale, y), new(center + 4.3f * scale, y),
+                new(center, y + 4.5f * scale), color);
+            center += HeartSpacing * scale;
+        }
+        float countRight = x + width - 5 * scale;
+        if (taming.AlertMark is { } mark)
+        {
+            draw.Text(countRight, y, mark, AlertColor(taming.Progress.Alert), 12 * scale, TextAlign.Right, middle: true);
+            countRight -= TamingAlertWidth * scale;
+        }
+        draw.Text(countRight, y, taming.Count, Text, 11 * scale, TextAlign.Right, middle: true);
     }
 
     private static void DrawLockMarker(RenderDraw draw, float x, float y, float s)
@@ -280,10 +350,15 @@ internal static class EnemyOverlay
             headerWidth += draw.MeasureText(level, 16 * scale).Width + 10 * scale;
         if (display.HealthLabel is { } health)
             headerWidth = Math.Max(headerWidth, draw.MeasureText(health, 11 * scale).Width + 32 * scale);
+        var taming = display.Taming;
+        var tamingStatus = taming?.Status;
+        if (taming is not null)
+            headerWidth = Math.Max(headerWidth, draw.MeasureText(taming.PanelLabel, 13 * scale).Width +
+                draw.MeasureText(tamingStatus!, 13 * scale).Width + 32 * scale);
         float width = Math.Max(196 * scale, headerWidth);
         bool panelHealth = display.ShowsPanelHealth(style);
         int damageRows = display.Reading.IsPlayer ? 0 : Math.Max(1, display.Badges.Length);
-        float height = (36 + damageRows * 19 + (panelHealth ? 19 : 0)) * scale;
+        float height = (36 + damageRows * 19 + (panelHealth ? 19 : 0) + (taming is null ? 0 : 19)) * scale;
         float fit = Math.Min(1f, Math.Min((frame.Width - 12) / width, (frame.Height - 12) / height));
         scale *= fit;
         width *= fit;
@@ -304,6 +379,13 @@ internal static class EnemyOverlay
         if (panelHealth)
         {
             DrawHealthMeter(draw, x + 11 * scale, y, width - 22 * scale, scale, display, style);
+            y += 19 * scale;
+        }
+        if (taming is not null)
+        {
+            draw.Text(x + 11 * scale, y, taming.PanelLabel, TamingHeart, 13 * scale, middle: true);
+            draw.Text(x + width - 11 * scale, y, tamingStatus!, AlertColor(taming.Progress.Alert),
+                13 * scale, TextAlign.Right, middle: true);
             y += 19 * scale;
         }
         if (display.Reading.IsPlayer)
@@ -344,6 +426,13 @@ internal static class EnemyOverlay
     }
 
     private static Color Back(OverlayStyle style) => new(19, 20, 24, (byte)(255 * style.Opacity / 100));
+
+    private static Color AlertColor(TamingAlert alert) => alert switch
+    {
+        TamingAlert.Alert => new(255, 217, 120),
+        TamingAlert.Danger => new(255, 133, 137),
+        _ => Text,
+    };
 
     internal static Color LevelColor(int enemyLevel, int playerLevel, OverlayStyle style)
     {

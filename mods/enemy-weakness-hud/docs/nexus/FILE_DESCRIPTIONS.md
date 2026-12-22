@@ -1,4 +1,13 @@
-# Enemy Weakness HUD 0.3.1 file description
+# Enemy Weakness HUD 0.4.2 file description
+
+- Display name **Enemy Weakness HUD 0.4.2**
+- Archive `enemy-weakness-hud-0.4.2.zip`
+
+```text
+Adds taming progress and alert warnings, fixes the Sporehead HUD shutdown, and syncs server settings to clients. Dedicated gameplay verified with Kiln dev.33.26. Import the ZIP through Kiln. Requires Mod API 0.2.49.
+```
+
+## 0.3.1 file description
 
 - Display name **Enemy Weakness HUD 0.3.1**
 - Archive `enemy-weakness-hud-0.3.1.zip`

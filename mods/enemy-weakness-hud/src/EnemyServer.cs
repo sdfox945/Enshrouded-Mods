@@ -89,6 +89,9 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
                 if (scanCreatures || inspectPvp)
                     aim = FindCameraTarget(player, origin, settings, session, now, scanCreatures, inspectPvp);
             }
+            if (request.IncludeTamingProgress && aim is { IsPlayer: false, IsSpawner: false } &&
+                ReadTamingProgress(aim.Entity, request.IncludeTamingAlert) is { } taming)
+                aim = aim with { Taming = taming };
             List<EnemyReading> overhead = [];
             if (overheadAllowed)
             {
@@ -254,8 +257,12 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
         {
             factors = ReadDamageFactors(creature);
         }
-        catch (Exception error) when (passive && (error is KeyNotFoundException or NotSupportedException))
+        catch (Exception error) when (error is KeyNotFoundException or NotSupportedException)
         {
+            // A creature part can have health and AI without its own susceptibility. Aimed reads
+            // already walk to the parent when the part is rejected.
+            if (Capabilities.Is("kiln.spawn") && Spawn.Inspect(entity) is { } part && !part.Parent.IsNone)
+                return null;
             factors = NoDamageReadings;
         }
 
@@ -271,6 +278,45 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
     private static bool IsPvpOpponent(EntityId viewer, EntityId target) =>
         viewer.IsPlayer && target.IsPlayer && viewer != target &&
         PlayerHostility.Available && PlayerHostility.IsHostile(viewer, target);
+
+    private static TamingProgress? ReadTamingProgress(EntityId entity, bool includeAlert)
+    {
+        if (!NativeTaming.Available || NativeTaming.Read(entity) is not { Tameable: true } state)
+            return null;
+        var status = state.Phase switch
+        {
+            NativeTamingPhase.Wild => TamingStatus.Wild,
+            NativeTamingPhase.PursuingBait => TamingStatus.PursuingBait,
+            NativeTamingPhase.EatingBait => TamingStatus.EatingBait,
+            NativeTamingPhase.Tamed => TamingStatus.Tamed,
+            _ => default,
+        };
+        var reading = new TamingProgress(state.Progress, state.Required, status)
+        {
+            Alert = includeAlert ? ReadTamingAlert(entity) : TamingAlert.Unavailable,
+        };
+        return reading.IsValid ? reading : null;
+    }
+
+    private static TamingAlert ReadTamingAlert(EntityId entity)
+    {
+        const string component = "keen::ecs::NetworkWildlife";
+        if (GameTypes.Find(component) is not { } type ||
+            type.Field("alertState") is not { Type: { Size: 1, Kind: GameTypeKind.Enum } alertType } field ||
+            World.ReadBytes(entity, component) is not { } bytes || bytes.Length != type.Size)
+            return TamingAlert.Unavailable;
+
+        return DecodeTamingAlert(bytes[field.Offset], alertType.EnumValues);
+    }
+
+    internal static TamingAlert DecodeTamingAlert(byte value, IReadOnlyList<(string Name, long Value)> states) =>
+        states.FirstOrDefault(state => state.Value == value).Name switch
+        {
+            "Low_Relaxed" => TamingAlert.Relaxed,
+            "Medium_Alert" => TamingAlert.Alert,
+            "High_Danger" => TamingAlert.Danger,
+            _ => TamingAlert.Unavailable,
+        };
 
     private static void AddNearbyPlayers(EntityId viewer, WorldPosition origin, ServerSettings settings, List<EnemyReading> overhead)
     {

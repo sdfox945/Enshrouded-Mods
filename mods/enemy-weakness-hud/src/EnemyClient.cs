@@ -80,7 +80,9 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
                 IncludeHealthTotals:
                     (crosshair && settings.CrosshairPanel.PanelHealthText is HealthTextMode.CurrentAndMax or HealthTextMode.Both) ||
                     (settings.OverheadHud.ShowOverheadStrip && settings.OverheadHud.OverheadHealthText != HealthTextMode.Off),
-                IncludePlayerReadings: true);
+                IncludePlayerReadings: true,
+                IncludeTamingProgress: settings.Wildlife.ShowTamingProgress,
+                IncludeTamingAlert: settings.Wildlife.ShowTamingProgress);
             if (Client.IsHosting)
                 inspectHost(query);
             else if (Network.Available && Network.Server?.HasChannel(EnemyWeaknessHudMod.ChannelName) == true)
@@ -110,7 +112,8 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
             ? EnemyDisplay.Make(selected, style, detailed: true) : null;
 
         var labels = settings.OverheadHud.ShowOverheadStrip
-            ? current.Overhead.Where(enemy => (overhead || enemy.IsSpawner || enemy.IsPlayer) && enemy.Distance <= style.Distance)
+            ? current.Overhead.Where(enemy => (overhead || enemy.IsSpawner || enemy.IsPlayer ||
+                    (style.ShowTamingProgress && enemy.Taming is not null)) && enemy.Distance <= style.Distance)
                 .Select(enemy => EnemyDisplay.Make(enemy, style, detailed: false)
                     .Follow(previousView?.Overhead.FirstOrDefault(old => old.Reading.Entity == enemy.Entity), now))
                 .Where(enemy => enemy.HasOverhead(style) || enemy.Reading.Entity == lockMarker)

@@ -1,5 +1,20 @@
 # Enemy Weakness HUD changelog
 
+## 0.4.2
+
+- Show the animal's alert level alongside taming progress. An overhead yellow question mark signals Alert and a red exclamation mark signals Danger. The crosshair panel shows Calm, Alert, or Danger alongside the action when the game provides the alert level.
+- The author confirmed the alert indicator appeared during dedicated gameplay on Kiln dev.33.26. The client and server logs reported zero HUD faults. Offline coverage included both warning levels and clearing the warning when calm.
+
+## 0.4.1 (preview)
+
+- Creature parts without damage susceptibility no longer interrupt HUD updates. Aiming at such a part can resolve to its parent.
+- Sync server settings to connected clients so their Kiln settings page shows the server's active values.
+- 13 lab checks and 7 additional offline checks passed on each of Kiln dev.32.25 and dev.33.11. The author verified the Sporehead fix, live settings sync and the taming status display in-game.
+
+## 0.4.0 (test build)
+
+- Added **Show Taming Progress**, an off-by-default client option. See hearts and completed steps above an aimed tameable animal and the step count and taming status in the crosshair panel.
+
 ## 0.3.1
 
 - Server On/Off controls save and apply in one click. Numeric limits still have Apply buttons.

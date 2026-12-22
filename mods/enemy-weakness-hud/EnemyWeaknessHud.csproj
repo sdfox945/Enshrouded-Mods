@@ -2,13 +2,13 @@
   <PropertyGroup>
     <KilnModId>enemy-weakness-hud</KilnModId>
     <KilnModName>Enemy Weakness HUD</KilnModName>
-    <Version>0.3.1</Version>
+    <Version>0.4.2</Version>
     <Authors>Kelaren</Authors>
     <Description>Inspect live enemy weaknesses, resistances and immunities before and during combat.</Description>
     <KilnSide>both</KilnSide>
     <!-- Let Kiln offer this both-side package for the client profile without declaring it mandatory for joining. -->
     <KilnIcon>mod-icon.png</KilnIcon>
-    <KilnServices>Creatures;Players;Combat;Spawn;World;Game;Queries;Content;Network;Client;Ui;Stations;Chat</KilnServices>
+    <KilnServices>Creatures;Players;Combat;Spawn;World;Game;Queries;Content;Network;Client;Ui;Stations;Chat;Taming</KilnServices>
     <DefaultItemExcludes>$(DefaultItemExcludes);.lab/**;.kiln-sdk/**;dist/**</DefaultItemExcludes>
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
   </PropertyGroup>

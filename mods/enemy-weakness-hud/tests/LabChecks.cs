@@ -159,14 +159,15 @@ public static class LabChecks
     }
 
     [KilnTest]
-    public static void PvpRequestIsOptInAndPreservesOlderRequestFlags()
+    public static void RequestFlagsAreIndependentAndOptIn()
     {
         var viewer = new EntityId(1);
-        for (int flags = 0; flags < 8; flags++)
+        for (int flags = 0; flags < 32; flags++)
         {
             var request = new InspectRequest(1, 2, viewer, true, true,
                 IncludeCrosshairLevel: (flags & 1) != 0, IncludeHealthTotals: (flags & 2) != 0,
-                IncludePlayerReadings: (flags & 4) != 0);
+                IncludePlayerReadings: (flags & 4) != 0, IncludeTamingProgress: (flags & 8) != 0,
+                IncludeTamingAlert: (flags & 16) != 0);
             var writer = new NetWriter();
             request.Encode(writer);
             for (int padding = 0; padding <= 3; padding++)
@@ -180,8 +181,71 @@ public static class LabChecks
 
         var defaults = new ServerSettings().Targets;
         Check(!defaults.ShowPvpOpponents && !defaults.ShowPlayerHealthOverhead &&
-            !new InspectRequest(1, 2, viewer, true, true).IncludePlayerReadings,
-            "both player display settings start off and an old client cannot opt in");
+            !new InspectRequest(1, 2, viewer, true, true).IncludePlayerReadings &&
+            !new InspectRequest(1, 2, viewer, true, true).IncludeTamingProgress &&
+            !new InspectRequest(1, 2, viewer, true, true).IncludeTamingAlert,
+            "player display settings start off and an old client cannot opt in to new readings");
+    }
+
+    [KilnTest]
+    public static void TamingProgressStaysWithTheAimedAnimal()
+    {
+        var animal = new EnemyReading(new(2048), "Goat", default, 6, 0.75f, float.NaN,
+            [1, 1, 1, 1, 1, 1, 1, 1], CurrentHealth: 75, MaxHealth: 100, IsPassiveWildlife: true);
+        var other = animal with { Entity = new(4096), CurrentHealth = 25 };
+        var settings = new ClientSettings();
+        Check(!settings.Wildlife.ShowTamingProgress, "taming is disabled by default");
+        var disabled = OverlayStyle.From(settings) with { Health = false, Stun = false };
+        settings.Wildlife.ShowTamingProgress = true;
+        var enabled = OverlayStyle.From(settings) with { Health = false, Stun = false };
+
+        foreach (var progress in new TamingProgress[] { new(0, 3, TamingStatus.Wild),
+            new(0, 3, TamingStatus.Wild) { Alert = TamingAlert.Relaxed },
+            new(2, 3, TamingStatus.EatingBait) { Alert = TamingAlert.Alert },
+            new(1, 3, TamingStatus.Wild) { Alert = TamingAlert.Danger },
+            new(3, 3, TamingStatus.Tamed) })
+        {
+            var aimed = animal with { Taming = progress };
+            var writer = new NetWriter();
+            new EnemySnapshot(1, 2, animal.Entity, false, aimed, [aimed, other], IncludeHealthTotals: true).Encode(writer);
+            for (int padding = 0; padding <= 3; padding++)
+            {
+                var payload = new byte[writer.WrittenSpan.Length + padding];
+                writer.WrittenSpan.CopyTo(payload);
+                var reader = new NetReader(payload);
+                var reply = EnemySnapshot.Decode(ref reader);
+                Check(reader.End && reply.Crosshair?.Taming == progress && reply.Overhead[0].Taming == progress &&
+                    reply.Overhead[1] is { Taming: null, CurrentHealth: 25 }, "only the aimed animal carries taming data");
+                var panel = EnemyDisplay.Make(reply.Crosshair!, enabled, detailed: true);
+                var overhead = EnemyDisplay.Make(reply.Overhead[0], enabled, detailed: false);
+                Check(overhead.HasOverhead(enabled) && overhead.Taming?.FilledHearts == progress.Completed &&
+                    overhead.Taming.HeartCount == 3 && panel.Taming == overhead.Taming,
+                    "both displays use the same reading, and the overhead can show taming on its own");
+                Check(EnemyDisplay.Make(reply.Crosshair!, disabled, detailed: true).Taming is null &&
+                    !EnemyDisplay.Make(reply.Overhead[0], disabled, detailed: false).HasOverhead(disabled),
+                    "turning off taming removes both readouts even with a cached sample");
+            }
+        }
+    }
+
+    [KilnTest]
+    public static void WildlifeAlertUsesTheReflectedGameState()
+    {
+        (string Name, long Value)[] states = [("Low_Relaxed", 0), ("Medium_Alert", 1), ("High_Danger", 2)];
+        Check(EnemyServer.DecodeTamingAlert(0, states) == TamingAlert.Relaxed &&
+            EnemyServer.DecodeTamingAlert(1, states) == TamingAlert.Alert &&
+            EnemyServer.DecodeTamingAlert(2, states) == TamingAlert.Danger, "native wildlife warning levels must match the game");
+        Check(EnemyServer.DecodeTamingAlert(3, states) == TamingAlert.Unavailable &&
+            EnemyServer.DecodeTamingAlert(0, []) == TamingAlert.Unavailable &&
+            EnemyServer.DecodeTamingAlert(8, [("High_Danger", 8)]) == TamingAlert.Danger,
+            "unknown levels stay hidden and reflected names take precedence over numeric values");
+        var calm = new TamingReadout(new TamingProgress(0, 3, TamingStatus.PursuingBait) { Alert = TamingAlert.Relaxed });
+        var alert = new TamingReadout(calm.Progress with { Alert = TamingAlert.Alert });
+        var danger = new TamingReadout(calm.Progress with { Alert = TamingAlert.Danger });
+        Check(calm.AlertMark is null && calm.Status == "Approaching bait · Calm" &&
+            alert.AlertMark == "?" && alert.Status == "Approaching bait · ? Alert" &&
+            danger.AlertMark == "!" && danger.Status == "Approaching bait · ! Danger",
+            "the two displays preserve the phase and render distinct alert warnings");
     }
 
     [KilnTest]

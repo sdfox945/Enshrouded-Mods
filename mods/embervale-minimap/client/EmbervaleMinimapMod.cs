@@ -14,7 +14,7 @@ public sealed class EmbervaleMinimapMod : Mod
         HollowHallView? Interior, ulong Revision, int TerrainGeneration);
     private sealed record TerrainContent(GameTerrain Terrain, MapAnnotations Annotations);
     private sealed record MapImage(UiImage Image, MapRender Map, long FirstFrame);
-    private sealed record MapMarks(uint World, Annotation[] Rows);
+    private sealed record MapMarks(uint World, Annotation[] Rows, MapPoint? Waypoint = null, Annotation? Tracked = null);
     private sealed record EnvironmentDisplay(string Text, uint Weather);
     private sealed record PlayerPose(uint World, EntityId Player, MapPose Previous, MapPose Current, double Height);
     private readonly record struct SurvivorSample(uint World, long ObservedAt, SurvivorMarker Marker);
@@ -64,6 +64,7 @@ public sealed class EmbervaleMinimapMod : Mod
 #if EMBERVALE_KILN_PACKAGE
     private MinimapPreferences? _preferences;
     private MinimapAppearance? _appearance;
+    private readonly KilnLoreProgress _kilnLoreProgress = new();
 #else
     private ModConfig<MinimapSettings>? _config;
 #endif
@@ -96,6 +97,8 @@ public sealed class EmbervaleMinimapMod : Mod
     private MapRender? _rasterInput;
     private Task<byte[]>? _rasterTask;
     private ulong _fogRevision;
+    private readonly Dictionary<uint, string> _artifactNames = [];
+    private string? _artifactLanguage;
     private long _drawFrame;
     private float _radius = 225;
     private int _baseRadius = 225;
@@ -175,6 +178,7 @@ public sealed class EmbervaleMinimapMod : Mod
         _questMarkers?.Dispose();
 #if EMBERVALE_KILN_PACKAGE
         _appearance?.Dispose();
+        _kilnLoreProgress.Reset();
 #endif
         lock (_display)
         {
@@ -414,6 +418,10 @@ public sealed class EmbervaleMinimapMod : Mod
             _loggedMarkers = _loggedEnvironment = _loggedCharacter = _loggedFacing = _loggedFogUnavailable = false;
             _loggedSurvivors = false;
             _loreProgressTrace.Reset();
+            _collectedLore.Clear();
+#if EMBERVALE_KILN_PACKAGE
+            _kilnLoreProgress.Reset();
+#endif
             Volatile.Write(ref _marks, new(session, []));
             Volatile.Write(ref _activeCharacter, settings.CharacterName ?? "");
             lock (_display)
@@ -424,6 +432,9 @@ public sealed class EmbervaleMinimapMod : Mod
                 _loggedLiveCenter = false;
             }
         }
+#if EMBERVALE_KILN_PACKAGE
+        if (!settings.ShowLore) _kilnLoreProgress.Reset();
+#endif
         var pose = PoseFor(session);
         if (!_loggedFacing && pose is not null && float.IsFinite(pose.Current.Heading))
         {
@@ -545,7 +556,10 @@ public sealed class EmbervaleMinimapMod : Mod
             if (settings.ChestRange > 0) marks = marks.Concat(annotations.NearbyChests(center, settings.ChestRange + 24));
             if (settings.ShowLore)
                 marks = marks.Concat(ReadNearbyLore(annotations, center, radius, fog));
-            Volatile.Write(ref _marks, new(session, marks.ToArray()));
+            marks = marks.Concat(annotations.NearbyFeatures(center, radius * 1.42f + 24, fog, settings));
+            var waypoint = settings.ShowLocalWaypoint ? _roster?.Latest(session)?.LocalWaypoint : null;
+            var tracked = waypoint is { } point ? MapAnnotations.TrackedMarker(point, live) : null;
+            Volatile.Write(ref _marks, new(session, marks.ToArray(), waypoint, tracked));
         }
 
 #if EMBERVALE_KILN_PACKAGE
@@ -566,19 +580,58 @@ public sealed class EmbervaleMinimapMod : Mod
     private void UpdateHallMap(uint session, long now, PlayerPose pose, float radius, MinimapSettings settings, HollowHallView hall)
     {
         var center = pose.Current.Center;
-        if (now >= _nextMarkers && _annotations is { } annotations)
+        if (now >= _nextMarkers)
         {
             _nextMarkers = now + 500;
-            IEnumerable<Annotation> marks = settings.ChestRange > 0
+            var annotations = _annotations;
+            IEnumerable<Annotation> marks = annotations is not null && settings.ChestRange > 0
                 ? annotations.NearbyChests(center, Math.Max(settings.ChestRange, settings.DungeonProximity) + 24)
                     .Where(marker => marker.Chest is { } chest &&
                         hall.ShowsChest(chest, center, pose.Height, settings.DungeonProximity, settings.ChestRange))
                 : [];
-            if (settings.ShowLore) marks = marks.Concat(ReadNearbyLore(annotations, center, radius, null, hall));
+            if (settings.ShowLore && annotations is not null)
+                marks = marks.Concat(ReadNearbyLore(annotations, center, radius, null, hall));
             if (settings.ShowDungeonBeacons)
                 marks = marks.Concat(hall.Layout.Beacons(hall.Floor.Hall).Where(hall.ShowsBeacon).Select(beacon =>
                     new Annotation(beacon.X, beacon.Z, new(MapAnnotations.BeaconSprite, "Return Beacon", ""),
-                        "Return Beacon", new Color(249, 210, 137), LoreHeight: beacon.Height)));
+                        "Return Beacon", new Color(249, 210, 137), PlacementHeight: beacon.Height)));
+            if (settings.ShowBarrierRunes)
+            {
+                float range = radius * 1.42f + 24;
+                var runes = hall.Layout.Runes(hall.Floor.Hall)
+                    .Where(rune => Vector2.DistanceSquared(center, new(rune.Point.X, rune.Point.Z)) <= range * range && hall.ShowsRune(rune))
+                    .Select(rune => rune.Point)
+                    .Select(rune => new Annotation(rune.X, rune.Z, new(MapAnnotations.BarrierRuneSprite, "Barrier Rune", ""),
+                        "Barrier Rune", new Color(159, 241, 176), PlacementHeight: rune.Height));
+                marks = runes.Concat(marks);
+            }
+            if (settings.ShowArtifacts)
+            {
+                string? language = Content.TextLanguage;
+                if (_artifactLanguage != language)
+                {
+                    _artifactLanguage = language;
+                    _artifactNames.Clear();
+                }
+                float range = radius * 1.42f + 24;
+                var artifacts = hall.Layout.Artifacts(hall.Floor.Hall)
+                    .Where(artifact => Vector2.DistanceSquared(center, new(artifact.Point.X, artifact.Point.Z)) <= range * range &&
+                        hall.ShowsArtifact(artifact))
+                    .Select(artifact =>
+                    {
+                        var (loca, english) = artifact.Title;
+                        string name = english;
+                        if (language is not null && !_artifactNames.TryGetValue(loca, out name!))
+                        {
+                            string? localized = Content.Text(loca);
+                            name = string.IsNullOrWhiteSpace(localized) ? english : localized;
+                            _artifactNames.Add(loca, name);
+                        }
+                        return new Annotation(artifact.Point.X, artifact.Point.Z, new(MapAnnotations.ArtifactSprite, name, ""),
+                            name, new Color(219, 179, 244), PlacementHeight: artifact.Point.Height);
+                    });
+                marks = artifacts.Concat(marks);
+            }
             Volatile.Write(ref _marks, new(session, marks.ToArray()));
         }
 
@@ -593,13 +646,27 @@ public sealed class EmbervaleMinimapMod : Mod
     private IEnumerable<Annotation> ReadNearbyLore(MapAnnotations annotations, Vector2 center, float radius,
         FogWindow? fog, HollowHallView? hall = null)
     {
-        if (ClientDetails.CollectedLore(annotations.LoreKeys, _collectedLore) &&
-            _loreProgressTrace.Observe(annotations.LoreKeys, _collectedLore) is { } change)
+        var keys = annotations.LoreKeys;
+        bool ready;
+        string reader = "Client Support";
+#if EMBERVALE_KILN_PACKAGE
+        var status = _kilnLoreProgress.Read(keys, _collectedLore);
+        if (status == LoreReadStatus.Unavailable)
+            ready = ClientDetails.CollectedLore(keys, _collectedLore);
+        else
+        {
+            reader = "Kiln LocalJournal";
+            ready = status == LoreReadStatus.Ready;
+        }
+#else
+        ready = ClientDetails.CollectedLore(keys, _collectedLore);
+#endif
+        if (ready && _loreProgressTrace.Observe(keys, _collectedLore) is { } change)
         {
             var (explicitPlayer, defaultQuery, initial) = change;
             Log.Info($"Client journal lore {(initial ? "baseline" : "change")} ({Client.State}, session {_session}): " +
                 $"explicit-player {explicitPlayer.Collected}/{explicitPlayer.Requested} collected (+{explicitPlayer.Added}/-{explicitPlayer.Removed}); " +
-                $"default {defaultQuery.Collected}/{defaultQuery.Requested} collected (+{defaultQuery.Added}/-{defaultQuery.Removed}).");
+                $"default {defaultQuery.Collected}/{defaultQuery.Requested} collected (+{defaultQuery.Added}/-{defaultQuery.Removed}). Reader: {reader}.");
         }
         return annotations.NearbyLore(center, radius * 1.42f + 24, fog, _collectedLore, hall);
     }
@@ -693,6 +760,7 @@ public sealed class EmbervaleMinimapMod : Mod
             var pose = PoseFor(world);
             var map = shown?.Map;
             bool useCanvas = false;
+            var shape = settings.Shape;
             Vector2 canvasCenter = default;
             float canvasRadius = 0;
 #if EMBERVALE_KILN_PACKAGE
@@ -700,11 +768,12 @@ public sealed class EmbervaleMinimapMod : Mod
                 Volatile.Read(ref _canvasMap) is { } candidate && candidate.World == world)
             {
                 var at = pose.Current.CenterAt(pose.Previous, Stopwatch.GetTimestamp());
-                if (_kilnCanvas.Update(new(box, at, candidate.Radius), new(e.Width, e.Height), _canvasLog) is { } canvas)
+                if (_kilnCanvas.Update(new(box, at, candidate.Radius, shape), new(e.Width, e.Height), _canvasLog) is { } canvas)
                 {
                     useCanvas = true;
                     map = candidate;
                     box = canvas.Box;
+                    shape = canvas.Shape;
                     canvasCenter = canvas.Center;
                     canvasRadius = canvas.Radius;
                 }
@@ -712,8 +781,8 @@ public sealed class EmbervaleMinimapMod : Mod
             else _kilnCanvas.Close();
 #endif
             if (box.Side <= 0 || map is null) return;
+            if (settings.UseVanillaIcons) _artwork?.PrepareVanillaIcons(_modDirectory, _drawFrame);
             float x = box.Left + box.Side / 2, y = box.Top + box.Side / 2;
-            var shape = settings.Shape;
             float cameraHeading = e.Camera.Valid ? (float)(e.Camera.Heading * (Math.PI / 180)) : float.NaN;
             bool cameraUp = settings.Orientation == MinimapOrientation.CameraUp && float.IsFinite(cameraHeading);
             var view = new MapView(shape, useCanvas ? canvasRadius : map.Radius, cameraUp ? cameraHeading : 0);
@@ -754,15 +823,20 @@ public sealed class EmbervaleMinimapMod : Mod
             if (_artwork?.North(e.Draw, northX, northY, box.Side * 0.117f) != true)
                 e.Draw.Text(northX, northY, "N", parchment, 15 * box.Scale, TextAlign.Center, TextStyle.Shadow, middle: true);
             var marks = Volatile.Read(ref _marks);
+            var tracked = marks.World == world && marks.Waypoint == roster?.LocalWaypoint && settings.ShowLocalWaypoint
+                ? marks.Tracked : null;
             if (marks.World == world)
                 DrawMarkers(e.Draw, box, center, view, settings, marks.Rows, map.Fog, pose,
-                    _chestRelay?.Latest(world) ?? []);
-            if (roster is not null) DrawRoster(e.Draw, box, center, view, settings, roster, map.Interior, pose?.Height);
+                    _chestRelay?.Latest(world) ?? [], tracked);
+            if (roster is not null) DrawRoster(e.Draw, box, center, view, settings, roster, map.Interior, pose?.Height, tracked);
             float playerSize = box.MarkerSize(16, settings.MarkerScale);
             float rotation = view.PlayerArrowRotation(settings.PlayerArrowFacing, pose?.Current.Heading ?? float.NaN, cameraHeading);
             if (float.IsFinite(rotation))
             {
-                if (_artwork?.PlayerArrow(e.Draw, x, y, playerSize, rotation) != true)
+                // Kiln's cached player icon points east in its texture.
+                bool vanillaArrow = settings.UseVanillaIcons && _artwork?.VanillaIcon(e.Draw, VanillaMapIcons.Player,
+                    new(x, y), playerSize, _drawFrame, angle: rotation - MathF.PI / 2) == true;
+                if (!vanillaArrow && _artwork?.PlayerArrow(e.Draw, x, y, playerSize, rotation) != true)
                 {
                     var (sin, cos) = MathF.SinCos(rotation);
                     var tip = new Vector2(x + sin * playerSize / 3, y - cos * playerSize / 3);
@@ -804,30 +878,47 @@ public sealed class EmbervaleMinimapMod : Mod
     }
 
     private void DrawMarkers(RenderDraw draw, MapLayout box, Vector2 center, MapView view, MinimapSettings settings,
-        Annotation[] markers, FogWindow? fog, PlayerPose? player, WorldLootChest[] looted)
+        Annotation[] markers, FogWindow? fog, PlayerPose? player, WorldLootChest[] looted, Annotation? tracked)
     {
-        int drawn = 0, loreDrawn = 0, labelCount = 0, chestHeightLabels = 0, loreHeightLabels = 0;
+        int drawn = 0, loreDrawn = 0, featuresDrawn = 0, labelCount = 0, chestHeightLabels = 0, loreHeightLabels = 0;
+        int collectibleHeightLabels = 0;
         int chestRange = settings.ChestRange;
         bool labelsHeld = _labelsHeld;
         bool labels = settings.ShowMarkerLabels || labelsHeld;
         foreach (var marker in markers)
         {
+            if (tracked is { } target && marker == target) continue;
             bool quest = marker.IsQuest && settings.ShowQuestObjectives;
             int icon = marker.Symbol.Sprite;
             bool lore = icon == MapAnnotations.LoreSprite;
             bool beacon = icon == MapAnnotations.BeaconSprite;
-            if (lore ? loreDrawn >= 12 || fog is not null && !marker.ShowWithFog(fog, false) : drawn >= 32) continue;
+            bool rune = icon == MapAnnotations.BarrierRuneSprite;
+            bool artifact = icon == MapAnnotations.ArtifactSprite;
+            bool dungeonMarker = beacon || rune || artifact;
+            bool feature = marker.Feature != MapFeature.None;
+            if (lore)
+            {
+                if (loreDrawn >= 12 || fog is not null && !marker.ShowWithFog(fog, false)) continue;
+            }
+            else if (feature ? featuresDrawn >= 16 : drawn >= 32) continue;
             if (marker.Chest is { } chest)
             {
                 if (!settings.ShowsChest(chest.Kind) || player is null ||
                     !(fog is null ? MapAnnotations.ChestInRange(chest, player.Current.Center, Math.Max(chestRange, settings.DungeonProximity)) :
                         MapAnnotations.ShowChest(chest, player.Current.Center, chestRange, fog))) continue;
             }
-            else if ((!lore && !beacon && fog is null) || !settings.ShowsMarker(icon)) continue;
+            else if (feature)
+            {
+                if (fog is null || !settings.ShowsFeature(marker.Feature) || !marker.ShowWithFog(fog, false)) continue;
+                if (MapFeatures.Of(marker.Feature).NearbyOnly && (player is null ||
+                    Vector2.DistanceSquared(player.Current.Center, new(marker.X, marker.Z)) >
+                    MapFeatures.TraversalRange * MapFeatures.TraversalRange)) continue;
+            }
+            else if ((!lore && !dungeonMarker && fog is null) || !settings.ShowsMarker(icon)) continue;
             bool offMapArrow = quest && settings.QuestArrows;
             bool onMap = MapAnnotations.OnMap(view, marker.X - center.X, marker.Z - center.Y, out var offset, clamp: offMapArrow);
             if (!onMap && !offMapArrow) continue;
-            float size = onMap ? settings.SizeOfMarker(icon, box, marker.Chest.HasValue) :
+            float size = onMap ? settings.SizeOfMarker(icon, box, marker.Chest.HasValue, marker.Feature) :
                 box.MarkerSize(23, settings.OffMapArrowScale);
             var at = box.MarkerCenter(offset, size, view.Shape);
             Color? iconTint = quest ? settings.QuestColor(marker.Quest) : marker.Tint;
@@ -845,27 +936,79 @@ public sealed class EmbervaleMinimapMod : Mod
                 iconTint = new Color(color.R, color.G, color.B, visibility);
             Color tint = iconTint ?? new Color(248, 217, 142);
             if (beacon) DrawReturnBeacon(draw, at, size, tint);
-            bool iconDrawn = beacon || (lore ? _artwork?.LoreScroll(draw, at, size, visibility) == true :
+            if (rune) DrawBarrierRune(draw, at, size, tint);
+            if (artifact) DrawArtifact(draw, at, size, tint);
+            Color? vanillaTint = marker.Chest.HasValue ? new Color(visibility, visibility, visibility) :
+                lore ? new Color(255, 255, 255, visibility) : iconTint;
+            bool vanillaDrawn = settings.UseVanillaIcons && !dungeonMarker && _artwork?.VanillaIcon(draw,
+                VanillaMapIcons.For(marker), at, size, _drawFrame, vanillaTint,
+                useColorMask: !marker.Chest.HasValue && !lore && iconTint.HasValue) == true;
+            bool iconDrawn = dungeonMarker || vanillaDrawn || (lore ? _artwork?.LoreScroll(draw, at, size, visibility) == true :
                 marker.Chest is { } loot ? _artwork?.LootChest(draw, loot.Kind, at, size, visibility) == true :
-                _artwork?.Symbol(draw, icon, at.X, at.Y, size, iconTint) == true);
+                _artwork?.Symbol(draw, icon, at.X, at.Y, size, iconTint, marker.Feature) == true);
             if (!iconDrawn)
                 draw.FillCircle(at.X, at.Y, size * 4 / 18, tint);
+            if (marker.IsCompletedShroudSite) DrawCompletionBadge(draw, at, size, settings.UseVanillaIcons);
             double? elevation = marker.ElevationFrom(player?.Height);
+            bool showHeightLabel = elevation.HasValue && (labelsHeld || (artifact || feature) && labels);
             if (elevation is { } difference)
             {
                 int direction = Annotation.ElevationDirection(difference);
                 if (direction != 0) DrawMarkerElevation(draw, at, size, direction, tint);
-                if (labelsHeld && (lore ? loreHeightLabels++ : chestHeightLabels++) < 8)
+                if (showHeightLabel &&
+                    (feature ? collectibleHeightLabels++ : lore || artifact ? loreHeightLabels++ : chestHeightLabels++) < 8)
                 {
                     string height = Annotation.ElevationLabel(difference);
                     DrawLabel(draw, box, at, $"{marker.Label} · {height}", tint, settings.LabelScale, size, height);
                 }
             }
-            if ((elevation is null || !labelsHeld) && labels && labelCount++ < 8 && marker.Label.Length > 0)
+            if (!showHeightLabel && labels && labelCount++ < 8 && marker.Label.Length > 0)
                 DrawLabel(draw, box, at, marker.Label, tint, settings.LabelScale, size);
             if (lore) loreDrawn++;
+            else if (feature) featuresDrawn++;
             else drawn++;
         }
+    }
+
+    private void DrawCompletionBadge(RenderDraw draw, Vector2 at, float size, bool vanillaIcons)
+    {
+        var badge = at + new Vector2(size * 0.25f);
+        if (vanillaIcons && _artwork?.VanillaIcon(draw, VanillaMapIcons.Completed, badge, size * 0.5f, _drawFrame) == true)
+            return;
+        var start = badge + new Vector2(-0.14f, 0) * size;
+        var bend = badge + new Vector2(-0.03f, 0.11f) * size;
+        var end = badge + new Vector2(0.17f, -0.14f) * size;
+        Color outline = new(25, 25, 26);
+        Color ink = new(134, 236, 214);
+        draw.Line(start, bend, outline, size * 0.14f);
+        draw.Line(bend, end, outline, size * 0.14f);
+        draw.Line(start, bend, ink, size * 0.08f);
+        draw.Line(bend, end, ink, size * 0.08f);
+    }
+
+    private static void DrawArtifact(RenderDraw draw, Vector2 at, float size, Color tint)
+    {
+        draw.FillCircle(at.X, at.Y, size * 0.42f, new Color(39, 24, 46));
+        var crown = at + new Vector2(0, -0.3f) * size;
+        var left = at + new Vector2(-0.22f, -0.03f) * size;
+        var right = at + new Vector2(0.22f, -0.03f) * size;
+        var tip = at + new Vector2(0, 0.28f) * size;
+        draw.Line(crown, left, tint, size * 0.07f);
+        draw.Line(crown, right, tint, size * 0.07f);
+        draw.Line(left, tip, tint, size * 0.07f);
+        draw.Line(right, tip, tint, size * 0.07f);
+        draw.Line(left, right, tint, size * 0.07f);
+    }
+
+    private static void DrawBarrierRune(RenderDraw draw, Vector2 at, float size, Color tint)
+    {
+        draw.FillCircle(at.X, at.Y, size * 0.39f, new Color(27, 43, 36));
+        var bottom = at + new Vector2(-0.09f, 0.24f) * size;
+        var top = at + new Vector2(-0.09f, -0.24f) * size;
+        var tip = at + new Vector2(0.17f, -0.06f) * size;
+        draw.Line(bottom, top, tint, size * 0.09f);
+        draw.Line(top, tip, tint, size * 0.09f);
+        draw.Line(tip, at + new Vector2(-0.09f, 0.07f) * size, tint, size * 0.09f);
     }
 
     private static void DrawReturnBeacon(RenderDraw draw, Vector2 at, float size, Color tint)
@@ -890,24 +1033,31 @@ public sealed class EmbervaleMinimapMod : Mod
     }
 
     private void DrawRoster(RenderDraw draw, MapLayout box, Vector2 center, MapView view, MinimapSettings settings,
-        RosterReply roster, HollowHallView? interior, double? playerHeight)
+        RosterReply roster, HollowHallView? interior, double? playerHeight, Annotation? tracked)
     {
-        void Waypoint(MapPoint point, int symbol, Color color)
+        void Waypoint(MapPoint point, int symbol, Color color, Annotation? target = null)
         {
             bool inside = MapAnnotations.OnMap(view, point.X - center.X, point.Z - center.Y,
                 out var direction, clamp: settings.WaypointArrows);
             if (!inside && !settings.WaypointArrows) return;
             float size = box.MarkerSize(20, inside ? settings.MarkerScale : settings.OffMapArrowScale);
             var at = box.MarkerCenter(direction, size, view.Shape);
+            if (target is { } marker && DrawTrackedIcon(draw, at, size, settings, marker, color)) return;
             if (!inside)
             {
                 MinimapArtwork.DirectionArrow(draw, at, direction, size, color);
             }
-            else if (_artwork?.Symbol(draw, symbol, at.X, at.Y, size, color) != true)
-                draw.Circle(at.X, at.Y, size / 4, color, size / 10);
+            else
+            {
+                bool vanilla = settings.UseVanillaIcons && _artwork?.VanillaIcon(draw, VanillaMapIcons.Waypoint,
+                    at, size, _drawFrame, color, useColorMask: true) == true;
+                if (!vanilla && _artwork?.Symbol(draw, symbol, at.X, at.Y, size, color) != true)
+                    draw.Circle(at.X, at.Y, size / 4, color, size / 10);
+            }
         }
 
-        if (settings.ShowLocalWaypoint && roster.LocalWaypoint is { } local) Waypoint(local, 14, settings.WaypointColor(local: true));
+        if (settings.ShowLocalWaypoint && roster.LocalWaypoint is { } local)
+            Waypoint(local, 14, settings.WaypointColor(local: true), tracked);
         Color team = new(100, 221, 205);
         Color sharedWaypoint = settings.WaypointColor(local: false);
         var players = roster.Players;
@@ -946,6 +1096,22 @@ public sealed class EmbervaleMinimapMod : Mod
             }
             if (settings.ShowTeamWaypoints && player.Waypoint is { } waypoint) Waypoint(waypoint, 15, sharedWaypoint);
         }
+    }
+
+    private bool DrawTrackedIcon(RenderDraw draw, Vector2 at, float size, MinimapSettings settings, Annotation marker, Color waypoint)
+    {
+        if (_artwork is null) return false;
+        Color? tint = marker.IsPersonalPin ? marker.Tint : marker.IsQuest ? settings.QuestColor(marker.Quest) : null;
+        float iconSize = size * 0.76f;
+        bool vanilla = settings.UseVanillaIcons && _artwork.VanillaIcon(draw, VanillaMapIcons.For(marker), at,
+            iconSize, _drawFrame, tint, useColorMask: tint.HasValue);
+        if (!vanilla && (marker.Symbol.Sprite == 11 || !_artwork.Symbol(draw, marker.Symbol.Sprite, at.X, at.Y, iconSize, tint)))
+            return false;
+        Color highlight = marker.IsPersonalPin ? marker.Tint ?? waypoint : waypoint;
+        draw.Circle(at.X, at.Y, size * 0.45f, new Color(25, 25, 26), size * 0.1f, 24);
+        draw.Circle(at.X, at.Y, size * 0.45f, highlight, size * 0.05f, 24);
+        if (marker.IsCompletedShroudSite) DrawCompletionBadge(draw, at, iconSize, settings.UseVanillaIcons);
+        return true;
     }
 
     private static void DrawLabel(RenderDraw draw, MapLayout box, Vector2 at, string text, Color color,

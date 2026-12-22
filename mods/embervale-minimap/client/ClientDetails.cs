@@ -76,4 +76,15 @@ internal static unsafe partial class ClientDetails
         fixed (byte* dst = pixels)
             return decode(path, dst, (nuint)pixels.Length) != 0 ? pixels : null;
     }
+
+    public static bool ReadMapIcon(string file, Span<byte> rgba)
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        nint module = GetModuleHandle("EmbervaleMinimap.ClientSupport.dll");
+        if (module == 0 || !NativeLibrary.TryGetExport(module, "minimap_read_map_icon", out var address)) return false;
+        var decode = (delegate* unmanaged[Cdecl]<char*, byte*, nuint, int>)address;
+        fixed (char* path = file)
+        fixed (byte* dst = rgba)
+            return decode(path, dst, (nuint)rgba.Length) != 0;
+    }
 }

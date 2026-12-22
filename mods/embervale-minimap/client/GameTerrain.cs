@@ -30,7 +30,7 @@ internal sealed record GameTerrain(byte[] Pixels, string Catalog, string Source)
     private static bool HasTiles(string directory) => Enumerable.Range(0, 100)
         .All(i => File.Exists(Path.Combine(directory, $"{i / 10}_{i % 10}.webp")));
 
-    private static IEnumerable<string> MapCaches(string modDirectory)
+    internal static IEnumerable<string> MapCaches(string modDirectory)
     {
         if (Environment.GetEnvironmentVariable("KILN_DATA_DIR") is { Length: > 0 } selected)
             yield return Path.Combine(selected, "admin-assets", "map");

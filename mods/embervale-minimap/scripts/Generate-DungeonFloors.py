@@ -35,6 +35,11 @@ BOUNDS = (
 )
 WORLD_SIDE = 10240
 CEILING_RANGE = 96
+ARTIFACT_TEMPLATES = (
+    "crystals_crystal_01", "crystals_crystal_02", "crystals_crystal_03",
+    "urns_urn_01", "urns_urn_02", "urns_urn_03",
+    "books_book_01", "books_book_02", "books_book_03",
+)
 
 
 def contains(box, x, y, z):
@@ -138,15 +143,24 @@ def make_floors(archive):
     return floors
 
 
-def find_beacons(archive, executable):
+def find_markers(archive, executable):
     types = TypeDb.from_exe(executable, cache=False)
     offset = Offs(types)
     template = "keen::ecs::TemplateResource"
     name_at = offset(template, "name")
-    template_ids = {
-        key[0] for key in archive.resources_of_type(fnv1a32(template))
-        if blob_string(archive.read(key), name_at) == "Prop_OpenWorld_SavePoint"
+    marker_types = {
+        "prop_openworld_savepoint": ("beacon", 0),
+        "logic_magicbarrier_souls_trigger": ("rune", 0),
+        "logic_magicbarrier_souls_trigger_glider": ("rune", 0),
     }
+    for artifact, suffix in enumerate(ARTIFACT_TEMPLATES):
+        name = f"lootpickup_collections_skeletons_{artifact // 3 + 1:02}_{suffix}"
+        marker_types[name] = ("artifact", artifact)
+    template_ids = {}
+    for key in archive.resources_of_type(fnv1a32(template)):
+        name = blob_string(archive.read(key), name_at).lower()
+        if name in marker_types:
+            template_ids[key[0]] = marker_types[name]
     scene_keys = archive.resources_of_type(fnv1a32("keen::SceneResource"))
     chunk_count = offset("keen::SceneResource", "entityChunkCount")
     scenes = []
@@ -164,26 +178,37 @@ def find_beacons(archive, executable):
     templates_at = offset(chunk_type, "templates")
     entities_at = offset(chunk_type, "entities")
     beacons = [set() for _ in range(6)]
+    runes = [set() for _ in range(6)]
+    artifacts = [set() for _ in range(6)]
     for key in archive.resources_of_type(fnv1a32(chunk_type)):
         if key.guid != world or key[2] > count:
             continue
         chunk = archive.read(key)
         start, length = blob_array(chunk, templates_at)
-        matching = {i for i in range(length) if chunk[start + i * 16:start + i * 16 + 16] in template_ids}
+        matching = {}
+        for i in range(length):
+            kind = template_ids.get(chunk[start + i * 16:start + i * 16 + 16])
+            if kind is not None:
+                matching[i] = kind
         if not matching:
             continue
         start, length = blob_array(chunk, entities_at)
         for at in range(start, start + length * stride, stride):
-            if struct.unpack_from("<H", chunk, at)[0] not in matching:
+            marker = matching.get(struct.unpack_from("<H", chunk, at)[0])
+            if marker is None:
                 continue
+            kind, artifact = marker
             point = tuple(struct.unpack_from("<H", chunk, at + whole)[0] +
                           struct.unpack_from("<H", chunk, at + fraction)[0] / 65536
                           for fraction, whole in axes)
             for box in BOUNDS:
                 if contains(box, *point):
-                    beacons[box[0]].add(point)
+                    if kind == "artifact":
+                        artifacts[box[0]].add((artifact, *point))
+                    else:
+                        (beacons if kind == "beacon" else runes)[box[0]].add(point)
                     break
-    return beacons
+    return beacons, runes, artifacts
 
 
 def write_layout(path, floors, beacons):
@@ -224,14 +249,33 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--game", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--existing-floors", type=Path)
     args = parser.parse_args()
     index = args.game / "enshrouded.kfc"
     archive = Kfc(index)
-    beacons = find_beacons(archive, args.game / "enshrouded.exe")
-    print(f"Found {[len(points) for points in beacons]} Return Beacons by Hall.", flush=True)
-    if any(not points for points in beacons):
-        raise ValueError("Couldn't extract Return Beacons for all six Hollow Halls")
-    write_layout(args.out, make_floors(archive), beacons)
+    beacons, runes, artifacts = find_markers(archive, args.game / "enshrouded.exe")
+    if args.existing_floors is None:
+        write_layout(args.out, make_floors(archive), beacons)
+    else:
+        # Keep just the original HAL4 data. A dev.6 cache already has a RUN1 trailer.
+        existing = args.existing_floors.read_bytes()
+        magic, _, rows, runs, halls, beacons_count = struct.unpack_from("<4s5I", existing)
+        end = 24 + 1024 + 32 * halls + 12 * beacons_count + 4 * (rows + 1) + 8 * runs
+        if magic != b"HAL4" or end > len(existing):
+            raise ValueError("Invalid existing dungeon floor cache")
+        args.out.write_bytes(existing[:end])
+    # Optional trailer. Leave the original floor bytes intact so saved exploration keeps its identity.
+    with args.out.open("ab") as cache:
+        cache.write(struct.pack("<4sI", b"RUN1", sum(map(len, runes))))
+        for hall, points in enumerate(runes):
+            for point in sorted(points):
+                cache.write(struct.pack("<I3f", hall, *point))
+        cache.write(struct.pack("<4sI", b"ART1", sum(map(len, artifacts))))
+        for hall, points in enumerate(artifacts):
+            for artifact, *point in sorted(points):
+                cache.write(struct.pack("<II3f", hall, artifact, *point))
+    print(f"Found {sum(map(len, runes))} fixed Barrier Runes by Hall: {[len(points) for points in runes]}.", flush=True)
+    print(f"Found {sum(map(len, artifacts))} fixed artifacts by Hall: {[len(points) for points in artifacts]}.", flush=True)
 
 
 if __name__ == "__main__":

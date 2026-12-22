@@ -9,12 +9,14 @@ internal readonly record struct MapSymbol(int Sprite, string Name, string Catego
 internal readonly record struct Annotation(float X, float Z, MapSymbol Symbol, string Label, Color? Tint,
     WorldLootChest? Chest = null, QuestMarkerKind Quest = QuestMarkerKind.None,
     MapGameMarkerVisibility? NativeVisibility = null, LoreProgressKey Lore = default, bool LoreCollected = false,
-    float? LoreHeight = null)
+    float? PlacementHeight = null, uint NativeType = 0, bool IsPersonalPin = false, MapFeature Feature = MapFeature.None)
 {
     public bool IsQuest => Symbol.Sprite == MapAnnotations.QuestSprite;
+    public bool IsCompletedShroudSite => Symbol.Sprite == MapAnnotations.ShroudSiteSprite &&
+        NativeVisibility == MapGameMarkerVisibility.Completed;
 
     public double? ElevationFrom(double? playerHeight) =>
-        playerHeight is { } origin && double.IsFinite(origin) && (Chest?.Height ?? LoreHeight) is { } height
+        playerHeight is { } origin && double.IsFinite(origin) && (Chest?.Height ?? PlacementHeight) is { } height
             ? height - origin : null;
 
     public static int ElevationDirection(double difference) => difference switch
@@ -31,7 +33,7 @@ internal readonly record struct Annotation(float X, float Z, MapSymbol Symbol, s
     }
 
     public bool ShowWithFog(FogWindow fog, bool showQuestObjectives) =>
-        Symbol.Sprite == MapAnnotations.LoreSprite ? FogMapRaster.Explored(fog, X, Z) :
+        Feature != MapFeature.None || Symbol.Sprite == MapAnnotations.LoreSprite ? FogMapRaster.Explored(fog, X, Z) :
         IsQuest && showQuestObjectives || Symbol.Sprite is 16 or >= 20 and <= 29 ||
         NativeVisibility is MapGameMarkerVisibility.Visible or MapGameMarkerVisibility.Completed ||
         FogMapRaster.Explored(fog, X, Z);
@@ -40,10 +42,16 @@ internal readonly record struct SurvivorMarker(float X, float Z, uint DialogueNa
 
 internal sealed class MapAnnotations
 {
+    internal const int ShroudSiteSprite = 10;
     internal const int QuestSprite = 33;
     internal const int SurvivorSprite = 34;
     internal const int LoreSprite = 38;
     internal const int BeaconSprite = 39;
+    internal const int BarrierRuneSprite = 40;
+    internal const int ArtifactSprite = 41;
+    internal const uint ShroudSiteType = 0xffe5e444;
+    // The root inside the first Elixir Well is a label-only marker with its own text ID.
+    private const uint ElixirWellRootLoca = 0x1e73cf6b;
     private static readonly MapSymbol SurvivorSymbol = new(SurvivorSprite, "Survivor", "");
     private static readonly MapSymbol LoreSymbol = new(LoreSprite, "Lore", "lore");
     private static readonly Color SurvivorColor = new(165, 207, 235);
@@ -52,8 +60,10 @@ internal sealed class MapAnnotations
     private readonly Dictionary<(int, int), List<(float X, float Z, string Category, string Name)>> _names = [];
     private readonly Dictionary<(int, int), List<WorldLootChest>> _chests = [];
     private readonly List<Annotation> _lore = [];
+    private readonly Dictionary<(int, int), List<Annotation>> _features = [];
     public LoreProgressKey[] LoreKeys { get; } = [];
     private const int ChestCellSize = 64;
+    private const int FeatureCellSize = 128;
 
     public MapAnnotations(string path, Func<string, Stream>? open = null)
     {
@@ -80,14 +90,25 @@ internal sealed class MapAnnotations
                     p[2].ValueKind != JsonValueKind.Number || !p[2].TryGetSingle(out float z)) continue;
                 var point = new MapPoint(x, z);
                 if (!point.Valid) continue;
+                var feature = MapFeatures.FromCategory(category);
+                if (feature != MapFeature.None)
+                {
+                    var definition = MapFeatures.Of(feature);
+                    var symbol = new MapSymbol(definition.Sprite, definition.Label, category);
+                    string? title = p[4].ValueKind == JsonValueKind.String ? p[4].GetString() : null;
+                    var cell = ((int)(x / FeatureCellSize), (int)(z / FeatureCellSize));
+                    if (!_features.TryGetValue(cell, out var features)) _features[cell] = features = [];
+                    features.Add(new(x, z, symbol, string.IsNullOrWhiteSpace(title) ? symbol.Name : Normalize(title),
+                        null, PlacementHeight: definition.ShowElevation ? ReadPlacementHeight(p[3]) : null, Feature: feature));
+                    continue;
+                }
                 if (category == "lore")
                 {
                     string? title = p[4].ValueKind == JsonValueKind.String ? p[4].GetString() : null;
-                    float? loreHeight = p[3].ValueKind == JsonValueKind.Number && p[3].TryGetSingle(out float elevation) &&
-                        float.IsFinite(elevation) ? elevation : null;
+                    float? loreHeight = ReadPlacementHeight(p[3]);
                     LoreProgressKey progressKey = loreHeight is { } placedHeight ? lore.At(x, z, placedHeight) : default;
                     _lore.Add(new(x, z, LoreSymbol, string.IsNullOrWhiteSpace(title) ? "Lore" : title,
-                        new Color(249, 226, 170), Lore: progressKey, LoreHeight: loreHeight));
+                        new Color(249, 226, 170), Lore: progressKey, PlacementHeight: loreHeight));
                     continue;
                 }
                 var kind = WorldLootChest.FromCategory(category);
@@ -111,6 +132,9 @@ internal sealed class MapAnnotations
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException
                                    or KeyNotFoundException or FormatException or IndexOutOfRangeException) { }
     }
+
+    private static float? ReadPlacementHeight(JsonElement value) =>
+        value.ValueKind == JsonValueKind.Number && value.TryGetSingle(out float height) && float.IsFinite(height) ? height : null;
 
     public IEnumerable<Annotation> NearbyLore(Vector2 center, float range, FogWindow? fog,
         IReadOnlySet<LoreProgressKey> collected, HollowHallView? hall = null)
@@ -149,6 +173,45 @@ internal sealed class MapAnnotations
         }
     }
 
+    public IEnumerable<Annotation> NearbyFeatures(Vector2 center, float range, FogWindow fog, MinimapSettings settings)
+    {
+        if (_features.Count == 0) yield break;
+        int left = (int)((center.X - range) / FeatureCellSize), right = (int)((center.X + range) / FeatureCellSize);
+        int bottom = (int)((center.Y - range) / FeatureCellSize), top = (int)((center.Y + range) / FeatureCellSize);
+        float traversalRange = Math.Min(range, MapFeatures.TraversalRange + 24);
+        var nearby = new List<(Annotation Marker, float Distance)>();
+        for (int x = left; x <= right; x++)
+        for (int z = bottom; z <= top; z++)
+        {
+            if (!_features.TryGetValue((x, z), out var rows)) continue;
+            foreach (var marker in rows)
+            {
+                if (!settings.ShowsFeature(marker.Feature)) continue;
+                float limit = MapFeatures.Of(marker.Feature).NearbyOnly ? traversalRange : range;
+                float distance = Vector2.DistanceSquared(center, new(marker.X, marker.Z));
+                if (distance <= limit * limit && marker.ShowWithFog(fog, false)) nearby.Add((marker, distance));
+            }
+        }
+        foreach (var row in nearby.OrderBy(row => row.Distance)) yield return row.Marker;
+    }
+
+    internal static Annotation? TrackedMarker(MapPoint waypoint, ReadOnlySpan<Annotation> markers)
+    {
+        const float matchRadiusSquared = 4;
+        if (!waypoint.Valid) return null;
+        Annotation? found = null;
+        foreach (var marker in markers)
+        {
+            if (!marker.IsPersonalPin && (marker.NativeType == 0 ||
+                marker.NativeVisibility is not (MapGameMarkerVisibility.Visible or MapGameMarkerVisibility.Completed))) continue;
+            float dx = marker.X - waypoint.X, dz = marker.Z - waypoint.Z;
+            if (dx * dx + dz * dz > matchRadiusSquared) continue;
+            if (found.HasValue) return null;
+            found = marker;
+        }
+        return found;
+    }
+
     internal static bool ShowChest(WorldLootChest chest, Vector2 player, int range, FogWindow fog) =>
         ChestInRange(chest, player, range) && FogMapRaster.Explored(fog, chest.Point.X, chest.Point.Z);
 
@@ -173,14 +236,14 @@ internal sealed class MapAnnotations
             var symbol = For(pin.Type, custom: true);
             int color = (int)pin.Colour;
             output.Add(new(x, z, symbol, Normalize(string.IsNullOrWhiteSpace(pin.Name) ? symbol.Name : pin.Name),
-                (uint)color < PinColors.Length ? PinColors[color] : null));
+                (uint)color < PinColors.Length ? PinColors[color] : null, NativeType: pin.Type, IsPersonalPin: true));
         }
         if (MapGameMarkers.Available)
         {
             foreach (var mark in MapGameMarkers.Current)
             {
                 if (mark.Removed || mark.Visibility == MapGameMarkerVisibility.Hidden) continue;
-                var symbol = For(mark.Type.Id, custom: false);
+                var symbol = ForGameMarker(mark.Type.Id, mark.LocaId);
                 var quest = symbol.Sprite == QuestSprite
                     ? quests?.Kind(world, mark.LocaId) ?? QuestMarkerKind.None
                     : QuestMarkerKind.None;
@@ -201,7 +264,7 @@ internal sealed class MapAnnotations
                 if (string.IsNullOrWhiteSpace(name) || name == typeName)
                     name = FindName(x, z, symbol) ?? UnknownMarkerLabel(mark.Type.Id, symbol, typeName);
                 output.Add(new(x, z, symbol, Normalize(name), null, Quest: presentation.Value,
-                    NativeVisibility: mark.Visibility));
+                    NativeVisibility: mark.Visibility, NativeType: mark.Type.Id));
             }
         }
         return output.ToArray();
@@ -267,6 +330,11 @@ internal sealed class MapAnnotations
         return text.Length <= 44 ? text : string.Concat(text.AsSpan(0, char.IsHighSurrogate(text[43]) ? 43 : 44), "…");
     }
 
+    internal static MapSymbol ForGameMarker(uint type, uint locaId) =>
+        type == 0 && locaId == ElixirWellRootLoca
+            ? new(ShroudSiteSprite, "Shroud Root", "shroud-root")
+            : For(type, custom: false);
+
     internal static MapSymbol For(uint type, bool custom) => custom ? type switch
     {
         0x3a761350 => new(21, "Chest", ""),
@@ -291,7 +359,7 @@ internal sealed class MapAnnotations
         0xdb17bf33 => new(6, "Cave", "cave"),
         0x689e3a29 => new(7, "Mine", "mine"),
         0xb824ea45 or 0x5af11f69 or 0x4ece72cc => new(8, "Dungeon", "dungeon"),
-        0xffe5e444 => new(10, "Elixir Well", "elixir-well"),
+        ShroudSiteType => new(ShroudSiteSprite, "Elixir Well", "elixir-well"),
         0x1095684e => new(19, "Fast Travel", "fast-travel"),
         0x83405288 => new(16, "Ping", ""),
         0xc52e92e5 or 0xa7cadc08 => new(QuestSprite, "Quest objective", ""),

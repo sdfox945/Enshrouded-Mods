@@ -13,9 +13,9 @@ param(
     [string] $KilnServerHostDir = $KilnHostDir,
     [string] $DotNet = 'dotnet',
     [string] $Compiler = 'cl.exe',
-    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.3.2",
+    [string] $OutputDirectory = "$PSScriptRoot/dist/kiln-1.3.3",
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
-    [string] $ClientVersion = '1.3.2',
+    [string] $ClientVersion = '1.3.3',
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
     [string] $RelayVersion = '1.3.0',
     [ValidatePattern('^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*)?$')]
@@ -24,7 +24,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$sdk = '0.2.0-dev.32.37'
+$clientSdk = '0.2.0-dev.33.26'
+$relaySdk = '0.2.0-dev.32.37'
 $feed = (Resolve-Path -LiteralPath $KilnSdkFeed).Path
 $hostDir = (Resolve-Path -LiteralPath $KilnHostDir).Path
 $kfcTools = (Resolve-Path -LiteralPath $KilnKfcTools).Path
@@ -126,11 +127,11 @@ foreach ($folder in $client,$server) {
 
 $clientProject = Join-Path $client 'EmbervaleMinimap.csproj'
 $serverProject = Join-Path $server 'EmbervaleMinimap.Server.csproj'
-$projectTemplate -f $sdk,$clientVersion,'kiln-fog-minimap','Embervale Minimap',
+$projectTemplate -f $clientSdk,$clientVersion,'kiln-fog-minimap','Embervale Minimap',
     'A customizable minimap with native exploration fog, loot chest markers and optional multiplayer player tracking.',
-    'client','Client;Content;Map;Markers;Network;Time;Players;Quests;Spawn;World;Ui','0.2.61' |
+    'client','Client;Content;Map;Markers;Network;Time;Players;Quests;Spawn;World;Ui','0.2.67' |
     Set-Content -LiteralPath $clientProject -Encoding utf8
-$projectTemplate -f $sdk,$relayVersion,'embervale-minimap-server','Embervale Minimap Server Relay',
+$projectTemplate -f $relaySdk,$relayVersion,'embervale-minimap-server','Embervale Minimap Server Relay',
     'Optional dedicated-server relay for multiplayer player markers, world loot chest status and opt-in shared exploration.',
     'server','Client;Network;Time;Players;Quests;Spawn;World','0.2.56' |
     Set-Content -LiteralPath $serverProject -Encoding utf8

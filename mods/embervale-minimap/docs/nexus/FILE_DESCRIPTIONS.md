@@ -4,12 +4,12 @@ These entries describe the packaged edition from this source tree. Earlier downl
 
 | Display name | Archive | Version | Category | Where it goes |
 | --- | --- | --- | --- | --- |
-| Embervale Minimap 1.3.2 Client | `Embervale-Minimap-1.3.2-Kiln-Client.zip` | 1.3.2 | Main Files | Windows x64 client with Kiln dev.33.9 on Hotfix 9 |
+| Embervale Minimap 1.3.3 Client | `Embervale-Minimap-1.3.3-Kiln-Client.zip` | 1.3.3 | Main Files | Windows x64 client with Kiln dev.33.17 or newer on Hotfix 9 |
 | Embervale Minimap 1.3.0 Dedicated Server | `Embervale-Minimap-1.3.0-Kiln-Dedicated-Server.zip` | 1.3.0 | Optional Files | Dedicated server with Kiln dev.32.37 |
 
 ## Client
 
-Client 1.3.2 adds optional Kiln Canvas terrain and fog for square, north-up overworld maps. Includes Client Support 1.0.13. Use Kiln dev.33.9 on Enshrouded Hotfix 9 (1.0.2.5, build 27410447). Dedicated multiplayer can use the optional 1.3.0 relay.
+Adds round Kiln Canvas, live lore progress through Kiln's journal, optional vanilla icons, and Hollow Hall artifact and rune markers. Includes Client Support 1.0.14. Requires Kiln dev.33.17 or newer on Enshrouded Hotfix 9. Optional relay 1.3.0.
 
 ## Dedicated server
 

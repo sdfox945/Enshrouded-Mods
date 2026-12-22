@@ -9,7 +9,8 @@ internal sealed record DungeonFloorResult(HollowHallLayout? Layout, string Statu
 
 internal static class DungeonFloorCache
 {
-    private const string Revision = "20261212-1";
+    private const string Revision = "20261218-2";
+    private static readonly string[] PreviousRevisions = ["20261218-1", "20261212-1"];
     private const string PythonArchive = "python-3.14.11-embed-amd64.zip";
     private const string PythonHash = "52B9775FE08EB7344068FB2EA161482CD78FDCCBBE921603271CD60AAAEC5964";
     private static readonly string[] ReaderFiles =
@@ -18,6 +19,7 @@ internal static class DungeonFloorCache
     public static async Task<DungeonFloorResult> Load(string dataDirectory, string gameDirectory, string existing,
         Func<string, Stream> open, CancellationToken cancellation)
     {
+        HollowHallLayout? previous = null;
         try
         {
             if (!OperatingSystem.IsWindows() || !Environment.Is64BitProcess)
@@ -32,15 +34,24 @@ internal static class DungeonFloorCache
                 key = Convert.ToHexString(SHA256.HashData(index));
 
             string cache = Path.Combine(root, Revision + "-" + key + ".hal4");
-            if (HollowHallLayout.Load(cache) is { } cached)
+            if (HollowHallLayout.Load(cache) is { HasArtifactData: true } cached)
                 return new(cached, "Dungeon floors loaded from the local game-data cache.");
 
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
             timeout.CancelAfter(TimeSpan.FromMinutes(8));
             using var lease = await Lock(root, timeout.Token).ConfigureAwait(false);
-            if (HollowHallLayout.Load(cache) is { } concurrent)
+            if (HollowHallLayout.Load(cache) is { HasArtifactData: true } concurrent)
                 return new(concurrent, "Dungeon floors loaded from the local game-data cache.");
 
+            string? previousPath = null;
+            foreach (string revision in PreviousRevisions)
+            {
+                string candidate = Path.Combine(root, revision + "-" + key + ".hal4");
+                if (HollowHallLayout.Load(candidate) is not { } layout) continue;
+                previous = layout;
+                previousPath = candidate;
+                break;
+            }
             string tools = PrepareTools(root, open);
             string temporary = cache + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
@@ -56,6 +67,11 @@ internal static class DungeonFloorCache
                 foreach (var argument in new[] { "-I", "-B", Path.Combine(tools, "Generate-DungeonFloors.py"),
                              "--game", gameDirectory, "--out", temporary })
                     start.ArgumentList.Add(argument);
+                if (previousPath is not null)
+                {
+                    start.ArgumentList.Add("--existing-floors");
+                    start.ArgumentList.Add(previousPath);
+                }
                 using var process = Process.Start(start) ?? throw new IOException("Could not start the dungeon floor extractor.");
                 try { process.PriorityClass = ProcessPriorityClass.BelowNormal; }
                 catch (System.ComponentModel.Win32Exception) { }
@@ -74,7 +90,7 @@ internal static class DungeonFloorCache
                 string error = await errors.ConfigureAwait(false);
                 string summary = (await output.ConfigureAwait(false)).Trim().ReplaceLineEndings(" ");
                 var generated = process.ExitCode == 0 ? HollowHallLayout.Load(temporary) : null;
-                if (generated is null)
+                if (generated is not { HasArtifactData: true })
                 {
                     string detail = error.Trim().Split('\n').LastOrDefault()?.Trim() ?? "";
                     throw new IOException(detail.Length == 0 ? "The dungeon floor extractor produced no usable map." : detail);
@@ -94,6 +110,8 @@ internal static class DungeonFloorCache
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or
                                   OperationCanceledException or System.ComponentModel.Win32Exception)
         {
+            if (previous is not null)
+                return new(previous, $"Using the existing dungeon cache. Marker extraction could not finish. {e.Message}");
             if (HollowHallLayout.Load(existing) is { } manual)
                 return new(manual, $"Using the manually installed floor data. Automatic extraction could not finish. {e.Message}");
             return new(null, $"Dungeon floor data could not be prepared. {e.Message}");

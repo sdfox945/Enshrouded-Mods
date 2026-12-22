@@ -2,6 +2,17 @@
 
 The [project changelog](../../CHANGELOG.md) preserves the build history.
 
+## Client 1.3.3 with Client Support 1.0.14
+
+- Use Kiln Canvas now supports round north-up overworld maps. The round border covers the canvas edge without shifting markers or changing zoom.
+- Collected lore dims through Kiln's local journal, including on dedicated-server joins. Client Support provides the fallback on supported builds.
+- Use Vanilla Icons is optional. Embervale artwork supplies missing icons. Tracked landmarks and personal pins can use their own icons on the minimap and at its edge.
+- Completed Shroud Roots and Elixir Wells show checkmarks. The root inside The Springs of the Elixir uses its Shroud Root icon.
+- Separate filters cover updrafts, jump pads, grapple points, fossils, pearl clams, fishing spots, Dragon Braziers, puzzles, and secret doors. Traversal markers are nearby-only. Puzzles and secret doors start off.
+- Fossils and pearl clams show height chevrons and labels, using the same height rules as lore and chests.
+- Show Barrier Runes and Show Artifacts mark fixed pickups on explored Hollow Hall floors. Artifacts show names and height differences. Both options start off.
+- Requires Kiln dev.33.17 or newer (Mod API 0.2.67) on Enshrouded Hotfix 9. Dedicated multiplayer can use the optional 1.3.0 relay.
+
 ## Client 1.3.2 with Client Support 1.0.13
 
 - Enable **Layout → Use Kiln Canvas** for the game's terrain and exploration fog on a square, north-up overworld minimap. The option starts off.

@@ -1,26 +1,28 @@
 # Embervale Minimap — .kiln edition
 
-The Windows x64 edition includes client 1.3.2 and Client Support 1.0.13. The optional dedicated-server relay is a separate 1.3.0 download. Use Kiln dev.33.9 with Enshrouded Hotfix 9 (1.0.2.5). Older downloads have their own documented requirements.
+The Windows x64 edition includes client 1.3.3 and Client Support 1.0.14. The optional dedicated-server relay is a separate 1.3.0 download. Use Kiln dev.33.17 or newer with Enshrouded Hotfix 9 (1.0.2.5). Older downloads have their own documented requirements.
 
 ## Client installation
 
-1. Import **Embervale-Minimap-1.3.2-Kiln-Client.zip** into your Enshrouded profile with **Play → Add mods** while the game is closed.
-2. Enable **Embervale Minimap** and **Embervale Minimap Client Support 1.0.13**. Both come from the client ZIP.
+1. Import **Embervale-Minimap-1.3.3-Kiln-Client.zip** into your Enshrouded profile with **Play → Add mods** while the game is closed.
+2. Enable **Embervale Minimap** and **Embervale Minimap Client Support 1.0.14**. Both come from the client ZIP.
 3. Let **Settings → Game art** finish extracting the local map data, then start through Kiln. On the first launch for a game archive, Embervale prepares its local Hollow Hall cache in the background. The in-game Dungeon tab shows the extraction status.
 
-Import updates into the same profile to reuse your settings. Select version 1.3.2 in the profile. If you installed the classic version by hand into `kiln/mods`, move its folder out before enabling the package. Kiln loads a same-ID folder first.
+Import updates into the same profile to reuse your settings. Select version 1.3.3 in the profile. If you installed the classic version by hand into `kiln/mods`, move its folder out before enabling the package. Kiln loads a same-ID folder first.
 
 Open **Settings → Embervale Minimap** in Kiln’s in-game menu. The category buttons are at the top. **Colors** previews main quests, side quests, your waypoint, and shared waypoints. Select **Apply color** to save your choice. **Off-screen arrows** contains the master switch, the quest, player, and waypoint switches, and the independent arrow scale. Select **‹ Settings** to return to Kiln’s settings list. The tracked quest needs a Kiln API that exposes the player’s current tracking selection.
 
 Under **Layout**, **Follow Kiln HUD scale** is enabled by default. Turn it off to size the minimap frame, markers, labels, arrows, and time and weather display independently of Kiln's HUD setting. Display scaling still applies.
 
-**Layout → Use Kiln Canvas** uses the game's terrain and exploration fog on square, north-up overworld maps. It starts off. Embervale renders round maps, camera-up maps, and Hollow Hall floor plans.
+**Layout → Use Kiln Canvas** uses the game's terrain and exploration fog on round or square north-up overworld maps. It starts off. Embervale renders camera-up maps, Hollow Hall floor plans, and small round maps whose frames cannot cover Kiln's clip steps.
 
 **Layout → Discovery Range** adjusts future exploration from 50% to 200%. At the default 100%, the game uses its normal reveal range. Already-revealed terrain stays saved.
 
-Under **Markers**, enable **Show lore** and adjust the separate lore and chest icon scales and dimming controls. On Steam client builds 27234833 and 27410447, Client Support reads the active journal so collected lore can dim. Both lore and chest markers have elevation arrows and show the height difference when you hold the marker-label key, **Home** by default.
+Under **Markers**, enable **Show lore** and adjust the separate lore and chest icon scales and dimming controls. Embervale uses Kiln's local journal and falls back to Client Support on supported builds. Lore, chests, fossils, and pearl clams show elevation arrows. Hold the marker-label key, **Home** by default, for the height difference. **Use Vanilla Icons** loads available artwork from your local Kiln Game Art cache.
 
 Under **Dungeon**, set the exploration range (18 m by default) and separate zoom (45 m by default). The chest proximity toggle is off by default. When enabled, it shows chests on nearby unexplored floors within the configured 3D range, initially 25 m. You can also filter teammates to the current Hall, show discovered Return Beacons, and save explored floors across relogs. Saved dungeon exploration lives in the client's Kiln data directory.
+
+Enable **Show Barrier Runes** and **Show Artifacts** separately for fixed pickups on explored floors. These markers stay visible after collection.
 
 ## Multiplayer
 
@@ -34,6 +36,6 @@ Enable **Multiplayer → Share exploration** to exchange newly explored overworl
 
 ## Build
 
-Run **Build-Kiln-Edition.ps1 -ClientOnly** in an x64 Developer PowerShell. Point **-KilnSdkFeed** at the pinned dev.32.37 SDK and API feed and **-KilnHostDir** at Kiln dev.33.9's `kiln/host` directory for the canvas API. Use **-KilnNativeAbi** for `native/core/abi` and **-KilnKfcTools** for `tools/kfc` from the dev.32.37 source. **-DungeonPythonArchive** takes the official Python 3.14.11 Windows x64 embeddable archive. The script packs the managed mod and compiles Client Support 1.0.13.
+Run **Build-Kiln-Edition.ps1 -ClientOnly** in an x64 Developer PowerShell. Point **-KilnSdkFeed** at the pinned dev.33.26 SDK and API feed and **-KilnHostDir** at Kiln dev.33.26's `kiln/host` directory. Use **-KilnNativeAbi** for `native/core/abi` and **-KilnKfcTools** for `tools/kfc` from the dev.32.37 source. **-DungeonPythonArchive** takes the official Python 3.14.11 Windows x64 embeddable archive. The script packs the managed client and compiles Client Support.
 
-To build both packages, omit **-ClientOnly** and pass the pinned dev.32.37 relay runtime host with **-KilnServerHostDir**. See the [project README](../README.md) for the dependency links and automated checks.
+To build both packages, omit **-ClientOnly**, include the dev.32.37 SDK and API packages in the feed, and pass the pinned relay runtime host with **-KilnServerHostDir**. See the [project README](../README.md) for the dependency links and automated checks.

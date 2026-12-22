@@ -8,15 +8,21 @@ namespace EmbervaleMinimap;
 internal sealed class MinimapArtwork : IDisposable
 {
     private readonly UiImage? _round, _square, _north, _symbols, _quest, _survivor, _roundPlate, _squarePlate;
+    private readonly UiImage? _featureSymbols;
     private readonly Dictionary<int, byte[]> _markerMasks = [];
     private readonly Dictionary<int, UiImage> _tintedMarkers = [];
     private readonly UiImage? _loreScroll, _goldChest, _silverChest, _woodenChest;
+    private Task<VanillaMapIcons.Atlas?>? _vanillaLoad;
+    private (UiImage Image, IReadOnlyDictionary<string, VanillaMapIcons.Tile> Tiles, int Height, long ReadyFrame)? _vanilla;
+    private long _nextVanillaLoad;
 
     public MinimapArtwork(Func<string, Stream> open)
     {
         _round = Load(open, "frame-round.rgba", 384, 384);
         _square = Load(open, "frame-square.rgba", 384, 384);
         _north = Load(open, "north-badge.rgba", 64, 64);
+        // Feature tiles are stacked in MapFeature order, starting with Updraft.
+        _featureSymbols = Load(open, "feature-atlas.rgba", 64, 64 * MapFeatures.Count);
         if (Read(open, "art/marker-atlas.rgba", 64 * 64 * 30 * 4) is { } symbols)
         {
             _symbols = Ui.LoadImage(PngImage.Encode(symbols, 64, 64 * 30));
@@ -120,6 +126,48 @@ internal sealed class MinimapArtwork : IDisposable
         catch (UnauthorizedAccessException) { return null; }
     }
 
+    public void PrepareVanillaIcons(string modDirectory, long frame)
+    {
+        if (_vanilla is not null) return;
+        if (_vanillaLoad is null)
+        {
+            if (Environment.TickCount64 >= _nextVanillaLoad)
+                _vanillaLoad = Task.Run(() => VanillaMapIcons.Load(modDirectory));
+            return;
+        }
+        if (!_vanillaLoad.IsCompleted) return;
+        if (_vanillaLoad.IsCompletedSuccessfully && _vanillaLoad.Result is { } atlas &&
+            Ui.LoadImage(atlas.Png) is { } image)
+            _vanilla = (image, atlas.Tiles, atlas.Height, frame + 2);
+        _vanillaLoad = null;
+        _nextVanillaLoad = Environment.TickCount64 + 15_000;
+    }
+
+    public bool VanillaIcon(RenderDraw draw, string? icon, Vector2 center, float size, long frame,
+        Color? tint = null, bool useColorMask = false, float angle = 0)
+    {
+        if (icon is null || _vanilla is not { } art || art.ReadyFrame > frame || !art.Tiles.TryGetValue(icon, out var tile))
+            return false;
+        int index = useColorMask ? tile.ColorMask : tile.Original;
+        const int side = VanillaMapIcons.TileSide, columns = VanillaMapIcons.Columns, width = side * columns;
+        int x = index % columns * side, y = index / columns * side;
+        float u0 = (x + 0.5f) / width, u1 = (x + side - 0.5f) / width;
+        float v0 = (y + 0.5f) / art.Height, v1 = (y + side - 0.5f) / art.Height;
+        float half = size / 2;
+        if (angle == 0)
+            draw.ImagePart(art.Image, center.X - half, center.Y - half, center.X + half, center.Y + half,
+                u0, v0, u1, v1, tint);
+        else
+        {
+            var (sin, cos) = MathF.SinCos(angle);
+            var right = new Vector2(cos, sin) * half;
+            var down = new Vector2(-sin, cos) * half;
+            draw.ImageQuad(art.Image, center - right - down, center + right - down, center + right + down,
+                center - right + down, new(u0, v0), new(u1, v0), new(u1, v1), new(u0, v1), tint);
+        }
+        return true;
+    }
+
     public bool OffMap(RenderDraw draw, int icon, float x, float y, float size, float angle) =>
         DrawArrow(draw, icon, x, y, size, angle);
 
@@ -157,7 +205,8 @@ internal sealed class MinimapArtwork : IDisposable
         return true;
     }
 
-    public bool Symbol(RenderDraw draw, int sprite, float x, float y, float size, Color? tint = null)
+    public bool Symbol(RenderDraw draw, int sprite, float x, float y, float size, Color? tint = null,
+        MapFeature feature = MapFeature.None)
     {
         if (sprite == MapAnnotations.SurvivorSprite && _survivor is not null)
         {
@@ -174,10 +223,20 @@ internal sealed class MinimapArtwork : IDisposable
             draw.ImageCentered(quest, x, y, size, size, tint);
             return true;
         }
-        if (_symbols is null || (uint)sprite >= 30) return false;
+        var atlas = _symbols;
+        int tiles = 30;
+        int featureTile = (int)feature - 1;
+        if (_featureSymbols is not null && (uint)featureTile < MapFeatures.Count)
+        {
+            atlas = _featureSymbols;
+            tiles = MapFeatures.Count;
+            sprite = featureTile;
+        }
+        if (atlas is null || (uint)sprite >= (uint)tiles) return false;
         float half = size / 2;
-        draw.ImagePart(_symbols, x - half, y - half, x + half, y + half,
-            0, (sprite * 64 + 0.5f) / 1920, 1, ((sprite + 1) * 64 - 0.5f) / 1920, tint);
+        float height = tiles * 64;
+        draw.ImagePart(atlas, x - half, y - half, x + half, y + half,
+            0, (sprite * 64 + 0.5f) / height, 1, ((sprite + 1) * 64 - 0.5f) / height, tint);
         return true;
     }
 
@@ -250,6 +309,7 @@ internal sealed class MinimapArtwork : IDisposable
         _square?.Dispose();
         _north?.Dispose();
         _symbols?.Dispose();
+        _featureSymbols?.Dispose();
         _quest?.Dispose();
         foreach (var marker in _tintedMarkers.Values) marker.Dispose();
         _survivor?.Dispose();
@@ -259,5 +319,6 @@ internal sealed class MinimapArtwork : IDisposable
         _woodenChest?.Dispose();
         _roundPlate?.Dispose();
         _squarePlate?.Dispose();
+        if (_vanilla is { } art) art.Image.Dispose();
     }
 }

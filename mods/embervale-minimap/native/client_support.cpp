@@ -136,6 +136,14 @@ extern "C" __declspec(dllexport) int KILN_CALL minimap_read_detail_heights(const
     return read_map_atlas(tile_directory, dst, capacity, true);
 }
 
+extern "C" __declspec(dllexport) int KILN_CALL minimap_read_map_icon(const wchar_t* file,
+                                                                     uint8_t* dst, size_t capacity) {
+    constexpr size_t iconBytes = minimap::mapIconSide * minimap::mapIconSide * 4;
+    if (!file || !dst || capacity != iconBytes) return 0;
+    try { return minimap::readMapIcon(file, dst) ? 1 : 0; }
+    catch (...) { return 0; }
+}
+
 extern "C" __declspec(dllexport) int KILN_CALL kiln_native_init(const KilnNativeContext* ctx) {
     if (!ctx || ctx->size < sizeof(KilnNativeContext) || ctx->side != KILN_SIDE_CLIENT || !ctx->api)
         return KILN_NATIVE_INIT_UNSUPPORTED;

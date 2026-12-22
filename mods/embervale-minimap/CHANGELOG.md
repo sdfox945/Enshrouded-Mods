@@ -2,6 +2,59 @@
 
 The packaged client and dedicated-server relay use separate version numbers. Entries below record project builds and include versions prepared for testing. See the [Nexus listing](https://www.nexusmods.com/enshrouded/mods/473?tab=files) for the files available there.
 
+## 1.3.3 client with Client Support 1.0.14
+
+- Extends the optional Kiln Canvas to round north-up overworld maps and fits the round clip under the frame without shifting markers.
+- Uses Kiln's client journal to dim collected lore. Client Support supplies the fallback reader and loads vanilla marker artwork from Kiln's local game-art cache.
+- Adds optional vanilla icons, completion checkmarks for Shroud Roots and Elixir Wells, and matching icons for tracked landmarks and personal pins.
+- Adds independent filters for traversal points, fossils, pearl clams, fishing spots, Dragon Braziers, puzzles, and secret doors. Fossil and pearl clam icons show height differences.
+- Adds optional fixed Barrier Rune and Artifact markers on explored Hollow Hall floors. Artifact markers show names and height differences.
+- Requires Kiln dev.33.17 or newer (Mod API 0.2.67). Dedicated multiplayer can use relay 1.3.0.
+
+## 1.3.3-dev.10 client
+
+- Adds elevation chevrons and height labels to fossil and pearl clam markers.
+
+## 1.3.3-dev.9 client
+
+- Fits Kiln's round canvas under the minimap frame while preserving terrain zoom and marker alignment. Small round canvases use Embervale's renderer when the frame cannot cover Kiln's clip steps.
+
+## 1.3.3-dev.8 client
+
+- Reads collected lore through Kiln's local journal on the client. Keeps Client Support as a fallback where Kiln's journal service is unavailable.
+- Extends **Use Kiln Canvas** to round north-up overworld maps. Requires Kiln dev.33.17 or newer.
+
+## 1.3.3-dev.7 client
+
+- Adds **Dungeon → Show Artifacts**, off by default. Shows fixed Hollow Hall artifact pickups on explored floors, with names and height indicators.
+
+## 1.3.3-dev.6 client
+
+- Adds **Dungeon → Show Barrier Runes**, off by default. Shows fixed Barrier Rune locations on explored Hollow Hall floors. Location markers stay visible after collection.
+
+## 1.3.3-dev.5 client
+
+- Uses the Shroud Root icon for the first Elixir Well's label-only root marker in both icon styles.
+
+## 1.3.3-dev.4 client
+
+- Adds dedicated Embervale icons for all nine new marker categories, including distinct traversal icons and a compact arched Secret Door. The new artwork appears when Vanilla Icons is off or a game icon is unavailable.
+
+## 1.3.3-dev.3 client
+
+- Reduces the size of Secret Door icons so they fit in with nearby minimap markers.
+
+## 1.3.3-dev.2 client
+
+- Shows completed Shroud Roots and Elixir Wells with checkmarks using the main map's completion state.
+- Uses the icon of a uniquely matched tracked landmark or personal pin on the minimap and at its edge. Personal pins keep their own colour. Plain waypoints use the existing diamond and arrow.
+- Adds individual minimap filters for updrafts, jump pads, grapple points, fossils, pearl clams, fishing spots, Dragon Braziers, puzzles, and secret doors. Traversal markers appear within 80 m in explored areas. Puzzles and secret doors start off.
+
+## 1.3.3-dev.1 client
+
+- Adds **Markers → Use Vanilla Icons**, off by default. Matching icons come from Kiln's local Game Art cache. Embervale's artwork fills in wherever a game icon is missing or unreadable. The option works with either terrain renderer.
+- Client Support 1.0.14-dev.1 loads the cached marker images for the client.
+
 ## 1.3.2 client
 
 - Adds **Layout → Use Kiln Canvas** to draw the game's terrain and exploration fog in square, north-up overworld minimaps. It defaults to off. Embervale continues to draw the frame, arrows, and markers.

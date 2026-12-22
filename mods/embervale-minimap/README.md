@@ -4,15 +4,15 @@ Embervale Minimap adds a configurable HUD map to Enshrouded through Kiln. It ren
 
 | Component | Version | Runtime |
 | --- | --- | --- |
-| Embervale Minimap | 1.3.2 | Kiln dev.33.9 for Hotfix 9 |
-| Embervale Minimap Client Support | 1.0.13, included in the client ZIP | Installed with the client |
+| Embervale Minimap | 1.3.3 | Kiln dev.33.17 or newer for Hotfix 9 |
+| Embervale Minimap Client Support | 1.0.14, included in the client ZIP | Installed with the client |
 | Embervale Minimap Server Relay | 1.3.0 | Kiln dev.32.37 (Mod API 0.2.56) |
 
 This table describes the maintained packaged edition. The classic line is historical. See the [changelog](CHANGELOG.md) for older versions and the relevant Nexus Files entry for each published package’s requirements.
 
-[GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-minimap-v1.3.2) · [Client ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.2/Embervale-Minimap-1.3.2-Kiln-Client.zip) · [Optional dedicated-server ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.0/Embervale-Minimap-1.3.0-Kiln-Dedicated-Server.zip)
+[GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-minimap-v1.3.3) · [Client ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.3/Embervale-Minimap-1.3.3-Kiln-Client.zip) · [Optional dedicated-server ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.0/Embervale-Minimap-1.3.0-Kiln-Dedicated-Server.zip)
 
-Use Kiln dev.33.9 on Enshrouded Hotfix 9 (1.0.2.5, Steam client 27410447). The 1.3.2 candidate was tested on Windows in solo and on a dedicated-server join with the 1.3.0 relay. The journal reader and automatic Hall floor extraction were also verified in earlier testing on Steam client build 27234833 with game data 1321983.
+Use Kiln dev.33.17 or newer on Enshrouded Hotfix 9 (1.0.2.5, Steam client 27410447). The 1.3.3 development builds exercised the local journal, round canvas, and collectible height indicators on a Windows dedicated-server join with Kiln dev.33.26. Earlier solo testing covered the 1.3.2 square canvas.
 
 ## Features
 
@@ -34,9 +34,11 @@ The defaults are **F6** to toggle the map, **Page Up / Page Down** to zoom, and 
 
 In **Layout**, **Discovery Range** adjusts how far around your character the game reveals terrain on both maps. It defaults to **100%**, and the slider ranges from 50% to 200%. Terrain revealed at a wider setting stays explored in your character's save.
 
-Choose **Square** and **North-up**, then turn on **Layout → Use Kiln Canvas** to use the game's terrain and exploration fog in the overworld. It starts off. Round maps, camera-up maps, and Hollow Hall floor plans use Embervale's renderer.
+Choose **North-up**, then turn on **Layout → Use Kiln Canvas** to use the game's terrain, contours, and exploration fog on round or square overworld maps. It starts off. Camera-up maps and Hollow Hall floor plans use Embervale's renderer. Small round maps use Embervale's renderer when the frame is too narrow to cover Kiln's clip steps.
 
-Turn on **Markers → Show lore** to see lore within explored terrain. On Steam client builds 27234833 and 27410447, Client Support reads journal requirements and dims confirmed entries. Some entries use shared progress from the current world. Locations without a matching journal entry stay at full brightness. The lore feature runs on the client and requires no dedicated-server relay.
+Turn on **Markers → Show lore** to see lore within explored terrain. Embervale reads collected lore through Kiln's local journal, with Client Support as a fallback on supported builds. Some entries use shared progress from the current world. Locations without a confirmed collected result stay at full brightness. The lore feature runs on the client and requires no dedicated-server relay.
+
+**Markers → Use Vanilla Icons** uses matching artwork from Kiln's local Game Art cache. It starts off. Embervale supplies its own icons when needed. Tracked landmarks and personal pins can use their own icons, including at the minimap edge. Personal pins retain their color. New category filters cover traversal points, collectibles, Dragon Braziers, puzzles, and secret doors. Traversal markers are nearby-only, and puzzles and secret doors start off.
 
 Under **Markers**, adjust **Lore icon scale** and **Chest icon scale** from 50% to 200% of the general marker size. **Collected lore dimming** and **Looted chest dimming** are independent. At 0%, markers stay at full brightness. At 100%, collected lore or looted chests are hidden. The defaults are 55% for lore and 38% for chests. Lore and chest arrows show elevation differences of 3 m or more, and holding **Home** shows the height difference in metres.
 
@@ -47,6 +49,10 @@ The client ZIP includes a Windows x64 support DLL for detailed terrain tiles, se
 ### Hollow Halls
 
 Embervale generates floor plans and Return Beacon positions for all six Hollow Halls from the active Windows game archive. Import the client ZIP into Kiln and launch normally. Look under **Settings → Embervale Minimap → Dungeon** for generation status. The first run prepares the floors in the background, and later launches reuse the local cache. A change to the game archive triggers a fresh extraction.
+
+Turn on **Dungeon → Show Barrier Runes** to see fixed rune locations near explored floors. It starts off. The markers remain visible after collection.
+
+Turn on **Dungeon → Show Artifacts** to see fixed artifact pickups on explored floors. Height chevrons show whether the pickup is above or below you. Hold **Home** or enable **Always show labels** for the item name and height difference. The markers remain visible after collection.
 
 **Dungeon** settings include:
 
@@ -73,17 +79,17 @@ Build on Windows x64 using PowerShell 7, the .NET 10 SDK, the x64 MSVC tools and
 
 | Input | Source |
 | --- | --- |
-| Kiln SDK and local NuGet feed | [Kiln dev.32.37](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.37) |
-| Client runtime host assemblies | [Kiln dev.33.9](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.9) |
+| Client SDK, API packages and runtime host assemblies | [Kiln dev.33.26](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.26) |
+| Relay SDK and API packages | [Kiln dev.32.37](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.37) |
 | Native headers | `native/core/abi` in the [Kiln dev.32.37 source](https://github.com/frostdev-ops/kiln/tree/v0.2.0-dev.32.37/native/core/abi) |
 | Dungeon data tools | `tools/kfc` from the same Kiln source and the [official Python 3.14.11 Windows x64 embeddable archive](https://www.python.org/downloads/release/python-31411/) |
 
 ```powershell
-./Build-Kiln-Edition.ps1 -ClientOnly -KilnSdkFeed <local-nuget-feed> -KilnHostDir <dev33.9-kiln-host> -KilnNativeAbi <kiln-native-abi> -KilnKfcTools <kiln-tools-kfc> -DungeonPythonArchive <python-embed-zip>
-./scripts/Test.ps1 -KilnHostDir <dev33.9-kiln-host>
+./Build-Kiln-Edition.ps1 -ClientOnly -KilnSdkFeed <local-nuget-feed> -KilnHostDir <dev33.26-kiln-host> -KilnNativeAbi <kiln-native-abi> -KilnKfcTools <kiln-tools-kfc> -DungeonPythonArchive <python-embed-zip>
+./scripts/Test.ps1 -KilnHostDir <dev33.26-kiln-host>
 ```
 
-The build writes packages to `dist/kiln-1.3.2`. Use `-ClientOnly` to build just the client. The installed Kiln runtime supplies the framework assemblies and overworld game data.
+The build writes packages to `dist/kiln-1.3.3` by default. Use `-ClientOnly` to build just the client. The installed Kiln runtime supplies the framework assemblies and overworld game data.
 Use `-ClientVersion` and `-ClientSupportVersion` with `-OutputDirectory` when building a private client with changes to both components.
 
 The lore lookup contains only the extracted coordinates and numeric journal requirement IDs. [Extract-LoreCatalog.py](scripts/Extract-LoreCatalog.py) reproduces it from the verified game's local archive, Kiln's game-art marker cache, and the matching Kiln `tools/kfc` source.

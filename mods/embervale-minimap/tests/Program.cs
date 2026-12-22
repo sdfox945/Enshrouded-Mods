@@ -85,6 +85,49 @@ Check(lowerVisit.ShowsChest(corridorChest) && !lowerVisit.ShowsChest(walledChest
     "The lower survey should expose the corridor farther than 4 m and hide chests in unexplored spaces.");
 var upperVisit = (lowerVisit with { Floor = upperFloor }).Explore();
 var unopened = lowerVisit with { Visited = ImmutableHashSet<HallCell>.Empty };
+var runeLayoutBytes = new byte[hallBytes.Length + 8 + 16];
+hallBytes.CopyTo(runeLayoutBytes, 0);
+int runeOffset = hallBytes.Length;
+"RUN1"u8.CopyTo(runeLayoutBytes.AsSpan(runeOffset));
+BitConverter.GetBytes(1).CopyTo(runeLayoutBytes, runeOffset + 4);
+BitConverter.GetBytes(111f).CopyTo(runeLayoutBytes, runeOffset + 12);
+BitConverter.GetBytes(114f).CopyTo(runeLayoutBytes, runeOffset + 16);
+BitConverter.GetBytes(8000f).CopyTo(runeLayoutBytes, runeOffset + 20);
+var runeLayout = HollowHallLayout.Parse(runeLayoutBytes) ?? throw new InvalidOperationException("Rune trailer refused.");
+var elevatedRune = runeLayout.Runes(0).Single();
+Check(!hallLayout.HasRuneData && runeLayout.HasRuneData && runeLayout.Runes(1).Count == 0 &&
+      runeLayout.Fingerprint == hallLayout.Fingerprint && HollowHallLayout.Parse(runeLayoutBytes.AsSpan(0, runeLayoutBytes.Length - 1)) is null &&
+      !new MinimapSettings().ShowsMarker(MapAnnotations.BarrierRuneSprite) &&
+      new MinimapSettings { ShowBarrierRunes = true }.ShowsMarker(MapAnnotations.BarrierRuneSprite) &&
+      upperVisit.ShowsRune(elevatedRune) && !(upperVisit with { Floor = lowerFloor }).ShowsRune(elevatedRune) &&
+      !(unopened with { Floor = upperFloor }).ShowsRune(elevatedRune),
+    "Runes must be opt-in and floor-aware. Adding rune data must preserve the floor fingerprint.");
+Console.WriteLine("PASS: Barrier Rune cache compatibility, opt-in, and explored-floor visibility.");
+var artifactLayoutBytes = new byte[runeLayoutBytes.Length + 8 + 20];
+runeLayoutBytes.CopyTo(artifactLayoutBytes, 0);
+int artifactOffset = runeLayoutBytes.Length;
+"ART1"u8.CopyTo(artifactLayoutBytes.AsSpan(artifactOffset));
+BitConverter.GetBytes(1).CopyTo(artifactLayoutBytes, artifactOffset + 4);
+BitConverter.GetBytes(6).CopyTo(artifactLayoutBytes, artifactOffset + 12);
+BitConverter.GetBytes(111f).CopyTo(artifactLayoutBytes, artifactOffset + 16);
+BitConverter.GetBytes(115f).CopyTo(artifactLayoutBytes, artifactOffset + 20);
+BitConverter.GetBytes(8000f).CopyTo(artifactLayoutBytes, artifactOffset + 24);
+var artifactLayout = HollowHallLayout.Parse(artifactLayoutBytes) ?? throw new InvalidOperationException("Artifact trailer refused.");
+var artifact = artifactLayout.Artifacts(0).Single();
+var artifactMarker = new Annotation(artifact.Point.X, artifact.Point.Z,
+    new(MapAnnotations.ArtifactSprite, artifact.Title.English, ""), artifact.Title.English, null, PlacementHeight: artifact.Point.Height);
+Check(!runeLayout.HasArtifactData && artifactLayout.HasArtifactData && artifactLayout.Artifacts(1).Count == 0 &&
+      artifactLayout.Fingerprint == hallLayout.Fingerprint && artifactLayout.Runes(0).Single() == elevatedRune &&
+      artifact.Title == (0x8633b7e5u, "Mysterious Tome") &&
+      Annotation.ElevationDirection(artifactMarker.ElevationFrom(112)!.Value) == 1 &&
+      !new MinimapSettings().ShowsMarker(MapAnnotations.ArtifactSprite) &&
+      new MinimapSettings { ShowArtifacts = true }.ShowsMarker(MapAnnotations.ArtifactSprite) &&
+      upperVisit.ShowsArtifact(artifact) && !(upperVisit with { Floor = lowerFloor }).ShowsArtifact(artifact) &&
+      !(unopened with { Floor = upperFloor }).ShowsArtifact(artifact),
+    "Artifacts must keep their names and elevation, preserve existing caches, and be visible only on explored floors while enabled.");
+BitConverter.GetBytes(HallArtifact.KindCount).CopyTo(artifactLayoutBytes, artifactOffset + 12);
+Check(HollowHallLayout.Parse(artifactLayoutBytes) is null, "Unrecognized artifact identity was accepted.");
+Console.WriteLine("PASS: named artifact locations, height indicators, explored-floor gating and cache compatibility.");
 var directlyAbove = new Vector2(115, 8000);
 Check(!unopened.ShowsChest(walledChest, directlyAbove, 112) &&
       unopened.ShowsChest(walledChest, directlyAbove, 112, proximity: 12) &&
@@ -145,11 +188,11 @@ var visitAcrossHalls = (upperVisit with { Floor = otherHallFloor }).Explore();
 Check(visitAcrossHalls.ShowsChest(otherHallChest) && !visitAcrossHalls.ShowsChest(corridorChest) &&
       !(visitAcrossHalls with { Floor = lowerFloor }).ShowsChest(otherHallChest),
     "A chest discovered in one Hall should stay off the map in another Hall.");
-Annotation wallLore = new(99.8f, 8000.5f, new(MapAnnotations.LoreSprite, "Lore", ""), "Plaque", null, LoreHeight: 102);
+Annotation wallLore = new(99.8f, 8000.5f, new(MapAnnotations.LoreSprite, "Lore", ""), "Plaque", null, PlacementHeight: 102);
 Check(lowerVisit.ShowsLore(wallLore) &&
       !lowerVisit.ShowsLore(wallLore with { X = 115.5f }) &&
-      !lowerVisit.ShowsLore(wallLore with { LoreHeight = 114 }) &&
-      upperVisit.ShowsLore(wallLore with { LoreHeight = 114 }),
+      !lowerVisit.ShowsLore(wallLore with { PlacementHeight = 114 }) &&
+      upperVisit.ShowsLore(wallLore with { PlacementHeight = 114 }),
     "Hollow Hall lore should match the walkable floor beside its wall and respect exploration and height.");
 var hallExploration = new HollowHallExploration();
 Check(SpinWait.SpinUntil(() => hallExploration.Track(hallLayout, hallPlayer, 100)?.ShowsChest(corridorChest) == true, 2000),
@@ -188,6 +231,25 @@ if (Environment.GetEnvironmentVariable("EMBERVALE_TEST_DUNGEON_PACKAGE") is { Le
         CancellationToken.None).GetAwaiter().GetResult();
     Check(reused.Layout?.Fingerprint == actualHalls.Fingerprint, "Reload did not reuse the generated floor file.");
     Console.WriteLine("PASS: reloading reuses the local floor cache without starting the extractor.");
+    if (Environment.GetEnvironmentVariable("EMBERVALE_HALL_TEST_LAYOUT") is { Length: > 0 } previousLayout)
+    {
+        string warmData = Path.Combine(output, "warm-floor-cache");
+        string cache = Path.Combine(warmData, "dungeon-floor-cache");
+        Directory.CreateDirectory(cache);
+        using var gameIndex = File.OpenRead(Path.Combine(game, "enshrouded.kfc"));
+        string key = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(gameIndex));
+        var previous = HollowHallLayout.Load(previousLayout) ?? throw new InvalidOperationException("Old cache refused.");
+        string revision = previous.HasRuneData ? "20261218-1" : "20261212-1";
+        File.Copy(previousLayout, Path.Combine(cache, $"{revision}-{key}.hal4"));
+        var warm = DungeonFloorCache.Load(warmData, game, "", OpenPack, CancellationToken.None).GetAwaiter().GetResult();
+        Check(!previous.HasArtifactData && warm.Layout is { HasRuneData: true, HasArtifactData: true } upgraded &&
+              upgraded.Fingerprint == previous.Fingerprint && !warm.Status.Contains("Generated", StringComparison.Ordinal),
+            "Cache upgrade should add artifact data without replacing the old floor fingerprint or regenerating floors.");
+        Check(!previous.HasRuneData || Enumerable.Range(0, 6)
+            .All(hall => previous.Runes((byte)hall).SequenceEqual(warm.Layout!.Runes((byte)hall))),
+            "Upgrading the rune-aware cache changed rune markers.");
+        Console.WriteLine("PASS: upgrading cached dungeon floors adds artifacts and keeps runes and saved exploration compatible.");
+    }
 }
 else if (Environment.GetEnvironmentVariable("EMBERVALE_HALL_TEST_LAYOUT") is { Length: > 0 } localLayout)
     actualHalls = HollowHallLayout.Load(localLayout) ?? throw new InvalidOperationException("Local Hollow Halls layout refused.");
@@ -220,6 +282,30 @@ if (actualHalls is not null)
     }
     Console.WriteLine($"PASS: the six Hollow Hall arrivals reveal {string.Join(", ", entranceCoverage)} floor cells.");
     Console.WriteLine($"PASS: the map has {beaconCount} Return Beacons with discovered markers verified in all six Halls.");
+    if (actualHalls.HasRuneData)
+    {
+        var runeCounts = halls.Order().Select(hall => actualHalls.Runes(hall).Count).ToArray();
+        var anchored = halls.SelectMany(hall => actualHalls.Runes(hall)).Where(rune => rune.Anchor.HasValue).ToArray();
+        Check(anchored.All(rune =>
+        {
+            var floor = rune.Anchor!.Value;
+            var view = new HollowHallView(actualHalls, floor, ImmutableHashSet<HallCell>.Empty);
+            return !view.ShowsRune(rune) && view.Explore().ShowsRune(rune);
+        }), "Fixed Barrier Runes must require exploration of their terrain anchors.");
+        Console.WriteLine($"PASS: {anchored.Length}/{runeCounts.Sum()} fixed Barrier Runes anchor to explored floors. Placements by Hall: {string.Join(", ", runeCounts)}.");
+    }
+    if (actualHalls.HasArtifactData)
+    {
+        var artifacts = halls.SelectMany(hall => actualHalls.Artifacts(hall)).ToArray();
+        var anchored = artifacts.Where(artifact => artifact.Anchor.HasValue).ToArray();
+        Check(anchored.All(artifact =>
+        {
+            var floor = artifact.Anchor!.Value;
+            var view = new HollowHallView(actualHalls, floor, ImmutableHashSet<HallCell>.Empty);
+            return !view.ShowsArtifact(artifact) && view.Explore().ShowsArtifact(artifact);
+        }), "An artifact should be visible only after exploring its anchor.");
+        Console.WriteLine($"PASS: {anchored.Length}/{artifacts.Length} fixed artifacts anchor to explored floors, covering {artifacts.Select(a => a.Kind).Distinct().Count()} artifact names.");
+    }
 }
 Console.WriteLine("PASS: Hollow Halls retain explored terrain over gaps and show discovered chests across floors of the same Hall.");
 var center = Pixel(96, 96);
@@ -692,8 +778,10 @@ Check(!canvasSettings.UseKilnCanvasForOverworld, "Kiln Canvas should default off
 canvasSettings.UseKilnCanvas = true;
 Check(canvasSettings.UseKilnCanvasForOverworld, "Enabling Kiln Canvas should apply on a square north-up map.");
 canvasSettings.Shape = MinimapShape.Round;
-Check(!canvasSettings.UseKilnCanvasForOverworld && canvasSettings.UseKilnCanvas,
-    "Round maps should use Embervale's renderer and retain the canvas preference.");
+Check(canvasSettings.UseKilnCanvasForOverworld, "Enabling Kiln Canvas should also apply on a round north-up map.");
+canvasSettings.UseKilnCanvas = false;
+Check(!canvasSettings.UseKilnCanvasForOverworld, "Round maps should use Embervale when Kiln Canvas is disabled.");
+canvasSettings.UseKilnCanvas = true;
 canvasSettings.Shape = MinimapShape.Square;
 canvasSettings.Orientation = MinimapOrientation.CameraUp;
 Check(!canvasSettings.UseKilnCanvasForOverworld, "Camera-up maps should use Embervale's renderer.");
@@ -701,6 +789,16 @@ var canvasBox = new MapLayout(200, 120, 400, 2);
 Check(CanvasLayout.InGameUnits(canvasBox, new(3840, 2160), null) == new MapLayout(100, 60, 200, 2) &&
       CanvasLayout.InGameUnits(canvasBox, new(2560, 1080), new(1920, 1080)) == new MapLayout(-120, 120, 400, 2),
     "Canvas placement should scale with the HUD canvas and compensate for a centered inset.");
+var roundFrame = new MapLayout(100, 60, 200, 2);
+var roundClip = CanvasLayout.FitFrame(roundFrame, 225, MinimapShape.Round);
+Check(roundClip is { } fittedRound &&
+      MathF.Abs(fittedRound.Clip.Left + fittedRound.Clip.Side * 0.5f - 200) < 0.001f &&
+      MathF.Abs(fittedRound.Clip.Top + fittedRound.Clip.Side * 0.5f - 160) < 0.001f &&
+      MathF.Abs(fittedRound.Clip.Side - 192) < 0.001f &&
+      MathF.Abs(fittedRound.Radius / fittedRound.Clip.Side - 225f / roundFrame.Side) < 0.001f &&
+      CanvasLayout.FitFrame(roundFrame, 225, MinimapShape.Square) == (roundFrame, 225f) &&
+      CanvasLayout.FitFrame(roundFrame with { Side = 140 }, 225, MinimapShape.Round) is null,
+    "The round rim inset must preserve the projection and use the Embervale renderer for coarse masks.");
 var canvasConfig = Path.Combine(output, "canvas-settings.json");
 File.WriteAllText(canvasConfig, "{\n  // Keep the previous diagnostic preference.\n  \"renderingTest\": \"KilnCanvas\", \"shape\": \"Square\"\n}");
 var canvasPreferences = new MinimapPreferences(canvasConfig);
@@ -718,6 +816,65 @@ File.WriteAllText(canvasConfig, "{\"renderingTest\": \"Embervale\"}");
 reloadedCanvas.Poll(4000);
 Check(!reloadedCanvas.Value.UseKilnCanvas, "The Embervale diagnostic choice should keep Kiln Canvas off.");
 Console.WriteLine("PASS: Kiln Canvas eligibility, layout, dev.2 migration and persistent override.");
+
+Check(!new MinimapSettings().UseVanillaIcons, "Vanilla icons should be off by default.");
+var iconSettingsPath = Path.Combine(output, "vanilla-icon-settings.json");
+var iconSettings = new MinimapPreferences(iconSettingsPath);
+Check(iconSettings.TrySet("useVanillaIcons", true, out _), "The vanilla icon option should save.");
+var reloadedIcons = new MinimapPreferences(iconSettingsPath);
+reloadedIcons.Poll(0);
+Check(reloadedIcons.Value.UseVanillaIcons, "The vanilla icon preference should survive a reload.");
+var testSpire = new Annotation(0, 0, MapAnnotations.For(0xa17072be, false), "Spire", null, NativeType: 0xa17072be);
+Check(VanillaMapIcons.For(testSpire) == "mapmarker_tower" &&
+      VanillaMapIcons.For(testSpire with { NativeType = 0x98b2d65d }) == "mapmarker_tower_locked" &&
+      VanillaMapIcons.For(testSpire with { NativeType = 0 }) is null &&
+      VanillaMapIcons.For(testSpire with { Chest = gold }) == "icon_chest-gold" &&
+      VanillaMapIcons.For(loreVisible[0]) == "journal_lorePageFound",
+    "Vanilla icon selection should preserve marker identity and fall back for unmapped types.");
+Console.WriteLine("PASS: vanilla icon preference and per-marker texture selection.");
+
+var waypointPosition = new MapPoint(4002, 2006);
+var shrineTarget = new Annotation(4003, 2006, MapAnnotations.For(0x7b4c9e16, false), "Flame Shrine", null,
+    NativeVisibility: MapGameMarkerVisibility.Visible, NativeType: 0x7b4c9e16);
+var fishingPin = new Annotation(4002, 2006, MapAnnotations.For(0xfe2fd02d, true), "Fishing pin", new Color(165, 179, 230),
+    NativeType: 0xfe2fd02d, IsPersonalPin: true);
+Check(MapAnnotations.TrackedMarker(waypointPosition, [shrineTarget]) == shrineTarget &&
+      MapAnnotations.TrackedMarker(waypointPosition, [fishingPin]) is { IsPersonalPin: true } pinTarget &&
+      pinTarget.Tint == fishingPin.Tint && VanillaMapIcons.For(pinTarget) == "icon_fish" &&
+      MapAnnotations.TrackedMarker(waypointPosition, [shrineTarget, fishingPin]) is null &&
+      MapAnnotations.TrackedMarker(waypointPosition, [shrineTarget with { X = 4005 }]) is null &&
+      MapAnnotations.TrackedMarker(waypointPosition, [shrineTarget with { NativeVisibility = MapGameMarkerVisibility.Hint }]) is null,
+    "A waypoint should borrow only a single visible landmark or personal pin, with its icon and colour intact.");
+Console.WriteLine("PASS: tracked waypoint icon and personal pin matching, with generic fallback for ambiguous or unmatched targets.");
+
+var featurePath = Path.Combine(output, "extra-markers.json");
+File.WriteAllText(featurePath, """
+    {"cats":["updraft","jump-pad","grapple","fossil","pearl-clam","fishing","dragon-brazier","puzzle","secret-door"],
+     "points":[[0,4002,2006,150,null],[1,4007,2006,150,null],[2,4008,2006,150,null],[2,4152,2006,150,null],
+        [3,4003,2006,143,null],[4,4004,2006,154,null],[5,4005,2006,150,null],[6,4006,2006,150,null],
+        [7,4009,2006,150,null],[8,4010,2006,150,null]]}
+    """);
+var featureCatalog = new MapAnnotations(featurePath);
+var featureFog = window with { Texels = Enumerable.Repeat(byte.MaxValue, fog.Length).ToArray() };
+var featureSettings = new MinimapSettings();
+var defaultFeatures = featureCatalog.NearbyFeatures(sampleCenter, 200, featureFog, featureSettings).ToArray();
+Check(defaultFeatures.Length == 7 && defaultFeatures.Count(m => m.Feature == MapFeature.Grapple) == 1 &&
+      defaultFeatures.Any(m => m.Feature == MapFeature.FishingSpot && VanillaMapIcons.For(m) == "icon_fish") &&
+      !featureCatalog.NearbyFeatures(sampleCenter, 200, featureFog with { Texels = new byte[fog.Length] }, featureSettings).Any(),
+    "Nearby traversal and explored terrain should bound the catalog, with puzzles and secret doors off by default.");
+featureSettings.ShowPuzzles = true;
+featureSettings.ShowPearlClams = false;
+var filteredFeatures = featureCatalog.NearbyFeatures(sampleCenter, 200, featureFog, featureSettings).ToArray();
+Check(filteredFeatures.Any(m => m.Feature == MapFeature.Puzzle) &&
+      !filteredFeatures.Any(m => m.Feature is MapFeature.PearlClam or MapFeature.SecretDoor),
+    "New category filters should operate independently.");
+Console.WriteLine("PASS: nine new marker categories, independent filters, explored-fog and nearby traversal limits.");
+var fossil = defaultFeatures.Single(m => m.Feature == MapFeature.Fossil);
+var pearlClam = defaultFeatures.Single(m => m.Feature == MapFeature.PearlClam);
+Check(fossil.ElevationFrom(150) == -7 && pearlClam.ElevationFrom(150) == 4 &&
+      fossil.ElevationFrom(null) is null && defaultFeatures.Single(m => m.Feature == MapFeature.FishingSpot).ElevationFrom(150) is null,
+    "Collectible height indicators should use pickup elevation and leave other feature markers unchanged.");
+Console.WriteLine("PASS: fossils and pearl clams preserve their catalog elevation.");
 
 var chestRequest = new ChestStatusRequest(23, 100);
 writer.Clear();
@@ -780,6 +937,25 @@ var temple = new Annotation(500, 500, templeIcon, "Hidden Temple", null, NativeV
 Check(templeIcon.Category == "dungeon" && temple.ShowWithFog(unexplored, showQuestObjectives: false) &&
       !(temple with { NativeVisibility = MapGameMarkerVisibility.Hint }).ShowWithFog(unexplored, showQuestObjectives: false),
     "An officially visible temple must show as a dungeon without exposing unexplored hints.");
+var rootMarker = new Annotation(505, 500, MapAnnotations.For(MapAnnotations.ShroudSiteType, false), "Shroud Root", null,
+    NativeVisibility: MapGameMarkerVisibility.Completed, NativeType: MapAnnotations.ShroudSiteType);
+Check(rootMarker.IsCompletedShroudSite && (rootMarker with { Label = "Elixir Well" }).IsCompletedShroudSite &&
+      rootMarker.ShowWithFog(unexplored, showQuestObjectives: false) &&
+      !(rootMarker with { NativeVisibility = MapGameMarkerVisibility.Visible }).IsCompletedShroudSite &&
+      !(temple with { NativeVisibility = MapGameMarkerVisibility.Completed }).IsCompletedShroudSite,
+    "Only roots and wells marked completed by the game should show a completion checkmark.");
+Console.WriteLine("PASS: Shroud Root and Elixir Well checkmarks use the main map's completion state.");
+
+const uint elixirWellRootLoca = 0x1e73cf6b;
+var wellRoot = rootMarker with { NativeType = 0, Symbol = MapAnnotations.ForGameMarker(0, elixirWellRootLoca) };
+var unrelatedLabel = wellRoot with { Symbol = MapAnnotations.ForGameMarker(0, 0xc305e981) };
+Check(wellRoot.Symbol.Sprite == rootMarker.Symbol.Sprite && wellRoot.Symbol.Name == "Shroud Root" &&
+      VanillaMapIcons.For(wellRoot) == "mapmarker_well_plant" && wellRoot.IsCompletedShroudSite &&
+      !(wellRoot with { NativeVisibility = MapGameMarkerVisibility.Visible }).IsCompletedShroudSite &&
+      unrelatedLabel.Symbol.Sprite == 11 && VanillaMapIcons.For(unrelatedLabel) is null && !unrelatedLabel.IsCompletedShroudSite &&
+      MapAnnotations.ForGameMarker(0xb824ea45, elixirWellRootLoca) == templeIcon,
+    "Only the label-only Elixir Well root should inherit Shroud Root art and completion styling.");
+Console.WriteLine("PASS: the label-only Elixir Well root uses root artwork in both icon styles.");
 
 var earlierObjective = new JournalStep(0, 11, 0, 0, 201, KnowledgeQuery.IsSet(101), KnowledgeQuery.IsSet(102), 0, 0);
 var finalStep = earlierObjective with { Index = 1, EntryId = 12, MapMarkerTag = 0, Done = KnowledgeQuery.IsSet(103) };
@@ -918,6 +1094,10 @@ var markerOptions = new MinimapPreferences(markerOptionsPath);
 markerOptions.Poll(0);
 var markerOptionsLayout = new MapLayout(0, 0, 220);
 float regularSize = markerOptions.Value.SizeOfMarker(11, markerOptionsLayout);
+Check(MathF.Abs(markerOptions.Value.SizeOfMarker(11, markerOptionsLayout, feature: MapFeature.SecretDoor) -
+                regularSize * (11f / 18f)) < 0.001f &&
+      markerOptions.Value.SizeOfMarker(11, markerOptionsLayout, feature: MapFeature.Puzzle) == regularSize,
+    "Secret doors should use a compact size without changing other map features.");
 Check(markerOptions.Value.CollectedLoreAlpha == 115 && markerOptions.Value.LootedChestBrightness == 158 &&
       markerOptions.Value.SizeOfMarker(MapAnnotations.LoreSprite, markerOptionsLayout) == regularSize &&
       markerOptions.Value.SizeOfMarker(11, markerOptionsLayout, lootChest: true) == regularSize,
@@ -1127,6 +1307,21 @@ if (args.Length == 4)
         Console.WriteLine("PASS: packaged Client Support reports unknown lore progress outside a game session.");
         string map = Directory.GetParent(Path.GetDirectoryName(Path.GetFullPath(args[2]))!)!.FullName;
         Environment.SetEnvironmentVariable("KILN_DATA_DIR", Directory.GetParent(Directory.GetParent(map)!.FullName)!.FullName);
+        var vanillaAtlas = VanillaMapIcons.LoadDirectory(Path.Combine(map, "i"));
+        Check(vanillaAtlas is not null && vanillaAtlas.Tiles.ContainsKey("mapmarker_flame_altar") &&
+              vanillaAtlas.Tiles.ContainsKey("icon_chest-gold") && vanillaAtlas.Tiles.ContainsKey("journal_lorePageFound") &&
+              vanillaAtlas.Tiles.ContainsKey("mapmarker_quest") && vanillaAtlas.Tiles.ContainsKey("mapmarker_dungeon") &&
+              vanillaAtlas.Tiles.ContainsKey(VanillaMapIcons.Completed) && MapFeatures.Icons.All(vanillaAtlas.Tiles.ContainsKey) &&
+              vanillaAtlas.Tiles[VanillaMapIcons.Waypoint].Original != vanillaAtlas.Tiles[VanillaMapIcons.Waypoint].ColorMask,
+            "The installed Game Art cache should produce small and large landmark, quest, chest, lore and waypoint icons.");
+        string incompleteArt = Path.Combine(output, "incomplete-vanilla-icons");
+        Directory.CreateDirectory(incompleteArt);
+        File.Copy(Path.Combine(map, "i", "g-mapmarker_flame_altar.webp"), Path.Combine(incompleteArt, "g-mapmarker_flame_altar.webp"));
+        File.WriteAllText(Path.Combine(incompleteArt, "g-mapmarker_tower.webp"), "invalid image");
+        var fallbackIcons = VanillaMapIcons.LoadDirectory(incompleteArt);
+        Check(fallbackIcons is not null && fallbackIcons.Tiles.Count == 1 && fallbackIcons.Tiles.ContainsKey("mapmarker_flame_altar"),
+            "Missing or corrupt icons should leave their slots absent for fallback without losing usable icons.");
+        Console.WriteLine($"PASS: decoded {vanillaAtlas!.Tiles.Count} vanilla icons and kept the usable icon in an incomplete cache.");
         var timer = Stopwatch.StartNew();
         var atlas = GameTerrain.Load(output);
         Check(atlas is { Pixels.Length: FogMapRaster.AtlasBytes, Source: "Kiln's local base and detail height textures" } &&

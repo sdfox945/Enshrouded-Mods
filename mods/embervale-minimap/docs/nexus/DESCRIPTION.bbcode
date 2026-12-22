@@ -1,6 +1,6 @@
 A customizable HUD minimap for Enshrouded with native exploration fog, loot and lore markers, and automatically generated Hollow Hall maps.
 
-[b][color=#79AFC4]Windows x64 | Hotfix 9 | Kiln dev.33.9 | Optional dedicated-server relay[/color][/b]
+[b][color=#79AFC4]Windows x64 | Hotfix 9 | Kiln dev.33.17 or newer | Optional dedicated-server relay[/color][/b]
 
 [b]Shared exploration is optional and off by default.[/b] Accepted shares reveal part of your character's in-game overworld map permanently. Those discoveries travel with the character between worlds.
 
@@ -8,22 +8,26 @@ A customizable HUD minimap for Enshrouded with native exploration fog, loot and 
 
 [list]
 [*]Use round or square frames, north-up or camera-up rotation, and independent sizing for the map, markers, labels, and time and weather.
-[*]Enable [b]Layout → Use Kiln Canvas[/b] for the game's terrain and exploration fog on a square, north-up overworld minimap.
+[*]Enable [b]Layout → Use Kiln Canvas[/b] for the game's terrain, contours, and exploration fog on a round or square north-up overworld minimap.
 [*]Show landmarks, quest objectives, survivors, personal pins, waypoints, and other players. Configure quest and waypoint colors and the size and visibility of off-screen arrows.
+[*]Use [b]Markers → Use Vanilla Icons[/b] for matching icons from Kiln's local Game Art cache. Embervale supplies its own artwork when needed. The option starts off.
+[*]See checkmarks for completed Shroud Roots and Elixir Wells. Tracked landmarks and custom pins can show their own icons at the minimap edge. Custom pins retain their color.
+[*]Filter nearby updrafts, jump pads, grapple points, fossils, pearl clams, fishing spots, Dragon Braziers, puzzles, and secret doors. Puzzles and secret doors start off.
 [*]See gold, silver and wooden world chests in explored terrain. Control each chest type, its range, icon size, and looted dimming.
-[*]Enable [b]Markers → Show lore[/b] for parchment markers in explored areas. The journal dims collected lore on the supported game build.
+[*]Enable [b]Markers → Show lore[/b] for lore markers in explored areas. Kiln's local journal dims collected lore. Client Support provides a fallback reader on supported builds.
 [*]Use the [b]Dungeon[/b] tab for the six Hollow Halls. Adjust the exploration range and dungeon zoom, show discovered Return Beacons, and save explored floors across relogs.
+[*]Enable [b]Show Barrier Runes[/b] or [b]Show Artifacts[/b] to mark fixed locations on explored Hollow Hall floors. Artifact markers show names and height differences. Both options start off.
 [*]Enable [b]Show nearby chests on unexplored floors[/b] to see chests over dungeon fog within a 3D distance of your choice. It is off by default and starts at 25 m when enabled.
 [/list]
 
 [b][color=#D5AD66]Requirements[/color][/b]
 
-On Windows x64, use Embervale Minimap 1.3.2 with Enshrouded [b]Hotfix 9 (1.0.2.5, Steam client 27410447)[/b] and [url=https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.9]Kiln dev.33.9[/url]. The client ZIP includes Client Support 1.0.13. The optional 1.3.0 dedicated-server relay is compatible with this client update. [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln on Nexus[/url]
+On Windows x64, use Embervale Minimap 1.3.3 with Enshrouded [b]Hotfix 9 (1.0.2.5, Steam client 27410447)[/b] and [url=https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.17]Kiln dev.33.17[/url] or newer (Mod API 0.2.67). The client ZIP includes Client Support 1.0.14. Dedicated multiplayer can use the optional 1.3.0 relay. [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln on Nexus[/url]
 
 [b][color=#D5AD66]Installation[/color][/b]
 
 [list=1]
-[*]Close the game. In your Enshrouded profile, open [b]Play → Add mods[/b] and import [b]Embervale-Minimap-1.3.2-Kiln-Client.zip[/b].
+[*]Close the game. In your Enshrouded profile, open [b]Play → Add mods[/b] and import [b]Embervale-Minimap-1.3.3-Kiln-Client.zip[/b].
 [*]Enable both [b]Embervale Minimap[/b] and [b]Embervale Minimap Client Support[/b]. Let [b]Settings → Game art[/b] prepare the map data.
 [*]Launch through Kiln. Embervale generates the Hollow Hall floor cache from your installed game on the first launch for that game archive. The Dungeon tab shows its status.
 [*]For dedicated multiplayer features, stop the server, import [b]Embervale-Minimap-1.3.0-Kiln-Dedicated-Server.zip[/b] through [b]Servers → your server → Mods → Add mods[/b], and restart it.
@@ -33,9 +37,11 @@ On Windows x64, use Embervale Minimap 1.3.2 with Enshrouded [b]Hotfix 9 (1.0.2.5
 
 Open [b]Settings → Embervale Minimap[/b] in the in-game Kiln menu. Under [b]Layout[/b], Discovery Range controls future overworld reveals from 50% to 200%. Under [b]Markers[/b], the normal chest range is 100 m by default and measures horizontal distance.
 
-[b]Use Kiln Canvas[/b] is off by default. With it on, Kiln draws the game's own map terrain, contour lines, and exploration fog inside the square, north-up overworld minimap. With it off, Embervale shades the terrain using locally prepared map data and layers your exploration fog over it. Embervale draws the frame, player arrow, and markers in both modes. Both modes show your existing exploration. Round maps, camera-up maps, and Hollow Hall floor plans use Embervale's renderer.
+[b]Use Kiln Canvas[/b] is off by default. With it on, Kiln draws the game's own map terrain, contour lines, and exploration fog inside the round or square north-up overworld minimap. With it off, Embervale shades the terrain using locally prepared map data and layers your exploration fog over it. Embervale draws the frame, player arrow, and markers in both modes. Camera-up maps, Hollow Hall floor plans, and small round maps whose frames cannot cover Kiln's clip steps use Embervale's renderer.
 
 Under [b]Dungeon[/b], exploration starts at 18 m and the zoom radius starts at 45 m. You can filter teammates to the current Hall, show discovered Return Beacons, and save exploration locally. Dungeon chest proximity includes the height difference when measuring range. Chests can appear over fog while rooms stay covered until explored.
+
+Barrier Rune and Artifact markers show fixed pickup sites. Their icons stay visible after collection. Rune-carrying enemies use the game's own indicators.
 
 Preferences are stored in [b]kiln-fog-minimap-client.json[/b] in the active Kiln profile's configuration directory. Import updates into the same profile to keep them.
 
@@ -44,7 +50,7 @@ Preferences are stored in [b]kiln-fog-minimap-client.json[/b] in the active Kiln
 [list]
 [*][b]F6[/b] shows or hides the minimap.
 [*][b]Page Up / Page Down[/b] zooms the current view. The dungeon and overworld views have independent zoom.
-[*]Hold [b]Home[/b] for marker labels and the height difference to a lore or chest marker. Rebind controls under [b]Keys[/b] in Kiln.
+[*]Hold [b]Home[/b] for marker labels and the height difference to lore, chests, fossils, pearl clams, and Hollow Hall artifacts. Rebind controls under [b]Keys[/b] in Kiln.
 [/list]
 
 [b][color=#D5AD66]Multiplayer[/color][/b]
@@ -55,7 +61,7 @@ Turn on [b]Multiplayer → Share exploration[/b] to exchange new overworld disco
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
 
-The 1.3.2 client candidate was checked in solo and on a dedicated-server join on Hotfix 9 with Kiln dev.33.9, including the square, north-up canvas. The dedicated-server check used the optional 1.3.0 relay.
+The 1.3.3 development builds were checked in a dedicated-server join on Hotfix 9 with Kiln dev.33.26. The test covered live lore progress through Kiln's journal, the corrected round canvas border, and fossil height indicators. Earlier 1.3.2 testing covered the square canvas in solo and on a dedicated-server join.
 
 The 1.3.0 release candidate was tested on the Windows Steam client build 27234833 (game data 1321983) joined to a dedicated server on Kiln dev.32.37. The live check covered the Hollow Hall map, roster, collected lore, and exploration saved across a relog. Automatic extraction and cache reuse were also checked offline from the release package. The 1.3.0 gameplay check was conducted on a dedicated server. Solo and player-hosted co-op retain the existing client-side setup.
 
@@ -89,13 +95,13 @@ While I can't guarantee every suggestion will be implemented, I'll consider idea
 
 [b][color=#D5AD66]License & Source Code[/color][/b]
 
-[url=https://github.com/sdfox945/Enshrouded-Mods/tree/embervale-minimap-v1.3.2/mods/embervale-minimap]Source code for 1.3.2[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]. The ZIP contains third-party license notices, including the packaged Python runtime's license. Embervale Minimap is unofficial and is not affiliated with or endorsed by Keen Games. Enshrouded and its content are the property of Keen Games GmbH.
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/embervale-minimap-v1.3.3/mods/embervale-minimap]Source code for 1.3.3[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]. The ZIP contains third-party license notices, including the packaged Python runtime's license. Embervale Minimap is unofficial and is not affiliated with or endorsed by Keen Games. Enshrouded and its content are the property of Keen Games GmbH.
 
 [b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
 
 Thanks to the [url=https://github.com/frostdev-ops/kiln]Kiln contributors[/url], [url=https://github.com/elxokker/Enshrouded-minimap]elxokker[/url] for the original minimap, [url=https://github.com/Aerox912/Enshrouded-minimap]Aerox912[/url] for the fork and ShroudForge work that informed the prototype, and [url=https://github.com/s0t7x/shroudtopia]Miguel Oppermann (s0t7x)[/url] for Shroudtopia. The local extractor uses Kiln's KFC reader and Hall bounds from [url=https://github.com/Greeneye0/hollow-halls-progression-enshrouded]Greeneye0's MIT-licensed reference[/url].
 
-OpenAI Codex generated and edited code, settings UI, tests, and release text under Kelaren's direction. OpenAI ImageGen generated the custom HUD artwork, mod icon, and listing banner.
+OpenAI Codex generated and edited code, settings UI, tests, and release text under Kelaren's direction. OpenAI ImageGen generated the custom HUD artwork, the new Embervale marker icons, the mod icon, and the listing banner.
 
 [b][color=#D5AD66]More Mods by Kelaren[/color][/b]
 

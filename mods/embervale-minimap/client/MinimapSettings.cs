@@ -24,7 +24,7 @@ public sealed class MinimapSettings
     public MinimapShape Shape { get; set; } = MinimapShape.Round;
     public MinimapCorner Corner { get; set; } = MinimapCorner.TopRight;
     public MinimapOrientation Orientation { get; set; } = MinimapOrientation.NorthUp;
-    [Comment("Use Kiln's terrain and exploration fog on a square, north-up overworld minimap.")]
+    [Comment("Use Kiln's terrain and exploration fog on a north-up overworld minimap.")]
     public bool UseKilnCanvas { get; set; }
     [Comment("Choose which way the center arrow points. This works independently of map orientation.")]
     public ArrowFacing PlayerArrowFacing { get; set; } = ArrowFacing.Character;
@@ -58,6 +58,8 @@ public sealed class MinimapSettings
     public int DungeonChestProximityMetres { get; set; } = 25;
     public bool HideTeammatesOutsideDungeon { get; set; } = true;
     public bool ShowDungeonBeacons { get; set; } = true;
+    public bool ShowBarrierRunes { get; set; }
+    public bool ShowArtifacts { get; set; }
     public bool SaveDungeonExploration { get; set; } = true;
     public bool ShowTime { get; set; } = true;
     public bool ShowWeather { get; set; } = true;
@@ -76,6 +78,17 @@ public sealed class MinimapSettings
     public bool ShowNpcs { get; set; } = true;
     [Comment("Show lore in explored areas. Entries confirmed in your journal are dimmed.")]
     public bool ShowLore { get; set; }
+    [Comment("Use matching icons from Kiln's local Game Art cache when available.")]
+    public bool UseVanillaIcons { get; set; }
+    public bool ShowUpdrafts { get; set; } = true;
+    public bool ShowJumpPads { get; set; } = true;
+    public bool ShowGrapplePoints { get; set; } = true;
+    public bool ShowFossils { get; set; } = true;
+    public bool ShowPearlClams { get; set; } = true;
+    public bool ShowFishingSpots { get; set; } = true;
+    public bool ShowDragonBraziers { get; set; } = true;
+    public bool ShowPuzzles { get; set; }
+    public bool ShowSecretDoors { get; set; }
     [Comment("Fade collected lore markers. 0% keeps them at full brightness and 100% hides them."), Range(0, 100, 1)]
     public int CollectedLoreDimmingPercent { get; set; } = 55;
     [Comment("Size of lore icons relative to the main marker scale."), Range(50, 200, 5)]
@@ -150,19 +163,34 @@ public sealed class MinimapSettings
         MapAnnotations.SurvivorSprite => ShowNpcs,
         MapAnnotations.LoreSprite => ShowLore,
         MapAnnotations.BeaconSprite => ShowDungeonBeacons,
+        MapAnnotations.BarrierRuneSprite => ShowBarrierRunes,
+        MapAnnotations.ArtifactSprite => ShowArtifacts,
         _ => ShowLandmarks
     };
 
-    internal bool UseKilnCanvasForOverworld => UseKilnCanvas &&
-        Shape == MinimapShape.Square && Orientation == MinimapOrientation.NorthUp;
+    internal bool ShowsFeature(MapFeature feature) => feature switch
+    {
+        MapFeature.Updraft => ShowUpdrafts,
+        MapFeature.JumpPad => ShowJumpPads,
+        MapFeature.Grapple => ShowGrapplePoints,
+        MapFeature.Fossil => ShowFossils,
+        MapFeature.PearlClam => ShowPearlClams,
+        MapFeature.FishingSpot => ShowFishingSpots,
+        MapFeature.DragonBrazier => ShowDragonBraziers,
+        MapFeature.Puzzle => ShowPuzzles,
+        MapFeature.SecretDoor => ShowSecretDoors,
+        _ => false
+    };
 
-    internal float SizeOfMarker(int sprite, MapLayout layout, bool lootChest = false)
+    internal bool UseKilnCanvasForOverworld => UseKilnCanvas && Orientation == MinimapOrientation.NorthUp;
+
+    internal float SizeOfMarker(int sprite, MapLayout layout, bool lootChest = false, MapFeature feature = MapFeature.None)
     {
         if (sprite == MapAnnotations.SurvivorSprite)
             return layout.MarkerSize(12, Math.Clamp(NpcIconScalePercent, 50, 200) / 100f);
         int scalePercent = sprite == MapAnnotations.LoreSprite ? LoreIconScalePercent : lootChest ? ChestIconScalePercent : 100;
-        return layout.MarkerSize(sprite == MapAnnotations.QuestSprite ? 23 : 18,
-            MarkerScale * (Math.Clamp(scalePercent, 50, 200) / 100f));
+        int nominalSize = feature == MapFeature.SecretDoor ? 11 : sprite == MapAnnotations.QuestSprite ? 23 : 18;
+        return layout.MarkerSize(nominalSize, MarkerScale * (Math.Clamp(scalePercent, 50, 200) / 100f));
     }
 
     private const string DefaultMainQuestColor = "#FFC76B";

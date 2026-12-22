@@ -20,7 +20,7 @@ internal sealed class MinimapAppearance : IDisposable
          ("horizontalInset", "Horizontal inset"), ("verticalInset", "Vertical inset"),
          ("reserveQuestTrackerSpace", "Reserve quest tracker space"), ("showTime", "Show time"),
          ("showWeather", "Show weather"), ("textScalePercent", "Time and weather scale")],
-        [("markerScalePercent", "Marker scale"), ("labelScalePercent", "Label scale"),
+        [("useVanillaIcons", "Use Vanilla Icons"), ("markerScalePercent", "Marker scale"), ("labelScalePercent", "Label scale"),
          ("npcIconScalePercent", "NPC icon scale"), ("showMarkerLabels", "Always show labels"),
          ("showQuestObjectives", "Show quest objectives"), ("showLandmarks", "Show landmarks"),
          ("showAltars", "Show Flame Altars"), ("showSpires", "Show Ancient Spires"), ("showPings", "Show pings"),
@@ -29,7 +29,12 @@ internal sealed class MinimapAppearance : IDisposable
          ("collectedLoreDimmingPercent", "Collected lore dimming"),
          ("showGoldChests", "Show gold chests"), ("showSilverChests", "Show silver chests"),
          ("showWoodenChests", "Show wooden chests"), ("worldLootChestRangeMetres", "Chest range"),
-         ("chestIconScalePercent", "Chest icon scale"), ("lootedChestDimmingPercent", "Looted chest dimming")],
+         ("chestIconScalePercent", "Chest icon scale"), ("lootedChestDimmingPercent", "Looted chest dimming"),
+         ("showUpdrafts", "Show nearby updrafts"), ("showJumpPads", "Show nearby jump pads"),
+         ("showGrapplePoints", "Show nearby grapple points"), ("showFossils", "Show fossils"),
+         ("showPearlClams", "Show pearl clams"), ("showFishingSpots", "Show fishing spots"),
+         ("showDragonBraziers", "Show Dragon Braziers"), ("showPuzzles", "Show puzzles"),
+         ("showSecretDoors", "Show secret doors")],
         [("showPlayers", "Show other players"), ("showPlayerNames", "Show character names"),
          ("showPlayerDistance", "Show player distances"), ("showLocalWaypoint", "Show my waypoint"),
          ("showTeamWaypoints", "Show shared waypoints"), ("shareWaypoint", "Share my waypoint"),
@@ -44,6 +49,8 @@ internal sealed class MinimapAppearance : IDisposable
          ("dungeonZoomMetres", "Dungeon zoom radius"),
          ("hideTeammatesOutsideDungeon", "Show teammates in this dungeon only"),
          ("showDungeonBeacons", "Show discovered Return Beacons"),
+         ("showBarrierRunes", "Show Barrier Runes"),
+         ("showArtifacts", "Show Artifacts"),
          ("saveDungeonExploration", "Save dungeon exploration")]
     ];
 
@@ -114,7 +121,7 @@ internal sealed class MinimapAppearance : IDisposable
                     bool disabled = _group == 3 && path != "showOffMapArrows" && !settings.ShowOffMapArrows;
                     if (ui.Toggle(label, ref enabled, new UiWidgetOptions { Disabled = disabled })) Save(path, enabled);
                     if (path == "useKilnCanvas" && enabled && !settings.UseKilnCanvasForOverworld)
-                        ui.TextWrapped("Kiln Canvas applies to square, north-up overworld maps.");
+                        ui.TextWrapped("Kiln Canvas applies to north-up overworld maps.");
                     break;
                 case int number:
                     if (path == "discoveryRangePercent") DrawDiscoveryRange(ui, kit, left, entry, label, number);

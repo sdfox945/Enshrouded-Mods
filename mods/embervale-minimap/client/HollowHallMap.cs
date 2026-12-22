@@ -8,7 +8,20 @@ using System.Security.Cryptography;
 namespace EmbervaleMinimap;
 
 internal readonly record struct HallCell(int X, int Z, int Height, byte Hall, byte Material);
-internal readonly record struct HallBeacon(float X, float Z, float Height);
+internal readonly record struct HallMapPoint(float X, float Z, float Height);
+internal readonly record struct HallRune(HallMapPoint Point, HallCell? Anchor);
+internal readonly record struct HallArtifact(HallMapPoint Point, HallCell? Anchor, int Kind)
+{
+    // The order matches ARTIFACT_TEMPLATES in the local extractor.
+    private static readonly (uint Loca, string English)[] Names =
+    [
+        (0x294f5f6c, "Large Dark Crystal"), (0xe8e1ed8d, "Dark Crystal Cluster"), (0x0daf0c7b, "Sparkling Dark Crystal"),
+        (0xeacf903b, "Foreboding Golden Urn"), (0x18d56c13, "Bejeweled Golden Urn"), (0x4acb5212, "Inscribed Golden Urn"),
+        (0x8633b7e5, "Mysterious Tome"), (0xd7911538, "Bound Tome"), (0x63a359c4, "Tome of Agony")
+    ];
+    public static int KindCount => Names.Length;
+    public (uint Loca, string English) Title => Names[Kind];
+}
 
 internal sealed class HollowHallLayout
 {
@@ -23,13 +36,27 @@ internal sealed class HollowHallLayout
     private readonly record struct FloorRun(ushort Start, ushort Length, int Height, byte Hall, byte Material);
     private readonly FloorRun[][] _rows;
     private readonly int _firstRow;
-    private readonly HallBeacon[][] _beacons;
+    private readonly HallMapPoint[][] _beacons;
+    private readonly HallRune[][]? _runes;
+    private readonly HallArtifact[][]? _artifacts;
 
-    private HollowHallLayout(FloorRun[][] rows, int firstRow, HallBeacon[][] beacons, string fingerprint) =>
+    private HollowHallLayout(FloorRun[][] rows, int firstRow, HallMapPoint[][] beacons, HallMapPoint[][]? runes,
+        (HallMapPoint Point, int Kind)[][]? artifacts, string fingerprint)
+    {
         (_rows, _firstRow, _beacons, Fingerprint) = (rows, firstRow, beacons, fingerprint);
+        _runes = runes?.Select((points, hall) => points.Select(point =>
+            new HallRune(point, FindMarkerFloor(point, hall, reach: 16, below: 32))).ToArray()).ToArray();
+        _artifacts = artifacts?.Select((placements, hall) => placements.Select(artifact =>
+            new HallArtifact(artifact.Point, FindMarkerFloor(artifact.Point, hall, reach: 4, below: 6), artifact.Kind))
+            .ToArray()).ToArray();
+    }
 
     public string Fingerprint { get; }
-    public IReadOnlyList<HallBeacon> Beacons(byte hall) => _beacons[hall];
+    public bool HasRuneData => _runes is not null;
+    public bool HasArtifactData => _artifacts is not null;
+    public IReadOnlyList<HallMapPoint> Beacons(byte hall) => _beacons[hall];
+    public IReadOnlyList<HallRune> Runes(byte hall) => _runes?[hall] ?? [];
+    public IReadOnlyList<HallArtifact> Artifacts(byte hall) => _artifacts?[hall] ?? [];
 
     public static HollowHallLayout? Load(string path)
     {
@@ -58,8 +85,20 @@ internal sealed class HollowHallLayout
         long rowOffset = HeaderSize + ColorTableSize + (long)dungeons * DungeonSize + (long)beacons * BeaconSize;
         long runOffset = rowOffset + (rowCount + 1) * sizeof(int);
         long ownerOffset = runOffset + (long)runCount * RunSize;
-        if (ownerOffset + 2L * runCount != data.Length || ReadInt(data, (int)rowOffset) != 0 ||
+        long floorEnd = ownerOffset + 2L * runCount;
+        if (floorEnd > data.Length || ReadInt(data, (int)rowOffset) != 0 ||
             ReadInt(data, (int)rowOffset + rowCount * sizeof(int)) != runCount) return null;
+        var trailer = data[(int)floorEnd..];
+        HallMapPoint[][]? runes = null;
+        (HallMapPoint Point, int Kind)[][]? artifacts = null;
+        if (!trailer.IsEmpty)
+        {
+            if (!ReadMarkerTable(ref trailer, "RUN1"u8, 16, out var runeRecords) ||
+                (runes = ReadRunes(runeRecords)) is null) return null;
+            if (!trailer.IsEmpty &&
+                (!ReadMarkerTable(ref trailer, "ART1"u8, 20, out var artifactRecords) || !trailer.IsEmpty ||
+                 (artifacts = ReadArtifacts(artifactRecords)) is null)) return null;
+        }
 
         var rows = new FloorRun[rowCount][];
         var floors = new List<FloorRun>();
@@ -88,7 +127,7 @@ internal sealed class HollowHallLayout
         }
         if (halls != (1 << HallCount) - 1) return null;
 
-        var hallBeacons = new HallBeacon[HallCount][];
+        var hallBeacons = new HallMapPoint[HallCount][];
         int dungeonOffset = HeaderSize + ColorTableSize;
         int beaconOffset = dungeonOffset + dungeons * DungeonSize;
         for (int hall = 0; hall < HallCount; hall++)
@@ -96,19 +135,86 @@ internal sealed class HollowHallLayout
             int record = dungeonOffset + hall * DungeonSize;
             int first = ReadInt(data, record + 24), count = ReadInt(data, record + 28) & 255;
             if (first < 0 || (long)first + count > beacons) return null;
-            var list = new HallBeacon[count];
+            var list = new HallMapPoint[count];
             for (int i = 0; i < count; i++)
             {
                 int at = beaconOffset + (first + i) * BeaconSize;
-                float x = BitConverter.Int32BitsToSingle(ReadInt(data, at));
-                float height = BitConverter.Int32BitsToSingle(ReadInt(data, at + 4));
-                float z = BitConverter.Int32BitsToSingle(ReadInt(data, at + 8));
-                if (!new MapPoint(x, z).Valid || !float.IsFinite(height) || height is < 0 or > 4096) return null;
-                list[i] = new(x, z, height);
+                if (ReadPoint(data[at..]) is not { } point) return null;
+                list[i] = point;
             }
             hallBeacons[hall] = list;
         }
-        return new(rows, z0, hallBeacons, Convert.ToHexString(SHA256.HashData(data)));
+        return new(rows, z0, hallBeacons, runes, artifacts, Convert.ToHexString(SHA256.HashData(data[..(int)floorEnd])));
+    }
+
+    private static bool ReadMarkerTable(ref ReadOnlySpan<byte> trailer, ReadOnlySpan<byte> magic, int recordSize,
+        out ReadOnlySpan<byte> records)
+    {
+        const int header = 8;
+        records = default;
+        if (trailer.Length < header || !trailer[..4].SequenceEqual(magic)) return false;
+        int count = ReadInt(trailer, 4);
+        long end = header + (long)count * recordSize;
+        if (count < 0 || end > trailer.Length) return false;
+        records = trailer[header..(int)end];
+        trailer = trailer[(int)end..];
+        return true;
+    }
+
+    private static HallMapPoint[][]? ReadRunes(ReadOnlySpan<byte> records)
+    {
+        var runes = new List<HallMapPoint>[HallCount];
+        for (int hall = 0; hall < HallCount; hall++) runes[hall] = [];
+        for (int at = 0; at < records.Length; at += 16)
+        {
+            int hall = ReadInt(records, at);
+            if ((uint)hall >= HallCount || ReadPoint(records[(at + 4)..]) is not { } point) return null;
+            runes[hall].Add(point);
+        }
+        return runes.Select(group => group.ToArray()).ToArray();
+    }
+
+    private static (HallMapPoint, int)[][]? ReadArtifacts(ReadOnlySpan<byte> records)
+    {
+        var artifacts = new List<(HallMapPoint, int)>[HallCount];
+        for (int hall = 0; hall < HallCount; hall++) artifacts[hall] = [];
+        for (int at = 0; at < records.Length; at += 20)
+        {
+            int hall = ReadInt(records, at), kind = ReadInt(records, at + 4);
+            if ((uint)hall >= HallCount || (uint)kind >= HallArtifact.KindCount ||
+                ReadPoint(records[(at + 8)..]) is not { } point) return null;
+            artifacts[hall].Add((point, kind));
+        }
+        return artifacts.Select(group => group.ToArray()).ToArray();
+    }
+
+    private static HallMapPoint? ReadPoint(ReadOnlySpan<byte> data)
+    {
+        float x = BitConverter.Int32BitsToSingle(ReadInt(data, 0));
+        float height = BitConverter.Int32BitsToSingle(ReadInt(data, 4));
+        float z = BitConverter.Int32BitsToSingle(ReadInt(data, 8));
+        return new MapPoint(x, z).Valid && float.IsFinite(height) && height is >= 0 and <= 4096
+            ? new(x, z, height) : null;
+    }
+
+    private HallCell? FindMarkerFloor(HallMapPoint point, int hall, int reach, int below)
+    {
+        // Anchor markers to nearby terrain once when loading, including runes suspended over gaps.
+        int x0 = (int)point.X, z0 = (int)point.Z;
+        HallCell? best = null;
+        float bestDistance = float.PositiveInfinity;
+        for (int z = z0 - reach; z <= z0 + reach; z++)
+        for (int x = x0 - reach; x <= x0 + reach; x++)
+        {
+            float dx = x + 0.5f - point.X, dz = z + 0.5f - point.Z;
+            float horizontal = dx * dx + dz * dz;
+            if (horizontal > reach * reach || horizontal >= bestDistance ||
+                FindFloor(x, z, point.Height, below, 1, hall) is not { } floor) continue;
+            float dy = floor.Height - point.Height;
+            float distance = horizontal + dy * dy;
+            if (distance < bestDistance) (best, bestDistance) = (floor, distance);
+        }
+        return best;
     }
 
     public HallCell? FindPlayerFloor(Vector2 position, double height)
@@ -307,7 +413,7 @@ internal readonly record struct HollowHallView(HollowHallLayout Layout, HallCell
             HasFloorNear(chest.Point.X, chest.Point.Z, chest.Height, near);
     }
 
-    public bool ShowsBeacon(HallBeacon beacon) => HasFloorNear(beacon.X, beacon.Z, beacon.Height, acceptUnexplored: false);
+    public bool ShowsBeacon(HallMapPoint beacon) => HasFloorNear(beacon.X, beacon.Z, beacon.Height, acceptUnexplored: false);
 
     private bool HasFloorNear(float east, float north, float height, bool acceptUnexplored)
     {
@@ -320,9 +426,15 @@ internal readonly record struct HollowHallView(HollowHallLayout Layout, HallCell
         return false;
     }
 
+    public bool ShowsRune(HallRune rune) => ShowsMarkerFloor(rune.Anchor);
+    public bool ShowsArtifact(HallArtifact artifact) => ShowsMarkerFloor(artifact.Anchor);
+
+    private bool ShowsMarkerFloor(HallCell? floor) => floor is { } anchor && anchor.Hall == Floor.Hall &&
+        Math.Abs(anchor.Height - Floor.Height) <= VisibleHeightDifference && Visited.Contains(anchor);
+
     public bool ShowsLore(Annotation marker)
     {
-        if (marker.LoreHeight is not { } height) return false;
+        if (marker.PlacementHeight is not { } height) return false;
         int x0 = (int)marker.X, z0 = (int)marker.Z;
         HallCell? nearest = null;
         float best = float.PositiveInfinity;

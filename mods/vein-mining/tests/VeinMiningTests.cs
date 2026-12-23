@@ -6,6 +6,23 @@ namespace VeinMining;
 public static class VeinMiningTests
 {
     [KilnTest]
+    public static void AimRayRejectsInvalidSegmentsBeforeQueryingTerrain()
+    {
+        var origin = new WorldPosition(3642.9, 2090.4, -38.5);
+        if (!VeinMiningMod.IsValidAimRay(origin, origin with { Y = 2082.4 }) ||
+            !VeinMiningMod.IsValidAimRay(default, new WorldPosition(0, Queries.MaxRayLength, 0)))
+            throw new InvalidOperationException("Valid aim rays must reach the original endpoint.");
+
+        if (VeinMiningMod.IsValidAimRay(origin, new WorldPosition(3642.9, 150.4, -36.8)) ||
+            VeinMiningMod.IsValidAimRay(default, new WorldPosition(150, 150, 150)) ||
+            VeinMiningMod.IsValidAimRay(origin, origin) ||
+            VeinMiningMod.IsValidAimRay(origin, origin with { Z = double.NaN }) ||
+            VeinMiningMod.IsValidAimRay(origin, origin with { X = origin.X + 0.000001 }) ||
+            VeinMiningMod.IsValidAimRay(new WorldPosition(4256.00026, 0, 0), new WorldPosition(4000.00027, 0, 0)))
+            throw new InvalidOperationException("Aim rays must meet Kiln's length limit in both coordinate precisions.");
+    }
+
+    [KilnTest]
     public static async Task ExcavationMaterialRulesAreSharedAndKeepVeinSeparate()
     {
         var catalog = await Content.LoadVoxelMaterialsAsync();

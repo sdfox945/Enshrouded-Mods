@@ -501,7 +501,13 @@ public sealed class VeinMiningMod : Mod
         double maxStrikeDistance = settings.MaxStrikeDistanceMeters;
         double cameraOffset = aim.Origin.DistanceTo(position);
         double start = Math.Max(0, Math.Min(aim.Distance, cameraOffset) - 0.5);
-        var ray = Queries.RaycastVoxels(aim.At(start), aim.At(cameraOffset + maxStrikeDistance));
+        var from = aim.At(start);
+        var to = aim.At(cameraOffset + maxStrikeDistance);
+        status = "aim ray is invalid or exceeds Kiln's ray limit";
+        if (!IsValidAimRay(from, to))
+            return null;
+
+        var ray = Queries.RaycastVoxels(from, to);
         if (!ray.Ok || ray.Hit is not { } hit)
         {
             status = ray.Reason ?? "aim missed terrain";
@@ -605,6 +611,17 @@ public sealed class VeinMiningMod : Mod
     {
         public WorldPosition At(double meters) =>
             new(Origin.X + Direction.X * meters, Origin.Y + Direction.Y * meters, Origin.Z + Direction.Z * meters);
+    }
+
+    internal static bool IsValidAimRay(WorldPosition from, WorldPosition to)
+    {
+        if (from.DistanceTo(to) is not (> 0 and <= Queries.MaxRayLength))
+            return false;
+
+        // Kiln also validates the single-precision endpoints sent to the game.
+        var delta = to.ToVector3() - from.ToVector3();
+        float gameLength = MathF.Sqrt(delta.X * delta.X + delta.Y * delta.Y + delta.Z * delta.Z);
+        return gameLength is > 1e-20f and <= (float)Queries.MaxRayLength;
     }
 
     [Subscribe]

@@ -1,12 +1,12 @@
 # Vein Mining
 
-Version **0.6.4** · By **Kelaren** · [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/505) · [GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/vein-mining-v0.6.4) · [Changelog](CHANGELOG.md)
+Version **0.6.5** · By **Kelaren** · [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/505) · [GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/vein-mining-v0.6.5) · [Download ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/vein-mining-v0.6.5/vein-mining-0.6.5.zip) · [Changelog](CHANGELOG.md)
 
 Vein Mining is one Kiln package for Enshrouded. Whole Vein mode follows face-connected cells of the same terrain material until it reaches the end of the loaded deposit or the cell cap. One swing starts the chain. Large chains discover and write cells over several server ticks. Quarry deposits use a separate, smaller profile.
 
 ## Requirements
 
-Vein Mining 0.6.4 requires Mod API 0.2.61, supplied by [Kiln dev.33.3](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.3). Terrain editing requires the corresponding capabilities for your game build. The 0.6.2 package declares Mod API 0.2.49.
+Vein Mining 0.6.5 requires Mod API 0.2.61, supplied by [Kiln dev.33.3](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.3). Terrain editing requires the corresponding capabilities for your game build. The 0.6.2 package declares Mod API 0.2.49.
 
 ## Install
 
@@ -104,7 +104,7 @@ Kiln generates the configuration files and their schema from the typed settings 
 
 ## Validation and limitations
 
-Kelaren tested 0.6.4 Toggle and Hold with both keyboard and controller while playing on a dedicated server on Enshrouded 1.0.2.4 (Steam client 27234833 and server 27235125) with Kiln dev.33.3. Earlier solo gameplay was tested on the 0.6.2 code. A fresh 0.6.4 solo run, player-hosted co-op with a real guest, and positive extra wear remain unverified. The tested Windows client runtime reported that optional tool-wear debit was unavailable. Keep the extra wear multiplier at `0` in solo on that runtime.
+Kelaren tested 0.6.5 in solo and on a dedicated server on Windows with Enshrouded 1.0.2.5 (Steam client 27410447 and server 27410843) and Kiln dev.33.26. Client and server logs reported zero Vein Mining faults in those sessions. Player-hosted co-op with a real guest and positive extra wear remain unverified for 0.6.5. Keyboard and controller Toggle and Hold were tested on a dedicated server in 0.6.4.
 
 The [0.6.1 Nexus file](https://www.nexusmods.com/enshrouded/mods/505?tab=files&file_id=3567) was tested in solo and on a dedicated server on Enshrouded 1.0.2.3 with Kiln dev.32.25. Its public archive matched the [0.6.1 GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/vein-mining-v0.6.1).
 

@@ -1,5 +1,9 @@
 # Vein Mining changelog
 
+## Vein Mining 0.6.5
+
+- Skip invalid aim samples, including rays longer than Kiln's 256 m limit, so a bad camera reading cannot repeatedly fault the mod.
+
 ## Vein Mining 0.6.4
 
 - Updated for official Kiln dev.33.3 and Mod API 0.2.61.

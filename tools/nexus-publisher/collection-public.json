@@ -2,7 +2,7 @@
   "game_domain": "enshrouded",
   "game_id": "5811",
   "observed": "2026-12-08",
-  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated inventory on 2026-12-08, with Skill Point Rewards 1.1.2 verified on 2026-12-09. Enemy Weakness HUD 0.4.2 and Embervale Minimap 1.3.3 verified on 2026-12-22. Grounding Hook Expanded 0.2.5 verified on 2026-12-14.",
+  "source": "Nexus published listing and file identifiers confirmed by the owner's authenticated inventory on 2026-12-08, with Skill Point Rewards 1.1.2 verified on 2026-12-09. Enemy Weakness HUD 0.4.5 verified on 2026-12-25. Embervale Minimap 1.3.3 verified on 2026-12-22. Grounding Hook Expanded 0.2.5 verified on 2026-12-14.",
   "mods": [
     {
       "slug": "backpack-upgrade-sizes",
@@ -118,19 +118,19 @@
       "status": "published listing verified",
       "public_id": "511",
       "mod_id": "24958054957567",
-      "displayed_version": "0.4.2",
-      "main_file_game_id": "4240",
-      "main_file_version_id": "24958054961296",
+      "displayed_version": "0.4.5",
+      "main_file_game_id": "4444",
+      "main_file_version_id": "24958054961500",
       "url": "https://www.nexusmods.com/enshrouded/mods/511",
       "main_update_chain_id": "8564082",
       "active_files": [
         {
-          "name": "Enemy Weakness HUD 0.4.2",
-          "version": "0.4.2",
+          "name": "Enemy Weakness HUD 0.4.5",
+          "version": "0.4.5",
           "category": "main",
           "update_chain_id": "8564082",
-          "public_file_id": "4240",
-          "global_version_id": "24958054961296"
+          "public_file_id": "4444",
+          "global_version_id": "24958054961500"
         }
       ]
     },

@@ -1,0 +1,54 @@
+{
+  "format": 1,
+  "items": {
+    "add": [
+      {
+        "guid": "55f3ad18-38bf-4c9a-ac32-8e1d3698d39f",
+        "name": "EmbervaleProvisions_M1_Bag",
+        "base": "Material_T1_Resin",
+        "displayName": "Provisions Bag",
+        "description": "Equip in Accessories to deposit food into your character’s provisions reserve. You can still withdraw food after unequipping the bag.",
+        "fields": {
+          "maxStackSize": 1
+        },
+        "icon": "assets/src/Bag.png"
+      },
+      {
+        "guid": "41db45c3-1212-40cf-9504-d4b03c56f349",
+        "name": "EmbervaleProvisions_SlotArt",
+        "base": "Material_T1_Resin",
+        "displayName": "Empty Provisions Bag slot",
+        "description": "Provisions Bag equipment slot.",
+        "fields": {
+          "maxStackSize": 1
+        },
+        "icon": "assets/src/EmptySlot.png"
+      }
+    ]
+  },
+  "recipes": {
+    "add": [
+      {
+        "guid": "1a9c207f-fd9f-4e59-97de-115729e5670f",
+        "name": "EmbervaleProvisions_M1_Bag_Recipe",
+        "station": "hand",
+        "inputs": [
+          {
+            "item": "Material_T1_Resin",
+            "count": 2
+          },
+          {
+            "item": "Material_T1_Metal_Scraps",
+            "count": 1
+          }
+        ],
+        "outputs": [
+          {
+            "item": "EmbervaleProvisions_M1_Bag",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  }
+}

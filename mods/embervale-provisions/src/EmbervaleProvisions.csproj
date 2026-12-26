@@ -1,0 +1,25 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.33.33">
+  <PropertyGroup>
+    <KilnModId>embervale-provisions</KilnModId>
+    <KilnModName>Embervale Provisions</KilnModName>
+    <Version>1.0.0</Version>
+    <Authors>Kelaren</Authors>
+    <PackageProjectUrl>https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/embervale-provisions</PackageProjectUrl>
+    <DebugSymbols>false</DebugSymbols>
+    <DebugType>none</DebugType>
+    <KilnApiVersion>0.2.78</KilnApiVersion>
+    <Description>Carry up to 24 stacks of food and drink in a Provisions Bag and use a radial wheel for individual items, favorites and saved meals.</Description>
+    <KilnSide>both</KilnSide>
+    <KilnClients>mod</KilnClients>
+    <KilnServices>Abilities;Items;Players;Saves;Network;Content;Client;Ui;World;Chat</KilnServices>
+    <EnableSourceLink>false</EnableSourceLink>
+    <KilnGameIds>false</KilnGameIds>
+  </PropertyGroup>
+  <ItemGroup>
+    <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev.33.33" />
+    <KilnIncompatible Include="embervale-provisions-m1" Version="&lt;0.1.2" />
+    <EmbeddedResource Include="Favorite.png" LogicalName="EmbervaleProvisions.Favorite.png" />
+    <None Include="../ARTWORK.md" Link="ARTWORK.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../../LICENSE" Link="SOFTWARE-LICENSE-MIT.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

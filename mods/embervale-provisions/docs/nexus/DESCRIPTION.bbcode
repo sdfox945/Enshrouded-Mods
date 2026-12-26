@@ -1,0 +1,142 @@
+Pack a trail meal before you leave home. When you're ready to eat, open the wheel to grab one drink, apply your favorites or choose a meal you saved for the trip.
+
+[b][color=#79AFC4]Requires Kiln | Install on the host or server and every client | Keyboard, mouse and controller[/color][/b]
+
+[b]Before changing worlds[/b]
+Keep matching backups of your character, world and Kiln data. Kiln can miss the final storage update at logout. Avoid moving food just before leaving. If the bag reports a save mismatch, stop transferring items and keep both copies. See [url=https://github.com/frostdev-ops/kiln/issues/456]Kiln's travel advisory[/url].
+
+[b][color=#D5AD66]Features[/color][/b]
+[list]
+[*]Craft a Provisions Bag with room for 24 stacks of eligible food and drink.
+[*]Drag between your backpack and bag or quickly transfer a stack or one item.
+[*]Choose individual provisions on one wheel and meals on the other.
+[*]Mark up to eight favorites and keep up to 48 named loadouts for each character in each world.
+[*]See which foods you need to restock before using a meal.
+[*]Customize the controls, text, wheel size and opacity.
+[/list]
+
+[b][color=#D5AD66]Getting started[/color][/b]
+[list=1]
+[*]Craft [b]Provisions Bag[/b] by hand using [b]2 Resin[/b] and [b]1 Metal Scraps[/b]. Equip it in [b]Accessories[/b].
+[*]Press [b]Ctrl+F8[/b]. Drag food to the right pane to put it away. Move hotbar items into your backpack first.
+[*]Hold [b]Ctrl+F7[/b], point at an item and release to eat or drink. Release in the center to cancel.
+[*]Right-click a provision in the inventory to mark it as a favorite. Open [b]Favorites & Meals[/b] and choose [b]Save Favorites As[/b]. Type a name or use the on-screen keys. Press Enter to save.
+[*]Press [b]Tab[/b] on the wheel to switch to meals. Apply favorites, repeat the last complete meal or pick a saved loadout. Each page has space for six saved meals. Use Manage Meals to rename, update or delete one.
+[/list]
+
+[b][color=#D5AD66]Requirements[/color][/b]
+Use [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] 0.2.0-dev.33.33 or a newer version compatible with your game. Prefer [url=https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.35]dev.33.35[/url] or a compatible successor for improved handling when returning to a server. One package includes both sides. You can use the bag without an additional equipment manager.
+
+[b][color=#D5AD66]Installation[/color][/b]
+[list=1]
+[*]Close the game and stop the server. Back up the matching saves, Kiln data and settings.
+[*]Download [b]embervale-provisions-1.0.0.zip[/b]. Extract the single [b]embervale-provisions-1.0.0.kiln[/b] inside. Leave that file intact.
+[*][b]Solo, co-op host and all joining players[/b] — In Kiln Launcher, use Play → Add mods and enable the .kiln in the profile you play. A local host needs one copy.
+[*][b]Dedicated server[/b] — Add the same package under Servers → your server → Mods. For a manual installation, place the .kiln in the server's kiln/mods folder. A manual client without a profile uses the game's kiln/mods folder.
+[*]Start the server, then launch the game through Kiln. Check that Embervale Provisions appears once at version 1.0.0.
+[/list]
+
+[b][color=#D5AD66]Configuration[/color][/b]
+Open Kiln's Mods page in game (Insert by default), select Embervale Provisions and open Config. Use Keys to rebind shortcuts. Your settings affect your own display and controls.
+
+[list]
+[*][b]Layout[/b] — Global scale starts at 100% (75–125%). Wheel, inventory, meals and dialog start at 80%, 85%, 85% and 75% (50–150% each).
+[*][b]Readability[/b] — Text, tooltips and notifications start at 100%. Text ranges from 85–130%, the others from 75–125%.
+[*][b]Appearance[/b] — Wheel opacity starts at 70% (35–100%) and inventory at 95% (65–100%).
+[*][b]Interaction[/b] — Choose Hold and Release (default), Hold and Click or Toggle and Select. Review Before Use starts off for new players. Consumption notifications start on. Prompts can switch automatically or stay on keyboard or controller. Stick sensitivity uses a 46% threshold (30–85%).
+[/list]
+
+[b]Host rule[/b] — Allow Guided Replacement starts on. Solo players and co-op hosts control it in the host profile. Dedicated operators can edit settings offline in Kiln Launcher under Servers → your server → Configs. Provisions uses Kiln's standard config and has no separate remote admin screen.
+
+For file edits, close the relevant instance. Use the active profile's config folder or kiln/config on a dedicated server or profileless client. Local preferences use [b]embervale-provisions-client.json[/b]. In [b]embervale-provisions-server.json[/b], set [b]allowGuidedReplacement[/b] to false to disable replacement for everyone. Restart using the same profile. The [url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/embervale-provisions#settings]settings reference[/url] lists individual keys.
+
+[b][color=#D5AD66]Controls[/color][/b]
+[list]
+[*][b]Backpack and bag[/b] — Shift+click moves a stack, Ctrl+click moves one, right-click opens actions. Use arrows to move, Tab to cycle, Enter to select and Esc to go back.
+[*][b]Wheel[/b] — Tab switches wheels. Page Up and Page Down browse pages. Use R on a highlighted provision to request a replacement when available.
+[*][b]Controller[/b] — Assign an opening button in Kiln → Keys. Aim with the left stick or navigate with the D-pad. A selects in click or toggle mode, B cancels, X opens the bag or quick-transfers, Y changes wheels, LB/RB change pages or amounts and right stick click requests replacement.
+[*][b]Meal naming[/b] — On the name field, Y opens the keyboard and X saves. On the keyboard use A to select, X to erase, Y for a space and LB to change case. Use up to 32 characters. Some symbols take two spaces.
+[*][b]Optional shortcuts[/b] — Bind Meal wheel, Apply favorites, Repeat last meal or Manage favorites and meals in Keys. All four start unassigned.
+[/list]
+
+[b][color=#D5AD66]Multiplayer[/color][/b]
+The host or server checks transfers and consumption for each character. Install the same version on every participant. Vanilla players and guests with Kiln alone are unsupported. In solo and player-hosted co-op the local host runs those checks. A dedicated server controls the shared rule for its players.
+
+[b][color=#D5AD66]Compatibility & Testing[/color][/b]
+[list]
+[*][b]Dedicated server[/b] — Extended multiplayer gameplay on the preceding build. Version 1.0.0 passed isolated startup and inventory checks on stock Kiln dev.33.33 and dev.33.35 (Mod API 0.2.78 and 0.2.79). The Windows test server used Enshrouded 1.0.2.3, build 27094742, game data 1317040.
+[*][b]Solo[/b] — Earlier gameplay included direct solo starts and world changes. A storage warning can still occur after travel. Host logic was simulated for 1.0.0.
+[*][b]Player-hosted co-op[/b] — Host and client logic tested separately. A live remote guest session remains unverified.
+[*]Recent gameplay used Windows client 27410447 and dedicated server 27410843. Exact 1.0.0 joined gameplay and other platforms remain unverified.
+[/list]
+
+[b][color=#D5AD66]Important Notes[/color][/b]
+[b]Replacing a buff ends the old timer before the new item takes effect.[/b] If you confirm and eating fails, you can lose that timer. Replacement always needs confirmation. Applying a meal never silently removes an effect.
+
+A meal uses food in order. Missing or already active items may be skipped. Check the result before trying again. A partial meal leaves Repeat Last Meal unchanged.
+
+[b][color=#D5AD66]Frequently asked questions[/color][/b]
+[b]What happens if I remove the bag?[/b]
+Your character keeps the reserve. You can withdraw and use stored provisions while paired. Equip a bag to deposit again. A replacement opens the same reserve.
+
+[b]Do my loadouts follow me to every world?[/b]
+Favorites, saved meals and Repeat Last Meal belong to that character in that world. They remember your choices. You still need to carry the food.
+
+[b]Do I need Food Buff Duration?[/b]
+No. [url=https://www.nexusmods.com/enshrouded/mods/517]Food Buff Duration[/url] changes timers independently. Neither mod requires the other.
+
+[b][color=#D5AD66]Troubleshooting[/color][/b]
+[list]
+[*][b]No room[/b] — Leave room in an ordinary backpack slot. Food from the bag passes through the backpack. Check there after an interrupted action.
+[*][b]Missing[/b] — Check the Favorites list to see which item ran out. Restock it to use the full meal.
+[*][b]Bag unavailable[/b] — Allow pairing to finish and use Refresh. If a mismatch remains, stop moving items or switching worlds. Keep both backups and contact the host. Refresh cannot repair conflicting saves. Using one world per character avoids this travel risk.
+[*][b]No wheel[/b] — Check the enabled profile, matching versions and shortcut conflicts in Keys.
+[/list]
+
+[b][color=#D5AD66]Updating & Uninstalling[/color][/b]
+To upgrade from 0.2.0-dev.1, back up first, stop all instances and replace the package everywhere. Keep the same character, world, profile, Kiln data and settings. Existing review preferences carry forward. For rollback, keep the current saves separately and restore matching versions and backups together if needed.
+
+Before removing the mod, withdraw all food on every character, unequip the bag and remove custom bags from storage and inventories while the mod is active. Save, back up again, stop all instances and remove the mod everywhere. Removing it makes any remaining reserve and meal data inaccessible.
+
+[b][color=#D5AD66]Support[/color][/b]
+For a reproducible issue, use Bugs. Include mod, game and Kiln versions, play mode, installation method, steps and relevant settings. Remove player IDs, addresses and personal paths from log excerpts. Use Posts for questions.
+
+[b][color=#D5AD66]Community Feedback & Mod Requests[/color][/b]
+
+I'm always looking for ways to improve my mods and enhance the Enshrouded experience. Community feedback, suggestions, and new ideas are always welcome!
+
+If you have an idea for any of the following, feel free to share it in the Posts section:
+
+[list]
+[*]New features or enhancements.
+[*]Gameplay and quality-of-life improvements.
+[*]Additional customization options.
+[*]User interface and usability improvements.
+[*]Ideas for entirely new Enshrouded mods.
+[/list]
+
+If you have a specific mod idea that you'd like to see developed, I'd love to hear about it. Please describe what you have in mind and how it would improve your gameplay experience.
+
+While I can't guarantee every suggestion will be implemented, I'll consider ideas based on their feasibility, available Kiln capabilities, and overall benefit to the community.
+
+[b][color=#79AFC4]Thank you for sharing your ideas and helping shape the future of my mods![/color][/b]
+
+[b][color=#D5AD66]License & Source Code[/color][/b]
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/embervale-provisions]Source and build guide[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]
+The artwork and branding have separate [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/mods/embervale-provisions/ARTWORK.md]terms[/url]. Please ask Kelaren before reusing the artwork separately. Enshrouded belongs to Keen Games GmbH. This unofficial community mod has no affiliation with or endorsement from Keen Games.
+
+[b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
+Embervale Provisions by Kelaren. Thanks to Keen Games for Enshrouded and the Kiln team for the framework. OpenAI Codex generated substantial mod code and interface work under Kelaren's direction and helped draft the page. ChatGPT image generation produced the bag, empty slot and promotional artwork. Gameplay captures are Kelaren's.
+
+[b][color=#D5AD66]More Mods by Kelaren[/color][/b]
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Browse Kelaren's Enshrouded mods[/url]
+
+[b][color=#D5AD66]Support My Work[/color][/b]
+
+Creating, testing, and maintaining mods is something I genuinely enjoy. I use paid AI development tools as part of my workflow, and voluntary donations help offset those expenses.
+
+My [url=https://ko-fi.com/kelaren]Ko-fi page[/url] is available for anyone who wishes to show their appreciation for my work. Every contribution, no matter the amount, is appreciated.
+
+All my mods and updates remain completely free for everyone, regardless of donations.
+
+[b][color=#79AFC4]Thank you for supporting my work and being part of the Enshrouded modding community![/color][/b]

@@ -163,19 +163,19 @@
       "status": "published listing verified",
       "public_id": "512",
       "mod_id": "24958054957568",
-      "displayed_version": "1.3.2",
-      "main_file_game_id": "3780",
-      "main_file_version_id": "24958054960836",
+      "displayed_version": "1.3.4",
+      "main_file_game_id": "4443",
+      "main_file_version_id": "24958054961499",
       "url": "https://www.nexusmods.com/enshrouded/mods/512",
       "main_update_chain_id": "8572242",
       "active_files": [
         {
-          "name": "Glider Updraft 1.3.2",
-          "version": "1.3.2",
+          "name": "Glider Updraft 1.3.4",
+          "version": "1.3.4",
           "category": "main",
           "update_chain_id": "8572242",
-          "public_file_id": "3780",
-          "global_version_id": "24958054960836"
+          "public_file_id": "4443",
+          "global_version_id": "24958054961499"
         }
       ]
     },

@@ -14,17 +14,17 @@ Tune the four vanilla gliders and the learned Updraft skill. Adjust glider handl
 [/list]
 
 [b][color=#D5AD66]Requirements & Installation[/color][/b]
-The package requires [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] 0.2.0-dev.32.28 or newer and targets Mod API 0.2.50. Use Kiln appropriate to your Enshrouded build.
+The package requires [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] 0.2.0-dev.33.33 or newer and targets Mod API 0.2.78. Use Kiln appropriate to your Enshrouded build.
 
 [list=1]
-[*]Close your game or stop your dedicated server. Extract glider-updraft-1.3.2.zip to get the intact glider-updraft-1.3.2.kiln file.
+[*]Close your game or stop your dedicated server. Extract glider-updraft-1.3.4.zip to get the intact glider-updraft-1.3.4.kiln file.
 [*][b]Dedicated server.[/b] Put the .kiln in the server's kiln/mods folder, or add the .kiln through the server's Mods page in Kiln Launcher. Start the server. Players who want zoom also install the package in their Kiln client profile. When you add the package through the server Mods page, accept Kiln's offer to add it to your client profile.
 [*][b]Solo.[/b] Add the .kiln to your active Kiln Launcher profile with Add mods, confirm it is enabled, then open your world. Kiln loads it when the world starts.
-[*][b]Player-hosted co-op.[/b] The host installs the package in their Kiln profile. Guests need compatible Kiln. Actual guest gameplay and synchronization are pending validation.
+[*][b]Player-hosted co-op.[/b] The host installs the package in their Kiln profile. Guests need compatible Kiln. See Compatibility & Testing below for the hosted co-op check.
 [/list]
 
 [b][color=#D5AD66]Configuration[/color][/b]
-Open [b]Kiln menu > Server > Glider & Updraft Tweaks[/b] in the world. Enable Server windows for the server if the entry is hidden. Choose a section, then click a setting's name and current value to open its editor. Select Save setting or Restore default. Use the Back arrow to return to the section or section list. The window uses the same admin permission as /glide. If another admin changes the value while you're editing, review the new value before saving again.
+Open [b]Kiln menu, then Server, then Glider & Updraft Tweaks[/b] in the world. Enable Server windows for the server if the entry is hidden. Choose a section, then click a setting's name and current value to open its editor. Select Save setting or Restore default. Use Back to return to the section or section list. The window uses the same admin permission as /glide. If another admin changes the value while you're editing, review the new value before saving again.
 
 On a dedicated server, use the launcher's server Configs view or edit kiln/config/glider-updraft-server.json. For solo or hosted play, use the active Kiln profile's config folder. On Windows that is typically the config folder inside your profile under %LOCALAPPDATA%/Kiln/profiles/. Kiln creates the file when the mod loads. Valid changes save to the host's config. Compare the next glide or Updraft activation after an edit.
 
@@ -51,18 +51,19 @@ On a dedicated server, use the launcher's server Configs view or edit kiln/confi
 [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/mods/glider-updraft/docs/SETTINGS.md]Full settings guide with ranges, defaults, units and troubleshooting[/url]
 
 [b][color=#D5AD66]Optional glider zoom[/color][/b]
-With the package installed in your client profile, open [b]Kiln menu > Keys[/b] and bind [b]Toggle zoom while gliding[/b] under Glider & Updraft Tweaks. It starts unbound. Press once for a closer view and again to restore your camera. It works in standard and assisted gliding and resets when you land or close the glider. Zoom requires Kiln's local camera capability.
+With the package installed in your client profile, open [b]Keys in the Kiln menu[/b] and bind [b]Toggle zoom while gliding[/b] under Glider & Updraft Tweaks. It starts unbound. Press once for a closer view and again to restore your camera. It works in standard and assisted gliding and resets when you land or close the glider. Zoom requires Kiln's local camera capability.
 
 [b][color=#D5AD66]Admin Commands[/color][/b]
 [list]
 [*][b]/glide status[/b] shows changes from defaults.
+[*][b]/glide diagnose[/b] followed by a player name shows the host's steering request, the player's rule snapshot and their Kiln connection.
 [*][b]/glide list updraft[/b] lists settings for that section.
 [*][b]/glide set glider.verticalDrag 1.10[/b] increases shared Vertical Drag by 10%.
 [*][b]/glide reset glider.verticalDrag[/b] restores the default.
 [/list]
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
-Version 1.3.2 was tested by the author in a Windows dedicated-server session with Kiln dev.32.38 (Steam client 27234833 and dedicated server 27235125). Logs confirm the matching packages loaded and in-game settings edits saved. Solo and player-hosted co-op gameplay with this version remain unverified.
+Version 1.3.4 was tested on Windows in a player-hosted co-op world with Kiln dev.33.35. The host verified Back navigation and Upward Steering. The logs confirm Kiln enabled steering for the guest after the guest confirmed the steering hook. Both players were observed steering on the preceding 1.3.3 build with the same flight code. Dedicated-server and offline-solo gameplay with the 1.3.4 package remain to be checked.
 
 [b][color=#D5AD66]Updating & Uninstalling[/color][/b]
 Close the game or stop the server. Keep glider-updraft-server.json to preserve your settings, and replace the old package. Move any older unpacked glider-updraft folder out of the active mods directory because Kiln gives it priority. To uninstall, disable or remove the package and restart.
@@ -98,3 +99,13 @@ Glider & Updraft Tweaks is by Kelaren. Thanks to Keen Games and the Kiln develop
 
 [b][color=#D5AD66]More Mods by Kelaren[/color][/b]
 [url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Browse Kelaren's Enshrouded mods[/url].
+
+[b][color=#D5AD66]Support My Work[/color][/b]
+
+Creating, testing, and maintaining mods is something I genuinely enjoy. I use paid AI development tools as part of my workflow, and voluntary donations help offset those expenses.
+
+My [url=https://ko-fi.com/kelaren]Ko-fi page[/url] is available for anyone who wishes to show their appreciation for my work. Every contribution, no matter the amount, is appreciated.
+
+All my mods and updates remain completely free for everyone, regardless of donations.
+
+[b][color=#79AFC4]Thank you for supporting my work and being part of the Enshrouded modding community![/color][/b]

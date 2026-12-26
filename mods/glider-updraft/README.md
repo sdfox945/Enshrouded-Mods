@@ -1,22 +1,22 @@
 # Glider & Updraft Tweaks
 
-An experimental Enshrouded mod for Kiln. Tune the four vanilla gliders and the learned Updraft skill, then try optional flight assists if you want a different style of flight. Version **1.3.2**.
+An experimental Enshrouded mod for Kiln. Tune the four vanilla gliders and the learned Updraft skill, then try optional flight assists if you want a different style of flight. Version **1.3.4**.
 
 > **Experimental flight tuning.** Small changes can have surprisingly large effects when settings interact. You may drop abruptly after opening the glider, sustain a climb for much longer than expected, or keep moving forward while your character looks like they're diving. Start with the defaults, keep Sprint Boost and Upward Steering off, and change one setting at a time.
 
 ## Install
 
-The package requires Kiln **0.2.0-dev.32.28 or newer** and declares Mod API **0.2.50**. Use a Kiln runtime compatible with your Enshrouded build.
+The package requires Kiln **0.2.0-dev.33.33 or newer** and declares Mod API **0.2.78**. Use a Kiln runtime compatible with your Enshrouded build.
 
-- **Dedicated server.** Stop the server. Extract the download ZIP and place the intact `glider-updraft-1.3.2.kiln` inside the server's `kiln/mods/` directory, or import the inner file from the server's **Mods** page in Kiln Launcher. Start the server. Players who want zoom also install the package on their Kiln client. The host supplies the flight and Updraft settings.
+- **Dedicated server.** Stop the server. Extract the download ZIP and place the intact `glider-updraft-1.3.4.kiln` inside the server's `kiln/mods/` directory, or import the inner file from the server's **Mods** page in Kiln Launcher. Start the server. Players who want zoom also install the package on their Kiln client. The host supplies the flight and Updraft settings.
 - **Solo.** With the game closed, select your Kiln Launcher profile, choose **Add mods**, and import the inner `.kiln` file. Confirm it is enabled and open your world. Kiln loads the mod when the world starts.
-- **Player-hosted co-op.** The host adds the package to their Kiln profile and guests use compatible Kiln clients. Actual guest gameplay and synchronization are pending validation.
+- **Player-hosted co-op.** The host adds the package to their Kiln profile and guests use compatible Kiln clients. See the hosted co-op verification below.
 
-Download from [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/512) or the [GitHub 1.3.2 release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/glider-updraft-v1.3.2). See [Kiln's installation documentation](https://frostdev.io/kiln/wiki/install) and [dedicated server documentation](https://frostdev.io/kiln/wiki/dedicated-servers).
+Download from [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/512) or the [GitHub 1.3.4 release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/glider-updraft-v1.3.4). See [Kiln's installation documentation](https://frostdev.io/kiln/wiki/install) and [dedicated server documentation](https://frostdev.io/kiln/wiki/dedicated-servers).
 
 ## Configure and tune
 
-Open **Kiln menu → Server → Glider & Updraft Tweaks** in the world. If needed, enable **Server windows** on the Server page. Pick **All gliders**, **Updraft**, **Flight assists**, or a tier. Click a setting to open its editor. Each button shows the current value. Choose **Save setting** or **Restore default**. Use **← Back** to return to the section or the section list. The window uses the same admin permission as `/glide`. If another admin changed the value while you were editing it, review the new value before saving again.
+Open **Kiln menu → Server → Glider & Updraft Tweaks** in the world. If needed, enable **Server windows** on the Server page. Pick **All gliders**, **Updraft**, **Flight assists**, or a tier. Click a setting to open its editor. Each button shows the current value. Choose **Save setting** or **Restore default**. Use **Back** to return to the section or the section list. The window uses the same admin permission as `/glide`. If another admin changed the value while you were editing it, review the new value before saving again.
 
 The host owns the settings. On a dedicated server, use the launcher's server **Configs** view or edit `kiln/config/glider-updraft-server.json`. With a local launcher profile, use that profile's config directory. On Windows this is typically `%LOCALAPPDATA%/Kiln/profiles/<profile>/config/`. Kiln creates the file on first load. Valid changes apply during the session and persist in the same file. Use the next glide or Updraft activation to compare changes. See the [setting-by-setting guide](docs/SETTINGS.md) and [default config example](config/glider-updraft-server.example.json).
 
@@ -41,13 +41,19 @@ Close the game or stop the server first. Keep a copy of `glider-updraft-server.j
 
 ## Optional glider zoom
 
-Install the 1.3.2 package in your Kiln client profile to use zoom. Open **Kiln → Keys → Glider & Updraft Tweaks** and assign **Toggle zoom while gliding**. The action is unbound by default. Press it while gliding to toggle the 35° view in either standard or assisted flight. The view resets when the glide ends. Zoom needs Kiln's local camera capability.
+Install the package in your Kiln client profile to use zoom. Open **Kiln → Keys → Glider & Updraft Tweaks** and assign **Toggle zoom while gliding**. The action is unbound by default. Press it while gliding to toggle the 35° view in either standard or assisted flight. The view resets when the glide ends. Zoom needs Kiln's local camera capability.
 
-On a dedicated server, add the 1.3.2 .kiln through the server's **Mods** page in Kiln Launcher and accept the offer to add it to your client profile. If you copy the package to the server manually, import the same package into your client profile separately. The server does not advertise the zoom package as a mandatory client install. Your server's own mod-sync rules still govern who can join.
+On a dedicated server, add the .kiln through the server's **Mods** page in Kiln Launcher and accept the offer to add it to your client profile. If you copy the package to the server manually, import the same package into your client profile separately. The server does not advertise the zoom package as a mandatory client install. Your server's own mod-sync rules still govern who can join.
+
+## Co-op diagnostics
+
+The host can check which steering rule Kiln resolves for each player.
+
+Host admins can run `/glide diagnose <player>` in server chat to check the host's steering request, Kiln's rule snapshot and the player's Kiln connection. The same result is saved in the host log. The snapshot describes server-side state. Use the guest's pitch response in flight to confirm what happened on their game.
 
 ## Build and package
 
-Use .NET 10 and the [Kiln SDK and API packages for dev.32.28](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.32.28). Put the NuGet packages in one local feed. From this mod directory, run these PowerShell commands.
+Use .NET 10 and the [Kiln SDK and API packages for dev.33.33](https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.33). Put the NuGet packages in one local feed. From this mod directory, run these PowerShell commands.
 
 ```powershell
 $env:KILN_FEED = 'C:\path\to\kiln-mdk\nuget'
@@ -59,7 +65,7 @@ The SDK generates the manifest from [GliderUpdraft.csproj](src/GliderUpdraft.csp
 
 ## Compatibility evidence
 
-Version 1.3.2 was tested by the author in a Windows dedicated-server session with Kiln dev.32.38 (Steam client 27234833 and dedicated server 27235125). The logs confirm matching packages and in-game settings edits. Solo and player-hosted co-op gameplay with 1.3.2 remain unverified.
+Version 1.3.4 was tested in Windows player-hosted co-op on Kiln dev.33.35. The host verified menu navigation and Upward Steering. Kiln enabled steering for the guest after confirming their hook. Both players were observed steering on the preceding 1.3.3 build with the same flight code. Dedicated-server and offline-solo gameplay checks for 1.3.4 remain open. The 1.3.2 release was verified on a Windows dedicated server with a joined Kiln client.
 
 ## Credits and license
 

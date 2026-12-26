@@ -1,10 +1,10 @@
 # Nexus main file
 
-- **Display name** · Glider Updraft 1.3.2
-- **Archive** · glider-updraft-1.3.2.zip
+- **Display name** · Glider Updraft 1.3.4
+- **Archive** · glider-updraft-1.3.4.zip
 - **Category** · Main Files, primary download.
-- **Contents** · One importable glider-updraft-1.3.2.kiln.
+- **Contents** · One importable glider-updraft-1.3.4.kiln.
 
 ## File description
 
-Optional bindable glider zoom and one-click server setting editors. Extract the ZIP and add the intact .kiln to your dedicated server. Add it to your Kiln client profile for zoom.
+Fixes the server menu Back label and adds an admin flight diagnostic. Tested in Windows hosted co-op. Extract the ZIP and install the .kiln. Requires Kiln dev.33.33 or newer. Add it to your client profile for optional zoom.

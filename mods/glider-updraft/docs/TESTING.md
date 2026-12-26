@@ -6,7 +6,7 @@ Build and check the .kiln package using the [build instructions](../README.md#bu
 
 1. Start with the [default example](../config/glider-updraft-server.example.json) or let Kiln generate a fresh config. Confirm the load in `kiln.log` and verify the default values with `/glide status`.
 2. As an admin, change a single setting and confirm the running value and the saved config agree. For example, `/glide set updraft.manaCost 0.8` updates the existing ability cost so a normal 100-mana activation costs 80 mana. Reset the setting and verify the default is restored.
-3. With a compatible Kiln client, open **Kiln menu → Server → Glider & Updraft Tweaks**. Check that a player without `/glide` permission has no settings entry. As an admin, open a decimal and a boolean directly from their settings buttons. Save a decimal, toggle a boolean, and try an out-of-range value. Use **← Back** to return from the editor to the same section and from the section to the section list. Check that Back discards an unsaved draft and that the section shows new values after saving. Check that the invalid value does not persist.
+3. With a compatible Kiln client, open **Kiln menu → Server → Glider & Updraft Tweaks**. Check that a player without `/glide` permission has no settings entry. As an admin, open a decimal and a boolean directly from their settings buttons. Save a decimal, toggle a boolean, and try an out-of-range value. Use **Back** to return from the editor to the same section and from the section to the section list. Check that Back discards an unsaved draft and that the section shows new values after saving. Check that the invalid value does not persist.
 4. Have two admins open the same setting. After one saves a different value, the second editor should show the newer value and require another save.
 5. Hot-reload the mod and confirm the window, commands, and configured values return. Restart the disposable server and confirm it reads the same config file.
 
@@ -24,6 +24,12 @@ Build and check the .kiln package using the [build instructions](../README.md#bu
 - Test the menu's appearance and controls in a joined game, including with another player connected.
 
 The dedicated-server lab used simulated clients to verify editor operations and permissions. The joined-client flight and visual checks are manual.
+
+## One-pass co-op steering check (1.3.3)
+
+Use Kiln dev.33.33 on both PCs and install 1.3.4 in the test host profile. In the test world turn on Upward Steering with a positive Climb Angle and leave Sprint Boost off. Have both players open the same glider tier from the same ledge, hold keyboard S briefly, then release it. Compare whether each nose rises and holds.
+
+From the host, run `/glide diagnose @s` and `/glide diagnose <guest name>`. Both results go to the host log. Compare the requested steering, Kiln's rule snapshot and the guest's rules channel. For a failure, check the host's `glider steering on` or `held back` line for that guest before requesting a client log. If both players can steer and the problem concerns the learned Updraft instead, compare one activation per player after each has the skill, charge and mana.
 
 ## Solo and player-hosted co-op
 

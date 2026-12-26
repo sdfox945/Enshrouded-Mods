@@ -1,15 +1,14 @@
-# Glider & Updraft Tweaks 1.3.2
+# Glider & Updraft Tweaks 1.3.4
 
-## Added
+## Fixed
 
-- Bind an optional camera zoom for standard and assisted gliding. Toggle it during flight. The camera restores when the glide ends.
+- Server settings now use plain Back labels, so the button no longer displays a question mark in fonts that lack the arrow glyph.
 
 ## Improved
 
-- Click a setting and its current value to open the server editor directly.
-- Use Back arrows to return to the section or section list.
+- Added the admin command `/glide diagnose <player>` to show the host's steering request, Kiln's rule snapshot, and the selected player's connection status. The report also appears in the host log.
 
 ## Compatibility
 
-- Requires Kiln dev.32.28 or later and Mod API 0.2.50. Tested on a Windows dedicated server and joined client with Kiln dev.32.38.
-- Install the package in your client profile to use zoom. Existing server settings carry forward.
+- Requires Kiln dev.33.33 or newer and Mod API 0.2.78.
+- Tested in Windows player-hosted co-op on Kiln dev.33.35. The 1.3.4 test confirmed that Back renders and navigates correctly, the host can use Upward Steering, and Kiln enables steering for a joined guest after the guest confirms its hook. Both players were observed steering in the preceding 1.3.3 test with the same flight code.

@@ -2,6 +2,15 @@
 
 These entries track the development packages. Public release dates are recorded when available.
 
+## 1.3.4
+
+- Fixed the Back labels in Kiln Server settings on fonts that lack the arrow glyph. Verified navigation and host steering in co-op, and confirmed that Kiln enabled steering for a guest after the hook handshake.
+
+## 1.3.3 (development)
+
+- Targeted Kiln dev.33.33 (Mod API 0.2.78) for the current game and its joined-world fixes.
+- Added the admin command `/glide diagnose <player>` to compare the host's steering request, Kiln's rule snapshot and the player's connection. The result also goes into the host log.
+
 ## 1.3.2
 
 - Click a server setting to edit it and use the Back arrows to return to its section or the section list. The existing glider and Updraft tuning settings carry forward.

@@ -75,7 +75,7 @@ public sealed partial class GliderUpdraftMod
     private ServerPage SettingsSection(ServerChoice group)
     {
         return new ServerPage([
-            new ServerButtonRow { Id = "home", Label = "← Back to all sections" },
+            new ServerButtonRow { Id = "home", Label = "Back to all sections" },
             new ServerTextRow { Id = "section", Text = group.Label, Style = ServerTextStyle.Heading },
             .._config.Entries.Where(entry => InGroup(entry, group)).Select(entry => new ServerButtonRow
             {
@@ -105,7 +105,7 @@ public sealed partial class GliderUpdraftMod
 
         var setting = $"{SettingId(entry)}-{VersionOf(entry)}";
         return new ServerPage([
-            GroupButton(group, $"← Back to {group.Label}"),
+            GroupButton(group, $"Back to {group.Label}"),
             new ServerTextRow { Id = "setting-label", Text = name, Style = ServerTextStyle.Heading },
             new ServerTextRow { Id = "setting-help", Text = entry.Comment ?? label, Style = ServerTextStyle.Muted },
             field,

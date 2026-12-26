@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "mods": {
+    "embervale-hud": {
+      "embervale-hud.dev.character": {
+        "anchor": "Center",
+        "offsetX": -190,
+        "offsetY": 115,
+        "scale": 1,
+        "hidden": true
+      },
+      "embervale-hud.dev.resources": {
+        "anchor": "TopLeft",
+        "offsetX": 218.4,
+        "offsetY": 246,
+        "scale": 1.1,
+        "hidden": false
+      }
+    },
+    "other": {
+      "embervale-hud.dev.resources": {
+        "anchor": "BottomRight",
+        "offsetX": -88,
+        "offsetY": -29,
+        "scale": 1.1,
+        "hidden": true
+      }
+    }
+  }
+}

@@ -17,3 +17,7 @@ Source and documentation for Kelaren's Enshrouded mods.
 | [Loot Overhaul](mods/loot-overhaul) | 0.5.0 | Kiln client and host or dedicated server, Windows x64 companion | Tune loot odds by tier, earn optional build-biased bonus gear, and upgrade or reforge gear at the Ember Crucible. |
 | [Glider & Updraft Tweaks](mods/glider-updraft) | 1.3.4 | Kiln dedicated server, optional client zoom | Tune glider handling and Updraft from an in-game server settings window. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/512) |
 | [Grounding Hook Expanded](mods/grounding-hook-expanded) | 0.2.5 | Stock Kiln dev.33.3 or newer on Windows x64, with the mod on the host or server and each client | Extend Grounding Hook to eligible grounded enemies and supported passive wildlife. [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/531) · [GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/grounding-hook-expanded-v0.2.5) |
+
+## Work in Progress / On Hold
+
+- [Embervale HUD](mods/embervale-hud) is an experimental HUD preserved as source. Development is on hold and its manual build is separate from the active collection.

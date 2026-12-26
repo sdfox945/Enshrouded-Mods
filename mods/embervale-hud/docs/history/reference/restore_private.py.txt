@@ -1,0 +1,45 @@
+"""Verify a disposable, isolated upgrade rehearsal and materialize the two original files for review.
+Usage: python -B restore_private.py <path to isolated Upgrade-v1 directory>
+No installation paths or live profiles are changed.
+"""
+import hashlib, json, os, stat, sys
+from pathlib import Path
+
+def check(value, label):
+    if not value:
+        raise ValueError(label)
+
+def regular(path):
+    info=path.lstat()
+    check(not (getattr(info,'st_file_attributes',0) & stat.FILE_ATTRIBUTE_REPARSE_POINT),'redirected path')
+    if path.is_file():check(info.st_nlink==1 and 0<info.st_size<=262144,'invalid or shared input')
+    return path
+
+def restore(path):
+    path=Path(os.path.abspath(path))
+    check(path.name=='Upgrade-v1','name the Upgrade-v1 folder')
+    for p in reversed([path,*path.parents]):regular(p)
+    check('testing' in path.parts and 'embervale-hud' in path.parts and 'goals' in path.parts,'private QA copies only')
+    records=json.loads(regular(path/'transaction.json').read_bytes())
+    check(records.get('Version')==1,'journal version')
+    out=path/'Rollback'
+    copies={}
+    for entry in records['Settings']:
+        role=entry['Side']
+        check(role in ('client','server') and role not in copies,'invalid role')
+        data=regular(path/(role+'.before.bak')).read_bytes()
+        check(hashlib.sha256(data).hexdigest().upper()==entry['Input'],'backup mismatch')
+        copies[role]=data
+    check(copies,'no inputs')
+    out.mkdir(exist_ok=True)
+    regular(out)
+    for role,data in copies.items():
+        target=out/f'enemy-weakness-hud-{role}.json'
+        if not target.exists():
+            with target.open('xb') as f:f.write(data)
+        check(regular(target).read_bytes()==data,'rollback copy mismatch')
+        print('Verified',target)
+
+if __name__=='__main__':
+    check(len(sys.argv)==2,'supply one isolated Upgrade-v1 path')
+    restore(sys.argv[1])

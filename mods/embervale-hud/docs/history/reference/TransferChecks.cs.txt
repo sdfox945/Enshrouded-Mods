@@ -1,0 +1,70 @@
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+static class TransferChecks
+{
+    public static void Run(Assembly mod,string root,string fixture)
+    {
+        int passes=0;
+        void Expect(bool valid,string description)
+        {
+            if(!valid)throw new Exception(description);
+            Console.WriteLine("PASS "+description);passes++;
+        }
+        var type=mod.GetType("EnemyWeaknessHud.LegacyTransfer",true)!;
+        const BindingFlags F=BindingFlags.Static|BindingFlags.NonPublic;
+        string config=Path.Combine(root,"config"),data=Path.Combine(root,"data"),inputs=Path.Combine(data,"Upgrade-v1");
+        string Target(string side)=>Path.Combine(config,"enemy-weakness-hud-embervale-dev-"+side+".json");
+        string Legacy(string side)=>Path.Combine(inputs,side+".json");
+        string request=Path.Combine(inputs,"import.request"),done=Path.Combine(inputs,"import.done");
+        Directory.CreateDirectory(inputs);Directory.CreateDirectory(config);
+        void Apply()=>type.GetMethod("Apply",F)!.Invoke(null,[config,data]);
+        void Restore()=>type.GetMethod("RestoreCopies",F)!.Invoke(null,[data]);
+        void Reject(Action a,string message)
+        {
+            try{a();}catch(TargetInvocationException e) when(e.InnerException is IOException or JsonException or InvalidDataException or InvalidOperationException or ArgumentException){Expect(true,message);return;}
+            throw new Exception("Accepted "+message);
+        }
+        var sides=new[]{"client","server"};
+        foreach(var s in sides)File.Copy(Path.Combine(fixture,"enemy-weakness-hud-"+s+".json"),Legacy(s));
+        Apply();
+        Expect(!File.Exists(Target("server")),"no request leaves config alone");
+        File.WriteAllText(request,"embervale-classic-copy-v1");
+        string old=File.ReadAllText(Legacy("server"));
+        foreach(var bad in new[]{"{}","[1]","{","{\"schemaVersion\":9}","{\"targets\":{\"showPVPOpponents\":true,\"ShowPvPOpponents\":false}}",
+            "{\"access\":{\"enableHudReadings\":\"true\"}}","{\"access\":{\"unexpected\":false}}","{\"limits\":{\"maximumHudDistance\":65535}}",
+            "{\"access\":{\"allowOverheadHud\":true},\"allowOverheadStrip\":false}"})
+        {
+            File.WriteAllText(Legacy("server"),bad);
+            Reject(Apply,"invalid input rejected");
+            Expect(!File.Exists(Target("client"))&&!File.Exists(Target("server")),"no partial migration on validation failure");
+        }
+        string change=old.Replace("\"allowCrosshairPanel\": true","\"allowCrosshairPanel\": false").Replace("\"showPVPOpponents\": false","\"showPVPOpponents\": true");
+        File.WriteAllText(Legacy("server"),change);
+        File.WriteAllText(Target("server"),"preexisting");
+        Reject(Apply,"refuse existing destination");
+        Expect(File.ReadAllText(Target("server"))=="preexisting","no clobber");
+        File.Move(Target("server"),Target("server")+".outside");
+        Apply();
+        Expect(File.Exists(done)&&!File.Exists(request),"import committed");
+        foreach(string side in sides)
+        {
+            var source=File.ReadAllBytes(Legacy(side));
+            Expect(File.ReadAllBytes(Path.Combine(inputs,side+".before.bak")).SequenceEqual(source),"exact "+side+" backup");
+            Expect(File.ReadAllBytes(Target(side)).SequenceEqual(source),"grouped "+side+" retained byte for byte");
+        }
+        Expect(change!=old&&File.ReadAllText(Target("server")).Contains("\"allowCrosshairPanel\": false"),"restriction retained");
+        Expect(!File.Exists(Path.Combine(config,"enemy-weakness-hud-embervale-access-server.json")),"no expanded authority");
+        File.Move(done,request);
+        File.Move(Target("server"),Target("server")+".interrupted");
+        Apply();
+        Expect(File.ReadAllText(Target("server"))==change&&File.Exists(done),"resume after first write");
+        Apply();Restore();Restore();
+        foreach(string side in sides)
+            Expect(File.ReadAllBytes(Legacy(side)).SequenceEqual(File.ReadAllBytes(Path.Combine(inputs,"Rollback","enemy-weakness-hud-"+side+".json"))),"byte verified rollback "+side);
+        string backup=Path.Combine(inputs,"server.before.bak");
+        File.AppendAllText(backup," ");
+        Reject(Restore,"tampered backup refused");
+        Console.WriteLine("Successful migration checks "+passes);
+    }
+}

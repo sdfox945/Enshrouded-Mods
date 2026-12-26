@@ -1,0 +1,225 @@
+{
+  "Version": 1,
+  "Current": {
+    "Resources": {
+      "Position": {
+        "Anchor": 0,
+        "OffsetX": 40,
+        "OffsetY": 40,
+        "Scale": 1,
+        "Hidden": false
+      },
+      "Opacity": 100,
+      "Locked": false,
+      "Override": null
+    },
+    "Character": {
+      "Position": {
+        "Anchor": 0,
+        "OffsetX": 40,
+        "OffsetY": 268,
+        "Scale": 1,
+        "Hidden": false
+      },
+      "Opacity": 100,
+      "Locked": false,
+      "Override": {
+        "Name": "Minimalist",
+        "Back": 463386,
+        "Front": 1847357,
+        "Accent": 12375518,
+        "Health": 15369597,
+        "Stamina": 9163171,
+        "Mana": 8961526,
+        "Text": 16777215,
+        "TextSize": 94,
+        "IconSize": 80,
+        "Background": 48,
+        "Foreground": 100,
+        "Border": 0,
+        "Radius": 2,
+        "Spacing": 6,
+        "Contrast": false,
+        "Font": 0
+      }
+    },
+    "Theme": {
+      "Name": "Modern",
+      "Back": 924712,
+      "Front": 2111300,
+      "Accent": 6940106,
+      "Health": 16150636,
+      "Stamina": 8248214,
+      "Mana": 7188479,
+      "Text": 15398132,
+      "TextSize": 100,
+      "IconSize": 100,
+      "Background": 97,
+      "Foreground": 100,
+      "Border": 1,
+      "Radius": 12,
+      "Spacing": 12,
+      "Contrast": false,
+      "Font": 0
+    },
+    "Group": {
+      "Locked": false,
+      "Hidden": false,
+      "Direction": 2,
+      "Align": 0,
+      "Gap": 36,
+      "Reverse": false
+    }
+  },
+  "Active": "Dawn Patrol",
+  "Saved": [
+    {
+      "Name": "Dawn Patrol",
+      "Design": {
+        "Resources": {
+          "Position": {
+            "Anchor": 0,
+            "OffsetX": 40,
+            "OffsetY": 40,
+            "Scale": 1,
+            "Hidden": false
+          },
+          "Opacity": 100,
+          "Locked": false,
+          "Override": null
+        },
+        "Character": {
+          "Position": {
+            "Anchor": 0,
+            "OffsetX": 40,
+            "OffsetY": 268,
+            "Scale": 1,
+            "Hidden": false
+          },
+          "Opacity": 100,
+          "Locked": false,
+          "Override": {
+            "Name": "Minimalist",
+            "Back": 463386,
+            "Front": 1847357,
+            "Accent": 12375518,
+            "Health": 15369597,
+            "Stamina": 9163171,
+            "Mana": 8961526,
+            "Text": 16777215,
+            "TextSize": 94,
+            "IconSize": 80,
+            "Background": 48,
+            "Foreground": 100,
+            "Border": 0,
+            "Radius": 2,
+            "Spacing": 6,
+            "Contrast": false,
+            "Font": 0
+          }
+        },
+        "Theme": {
+          "Name": "Modern",
+          "Back": 924712,
+          "Front": 2111300,
+          "Accent": 6940106,
+          "Health": 16150636,
+          "Stamina": 8248214,
+          "Mana": 7188479,
+          "Text": 15398132,
+          "TextSize": 100,
+          "IconSize": 100,
+          "Background": 97,
+          "Foreground": 100,
+          "Border": 1,
+          "Radius": 12,
+          "Spacing": 12,
+          "Contrast": false,
+          "Font": 0
+        },
+        "Group": {
+          "Locked": false,
+          "Hidden": false,
+          "Direction": 2,
+          "Align": 0,
+          "Gap": 36,
+          "Reverse": false
+        }
+      }
+    },
+    {
+      "Name": "Dawn Patrol 1",
+      "Design": {
+        "Resources": {
+          "Position": {
+            "Anchor": 0,
+            "OffsetX": 40,
+            "OffsetY": 40,
+            "Scale": 1,
+            "Hidden": false
+          },
+          "Opacity": 100,
+          "Locked": false,
+          "Override": null
+        },
+        "Character": {
+          "Position": {
+            "Anchor": 0,
+            "OffsetX": 40,
+            "OffsetY": 268,
+            "Scale": 1,
+            "Hidden": false
+          },
+          "Opacity": 100,
+          "Locked": false,
+          "Override": {
+            "Name": "Minimalist",
+            "Back": 463386,
+            "Front": 1847357,
+            "Accent": 12375518,
+            "Health": 15369597,
+            "Stamina": 9163171,
+            "Mana": 8961526,
+            "Text": 16777215,
+            "TextSize": 94,
+            "IconSize": 80,
+            "Background": 48,
+            "Foreground": 100,
+            "Border": 0,
+            "Radius": 2,
+            "Spacing": 6,
+            "Contrast": false,
+            "Font": 0
+          }
+        },
+        "Theme": {
+          "Name": "Modern",
+          "Back": 924712,
+          "Front": 2111300,
+          "Accent": 6940106,
+          "Health": 16150636,
+          "Stamina": 8248214,
+          "Mana": 7188479,
+          "Text": 15398132,
+          "TextSize": 100,
+          "IconSize": 100,
+          "Background": 97,
+          "Foreground": 100,
+          "Border": 1,
+          "Radius": 12,
+          "Spacing": 12,
+          "Contrast": false,
+          "Font": 0
+        },
+        "Group": {
+          "Locked": false,
+          "Hidden": false,
+          "Direction": 2,
+          "Align": 0,
+          "Gap": 36,
+          "Reverse": false
+        }
+      }
+    }
+  ]
+}

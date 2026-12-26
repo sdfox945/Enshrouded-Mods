@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Kiln.Ui.Tests</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Kiln.Api" HintPath="$(KilnHost)/Kiln.Api.dll" Private="false" />
+    <Reference Include="Kiln.Ui" HintPath="$(KilnHost)/Kiln.Ui.dll" Private="false" />
+    <Reference Include="Kiln.Network" HintPath="$(KilnHost)/Kiln.Network.dll" Private="false" />
+  </ItemGroup>
+</Project>

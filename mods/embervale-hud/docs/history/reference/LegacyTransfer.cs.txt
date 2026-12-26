@@ -1,0 +1,169 @@
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Kiln;
+namespace EnemyWeaknessHud;
+
+// Opt-in bridge for disposable copies. Never resolves an installation, follows a link,
+// reads a production config, or overwrites an existing experimental config.
+internal static class LegacyTransfer
+{
+    private const string Intent="embervale-classic-copy-v1";
+    private static string Hash(byte[] bytes)=>Convert.ToHexString(SHA256.HashData(bytes));
+    private sealed record Entry(string Side,string Input,string Output);
+    private static void CheckPath(string path)
+    {
+        if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new IOException("Redirected upgrade path.");
+    }
+    private static byte[] Read(string file)
+    {
+        CheckPath(file);
+        using var f=new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read);
+        if(f.Length is <=0 or >262144)throw new InvalidDataException("Unexpected settings size.");
+        var bytes=new byte[(int)f.Length];
+        f.ReadExactly(bytes);
+        return bytes;
+    }
+    private static void SaveNew(string file,byte[] bytes)
+    {
+        if(File.Exists(file))
+        {
+            if(!bytes.AsSpan().SequenceEqual(Read(file)))throw new IOException("Conflict. Keep both versions for review.");
+            return;
+        }
+        var temp=file+"."+Guid.NewGuid().ToString("N")+".pending";
+        using(var output=new FileStream(temp,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+        {
+            output.Write(bytes);output.Flush(true);
+        }
+        File.Move(temp,file);
+        if(!bytes.AsSpan().SequenceEqual(Read(file)))throw new IOException("Settings verification failed.");
+    }
+    private static void Unique(JsonElement value)
+    {
+        if(value.ValueKind!=JsonValueKind.Object)return;
+        var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach(var e in value.EnumerateObject())
+        {
+            if(!names.Add(e.Name))throw new InvalidDataException("Duplicate key in legacy settings.");
+            Unique(e.Value);
+        }
+    }
+    private static string Key(PropertyInfo p)=>p.GetCustomAttribute<ConfigKeyAttribute>()?.Key??JsonNamingPolicy.CamelCase.ConvertName(p.Name);
+    private static void Validate(Type schema,JsonElement group,bool root)
+    {
+        if(group.ValueKind!=JsonValueKind.Object)throw new InvalidDataException("Expected settings object.");
+        var known=schema.GetProperties(BindingFlags.Public|BindingFlags.Instance)
+            .ToDictionary(Key,StringComparer.OrdinalIgnoreCase);
+        foreach(var e in group.EnumerateObject())
+        {
+            if(root&&e.Name.Equals("schemaVersion",StringComparison.OrdinalIgnoreCase))
+            {
+                if(!e.Value.TryGetInt32(out var ver)||ver is <0 or >1)throw new InvalidDataException("Unsupported schema.");
+                continue;
+            }
+            if(!known.TryGetValue(e.Name,out var p))throw new InvalidDataException("Unrecognized setting: "+e.Name);
+            var t=p.PropertyType;
+            if(root){Validate(t,e.Value,false);continue;}
+            if(t==typeof(bool)&&e.Value.ValueKind is JsonValueKind.True or JsonValueKind.False)continue;
+            if(t==typeof(int)&&e.Value.ValueKind==JsonValueKind.Number&&e.Value.TryGetInt32(out int n)&&
+               (p.GetCustomAttribute<RangeAttribute>() is not {} range||n>=range.Min&&n<=range.Max))continue;
+            if(t.IsEnum&&(e.Value.ValueKind==JsonValueKind.String&&Enum.GetNames(t).Contains(e.Value.GetString(),StringComparer.OrdinalIgnoreCase)
+                || e.Value.ValueKind==JsonValueKind.Number&&e.Value.TryGetInt32(out int ordinal)&&Enum.IsDefined(t,ordinal)))continue;
+            throw new InvalidDataException("Invalid setting: "+e.Name);
+        }
+    }
+    internal static byte[] ConvertCopy<T>(byte[] bytes)
+    {
+        string raw=new UTF8Encoding(false,true).GetString(bytes).TrimStart('\uFEFF');
+        var options=new JsonDocumentOptions{MaxDepth=12,AllowTrailingCommas=true,CommentHandling=JsonCommentHandling.Skip};
+        using var original=JsonDocument.Parse(raw,options);
+        Unique(original.RootElement);
+        if(original.RootElement.ValueKind!=JsonValueKind.Object||!original.RootElement.EnumerateObject().Any())
+            throw new InvalidDataException("Missing settings.");
+        foreach(var section in typeof(T).GetProperties())
+        {
+            foreach(var child in section.PropertyType.GetProperties())
+            {
+                var flat=JsonNamingPolicy.CamelCase.ConvertName(child.Name);
+                if(!original.RootElement.EnumerateObject().Any(x=>string.Equals(x.Name,flat,StringComparison.OrdinalIgnoreCase)))continue;
+                foreach(var group in original.RootElement.EnumerateObject())
+                    if(string.Equals(group.Name,Key(section),StringComparison.OrdinalIgnoreCase)&&
+                        group.Value.ValueKind==JsonValueKind.Object&&group.Value.EnumerateObject().Any(x=>
+                            string.Equals(x.Name,Key(child),StringComparison.OrdinalIgnoreCase)))
+                        throw new InvalidDataException("Ambiguous legacy setting.");
+            }
+        }
+        string result=SettingsUpgrade.GroupLegacySettings<T>(raw)??raw;
+        using var converted=JsonDocument.Parse(result,options);
+        Unique(converted.RootElement);
+        Validate(typeof(T),converted.RootElement,true);
+        return Encoding.UTF8.GetBytes(result);
+    }
+
+    internal static void Apply(string config,string data)
+    {
+        var dir=Path.Combine(data,"Upgrade-v1");
+        if(!Directory.Exists(dir))return;
+        CheckPath(dir);CheckPath(config);CheckPath(data);
+        var request=Path.Combine(dir,"import.request");
+        var complete=Path.Combine(dir,"import.done");
+        var journal=Path.Combine(dir,"transaction.json");
+        if(!File.Exists(request))return;
+        if(File.Exists(complete)||Encoding.UTF8.GetString(Read(request)).Trim()!=Intent)
+            throw new InvalidDataException("Review upgrade request.");
+        var entries=new List<Entry>();
+        var outputs=new List<(string File,byte[] Bytes)>();
+        foreach(string side in new[]{"client","server"})
+        {
+            var source=Path.Combine(dir,side+".json");
+            if(!File.Exists(source))continue;
+            var current=Path.Combine(config,$"{ExperimentalProfile.Id}-{ExperimentalProfile.Name}-{side}.json");
+            var input=Read(source);
+            var bytes=side=="server"?ConvertCopy<ServerSettings>(input):ConvertCopy<ClientSettings>(input);
+            if(File.Exists(current)&&(!File.Exists(journal)||!Read(current).AsSpan().SequenceEqual(bytes)))
+                throw new IOException("An existing profile must be preserved. Use a fresh private profile.");
+            entries.Add(new(side,Hash(input),Hash(bytes)));
+            outputs.Add((current,bytes));
+        }
+        if(entries.Count==0)throw new InvalidDataException("No upgrade copies.");
+        foreach(var e in entries)
+        {
+            var bytes=Read(Path.Combine(dir,e.Side+".json"));
+            if(Hash(bytes)!=e.Input)throw new IOException("Input changed during upgrade.");
+            SaveNew(Path.Combine(dir,e.Side+".before.bak"),bytes);
+        }
+        SaveNew(journal,JsonSerializer.SerializeToUtf8Bytes(new {Version=1,Settings=entries}));
+        foreach(var e in outputs)SaveNew(e.File,e.Bytes);
+        File.Move(request,complete);
+    }
+
+    // Offline rollback rehearsal. Materialize the two original-format files in a
+    // fresh subdirectory. Never remove or replace a running profile's preferences.
+    internal static void RestoreCopies(string data)
+    {
+        var dir=Path.Combine(data,"Upgrade-v1");
+        CheckPath(data);CheckPath(dir);
+        var output=Path.Combine(dir,"Rollback");
+        var items=new List<(string Side,byte[] Bytes)>();
+        using var journal=JsonDocument.Parse(Read(Path.Combine(dir,"transaction.json")));
+        var root=journal.RootElement;
+        Unique(root);
+        if(root.GetProperty("Version").GetInt32()!=1)throw new InvalidDataException();
+        foreach(var item in root.GetProperty("Settings").EnumerateArray())
+        {
+            Unique(item);
+            var side=item.GetProperty("Side").GetString();
+            if(side is not ("client" or "server")||items.Any(p=>p.Side==side))throw new InvalidDataException();
+            var input=Read(Path.Combine(dir,side+".before.bak"));
+            if(Hash(input)!=item.GetProperty("Input").GetString())throw new InvalidDataException("Backup digest mismatch.");
+            items.Add((side,input));
+        }
+        if(items.Count==0)throw new InvalidDataException();
+        Directory.CreateDirectory(output);CheckPath(output);
+        foreach(var file in items)
+            SaveNew(Path.Combine(output,$"{ExperimentalProfile.Id}-{file.Side}.json"),file.Bytes);
+    }
+}

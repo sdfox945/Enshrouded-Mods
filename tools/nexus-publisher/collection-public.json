@@ -113,6 +113,28 @@
       ]
     },
     {
+      "slug": "embervale-provisions",
+      "name": "Embervale Provisions (Kiln)",
+      "status": "published listing verified",
+      "public_id": "575",
+      "mod_id": "24958054957631",
+      "displayed_version": "1.0.0",
+      "main_file_game_id": "4450",
+      "main_file_version_id": "24958054961506",
+      "url": "https://www.nexusmods.com/enshrouded/mods/575",
+      "main_update_chain_id": "8708391",
+      "active_files": [
+        {
+          "name": "Embervale Provisions 1.0.0",
+          "version": "1.0.0",
+          "category": "main",
+          "update_chain_id": "8708391",
+          "public_file_id": "4450",
+          "global_version_id": "24958054961506"
+        }
+      ]
+    },
+    {
       "slug": "enemy-weakness-hud",
       "name": "Enemy Weakness HUD (Kiln)",
       "status": "published listing verified",

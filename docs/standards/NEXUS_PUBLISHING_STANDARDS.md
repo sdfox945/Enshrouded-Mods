@@ -292,6 +292,8 @@ Use checked items only for verified evidence, leave unresolved items unchecked, 
 
 ## 11. Current compatibility, promotion and retention
 
+Apply the [workspace storage standard](WORKSPACE_STORAGE_STANDARDS.md) to disposable staging and development builds. Preserve exact release files, plans, approvals, journal paths and recovery dependencies. The development window never shortens stable release retention.
+
 - Select the latest suitable official Kiln runtime and current game builds using [Compatibility and framework updates](COMPATIBILITY.md). Record distinct SDK, runtime, API, CLI, native ABI and game builds. Document verified exceptions and the functionality they preserve.
 - Prefer one primary supported distribution per mod. Keep separate relay, client, server and native components when required. Preserve intermediate build files where needed. Qualify the replacement through current import, clean installation, update, cooking and applicable runtime behavior before retiring a distribution. Keep changelogs, notices, package hashes and historic source for classic editions.
 - Before promotion, verify the intended independent mod version, exact dependency digests, reproducible build, applicable automated and runtime tests, gameplay and multiplayer scenarios, archive and manifest contents, config migration and rollback, and licensing and attribution for every distributable. Inspect outer ZIPs, nested Kiln files and native payloads as applicable. Confirm the published logical release is available and has no known release-blocking regression. Development and validation builds or candidates cannot displace a stable release.

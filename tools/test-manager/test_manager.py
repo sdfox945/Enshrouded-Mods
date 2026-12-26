@@ -109,13 +109,20 @@ class Lease:
     def __exit__(self, *args):
         self.file.close()
 
+    def results(self, workspace, run):
+        """Only a newly created result directory, never a recovery or an old run."""
+        return RunStorage(self, workspace, run)
+
 
 class Transaction:
     def __init__(self, root, run):
         self.root, self.run = root, run
         self.record = run / "transaction.json"
+        self.prepared = self.restored = False
+        self.parked = set()
 
     def prepare(self, rels):
+        require(not self.prepared and not self.record.exists(), "Transaction already exists")
         rows = [{"path": rel, "baseline": fingerprint(scoped(self.root, rel), independent=True)}
                 for rel in rels]
         write(self.record, rows)
@@ -125,8 +132,10 @@ class Transaction:
             if row["baseline"] is not None:
                 saved.parent.mkdir(parents=True, exist_ok=True)
                 orig.rename(saved)
+        self.prepared = True
 
     def restore(self, allowed=None):
+        self.restored = False
         if not self.record.exists():
             return
         rows = read(self.record)
@@ -142,12 +151,313 @@ class Transaction:
                     require(not dest.exists(), f"Preserved output already exists: {dest}")
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     orig.rename(dest)
+                    self.parked.add(row["path"])
                 if saved.exists():
                     require(fingerprint(saved, independent=True) == row["baseline"],
                             f"Original baseline changed: {saved}")
                     saved.rename(orig)
             require(fingerprint(orig, independent=True) == row["baseline"],
                     f"Baseline restoration differs at {orig}")
+        self.restored = self.prepared  # Reopened transactions are recovery-only.
+
+
+GIB = 1024**3
+
+
+def check_space(destination, estimate, *, installation=False, approved=False):
+    """One preflight per substantial operation, on the destination volume."""
+    if estimate < 2 * GIB and not installation:
+        return
+    free = shutil.disk_usage(destination).free
+    remaining = free - estimate
+    report = f"{estimate / GIB:.1f} GiB estimated, {remaining / GIB:.1f} GiB projected free"
+    require(remaining > 0, "Insufficient space: " + report)
+    require(remaining >= 100 * GIB or approved, "Explicit low-space approval required: " + report)
+    if remaining < 150 * GIB:
+        print("Low disk space: " + report, file=sys.stderr)
+    elif remaining <= 250 * GIB:
+        print("Prefer existing isolated inputs: " + report, file=sys.stderr)
+
+
+def identity(path):
+    info = path.lstat()
+    require(not (stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400),
+            f"Unexpected filesystem reference: {path}")
+    return info.st_dev, info.st_ino
+
+
+def independent(path):
+    info = path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, f"Shared or non-file output: {path}")
+    return identity(path)
+
+
+def clean_path(path):
+    """Check every existing ancestor, including junctions above the run root."""
+    require(path.is_absolute() and ".." not in path.parts, "Unsafe absolute path")
+    return scoped(Path(path.anchor), path.relative_to(path.anchor).as_posix())
+
+
+def _disposable_runtime(name):
+    parts = name.split("/")
+    return (len(parts) >= 3 and parts[0] == "kiln" and parts[1] in {
+        "host", "dotnet", "services", "plugins", "locales", "sigdb", "regmap", "tools", "assets"
+    }) or name in ("kiln/kiln-core.dll", "dinput8.dll")
+
+
+def _checked_copy(path, digest, index=None):
+    current = independent(clean_path(path))
+    require(index is None or index == current, f"File replaced: {path.name}")
+    before = path.stat()
+    require(sha(path) == digest, f"Copy changed: {path.name}")
+    return path, current, before.st_size, before.st_mtime_ns
+
+
+def _release_files(root, plan, summary):
+    # Never remove a directory tree. Only unlink positively identified, unchanged files.
+    for target, index, size, modified in plan:
+        try:
+            require(target.is_relative_to(root) and independent(clean_path(target)) == index
+                    and target.stat().st_size == size and target.stat().st_mtime_ns == modified,
+                    "Output replaced")
+            target.unlink()
+            summary["removed"] += 1
+            summary["bytes"] += size
+        except (OSError, Blocked) as error:
+            summary["held"].append(str(error))
+    # Only an empty parent of a selected file can disappear. Unknown siblings stay.
+    parents = {p for target, *_ in plan for p in target.parents if p != root and p.is_relative_to(root)}
+    for parent in sorted(parents, key=lambda p: -len(p.parts)):
+        try:
+            clean_path(parent).rmdir()
+        except (OSError, Blocked):
+            pass
+
+
+class BundleScratch:
+    """A fresh packaging or installer rehearsal. No reopen or cleanup-by-path operation."""
+
+    def __init__(self, workspace, parent, prefix):
+        require(parent.is_relative_to(workspace / "KilnPrototypes") and prefix in ("run-", "pair-", "pack-"),
+                "Unsupported bundle workspace")
+        self.root = clean_path(parent) / (prefix + uuid.uuid4().hex)
+        self.root.mkdir()
+        self.owner = identity(self.root)
+
+    def finish(self, evidence, *, stage=None, installed=None):
+        """After verification, retain receipts, templates, sentinels, reports and all unknown files."""
+        summary = {"removed": 0, "bytes": 0, "held": [], "sources": []}
+        try:
+            require(identity(clean_path(self.root)) == self.owner and read(clean_path(evidence)),
+                    "Missing packaging evidence or replaced root")
+            plan = []
+            if stage:
+                archive, digest = stage
+                require(not archive.is_relative_to(self.root) and sha(clean_path(archive)) == digest,
+                        "Permanent bundle unavailable")
+                with zipfile.ZipFile(archive) as z:
+                    for item in json.loads(z.read("kiln-runtime.json"))["files"]:
+                        name = item["path"]
+                        require(name in z.NameToInfo, "Missing archive member")
+                        dest = scoped(self.root, f"stage/{item['component']}/{name}")
+                        plan.append(_checked_copy(dest, item["sha256"]))
+                duplicate = scoped(self.root, archive.name)
+                if duplicate.exists():
+                    plan.append(_checked_copy(duplicate, digest))
+                summary["sources"].append([str(archive), digest])
+            for side, (archive, exe) in (installed or {}).items():
+                require(side in ("client", "server") and exe.name in ("enshrouded.exe", "enshrouded_server.exe"),
+                        "Unexpected installer side or image")
+                dest = scoped(self.root, side)
+                receipt = read(scoped(dest, "kiln/.install.json"))
+                digest = receipt["runtime"]["sha256"]
+                require(receipt["side"] == side and not archive.is_relative_to(self.root)
+                        and sha(clean_path(archive)) == digest, "Missing rollback bundle")
+                with zipfile.ZipFile(archive) as z:
+                    rows = json.loads(z.read("kiln-runtime.json"))["files"]
+                    components = receipt["runtime"]["components"]
+                    require(receipt["files"] == [r for r in rows if r["component"] in components],
+                            "Unexpected installed content")
+                    for item in receipt["files"]:
+                        name = item["path"]
+                        if not item["config"] and _disposable_runtime(name):
+                            require(name in z.NameToInfo, "Missing installed member")
+                            plan.append(_checked_copy(scoped(dest, name), item["sha256"]))
+                require(not exe.is_relative_to(self.root) and sha(clean_path(exe)) == receipt["game"]["sha256"],
+                        "Missing executable fixture")
+                plan.append(_checked_copy(dest / exe.name, receipt["game"]["sha256"]))
+                summary["sources"].extend([[str(archive), digest], [str(exe), receipt["game"]["sha256"]]])
+            with (self.root / "storage.json").open("x", encoding="utf-8") as out:
+                json.dump(summary["sources"], out)
+            _release_files(self.root, plan, summary)
+            with (self.root / "housekeeping.json").open("x", encoding="utf-8") as out:
+                json.dump(summary, out)
+            if summary["held"]:
+                print(f"Review retained copies in {self.root}", file=sys.stderr)
+        except Exception as error:
+            print(f"Bundle scratch retained or incomplete: {self.root}: {error}", file=sys.stderr)
+
+
+class RunStorage:
+    """In-memory ownership for one new, leased run. No discovery or retroactive sweep."""
+
+    def __init__(self, lease, workspace, run):
+        self.lock, self.root = lease.file, clean_path(run)
+        self.marker = scoped(workspace, "testing/leases/active.json")
+        require(not lease.file.closed and Path(lease.file.name) == self.marker.with_name("pair.lock"),
+                "Wrong testing lease")
+        require(run.is_relative_to(workspace / "testing/results") and run != workspace / "testing/results",
+                "Expected a fresh test result path")
+        require(not self.marker.exists() or not read(self.marker)["active"], "Unresolved test lease")
+        run.mkdir()
+        self.owner = identity(run)
+        self.groups = []
+        self.transactions = set()
+        self.receipts = {}
+        self.holds = []
+        self.finished = False
+
+    def _record(self, tx, dest, source, hashes, *, bundle=None, tools=False, package=None):
+        require(tx.prepared and not tx.restored and tx.run.is_relative_to(self.root)
+                and not self.root.is_relative_to(tx.root) and not tx.root.is_relative_to(self.root),
+                "Unowned or completed transaction")
+        self.transactions.add(tx)
+        # Capture the actual staged file identity before starting the test.
+        files = {}
+        for name, digest in hashes.items():
+            path = scoped(dest, name)
+            files[name] = (digest, independent(path))
+        base = tx.run / ("kiln-data/cooktools" if tools else "generated")
+        self.groups.append((tx, base, clean_path(source), files, bundle, tools, package))
+
+    def installed(self, tx, archive, *, game=None):
+        """Call just after the pinned installer, before launch or other writes."""
+        try:
+            receipt_file = scoped(tx.root, "kiln/.install.json")
+            receipt = read(receipt_file)
+            self.receipts[tx] = sha(receipt_file)
+            bundle = receipt["runtime"]["sha256"]
+            hashes = {e["path"]: e["sha256"] for e in receipt["files"]
+                      if e.get("config") is False and _disposable_runtime(e["path"])}
+            self._record(tx, tx.root, archive, hashes, bundle=bundle)
+            if game:
+                source, qualified = game
+                files = {n: h for n, h in qualified.items() if re.fullmatch(
+                    r"enshrouded(?:_server)?\.(?:exe|kfc|kfc_resources)|enshrouded_(?:016|054)\.dat|nvngx_dlss\.dll|libxess\.dll", n)}
+                self._record(tx, tx.root, source, files)
+        except (OSError, Blocked, KeyError, TypeError, ValueError) as error:
+            self.holds.append(str(error))
+            print(f"Retaining unconfirmed test inputs: {error}", file=sys.stderr)
+
+    def copied(self, tx, source, destination, pin, *, tools=False):
+        """Capture only exact package and tool inputs. Keep any additional state."""
+        def entries(rel, item):
+            if item["type"] == "file":
+                yield rel, item["sha256"]
+            else:
+                for child, entry in item["entries"]:
+                    yield from entries(rel + "/" + child if rel else child, entry)
+        try:
+            if tools:
+                require(destination == tx.run / "kiln-data/cooktools", "Not the local tool copy")
+                self._record(tx, destination, source, dict(entries("", pin)), tools=True)
+            else:
+                rel = destination.relative_to(tx.root).as_posix()
+                require(rel.startswith(("kiln/mods/", "kiln/native/")), "Not a deployment")
+                self._record(tx, tx.root, source, dict(entries(rel, pin)), package=rel)
+        except (OSError, Blocked, KeyError, TypeError, ValueError) as error:
+            self.holds.append(str(error))
+            print(f"Retaining unconfirmed deployment: {error}", file=sys.stderr)
+
+    def _verified(self, group):
+        tx, base, source, files, bundle, tools, package = group
+        require(tx.restored, "Restoration has not been verified")
+        require(base.is_relative_to(self.root), "Output outside owned run")
+        clean_path(base)
+        clean_path(source)
+        require(not source.is_relative_to(self.root), "Recovery source inside run")
+        if bundle:
+            require(sha(source) == bundle, "Runtime archive changed")
+            with zipfile.ZipFile(source) as z:
+                manifest = read(scoped(base, "kiln/.install.json"))
+                require(manifest["runtime"]["sha256"] == bundle, "Installation receipt changed")
+                members = {r["path"]: r["sha256"] for r in json.loads(z.read("kiln-runtime.json"))["files"]}
+                for name, (digest, _) in files.items():
+                    require(name in z.NameToInfo and members.get(name) == digest, "Unmatched archive entry")
+        checked = []
+        for name, (digest, index) in files.items():
+            target = scoped(base, name)
+            require(tools or any(name == n or name.startswith(n + "/") for n in tx.parked)
+                    or (name in ("enshrouded_016.dat", "enshrouded_054.dat")
+                        and name in read(tx.run / "payload-intent.json")), "Unverified parking")
+            checked.append(_checked_copy(target, digest, index))
+            if not bundle:
+                original = source / name
+                if package:
+                    original = source / Path(name).relative_to(package)
+                clean_path(original)
+                require(not original.is_relative_to(self.root) and sha(original) == digest,
+                        f"Recovery source changed: {name}")
+        return checked
+
+    def finish(self, evidence, *, passed):
+        """Invoke after the final verdict and baseline checks, still inside the same lease."""
+        if self.finished:
+            return
+        self.finished = True
+        if not passed:
+            return
+        summary = {"removed": 0, "bytes": 0, "held": self.holds, "inputs": []}
+        try:
+            require(not self.lock.closed and not read(clean_path(self.marker))["active"], "Lease or recovery pending")
+            require(identity(clean_path(self.root)) == self.owner, "Replaced run root")
+            require(evidence.parent == self.root and evidence.name in ("suite.json", "result.json"),
+                    "Missing final evidence")
+            verdict = read(clean_path(evidence))
+            require(isinstance(verdict, dict) and verdict, "Empty final evidence")
+            for result in [verdict, *(v for v in verdict.values() if isinstance(v, dict))]:
+                require(not any(result.get(k) for k in ("error", "errors", "failed", "registration_findings"))
+                        and all(result.get(k) is not False for k in
+                                ("restored", "baseline_restored", "overlay_restored"))
+                        and (result.get("startup") is not False or result.get("cooks"))
+                        and all(c.get("exit") == 0 for c in result.get("cooks", []))
+                        and not any(t.get("exit") or t.get("failed") or t.get("skipped")
+                                    for t in result.get("tests", [])), "Unresolved test evidence")
+            require(all(t.restored for t in self.transactions), "Incomplete restoration")
+            for tx, digest in self.receipts.items():
+                require(tx.restored and "kiln" in tx.parked
+                        and sha(clean_path(tx.run / "generated/kiln/.install.json")) == digest,
+                        "Missing or changed runtime receipt")
+            plan = []
+            for group in self.groups:
+                tx, base, source, files, bundle, _, package = group
+                try:
+                    plan.extend(self._verified(group))
+                    item = {"under": base.relative_to(self.root).as_posix(),
+                            "from": str(source), "environment": str(tx.root)}
+                    if package:
+                        item["deployment"] = package
+                    if bundle:
+                        item["bundle_sha256"] = bundle  # Per-member hashes remain in .install.json.
+                    else:
+                        item["files"] = {k: v[0] for k, v in files.items()}
+                    summary["inputs"].append(item)
+                except (OSError, Blocked, ValueError, KeyError, zipfile.BadZipFile) as error:
+                    summary["held"].append(str(error))
+            ledger = self.root / "storage.json"
+            # A separate, create-only receipt protects the original result even on I/O failure.
+            with ledger.open("x", encoding="utf-8") as out:
+                json.dump(summary["inputs"], out, indent=2)
+                out.flush()
+                os.fsync(out.fileno())
+            _release_files(self.root, plan, summary)
+            del summary["inputs"]
+            with (self.root / "housekeeping.json").open("x", encoding="utf-8") as out:
+                json.dump(summary, out, indent=2)
+            if summary["held"]:
+                print(f"Review retained copies in {self.root}", file=sys.stderr)
+        except Exception as error:
+            print(f"Housekeeping incomplete in {self.root}: {error}", file=sys.stderr)
 
 
 def processes_stopped(paths):
@@ -329,7 +639,7 @@ def isolated_env(run):
     return env
 
 
-def run_server(workspace, config, profile, root, exe, run, result_root):
+def run_server(workspace, config, profile, root, exe, run, result_root, *, storage=None):
     chosen = selection(config, workspace, profile)
     cli = scoped(workspace, config["cli"]["path"])
     require(sha(cli) == config["cli"]["sha256"], "Fixture CLI differs from its pin")
@@ -364,8 +674,11 @@ def run_server(workspace, config, profile, root, exe, run, result_root):
         admin = run / "baseline/kiln/mods/kiln-admin"
         if admin.is_dir():
             copy(admin, root / "kiln/mods/kiln-admin")
-        for source, destination in chosen:
-            copy(source, scoped(root, destination))
+        for key, (source, destination) in zip(profile.get("packages", []), chosen, strict=True):
+            deployed = scoped(root, destination)
+            copy(source, deployed)
+            if storage:
+                storage.copied(tx, source, deployed, config["packages"][key]["fingerprint"])
         for name, value in profile.get("configs", {}).items():
             require(re.fullmatch(r"[a-z0-9-]+", name), "Unsafe config fixture name")
             directory = scoped(root, "kiln/config")
@@ -401,7 +714,7 @@ def run_server(workspace, config, profile, root, exe, run, result_root):
     return output
 
 
-def run_cook(workspace, config, profile, root, run):
+def run_cook(workspace, config, profile, root, run, *, storage=None):
     require(config["cook"].get("cook_allowed") is True, "Cook-only target has not been approved")
     chosen = selection(config, workspace, profile)
     cli = scoped(workspace, config["cli"]["path"])
@@ -419,6 +732,8 @@ def run_cook(workspace, config, profile, root, run):
     try:
         assert_targets_idle(workspace, config)
         tx.prepare(COOK_STATE)
+        if storage:
+            storage.copied(tx, tools, run / "kiln-data/cooktools", config["cook_tools_fingerprint"], tools=True)
         with OwnedJob() as job:
             for package, _ in chosen:
                 require(package.is_file(), "Cook requires an installable package")
@@ -441,21 +756,48 @@ def run_cook(workspace, config, profile, root, run):
     return output
 
 
-def suite(workspace, config, testing, names, profiles, marker):
+def passed(result, profile):
+    if result.get("error") or not result.get("baseline_restored"):
+        return False
+    if profile["mode"] == "cook":
+        cooks = result.get("cooks", [])
+        return bool(cooks) and len(cooks) == 2 * len(profile["packages"]) and all(c["exit"] == 0 for c in cooks)
+    return (result.get("startup") and not result["registration_findings"]
+            and len(result["tests"]) == len(profile.get("tests", []))
+            and all(t["exit"] == 0 and t["failed"] == 0 and t["passed"] for t in result["tests"])
+            and set(profile.get("expected_loaded", [])) <= set(result["loaded"])
+            and set(profile.get("expected_native", [])) <= set(result["native_loaded"]))
+
+
+def _pinned_bytes(pin):
+    if pin["type"] == "file":
+        return pin["bytes"]
+    return sum(_pinned_bytes(child) for _, child in pin["entries"])
+
+
+def suite(workspace, config, testing, names, profiles, marker, *, lease=None, keep=False, space_approved=False):
     server, root, exe = environment(workspace, config, "server")
     require(server["runtime_qualified"], "Server deployment is not authorized in configuration")
     require(root.stat().st_dev == testing.stat().st_dev, "Recovery must be on the same volume")
     assert_targets_idle(workspace, config)
+    estimate = 0
     for name in names:
         profile = profiles[name]
         require(profile["mode"] in {"server", "cook"}, f"Profile needs separate client qualification: {name}")
         target, target_root, _ = environment(workspace, config, "cook") if profile["mode"] == "cook" else (server, root, exe)
         require(profile["runtime"] == target["runtime"] and target_root.stat().st_dev == testing.stat().st_dev,
                 f"Runtime pin or volume differs: {name}")
+        if profile["mode"] == "cook":
+            estimate += _pinned_bytes(config["cook_tools_fingerprint"])
+        estimate += sum(_pinned_bytes(config["packages"][key]["fingerprint"])
+                        for key in profile.get("packages", []))
+    check_space(testing, estimate, approved=space_approved)
     verify_files(root, server["immutable"])
     results_root = testing / "results"
     batch = results_root / (datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8])
-    batch.mkdir()
+    storage = lease.results(workspace, batch) if lease and not keep else None
+    if not storage:
+        batch.mkdir()
     records = {}
     write(marker, {"active": True, "run": str(batch), "owner_pid": os.getpid(), "owner": os.environ.get("USERNAME"),
                    "profiles": names, "acquired": utc(), "server": str(root),
@@ -478,31 +820,26 @@ def suite(workspace, config, testing, names, profiles, marker):
                                      "bundle_sha256": target["bundle_sha256"],
                                      "packages": {key: config["packages"][key] for key in profile.get("packages", [])}})
         if cooking:
-            records[name] = run_cook(workspace, config, profile, target_root, run)
+            records[name] = run_cook(workspace, config, profile, target_root, run, storage=storage)
             verify_files(target_root, target["immutable"])
         else:
-            records[name] = run_server(workspace, config, profile, root, exe, run, batch)
+            records[name] = run_server(workspace, config, profile, root, exe, run, batch, storage=storage)
     verify_files(root, server["immutable"])
     write(batch / "suite.json", records)
     write(marker, {**read(marker), "active": False, "closed": utc()})
     print(json.dumps({"run": str(batch), "results": records}, indent=2))
-    for name, result in records.items():
-        if result.get("error"):
-            return True
-        if profiles[name]["mode"] == "server" and (
-            not result["startup"] or result["registration_findings"]
-            or any(y["exit"] or y["failed"] or not y["passed"] for y in result["tests"])
-            or not set(profiles[name].get("expected_loaded", [])) <= set(result["loaded"])
-            or not set(profiles[name].get("expected_native", [])) <= set(result["native_loaded"])
-        ):
-            return True
-    return False
+    success = all(passed(records[n], profiles[n]) for n in names)
+    if storage:
+        storage.finish(batch / "suite.json", passed=success)
+    return not success
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--execute", action="store_true")
+    parser.add_argument("--keep-generated", action="store_true", help="Retain all comparison and diagnostic inputs")
+    parser.add_argument("--space-approved", action="store_true", help="Author approved this low-space operation")
     parser.add_argument("command", choices=["inspect", "plan", "run", "recover"])
     parser.add_argument("profiles", nargs="*")
     args = parser.parse_args()
@@ -533,7 +870,7 @@ def main():
                               "gate": profile.get("gate"), "writes": False}))
         return 0
     require(args.execute, "Recovery requires --execute")
-    with Lease(scoped(lease_dir, "pair.lock")):
+    with Lease(scoped(lease_dir, "pair.lock")) as lease:
         state = read(marker) if marker.exists() else {}
         if args.command == "recover":
             require(state.get("active"), "There is no interrupted run to restore")
@@ -554,7 +891,8 @@ def main():
             return 0
         require(not state.get("active"), "An interrupted run needs explicit recovery")
         require(bool(args.profiles) and len(args.profiles) == len(set(args.profiles)), "Provide unique explicit profiles")
-        return int(suite(workspace, config, testing, args.profiles, profiles, marker))
+        return int(suite(workspace, config, testing, args.profiles, profiles, marker,
+                         lease=lease, keep=args.keep_generated, space_approved=args.space_approved))
 
 
 if __name__ == "__main__":

@@ -22,6 +22,16 @@ An OS-backed byte-range lease covers the pair. The persistent marker records the
 
 After interruption, inspect the marker and owned-process records. Stop only a process independently identified as yours. Run explicit recovery after confirming the owned images have stopped. Recovery restores only the known state paths and checks original fingerprints. Keep the records when recovery reports drift. New profiles, deployable archives and earlier world lanes remain private. The [testing standard](../../docs/standards/TESTING_STANDARDS.md) governs release evidence.
 
+## Successful run housekeeping
+
+The CLI releases verified disposable deployment and cook-tool copies only after the **whole suite** passes, results are written and the baseline is restored under the same lease. Add `--keep-generated` to `run` for investigations and comparisons. Failure, interruption and explicit recovery retain the generated state. Unknown files, mutable data, evidence and worlds are outside automatic cleanup.
+
+The CLI totals pinned deployment and cook tool sizes before execution. Account separately for large extracts or custom overlays in their owning runner. Use `--space-approved` only after explicit authorization for the projected low-space job. It grants no authority to create another installation.
+
+Private runners can call `lease.results(workspace, run)` instead of creating the fresh result directory. Register a pinned overlay with `storage.installed(tx, bundle)` immediately after installation. Pass `storage=storage` into server and cook calls where deployment copies are disposable. Keep all normal checks. Only on the successful path, after restoration, evidence and marker closure but before lease release, call `storage.finish(result_path, passed=verdict)`. Never finalize unreviewed interactive results or call this from a recovery block.
+
+Keep `storage.json` with the input and installer receipts for reconstruction. Verify the archive digest and restore just the recorded members to a fresh isolated target. `housekeeping.json` reports released **logical** bytes and holds. Missing completion evidence means review the retained files. No job sweeps earlier runs. `BundleScratch` applies the same exact-copy rule to new private bundle stages and installer fixtures. Call `check_space` once before substantial work as described in the [storage standard](../../docs/standards/WORKSPACE_STORAGE_STANDARDS.md).
+
 ```powershell
 python -B -m unittest discover -s Enshrouded-Mods/tools/test-manager/tests -v
 ```

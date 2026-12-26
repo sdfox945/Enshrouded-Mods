@@ -4,6 +4,7 @@ This is the public source repository for Kelaren's independently maintained Ensh
 
 ## Development
 
+- Follow the [workspace storage standard](docs/standards/WORKSPACE_STORAGE_STANDARDS.md) for every mod, prototype, test, build and custom runtime. Reuse compatible infrastructure and finish each milestone by releasing only your own verified disposable outputs. Flag significant holds briefly.
 - Maintain one primary implementation per mod and target the current Enshrouded client and dedicated server with the latest suitable official Kiln release. Pin exact dependency versions. A release may ship different versions of its runtime, SDK and Mod API.
 - Prioritize dedicated-server gameplay and design for player-hosted co-op and solo play. Share authoritative logic across modes, verify each mode separately, and record any justified, author-approved limitation in the [compatibility matrix](docs/standards/COMPATIBILITY.md#gameplay-environment-matrix). Keep published claims within the evidence for the exact release.
 - [Compatibility and framework updates](docs/standards/COMPATIBILITY.md) defines how to select and verify targets and record exceptions. Keep known-working pins where a verified blocker exists. Retire classic workflows when current functionality is equivalent and validated. Preserve required custom framework and native functionality until a replacement is verified.

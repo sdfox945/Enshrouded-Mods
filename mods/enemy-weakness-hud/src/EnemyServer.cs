@@ -171,7 +171,8 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
         if (!Capabilities.Is("kiln.world"))
             return null;
 
-        List<(EntityId Entity, double Score, double Distance)> matches = [];
+        bool inspectTameable = settings.Targets.AllowPassiveWildlifeInspection && NativeTaming.Available;
+        List<(EntityId Entity, double Score, double Distance, double? TameableBodyHeight)> matches = [];
         foreach (var entity in candidates)
         {
             if (entity.IsPlayer && (!inspectPvp || !IsPvpOpponent(player, entity)))
@@ -182,13 +183,25 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
             if (distance > settings.Limits.MaxDistanceMeters)
                 continue;
             double score = RangedAim.Score(camera, position);
+            double? tameableBodyHeight = null;
+            if (inspectTameable && !entity.IsPlayer)
+            {
+                double bodyScore = RangedAim.ScoreTameableBody(camera, position, out double height);
+                if (bodyScore < score &&
+                    NativeTaming.Read(entity) is { Tameable: true, Phase: not (NativeTamingPhase.Tamed or NativeTamingPhase.Dead) })
+                {
+                    score = bodyScore;
+                    tameableBodyHeight = height;
+                }
+            }
             if (double.IsFinite(score))
-                matches.Add((entity, score, distance));
+                matches.Add((entity, score, distance, tameableBodyHeight));
         }
 
         foreach (var match in matches.OrderBy(match => match.Score).ThenBy(match => match.Distance).Take(4))
         {
-            if (ReadTarget(player, match.Entity, origin, settings, inspectPvp, aimed: true) is { } reading)
+            if (ReadTarget(player, match.Entity, origin, settings, inspectPvp, aimed: true,
+                tameableBodyHeight: match.TameableBodyHeight) is { } reading)
                 return reading;
         }
         return null;
@@ -216,7 +229,7 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
     }
 
     private EnemyReading? ReadTarget(EntityId player, EntityId entity, WorldPosition origin, ServerSettings settings, bool inspectPvp,
-        bool aimed = false)
+        bool aimed = false, double? tameableBodyHeight = null)
     {
         if (entity.IsNone || entity == player || !Capabilities.Is("kiln.world") ||
             !World.TryGetPosition(entity, out var position))
@@ -234,11 +247,18 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
             return null;
 
         var creature = Creatures.Of(entity);
-        if (!creature.Exists || creature.Inspect() is not { Health: > 0, HealthMax: > 0, Dead: false } info)
+        if (!creature.Exists || creature.Inspect() is not { Dead: false } info)
             return settings.Targets.IncludeDestructibleSpawners ? ReadSpawner(player, entity, position, (float)distance, settings) : null;
         var kind = ClassifyTarget(info.Faction, info.Kind, info.HasAi, settings.Targets.IncludeWildlife,
             aimed && settings.Targets.AllowPassiveWildlifeInspection);
-        if (kind == HudTargetKind.Excluded)
+        bool passive = kind == HudTargetKind.PassiveWildlife;
+        // Wild dogs and cats can report 0/0 while alive. Only the native wild phases
+        // can substitute for missing health, never zero health with a known maximum.
+        bool hasHealth = info.Health > 0 && info.HealthMax > 0;
+        bool wildWithoutHealth = passive && info.Health == 0 && info.HealthMax == 0 &&
+            NativeTaming.Available && NativeTaming.Read(entity) is { Tameable: true, Phase: NativeTamingPhase.Wild
+                or NativeTamingPhase.PursuingBait or NativeTamingPhase.EatingBait };
+        if (kind == HudTargetKind.Excluded || (!hasHealth && !wildWithoutHealth))
             return settings.Targets.IncludeDestructibleSpawners ? ReadSpawner(player, entity, position, (float)distance, settings) : null;
 
         var template = creature.Template;
@@ -248,10 +268,9 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
         float scale = float.IsFinite(info.Scale) && info.Scale > 0 ? Math.Clamp(info.Scale, 0.4f, 4f) : 1f;
         bool boss = template?.Flags.HasFlag(CreatureFlags.BossHealthBar) == true;
         double height = (boss ? 3.0 : 1.9) * scale;
-        if (!CanSee(player, entity, height * 0.6, settings))
+        if (!CanSee(player, entity, tameableBodyHeight ?? height * 0.6, settings))
             return null;
 
-        bool passive = kind == HudTargetKind.PassiveWildlife;
         float[] factors;
         try
         {
@@ -266,14 +285,28 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
             factors = NoDamageReadings;
         }
 
-        string name = string.IsNullOrWhiteSpace(template?.DisplayName)
-            ? (passive ? "Wildlife" : "Enemy") : template.DisplayName;
+        string name = template?.DisplayName ?? (passive ? "Wildlife" : "Enemy");
+        if (passive && (template is null || template.DisplayNameSource == DisplayNameSource.Derived))
+            name = WildPetName(info.TemplateName, name);
         if (name.Length > 48)
             name = string.Concat(name.EnumerateRunes().Take(48));
         return new(entity, name, position with { Y = position.Y + height }, (float)distance,
-            Math.Clamp((float)info.Health / info.HealthMax, 0f, 1f), passive ? float.NaN : ReadStun(entity),
+            hasHealth ? Math.Clamp((float)info.Health / info.HealthMax, 0f, 1f) : float.NaN,
+            passive ? float.NaN : ReadStun(entity),
             factors, Level: info.Level, CurrentHealth: info.Health, MaxHealth: info.HealthMax, IsPassiveWildlife: passive);
     }
+
+    // Kiln's creature catalog can lack the names published for the corresponding pet items.
+    internal static string WildPetName(string templateName, string fallback) => templateName switch
+    {
+        "Animal_Wildlife_Dog_01_bright_AG2" => "Ruffles",
+        "Animal_Wildlife_Dog_02_dotted_AG2" => "Pompom Jr.",
+        "Animal_Wildlife_Dog_03_dark_AG2" => "Ikko",
+        "Animal_Wildlife_Cat_01_black_AG2" => "Captain Whiskers",
+        "Animal_Wildlife_Cat_02_striped_AG2" => "Tyger",
+        "Animal_Wildlife_Cat_03_bright_AG2" => "Sapphire",
+        _ => fallback,
+    };
 
     private static bool IsPvpOpponent(EntityId viewer, EntityId target) =>
         viewer.IsPlayer && target.IsPlayer && viewer != target &&

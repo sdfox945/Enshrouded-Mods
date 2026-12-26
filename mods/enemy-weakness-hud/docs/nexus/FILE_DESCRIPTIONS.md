@@ -1,4 +1,13 @@
-# Enemy Weakness HUD 0.4.2 file description
+# Enemy Weakness HUD 0.4.5 file description
+
+- Display name **Enemy Weakness HUD 0.4.5**
+- Archive `enemy-weakness-hud-0.4.5.zip`
+
+```text
+Improves targeting for small tameable wildlife, shows wild dogs and cats without a health pool, and displays six pet names on both HUDs. Dedicated gameplay verified with Kiln dev.33.35. Requires Mod API 0.2.49.
+```
+
+## 0.4.2 file description
 
 - Display name **Enemy Weakness HUD 0.4.2**
 - Archive `enemy-weakness-hud-0.4.2.zip`

@@ -10,17 +10,35 @@ internal static class RangedAim
          PlayerStates.Check(player, PlayerStateId.InRangeCombatKeepTarget) == true);
 
     // An approximate body-sized aim cone when the stock trace has no enemy.
-    internal static double Score(PlayerAim aim, WorldPosition feet)
+    internal static double Score(PlayerAim aim, WorldPosition feet) =>
+        ScorePoint(aim, feet with { Y = feet.Y + 1.0 }, verticalSlack: 0.8);
+
+    internal static double ScoreTameableBody(PlayerAim aim, WorldPosition feet, out double height)
     {
-        double x = feet.X - aim.Origin.X;
-        double y = feet.Y + 1.0 - aim.Origin.Y;
-        double z = feet.Z - aim.Origin.Z;
+        const double minHeight = 0.15, maxHeight = 0.7;
+        double dx = aim.Direction.X, dy = aim.Direction.Y, dz = aim.Direction.Z;
+        double horizontal = dx * dx + dz * dz;
+        double alongGround = (feet.X - aim.Origin.X) * dx + (feet.Z - aim.Origin.Z) * dz;
+
+        // Closest point on the lower body to the view ray. The horizontal case also
+        // works for animals on a different elevation from the player.
+        height = horizontal > 1e-8
+            ? Math.Clamp(aim.Origin.Y - feet.Y + dy * alongGround / horizontal, minHeight, maxHeight)
+            : dy < 0 ? maxHeight : minHeight;
+        return ScorePoint(aim, feet with { Y = feet.Y + height }, verticalSlack: 0);
+    }
+
+    private static double ScorePoint(PlayerAim aim, WorldPosition point, double verticalSlack)
+    {
+        double x = point.X - aim.Origin.X;
+        double y = point.Y - aim.Origin.Y;
+        double z = point.Z - aim.Origin.Z;
         double depth = x * aim.Direction.X + y * aim.Direction.Y + z * aim.Direction.Z;
         if (depth <= 0)
             return double.PositiveInfinity;
 
         double sideX = x - depth * aim.Direction.X;
-        double sideY = Math.Max(0, Math.Abs(y - depth * aim.Direction.Y) - 0.8);
+        double sideY = Math.Max(0, Math.Abs(y - depth * aim.Direction.Y) - verticalSlack);
         double sideZ = z - depth * aim.Direction.Z;
         double miss = sideX * sideX + sideY * sideY + sideZ * sideZ;
         double tolerance = Math.Min(2.4, 0.55 + depth * 0.015);

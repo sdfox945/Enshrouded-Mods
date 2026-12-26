@@ -229,6 +229,25 @@ public static class LabChecks
     }
 
     [KilnTest]
+    public static void CameraFallbackCanPickTheSideOfASmallAnimal()
+    {
+        var feet = new WorldPosition(0, 0, 2.5);
+        var camera = new PlayerAim(new(0, 2.6, 0), Vector3.Normalize(new(0.55f, -2.35f, 2.5f)),
+            Quaternion.Identity, 3, 1, PlayerStateOrigin.Server);
+        Check(double.IsPositiveInfinity(RangedAim.Score(camera, feet)),
+            "the ordinary fallback misses the low side of this target");
+        Check(double.IsFinite(RangedAim.ScoreTameableBody(camera, feet, out double height)) && height is >= 0.15 and <= 0.7,
+            "the lower body matches and supplies a visibility endpoint on the animal");
+        Check(double.IsPositiveInfinity(RangedAim.ScoreTameableBody(camera with { Direction = -camera.Direction }, feet, out _)),
+            "the low fallback excludes an animal behind the camera");
+        Check(double.IsPositiveInfinity(RangedAim.ScoreTameableBody(camera, feet with { X = 3 }, out _)),
+            "an animal well off the aim ray remains outside the fallback");
+        var fromAbove = camera with { Direction = -Vector3.UnitY, Origin = new(0.2, 3, 2.5) };
+        Check(double.IsFinite(RangedAim.ScoreTameableBody(fromAbove, feet, out _)),
+            "looking straight down at a nearby animal works without a horizontal ray component");
+    }
+
+    [KilnTest]
     public static void WildlifeAlertUsesTheReflectedGameState()
     {
         (string Name, long Value)[] states = [("Low_Relaxed", 0), ("Medium_Alert", 1), ("High_Danger", 2)];
@@ -438,6 +457,100 @@ public static class LabChecks
         Check(EnemyOverlay.LevelColor(30, 0, style).Equals(neutral) &&
             EnemyOverlay.LevelColor(30, playerLevel, style with { ColorEnemyLevels = false }).Equals(neutral),
             "unknown player level or disabled coloring must leave the label neutral");
+    }
+
+    [KilnTest]
+    public static void WildlifeWithoutHealthSurvivesTheNetwork()
+    {
+        var dog = new EnemyReading(new(2048), "Dog", default, 5, float.NaN, float.NaN,
+            Enumerable.Repeat(float.NaN, EnemyReading.DamageTypes).ToArray(), IsPassiveWildlife: true)
+        {
+            Taming = new TamingProgress(1, 3, TamingStatus.EatingBait) { Alert = TamingAlert.Alert },
+        };
+        var writer = new NetWriter();
+        new EnemySnapshot(1, 2, dog.Entity, false, dog, [dog]).Encode(writer);
+        var reader = new NetReader(writer.WrittenSpan);
+        var reply = EnemySnapshot.Decode(ref reader);
+        var selected = EnemyClient.SelectPanelTarget(reply, dog.Entity, EntityId.None, 10);
+        Check(selected is { WildlifeWithoutHealth: true } && selected.Taming == dog.Taming,
+            "a live tameable animal without a health pool can still be inspected");
+        var style = OverlayStyle.From(new ClientSettings()) with { PanelHealth = true, ShowTamingProgress = true };
+        var panel = EnemyDisplay.Make(selected!, style, detailed: true);
+        var overhead = EnemyDisplay.Make(reply.Overhead.Single(), style, detailed: false);
+        Check(!panel.ShowsPanelHealth(style) && !overhead.ShowsHealth(style) && overhead.ShowsName &&
+            overhead.HasOverhead(style) && overhead.Taming?.FilledHearts == 1 && panel.Taming?.AlertMark == "?",
+            "both displays retain taming details without drawing an invented health bar");
+        Check(EnemyClient.SelectPanelTarget(reply, dog.Entity, EntityId.None, 4) is null &&
+            EnemyClient.SelectPanelTarget(reply with { Crosshair = dog with { Health = 0 } }, dog.Entity, EntityId.None, 10) is null,
+            "range and actual zero health still exclude the target");
+    }
+
+    [KilnTest]
+    public static async Task WildPetsCanBeInspectedWithoutCombat()
+    {
+        var config = Config.All.OfType<ModConfig<ServerSettings>>().Single();
+        const string key = "targets.allowPassiveWildlifeInspection";
+        bool prior = config.Value.Targets.AllowPassiveWildlifeInspection;
+        try
+        {
+            Check(config.TrySet(key, true, out var error), error);
+            await CheckWildPets(config);
+        }
+        finally
+        {
+            Check(config.TrySet(key, prior, out var error), error);
+        }
+    }
+
+    private static async Task CheckWildPets(ModConfig<ServerSettings> config)
+    {
+        var server = new EnemyServer(config);
+        var origin = new WorldPosition(3805.8, 970, 1433.8);
+        var player = await Spawn.Entity("1_Player", origin);
+        var settings = new ServerSettings();
+        settings.Targets.AllowPassiveWildlifeInspection = true;
+        var buried = origin with { Y = 833 };
+        var hidden = await Spawn.Entity("Animal_Wildlife_Dog_02_dotted_AG2", buried with { X = buried.X + 5 });
+        var observer = await Spawn.Entity("1_Player", buried);
+        await Task.Delay(250);
+        var blockedAim = new PlayerAim(buried with { Y = buried.Y + 0.35 }, Vector3.UnitX,
+            Quaternion.Identity, 3, 1, PlayerStateOrigin.Server);
+        Check(Queries.VoxelLineOfSight(observer, hidden) is { Ok: true, Visible: false } &&
+            server.ReadCameraTarget(observer, buried, blockedAim, [hidden], settings) is null,
+            "buried wildlife must be hidden by voxel visibility");
+        uint sequence = 0;
+        (string Template, string Name)[] pets =
+        [
+            ("Animal_Wildlife_Dog_01_bright_AG2", "Ruffles"),
+            ("Animal_Wildlife_Dog_02_dotted_AG2", "Pompom Jr."),
+            ("Animal_Wildlife_Dog_03_dark_AG2", "Ikko"),
+            ("Animal_Wildlife_Cat_01_black_AG2", "Captain Whiskers"),
+            ("Animal_Wildlife_Cat_02_striped_AG2", "Tyger"),
+            ("Animal_Wildlife_Cat_03_bright_AG2", "Sapphire"),
+        ];
+        foreach (var (template, expectedName) in pets)
+        {
+            var animal = await Spawn.Entity(template, origin with { X = origin.X + 5 });
+            await Task.Delay(250);
+            var feet = World.Position(animal)!.Value;
+            Check(Queries.VoxelLineOfSight(player, animal) is { Ok: true, Visible: true } sight,
+                $"expected a clear line of sight to {template} at {feet}");
+            var aim = new PlayerAim(feet with { X = feet.X - 5, Y = feet.Y + 0.35 }, Vector3.UnitX,
+                Quaternion.Identity, 3, 1, PlayerStateOrigin.Server);
+            var candidates = Creatures.Near(origin, 100);
+            Check(candidates.Contains(animal), $"{template} must be discoverable");
+            Check(server.ReadCameraTarget(player, origin, aim, [animal], settings)?.Entity == animal,
+                $"{template} must pass the camera and voxel checks");
+            settings.Targets.AllowPassiveWildlifeInspection = false;
+            Check(server.ReadCameraTarget(player, origin, aim, [animal], settings) is null, "respect passive wildlife permission");
+            settings.Targets.AllowPassiveWildlifeInspection = true;
+            var request = new InspectRequest(1, ++sequence, animal, true, true, IncludeTamingProgress: true, IncludeTamingAlert: true);
+            Check(server.TryRequest(player, request, out var snapshot) && snapshot.Crosshair?.Entity == animal &&
+                snapshot.Crosshair.Name == expectedName &&
+                snapshot.Crosshair.Taming is { IsValid: true } && snapshot.Overhead.Any(row => row.Entity == animal &&
+                    row.Name == expectedName && row.Taming == snapshot.Crosshair.Taming),
+                $"{template} expected {expectedName} on both displays, got {snapshot?.Crosshair?.Name}");
+        }
     }
 
     [KilnTest]

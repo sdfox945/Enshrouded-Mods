@@ -1,25 +1,23 @@
-# Enemy Weakness HUD 0.4.2
+# Enemy Weakness HUD 0.4.5
 
-This release adds optional taming progress and alert warnings, fixes a HUD shutdown during Kindlewastes Sporehead fights, and lets connected players see the server's active HUD settings.
+This release improves aiming at small tameable wildlife and shows the names of six wild dogs and cats on both HUD displays.
 
-## Changes since 0.3.1
+## Changes since 0.4.2
 
-- **Taming progress.** Enable **Wildlife → Show Taming Progress** to see hearts and completed steps overhead and the animal's action in the crosshair panel. The setting defaults to off. Passive wildlife also requires **Allow Passive Wildlife Inspection** on the server.
-- **Taming alerts.** A yellow `?` means Alert and a red `!` means Danger. The crosshair panel shows Calm, Alert, or Danger alongside the animal's current action.
-- **Sporehead fix.** When a creature part has no resistance data, the HUD can resolve the aim to its parent. Standalone creatures with missing resistance data can still show health.
-- **Server settings sync.** Connected players can see the server's current settings as read-only in Kiln. Changes propagate during the session when Kiln config sync is enabled.
+- The camera fallback checks lower body positions when the normal aim trace misses small tameable animals. The server still checks voxel line of sight.
+- Wild dogs and cats can show their name and taming progress when the game reports no health pool. The HUD omits the health bar in that case.
+- Ruffles, Pompom Jr., Ikko, Captain Whiskers, Tyger, and Sapphire use their pet names when the creature catalog supplies a generated label.
 
 ## In-game verification
 
-- **0.4.2 on Kiln dev.33.26.** The author saw the new taming alert indicator in a live dedicated-server session. Both the client and dedicated server loaded 0.4.2 and reported zero HUD faults in the logs reviewed.
-- **0.4.1 on Kiln dev.33.26.** The author confirmed the HUD stayed visible during a Kindlewastes Sporehead fight and still worked on another enemy. With the client still connected, the author changed Maximum HUD Distance from 160 to 150 m and confirmed that 150 appeared under **Set by the server**. The author also confirmed that the taming HUD showed the animal's action. Those fixes and the taming readout are included in 0.4.2.
+- On 0.4.4, the author confirmed that dogs and cats appeared on the HUD. The wildlife targeting and visibility fixes are included in 0.4.5.
+- On 0.4.5, the author confirmed that pet names appeared correctly. The screenshot shows Ikko by name on both displays, with three overhead hearts and Wild · Calm in the crosshair panel. The client and dedicated server ran matching 0.4.5 packages on Kiln dev.33.35 and reported zero HUD faults in the logs reviewed.
 
 ## Automated verification
 
-- 14 lab checks and 8 additional offline checks passed on each of Kiln dev.32.25, dev.33.11, and dev.33.26. These covered the alert display and clearing, taming round trips, settings sync and persistence, and compatibility with older requests.
-- The Sporehead fixture reproduced the resistance exception on 0.4.0 and verified the fix on the packaged 0.4.1 build with six consecutive reads. The same fix is included in 0.4.2.
-- The 0.4.2 package compiled without warnings or errors and imported into an isolated Kiln library. The ZIP contains the same standalone .kiln provided on GitHub.
+- All 19 isolated dedicated-server tests passed on Kiln dev.33.30. They checked the six pet names in both display readings, taming data for animals without a health pool, passive wildlife permissions, and blocked voxel line of sight.
+- All 24 offline checks passed on Kiln dev.33.30. The build completed without compiler warnings or errors, and the ZIP imported into an isolated Kiln library.
 
 ## Installation
 
-Import the ZIP or standalone .kiln through Kiln. The package targets Mod API 0.2.49 on supported Windows builds. Use 0.4.2 on the dedicated server and on each client that wants the new taming alerts. The gameplay checks above cover dedicated play. Solo and player-hosted co-op remain unverified for 0.4.2.
+Import the ZIP or standalone .kiln in Kiln. The package targets Mod API 0.2.49 on supported Windows game builds. For dedicated play, update the server and each client that uses the HUD. Enable Show Taming Progress on the client and Allow Passive Wildlife Inspection on the server to see taming details while aiming at passive wildlife. The live checks above covered dedicated play. Solo and player-hosted co-op remain unverified for 0.4.5.

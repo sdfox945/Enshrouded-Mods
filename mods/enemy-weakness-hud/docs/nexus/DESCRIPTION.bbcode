@@ -9,6 +9,7 @@ Read an enemy's damage weaknesses before you attack, then follow its health and 
 [*]Add a health bar to the crosshair panel and keep the panel visible on a locked target during combat. Both options start off.[/*]
 [*]See the enemy's level beside its health bar and in the crosshair panel. Both numbers share the same configurable colors.[/*]
 [*]Enable [b]Show Taming Progress[/b] for hearts and completed steps above tameable animals. A yellow question mark warns that the animal is Alert. A red exclamation mark warns of Danger. The crosshair panel shows the animal's action and alert level.[/*]
+[*]The camera can pick up the lower bodies of small tameable animals when the normal aim trace misses. Wild dogs and cats with no health pool can show their name and taming details. Ruffles, Pompom Jr., Ikko, Captain Whiskers, Tyger, and Sapphire appear by name when the catalog supplies a generated label.[/*]
 [*]Enable [b]Show PvP Opponents[/b] to see hostile players' names, levels, and health on both displays. Opponents you recently fought can stay overhead while the server considers them hostile.[/*]
 [*]Use [b]Show Player Health Overhead[/b] to see nearby players, including allies, even with PvP off. Both player options start off.[/*]
 [*]Use an optional center aim dot and a lock-on reticle beside the target's health bar.[/*]
@@ -30,7 +31,7 @@ Enemy Weakness HUD provides its own enhanced enemy health and stun display. Leav
 [b][color=#D5AD66]Requirements[/color][/b]
 [list]
 [*]Enshrouded on Windows and [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] on a supported game build.[/*]
-[*]Version 0.4.2 targets Kiln dev.32.25 / Mod API 0.2.49. Dedicated gameplay checks used Kiln dev.33.26 on both sides.[/*]
+[*]Version 0.4.5 targets Kiln dev.32.25 / Mod API 0.2.49. Dedicated gameplay checks used Kiln dev.33.35 on both sides.[/*]
 [*]For dedicated play, install the same package on the server and on each client that wants the HUD.[/*]
 [/list]
 [b][color=#D5AD66]Installation[/color][/b]
@@ -54,9 +55,9 @@ Enemy Weakness HUD provides its own enhanced enemy health and stun display. Leav
 The dedicated server supplies enemy readings and enforces its visibility and distance settings. The client draws the HUD and controls its appearance. Players without the HUD can join under Kiln's default policy. A stricter server can require matching versions.
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
-The author saw the 0.4.2 taming alert indicator in dedicated gameplay on Windows with Kiln dev.33.26. Client and server logs reported zero HUD faults. On 0.4.1, the author fought a Kindlewastes Sporehead, switched targets with the HUD still working, saw a live server distance change on the connected client, and saw the animal's taming action. Those changes are included in 0.4.2.
+The author confirmed that dogs and cats appeared in the 0.4.4 HUD and confirmed pet names in 0.4.5. The 0.4.5 screenshot shows Ikko on both HUD displays. The Windows client and dedicated server ran matching 0.4.5 packages on Kiln dev.33.35 and recorded zero HUD faults in the logs reviewed.
 
-14 lab checks and 8 additional offline checks passed on each of dev.32.25, dev.33.11, and dev.33.26. The ZIP also passed isolated Kiln import. Solo and player-hosted co-op remain unverified for 0.4.2. See the [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.4.2]GitHub release[/url] for downloads and test details.
+All 19 isolated dedicated-server tests and 24 offline checks passed on Kiln dev.33.30. Automated coverage included all six names in both display readings and blocked voxel line of sight. The ZIP passed isolated Kiln import. Solo and player-hosted co-op remain unverified for 0.4.5. See the [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.4.5]GitHub release[/url] for downloads and test details.
 
 [b][color=#D5AD66]Important Notes[/color][/b]
 The mod draws its own overhead health and stun display independently of Enshrouded's native HUD. Players can configure the mod's overhead display separately from the game's built-in enemy health bars. If you choose to disable the mod's overhead display, you may wish to re-enable the game's native hostile health bars.

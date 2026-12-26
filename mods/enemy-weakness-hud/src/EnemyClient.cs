@@ -128,7 +128,8 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
         settings.ShowCrosshairPanel && (!settings.HideCrosshairInCombat || !fighting || !pinnedTarget.IsNone);
 
     internal static EnemyReading? SelectPanelTarget(EnemySnapshot snapshot, EntityId aim, EntityId pinnedTarget, int maxDistance) =>
-        snapshot.Aim == aim && snapshot.Crosshair is { Health: > 0 } target && target.Distance <= maxDistance &&
+        snapshot.Aim == aim && snapshot.Crosshair is { } target && (target.Health > 0 || target.WildlifeWithoutHealth) &&
+        target.Distance <= maxDistance &&
         (pinnedTarget.IsNone || target.Entity == pinnedTarget) ? target : null;
 
     internal void Draw(RenderFrameEvent frame)

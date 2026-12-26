@@ -1,5 +1,18 @@
 # Enemy Weakness HUD changelog
 
+## 0.4.5
+
+- Show the pet names Ruffles, Pompom Jr., Ikko, Captain Whiskers, Tyger, and Sapphire on both HUD displays when Kiln supplies a generated wildlife label.
+- Dedicated testing confirmed all six names in server readings on Kiln dev.33.30. The author confirmed in-game naming on dev.33.35, with Ikko shown on both displays.
+
+## 0.4.4 (test build)
+
+- Fixed wild dogs and cats disappearing from both displays when the game reports no health pool. Aimed tameable wildlife can show its name and taming details without a health bar.
+
+## 0.4.3 (test build)
+
+- Improved camera targeting of cats and other tameable wild animals by checking their lower body when the normal aim trace misses. The server still checks voxel line of sight before showing a reading.
+
 ## 0.4.2
 
 - Show the animal's alert level alongside taming progress. An overhead yellow question mark signals Alert and a red exclamation mark signals Danger. The crosshair panel shows Calm, Alert, or Danger alongside the action when the game provides the alert level.

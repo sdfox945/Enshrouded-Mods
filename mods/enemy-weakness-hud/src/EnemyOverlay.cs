@@ -66,10 +66,12 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, 
     internal bool ShowsStun(OverlayStyle style) => !Reading.IsPlayer && style.Stun && float.IsFinite(Reading.Stun) &&
         (style.EmptyStun || Reading.Stun > 0f);
 
-    internal bool ShowsHealth(OverlayStyle style) => Reading.IsSpawner ? style.SpawnerHealth : style.Health;
-    internal bool ShowsPanelHealth(OverlayStyle style) => Reading.IsPlayer || style.PanelHealth;
+    internal bool ShowsName => Reading.IsPlayer || Reading.WildlifeWithoutHealth;
+    internal bool ShowsHealth(OverlayStyle style) => !Reading.WildlifeWithoutHealth &&
+        (Reading.IsSpawner ? style.SpawnerHealth : style.Health);
+    internal bool ShowsPanelHealth(OverlayStyle style) => !Reading.WildlifeWithoutHealth && (Reading.IsPlayer || style.PanelHealth);
     internal bool HasOverhead(OverlayStyle style) =>
-        Reading.IsPlayer || ShowsHealth(style) || ShowsStun(style) || Badges.Length != 0 || Taming is not null;
+        ShowsName || ShowsHealth(style) || ShowsStun(style) || Badges.Length != 0 || Taming is not null;
 
     internal EnemyDisplay Follow(EnemyDisplay? previous, long now)
     {
@@ -199,7 +201,7 @@ internal static class EnemyOverlay
             barWidthPoints = Math.Max(barWidthPoints, draw.MeasureText(healthText, 11).Width + 15);
         float lockWidthPoints = locked ? 20 : 0;
         float levelWidthPoints = display.LevelLabel is { } level ? draw.MeasureText(level, 12).Width + 12 : 0;
-        float nameWidthPoints = display.Reading.IsPlayer ? draw.MeasureText(display.Reading.Name, 12).Width + 12 : 0;
+        float nameWidthPoints = display.ShowsName ? draw.MeasureText(display.Reading.Name, 12).Width + 12 : 0;
         float tamingWidthPoints = display.Taming is { } taming
             ? taming.HeartCount * HeartSpacing + draw.MeasureText(taming.Count, 11).Width + 14 +
                 (taming.AlertMark is null ? 0 : TamingAlertWidth) : 0;

@@ -45,6 +45,8 @@ internal sealed record EnemyReading(EntityId Entity, string Name, WorldPosition 
 {
     internal const int DamageTypes = 8;
     internal bool IsPlayer => Entity.IsPlayer;
+    // The health float carries the unavailable marker through the existing wire format.
+    internal bool WildlifeWithoutHealth => !IsPlayer && !IsSpawner && float.IsNaN(Health);
     internal TamingProgress? Taming { get; init; }
 
     internal void Encode(NetWriter writer)

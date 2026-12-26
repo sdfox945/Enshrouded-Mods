@@ -2,11 +2,16 @@
 
 Applies to all current and future Kelaren mods, private and experimental work, custom Kiln development, shared tooling, testing and packaging. Paths such as `dist/`, `testing/` and `releases/` are relative to the development workspace. The [testing standard](TESTING_STANDARDS.md) governs isolation and verification. The [publishing standard](NEXUS_PUBLISHING_STANDARDS.md) governs promotion, licensing and public retention.
 
+## Lean Current-Version
+
+Prefer the latest supported Enshrouded builds and compatible official Kiln runtime and SDK. Verify each replacement in its intended role. Keep older inputs only for continuing needs such as active custom variants, migrations, rollback, unresolved investigations or unavailable dependencies. Record the owner, reason and exit condition for significant exceptions. Retained packages alone do not pin entire labs.
+
 ## Session ownership
 
 - Start from compatible existing resources. Keep writable outputs in a project and stream-specific build directory or a **fresh**, identifiable job folder. Keep source, immutable inputs, user state, diagnostic evidence and staging separate. Never adopt an existing file as disposable on the basis of its age, name or location.
 - At a successful milestone or workspace closure, complete required checks, save evidence, undo temporary deployments, verify restoration, clear only disposable outputs created by this operation, then release the lease. Ordinary safe closeout needs no additional author prompt. A failed cleanup leaves the verdict intact. Record the hold and leave locked files alone.
-- A disposable copy must have a known producer, unambiguous ownership, a verified recovery source or demonstrated regeneration route, and no remaining consumer. Check exact paths, links, identity, expected bytes and any dependencies before removal. Reject traversal, junctions, redirected paths and shared files. Never sweep parents, purge shared caches, or follow links. Preserve uncertain files, prior sessions, checkpoint dependencies and other users' work. Historical cleanup always needs a separate reviewed scope.
+- Routine disposal requires a known producer, clear ownership, verified recovery or regeneration and no remaining consumer. Check exact paths, links, identity, bytes and dependencies. Reject traversal, junctions, redirects and shared files. Never sweep parents or purge shared caches.
+- Retrospective cleanup requires separate reviewed authorization. When the owner explicitly retires historical execution, obsolete generated files need no exact rebuild proof. Verify scope, ownership and absence of active consumers or protected content. Preserve unique source, assets, licenses, user data, evidence and current recovery. Defer uncertainty. Never automate historical deletion.
 - A routine task needs no storage audit. Mention only significant retained data, the owner, why it remains and the next release condition. Stop and coordinate on overlapping edits.
 
 ## Choosing an environment
@@ -35,7 +40,7 @@ Use the [test manager](../../tools/test-manager/README.md#successful-run-houseke
 
 After complete success, release redundant deployed inputs, temporary game overlays, runtime members, extractions and packaging stages only when proven disposable. Keep incremental products while they save rebuilds. Preserve exceptions for inspection, active comparisons or unresolved warnings.
 
-Seal a compact evidence directory **after** housekeeping. Record the exact immutable base and bundle digest, component or member path, relative deployment layout, expected hash, restore command or recipe, and a durable recovery reference. Include local patch deltas and irreproducible artifacts where needed. Reconstruct in a fresh private location and verify before accepting a replacement. Never bind new checkpoints to a whole generated runtime by absolute path. Existing seals and their referenced files remain binding until a separately approved migration.
+Keep compact evidence after housekeeping. Avoid permanent absolute paths to disposable outputs. For required replay, retain verified immutable identities, relative layouts, patch deltas and a tested recovery recipe. Existing seals remain binding until separately approved migration or retirement. Preserve original verdicts and seals. Record retired dependencies and lost replay capability separately.
 
 ## Retention defaults
 
@@ -43,7 +48,7 @@ Seal a compact evidence directory **after** housekeeping. Record the exact immut
 | --- | --- |
 | Development packages | Latest three verified sets per active stream plus protected milestones, current candidates, comparisons, rollback, investigations and referenced builds. Track independently versioned components separately. ZIP wrappers and companions belong to the same set. Keep the intended importable package easy to find in `dist/<slug>/`. No age-based retroactive purge. |
 | Published releases | Keep the latest tested published stable logical release plus up to three earlier eligible versions with all required components and records in `releases/<slug>/<version>/`. Never replace published bytes or interrupt approvals, journals or recovery. |
-| Build, runtime and SDK inputs | Reuse a versioned immutable feed or archive keyed by platform, exact version, variant and SHA-256. Reuse compatible dependency caches. Separate patched packages sharing a version. Keep lockfiles, attribution, source changes, symbols needed for diagnosis and offline restore inputs. Avoid fresh permanent SDK extractions per invocation. |
+| Build, runtime and SDK inputs | Prefer a verified local NuGet feed where compatible. Pin platform, version, variant and SHA-256. Separate same-version variants. Reuse compatible caches under owner locks with independent writable build outputs. Invalidate on changed inputs. Preserve original feeds while needed, lockfiles, attribution, patches and required diagnostic symbols. Avoid permanent per-job extractions. |
 | Backups and logs | Back up affected inputs narrowly. Keep the last verified restore source and active rollback points. Rotate by purpose after a successor is verified. Exclude backup destinations from their own input. Keep relevant logs and failure traces, avoid repeated full snapshots. |
 | Research and media | Reuse validated datasets by source build and extraction recipe. Release owned temporary extraction or conversion outputs only after verifying results and regeneration. Keep original media, approved artwork, attribution, licenses and unique captures. |
 | Worktrees | Review large generated outputs at milestones and closure. Never automatically remove repositories, branches, worktrees, unique commits, indexes, ignored source, untracked work or local changes. |

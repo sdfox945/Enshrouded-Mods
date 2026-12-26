@@ -4,6 +4,8 @@ Use the existing shared Enshrouded test client and shared dedicated test server.
 
 Apply the [workspace storage standard](WORKSPACE_STORAGE_STANDARDS.md) to build, staging, lab selection, high-volume operations, development package retention and milestone closeout.
 
+After a game, runtime or SDK migration, verify the affected roles and review replaced environments for retirement. For a changed local feed, test isolated offline restore, cold and warm builds, missing or changed dependencies and package equivalence. Keep unresolved controls and meaningful results. Historical replay is optional unless still required. Obtain separate reviewed approval before removing pre-existing environments.
+
 ## Development packages
 
 For every current and future mod, assign the next version once per completed implementation task that changes functionality, configuration, runtime assets or other distributable content. Before producing the updated package, start from each changed component's latest development version, including unpublished work. Follow the mod's established conventions. Use a patch increment for fixes, smaller improvements and compatibility updates, a minor increment for new features or significant improvements, and a major increment for breaking changes or substantial redesigns where appropriate.

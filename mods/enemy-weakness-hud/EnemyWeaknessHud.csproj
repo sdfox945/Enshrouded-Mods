@@ -2,7 +2,7 @@
   <PropertyGroup>
     <KilnModId>enemy-weakness-hud</KilnModId>
     <KilnModName>Enemy Weakness HUD</KilnModName>
-    <Version>0.5.0</Version>
+    <Version>0.5.1</Version>
     <Authors>Kelaren</Authors>
     <Description>Inspect live enemy weaknesses, resistances and immunities before and during combat.</Description>
     <KilnSide>both</KilnSide>
@@ -16,6 +16,8 @@
     <None Update="README.md" CopyToOutputDirectory="PreserveNewest" />
     <None Update="mod-icon.png" CopyToOutputDirectory="PreserveNewest" />
     <None Update="assets/enemy-hud-legend.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="assets/legend-effect.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="assets/legend-damage-type.png" CopyToOutputDirectory="PreserveNewest" />
     <None Update="assets/combat-symbols.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <PropertyGroup Condition="'$(EnemyHudLabTests)' == 'true'">

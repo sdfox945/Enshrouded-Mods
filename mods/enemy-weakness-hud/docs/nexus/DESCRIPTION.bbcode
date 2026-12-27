@@ -33,7 +33,7 @@ Enemy Weakness HUD provides its own enhanced enemy health and stun display. Leav
 [b][color=#D5AD66]Requirements[/color][/b]
 [list]
 [*]Enshrouded on Windows and [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] on a supported game build.[/*]
-[*]Version 0.5.0 targets Kiln dev.32.25 / Mod API 0.2.49. Dedicated gameplay checks used Kiln dev.33.35 on both sides.[/*]
+[*]Version 0.5.1 targets Kiln dev.32.25 / Mod API 0.2.49. Dedicated gameplay checks used Kiln dev.33.35 on both sides.[/*]
 [*]For dedicated play, install the same package on the server and on each client that wants the HUD.[/*]
 [/list]
 [b][color=#D5AD66]Installation[/color][/b]
@@ -57,9 +57,8 @@ Enemy Weakness HUD provides its own enhanced enemy health and stun display. Leav
 The dedicated server supplies enemy readings and enforces its visibility and distance settings. The client draws the HUD and controls its appearance. Players without the HUD can join under Kiln's default policy. A stricter server can require matching versions.
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
-The author confirmed Visible Enemies, damage-type colors, and the game's damage icons in dedicated gameplay on Kiln dev.33.35. The gallery shows multiple enemies overhead and the native icons in both HUD views. The matching client and server packages recorded zero HUD faults in the logs reviewed.
+The illustrated Enemy HUD Legend follows the selected icon set and color mode. See the [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.5.1]GitHub release[/url] for downloads and test details. Solo and player-hosted co-op remain unverified for 0.5.1.
 
-All 21 isolated dedicated-server tests passed on Kiln dev.33.30, including target caps and blocked voxel line of sight. All 26 offline checks passed on each of dev.32.25 and dev.33.35. The ZIP passed isolated Kiln import. Solo and player-hosted co-op remain unverified for 0.5.0. See the [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.5.0]GitHub release[/url] for downloads and test details.
 
 [b][color=#D5AD66]Important Notes[/color][/b]
 The mod draws its own overhead health and stun display independently of Enshrouded's native HUD. Players can configure the mod's overhead display separately from the game's built-in enemy health bars. If you choose to disable the mod's overhead display, you may wish to re-enable the game's native hostile health bars.

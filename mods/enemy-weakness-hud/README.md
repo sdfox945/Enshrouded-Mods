@@ -2,13 +2,13 @@
 
 Kelaren's Enshrouded HUD shows enemy levels, health, stun buildup, and damage susceptibilities before and during combat. See the [changelog](CHANGELOG.md) for version history.
 
-Download [Enemy Weakness HUD 0.5.0 on GitHub](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.5.0) as a standalone `.kiln` or importable ZIP. The ZIP is also available on [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/511?tab=files).
+Download [Enemy Weakness HUD 0.5.1 on GitHub](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.5.1) as a standalone `.kiln` or importable ZIP. The ZIP is also available on [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/511?tab=files).
 
-Version **0.5.0** adds overhead readings for visible enemies, optional damage-type colors, and Enshrouded’s weapon tooltip icons. The author verified all three options in dedicated gameplay. [Nexus gallery](https://www.nexusmods.com/enshrouded/mods/511?tab=images)
+Version **0.5.1** restores the illustrated pause-menu legend and lets it follow the selected icon set and color mode. [Nexus gallery](https://www.nexusmods.com/enshrouded/mods/511?tab=images)
 
 ## Installation
 
-Version **0.5.0** targets [Kiln](https://frostdev.io/kiln/) **0.2.0-dev.32.25** / Mod API **0.2.49**. Import `enemy-weakness-hud-0.5.0.kiln` into the client profile for solo or locally hosted play. Guests who want the HUD install the same package. Dedicated gameplay was verified with dev.33.35. Solo and player-hosted co-op remain unverified for 0.5.0.
+Version **0.5.1** targets [Kiln](https://frostdev.io/kiln/) **0.2.0-dev.32.25** / Mod API **0.2.49**. Import `enemy-weakness-hud-0.5.1.kiln` into the client profile for solo or locally hosted play. Guests who want the HUD install the same package. See the release notes for the dedicated-session validation and its scope.
 
 For a dedicated server, drop the package onto the server's **Mods** page in Kiln and use the dialog's offer to add it to your client profile. You can also copy it into the server's `kiln/mods` folder and restart, then import it separately for each client that wants the HUD. Players without the HUD can join under Kiln's default policy. Update the client and dedicated server to use the same release. The mod uses the same network protocol as 0.2.0. Servers with strict mod version checks may require matching versions.
 
@@ -24,7 +24,7 @@ For a dedicated server, drop the package onto the server's **Mods** page in Kiln
 
 The server verifies target range and, by default, checks for terrain and voxel buildings between the player and enemy. This visibility check covers voxels. Props and the game's own health-bar visibility rules can differ. Both readouts depend on Kiln's supported game-build capabilities.
 
-Open **Enemy HUD Legend** from the in-game pause menu for all eight damage symbols, the four effect markers and both meter colors. You can also view the [legend image](assets/enemy-hud-legend.png) outside the game.
+Open **Enemy HUD Legend** from the in-game pause menu for all eight damage symbols, the four effect markers and both meter colors. The legend keeps the illustrated layout with either icon set and shows the damage-type palette when **Color by Damage Type** is enabled. The [original legend image](assets/enemy-hud-legend.png) is also available outside the game.
 
 ## In-game settings
 

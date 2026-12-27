@@ -1,4 +1,13 @@
-# Enemy Weakness HUD 0.5.0 file description
+# Enemy Weakness HUD 0.5.1 file description
+
+- Display name **Enemy Weakness HUD 0.5.1**
+- Archive `enemy-weakness-hud-0.5.1.zip`
+
+```text
+Restores the illustrated pause-menu legend, follows the selected icon set, and fixes missing weakness and resistance markers. Requires Kiln Mod API 0.2.49.
+```
+
+## 0.5.0 file description
 
 - Display name **Enemy Weakness HUD 0.5.0**
 - Archive `enemy-weakness-hud-0.5.0.zip`

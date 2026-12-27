@@ -182,11 +182,21 @@ Provide one entry per upload, including applicable main packages, client/server 
 
 ## 7. Changelog and version history
 
-Publish the latest validated development version. A publication request alone never triggers another increment. Intermediate development versions may be skipped publicly. Combine all applicable player-facing changes since the previous published release into the public changelog, preserving the separate development history. Verify that baseline with Nexus publication records, prior artifacts, tags or trustworthy release notes. Report an unavailable or ambiguous baseline. For an initial release, describe the available functionality.
+Publish the latest validated development version. A publication request alone never triggers another increment. Verify the previous publicly published version of the same mod with Nexus publication records, prior artifacts, tags or trustworthy release notes. Report an unavailable or ambiguous baseline. Consolidate player-facing outcomes across intermediate development versions. Omit fixes for regressions that arose and were resolved entirely in unpublished builds. For an initial release, describe the available functionality without assuming an earlier release.
 
-For Nexus, use plain text with one meaningful note per line. Nexus supplies the visual bullets. Omit Markdown heading markers, redundant list prefixes, emphasis markup, blank entries and accidental duplicates. Keep useful categories as plain-text labels or prefixes, such as `Compatibility:` or `Important Notes:`. Preserve technical details, warnings, credits, punctuation, identifiers, versions and Unicode. Keep standard Markdown for GitHub release notes, repository changelogs and development documentation.
+### Public changelogs and release notes
 
-Preserve historical entries in the mod's root `CHANGELOG.md`. Keep the Nexus changelog copy focused on the requested release, with its version clear. Do not invent versions, dates, or a release status. A description-only refresh keeps the current published version.
+Write for players, server administrators and users updating the mod. This applies to every current and future collection mod and all public release types, including initial, stable, maintenance, feature, hotfix and experimental releases. Keep the facts consistent across GitHub release notes, Nexus changelogs, public repository release entries and version-specific drafts such as `docs/nexus/CHANGELOG.md`.
+
+Describe what's new, improved or fixed, what changed in gameplay or balance, and what existing users need to know or do. Use concise, natural language that conveys the practical effect. Keep exact setting names, useful identifiers and numbers, and relevant dependency versions. A hotfix can be one entry. Give substantial changes the detail they warrant and add a short introduction only when it provides new context. Skip filler, repeated entries and unchanged installation instructions.
+
+Use conventional Markdown headings and bullets for GitHub and repository release entries. The preferred category order is What's New, Improvements, Bug Fixes, Balance Changes, Compatibility, then Important Notes. Include only populated categories. Simple releases can omit headings. For Nexus, prepare one meaningful plain-text entry per line. Nexus supplies the bullets. Omit Markdown, redundant list markers, blank lines and standalone category entries. Use an inline category prefix when it helps readers scan a larger release.
+
+Keep routine in-game, automated, offline, lab, build, package and publication verification in the development and release evidence. Omit test scenarios, fixture details, test and assertion counts, compiler counts, package import or integrity results, file comparisons, logs, internal paths, implementation mechanics and milestone reports from public entries. Edit development changelogs and completion reports before using any of their contents as public copy. Include concise technical details only when they affect installation, gameplay, configuration, compatibility, multiplayer, migration, troubleshooting or safe upgrading. A dedicated-server crash fix or a new minimum Kiln version belongs in the public notes. The test sessions and versions used to verify them belong in the evidence.
+
+Follow the [shared testing evidence requirements](TESTING_STANDARDS.md#required-evidence). Keep detailed results in development records, verification reports, private release evidence, the [compatibility matrix](COMPATIBILITY.md#gameplay-environment-matrix) and completion reports as applicable. Distinguish verified behavior from expected or untested behavior and disclose material limitations. Keep required release metadata, assets, checksums, legal notices, credits and attribution in their existing publication locations.
+
+Apply this standard to future public entries. Preserve published notes and historical changelog entries. A repository changelog that doubles as development history can retain meaningful development versions alongside concise public release entries. Keep each Nexus draft focused on the intended release, with its version clear. Do not invent versions, dates or release status. A description-only refresh keeps the current published version.
 
 ## 8. Nexus policies, AI tags, permissions, and metadata
 
@@ -242,6 +252,8 @@ Keep plans, reviews, logs and supporting evidence under `workspace-docs/` and li
 
 A complete release covers the mod's GitHub and Nexus destinations. Honor an explicitly limited scope such as Nexus-only or GitHub-only. Before approval, verify the intended version, prepare the README release and download links using the intended mod-specific tag and final asset names, and build and validate the actual release artifacts. Reuse existing validation, publication records and approved copy where they still apply.
 
+Review the exact public text during the existing release preparation and approval workflow. Check that each entry describes a meaningful change or required action against the verified public baseline. Consolidate repeated changes, keep routine verification in the evidence, retain material warnings and upgrade steps, and check destination formatting. Link to the full description or installation guide when needed. Include the exact reviewed copy in the existing approval.
+
 Present one concise approval with the mod and version, approved source and documentation scope, exact file names and SHA-256 checksums by destination, changelog, public metadata, GitHub repository and branch, intended tag and Nexus listing or manual first upload. List the Git operations, publication operations and any unresolved decisions. Include the target's authenticated Nexus plan digest and explicitly identify any experimental Nexus writes. Approval of this plan supplies the author opt-in for those writes. This policy takes precedence over older separate-confirmation instructions for routine operations within the approved scope. Required execution permissions still apply.
 
 Once approved, complete the included operations without further conversational confirmations:
@@ -284,7 +296,7 @@ Before representing a release as ready, check applicable items that affect the r
 - [ ] MIT and any separate artwork/third-party licenses are accurately scoped; applicable license notices and credits/source links are included in the repository, descriptions, and archives as required.
 - [ ] AI disclosures, tags, fork/AI-use permissions, categories, dependencies, and other Nexus metadata are prepared accurately and conflicts flagged.
 - [ ] Short/file description lengths, BBCode, links, and actual editor preview are verified or explicitly pending author verification.
-- [ ] The changelog accurately describes the target release. The exact plain-text Nexus submission is included in the approval. Historical Markdown notes are retained.
+- [ ] The [public changelogs and release notes](#public-changelogs-and-release-notes) pass editorial review. Exact destination text, including the formatted Nexus submission when applicable, is included in the approval. Historical notes are retained.
 - [ ] First publication includes one private, self-contained guide in verified form order, with complete copy-ready fields, archive hashes, absolute paths to the verified uploads and media captions. Unverified choices and author decisions are called out.
 - [ ] No unrelated mods or files changed; final diff and requested Git operations follow root `AGENTS.md`.
 

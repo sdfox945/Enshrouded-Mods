@@ -16,6 +16,8 @@ Prefer the author's raw BBCode. The optional `description_source` is `auto` by d
 
 Review `texts.changelog` as the exact Nexus changelog bound to the approval. New plans convert standard headings, bullets, and inline markup to plain-text entries while preserving meaningful text. Existing approvals keep their approved payload. For manual first-publication guides, run `python -B tools/nexus-publisher/nexus_publisher.py format-changelog $releaseNotes` and paste the reviewed output into the guide. Keep the original Markdown for GitHub and source history.
 
+Apply the [public changelog and release notes standard](../../docs/standards/NEXUS_PUBLISHING_STANDARDS.md#public-changelogs-and-release-notes) during release preparation. Supply a reviewed Nexus draft with one plain-text entry per line. Use inline category prefixes when helpful because the formatter can retain standalone Markdown headings as separate entries.
+
 Use one private journal parent shared by all publishing sessions. Include the exact Nexus plan digest and any experimental writes in the [consolidated release approval](../../docs/standards/NEXUS_PUBLISHING_STANDARDS.md#complete-release-workflow). That approval covers the listed Nexus operations and the included GitHub steps for a complete release. Run with that approval and the required environment permissions:
 
 ```powershell

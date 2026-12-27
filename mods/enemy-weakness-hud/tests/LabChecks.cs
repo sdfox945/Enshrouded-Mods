@@ -162,12 +162,12 @@ public static class LabChecks
     public static void RequestFlagsAreIndependentAndOptIn()
     {
         var viewer = new EntityId(1);
-        for (int flags = 0; flags < 32; flags++)
+        for (int flags = 0; flags < 64; flags++)
         {
             var request = new InspectRequest(1, 2, viewer, true, true,
                 IncludeCrosshairLevel: (flags & 1) != 0, IncludeHealthTotals: (flags & 2) != 0,
                 IncludePlayerReadings: (flags & 4) != 0, IncludeTamingProgress: (flags & 8) != 0,
-                IncludeTamingAlert: (flags & 16) != 0);
+                IncludeTamingAlert: (flags & 16) != 0, VisibleEnemyAspect: (flags & 32) != 0 ? (byte)76 : (byte)0);
             var writer = new NetWriter();
             request.Encode(writer);
             for (int padding = 0; padding <= 3; padding++)
@@ -183,8 +183,75 @@ public static class LabChecks
         Check(!defaults.ShowPvpOpponents && !defaults.ShowPlayerHealthOverhead &&
             !new InspectRequest(1, 2, viewer, true, true).IncludePlayerReadings &&
             !new InspectRequest(1, 2, viewer, true, true).IncludeTamingProgress &&
-            !new InspectRequest(1, 2, viewer, true, true).IncludeTamingAlert,
+            !new InspectRequest(1, 2, viewer, true, true).IncludeTamingAlert &&
+            new InspectRequest(1, 2, viewer, true, true).VisibleEnemyAspect == 0,
             "player display settings start off and an old client cannot opt in to new readings");
+    }
+
+    [KilnTest]
+    public static void DamagePaletteAndIconStyleAreIndependent()
+    {
+        var settings = new ClientSettings();
+        var defaults = OverlayStyle.From(settings);
+        Check(!settings.OverheadHud.ShowVisibleEnemies && defaults.UseGameDamageIcons && !defaults.ColorByDamageType,
+            "game icons are the default and both other features are opt-in");
+        Check(EnemyOverlay.BadgeColor(defaults, 4, Affinity.Weakness).Equals(EnemyOverlay.BadgeColor(defaults, 5, Affinity.Weakness)),
+            "the effect palette uses the same color for every weakness");
+        var byType = defaults with { ColorByDamageType = true };
+        Check(EnemyOverlay.BadgeColor(byType, 4, Affinity.Weakness).Equals(EnemyOverlay.BadgeColor(byType, 4, Affinity.Immunity)) &&
+            !EnemyOverlay.BadgeColor(byType, 4, Affinity.Weakness).Equals(EnemyOverlay.BadgeColor(byType, 5, Affinity.Weakness)),
+            "the damage palette tracks type independently of the effect");
+        Check(EnemyOverlay.BadgeColor(byType, 4, Affinity.Weakness).Equals(
+            EnemyOverlay.BadgeColor(byType with { UseGameDamageIcons = false }, 4, Affinity.Weakness)),
+            "selecting the original icons does not change color mode");
+        Check(DamageIcons.GamePath(1) == "icons.damageTypes.piercing.icon" &&
+            DamageIcons.GamePath(7) == "icons.damageTypes.shock.icon", "game paths map to the HUD's damage type order");
+    }
+
+    [KilnTest]
+    public static async Task VisibleEnemiesFillTheCapWithoutAiming()
+    {
+        const float quarterTurn = MathF.PI / 2;
+        var origin = new WorldPosition(3805.8, 970, 1433.8);
+        var player = await Spawn.Entity("1_Player", origin);
+        var near = await Spawn.Entity("Enemy_Vukah_Melee", origin with { X = origin.X + 5, Z = origin.Z + 2 });
+        var far = await Spawn.Entity("Enemy_Vukah_Melee", origin with { X = origin.X + 12 });
+        var behind = await Spawn.Entity("Enemy_Vukah_Melee", origin with { X = origin.X - 5 });
+        var wildlife = await Spawn.Entity("Animal_Wildlife_Dog_01_bright_AG2", origin with { X = origin.X + 3 });
+        var underground = origin with { Y = 833 };
+        var observer = await Spawn.Entity("1_Player", underground);
+        var hidden = await Spawn.Entity("Enemy_Vukah_Melee", underground with { X = underground.X + 5 });
+        await Task.Delay(250);
+        var aim = new PlayerAim(origin with { Y = origin.Y + 1.5 }, Vector3.UnitX,
+            Quaternion.CreateFromAxisAngle(Vector3.UnitY, quarterTurn), 3, 1, PlayerStateOrigin.Server);
+        Check(RangedAim.WithinView(aim, origin with { X = origin.X + 6, Z = origin.Z + 7 }, 2.4) &&
+            !RangedAim.WithinView(aim, origin with { X = origin.X + 6, Z = origin.Z + 7 }, 1.3),
+            "camera culling accounts for the selected viewport aspect");
+
+        var server = new EnemyServer(Config.All.OfType<ModConfig<ServerSettings>>().Single());
+        var settings = new ServerSettings();
+        settings.Targets.AllowPassiveWildlifeInspection = true;
+        settings.Limits.MaxOverheadEnemies = 1;
+        List<EnemyReading> overhead = [];
+        server.AddVisibleEnemies(player, origin, aim, 2.4, [far, wildlife, behind, near], settings, overhead);
+        Check(overhead.Count == 1 && overhead[0].Entity == near, "the nearest visible enemy fills the first slot");
+        settings.Limits.MaxOverheadEnemies = 2;
+        server.AddVisibleEnemies(player, origin, aim, 2.4, [near, far], settings, overhead);
+        Check(overhead.Count == 2 && overhead[1].Entity == far, "a second visible enemy fills the cap without duplicates");
+
+        overhead.Clear();
+        var buriedView = aim with { Origin = underground with { Y = 834.5 } };
+        var sight = Queries.VoxelLineOfSight(observer, hidden, new VoxelSightOptions
+        {
+            FromOffset = new WorldPosition(0, 1.55, 0),
+            ToOffset = new WorldPosition(0, 1.14, 0),
+        });
+        server.AddVisibleEnemies(observer, underground, buriedView, 2.4, [hidden], settings, overhead);
+        Check(!sight.Visible && overhead.Count == 0, $"visible mode respects voxel occlusion ({sight})");
+        settings.Targets.RequireVoxelVisibility = false;
+        server.AddVisibleEnemies(observer, underground, buriedView, 2.4, [hidden], settings, overhead);
+        Check(overhead.Count == 1 && overhead[0].Entity == hidden,
+            "terrain protection was the reason the otherwise eligible target was hidden");
     }
 
     [KilnTest]

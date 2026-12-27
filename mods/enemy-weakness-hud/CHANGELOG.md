@@ -1,5 +1,12 @@
 # Enemy Weakness HUD changelog
 
+## 0.5.0
+
+- Added an opt-in Show Visible Enemies setting for overhead readings before aiming at enemies or entering combat. Client and server target limits still apply.
+- Added Color by Damage Type as an independent option. The arrow, cross, or dash still indicates the damage effect.
+- Use Enshrouded's weapon tooltip damage icons by default. Turn off Use Game Damage Icons to use the original HUD icons. The HUD also uses those original icons when game artwork is unavailable.
+- Dedicated gameplay on Kiln dev.33.35 confirmed all three options. The isolated dedicated-server suite passed all 21 tests on dev.33.30.
+
 ## 0.4.5
 
 - Show the pet names Ruffles, Pompom Jr., Ikko, Captain Whiskers, Tyger, and Sapphire on both HUD displays when Kiln supplies a generated wildlife label.

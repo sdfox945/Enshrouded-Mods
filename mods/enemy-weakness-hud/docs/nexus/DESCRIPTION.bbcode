@@ -5,6 +5,8 @@ Read an enemy's damage weaknesses before you attack, then follow its health and 
 [b][color=#D5AD66]Features[/color][/b]
 [list]
 [*]See weaknesses, resistances, immunities, and optional damage multipliers. The detailed aim panel hides in combat by default.[/*]
+[*]Enable [b]Show Visible Enemies[/b] to see overhead readings for nearby enemies in view before aiming at them or entering combat. Client and server caps still apply, up to eight overhead targets.[/*]
+[*]The HUD uses Enshrouded's eight weapon tooltip damage icons by default. Turn off [b]Use Game Damage Icons[/b] to use the original mod icons. Enable [b]Color by Damage Type[/b] to show types by color while the arrows, cross, or dash indicate the effect.[/*]
 [*]Track enemy health and stun buildup on the overhead HUD. Add health percentages, current and maximum health, or both. Supported destructible enemy spawners get a health bar.[/*]
 [*]Add a health bar to the crosshair panel and keep the panel visible on a locked target during combat. Both options start off.[/*]
 [*]See the enemy's level beside its health bar and in the crosshair panel. Both numbers share the same configurable colors.[/*]
@@ -31,7 +33,7 @@ Enemy Weakness HUD provides its own enhanced enemy health and stun display. Leav
 [b][color=#D5AD66]Requirements[/color][/b]
 [list]
 [*]Enshrouded on Windows and [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] on a supported game build.[/*]
-[*]Version 0.4.5 targets Kiln dev.32.25 / Mod API 0.2.49. Dedicated gameplay checks used Kiln dev.33.35 on both sides.[/*]
+[*]Version 0.5.0 targets Kiln dev.32.25 / Mod API 0.2.49. Dedicated gameplay checks used Kiln dev.33.35 on both sides.[/*]
 [*]For dedicated play, install the same package on the server and on each client that wants the HUD.[/*]
 [/list]
 [b][color=#D5AD66]Installation[/color][/b]
@@ -55,9 +57,9 @@ Enemy Weakness HUD provides its own enhanced enemy health and stun display. Leav
 The dedicated server supplies enemy readings and enforces its visibility and distance settings. The client draws the HUD and controls its appearance. Players without the HUD can join under Kiln's default policy. A stricter server can require matching versions.
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
-The author confirmed that dogs and cats appeared in the 0.4.4 HUD and confirmed pet names in 0.4.5. The 0.4.5 screenshot shows Ikko on both HUD displays. The Windows client and dedicated server ran matching 0.4.5 packages on Kiln dev.33.35 and recorded zero HUD faults in the logs reviewed.
+The author confirmed Visible Enemies, damage-type colors, and the game's damage icons in dedicated gameplay on Kiln dev.33.35. The gallery shows multiple enemies overhead and the native icons in both HUD views. The matching client and server packages recorded zero HUD faults in the logs reviewed.
 
-All 19 isolated dedicated-server tests and 24 offline checks passed on Kiln dev.33.30. Automated coverage included all six names in both display readings and blocked voxel line of sight. The ZIP passed isolated Kiln import. Solo and player-hosted co-op remain unverified for 0.4.5. See the [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.4.5]GitHub release[/url] for downloads and test details.
+All 21 isolated dedicated-server tests passed on Kiln dev.33.30, including target caps and blocked voxel line of sight. All 26 offline checks passed on each of dev.32.25 and dev.33.35. The ZIP passed isolated Kiln import. Solo and player-hosted co-op remain unverified for 0.5.0. See the [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.5.0]GitHub release[/url] for downloads and test details.
 
 [b][color=#D5AD66]Important Notes[/color][/b]
 The mod draws its own overhead health and stun display independently of Enshrouded's native HUD. Players can configure the mod's overhead display separately from the game's built-in enemy health bars. If you choose to disable the mod's overhead display, you may wish to re-enable the game's native hostile health bars.
@@ -94,3 +96,13 @@ Published by Kelaren. Thanks to Keen Games and the Kiln contributors. OpenAI Cod
 
 [b][color=#D5AD66]More Mods by Kelaren[/color][/b]
 [url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Kelaren's Enshrouded mods[/url].
+
+[b][color=#D5AD66]Support My Work[/color][/b]
+
+Creating, testing, and maintaining mods is something I genuinely enjoy. I use paid AI development tools as part of my workflow, and voluntary donations help offset those expenses.
+
+My [url=https://ko-fi.com/kelaren]Ko-fi page[/url] is available for anyone who wishes to show their appreciation for my work. Every contribution, no matter the amount, is appreciated.
+
+All my mods and updates remain completely free for everyone, regardless of donations.
+
+[b][color=#79AFC4]Thank you for supporting my work and being part of the Enshrouded modding community![/color][/b]

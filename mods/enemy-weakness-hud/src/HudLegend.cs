@@ -10,10 +10,12 @@ internal sealed class HudLegend : IDisposable
     private readonly byte[]? _imageBytes;
     private readonly MenuEntry? _menu;
     private readonly UiScreen _screen;
+    private readonly ModConfig<ClientSettings> _config;
     private UiImage? _image;
 
-    internal HudLegend(ModFiles files)
+    internal HudLegend(ModFiles files, ModConfig<ClientSettings> config)
     {
+        _config = config;
         if (files.Exists(ImagePath))
             _imageBytes = files.ReadAllBytes(ImagePath);
 
@@ -26,6 +28,44 @@ internal sealed class HudLegend : IDisposable
     internal bool HasImage => _imageBytes is not null;
 
     private void Draw(UiDraw ui)
+    {
+        var settings = _config.Value.DamageReadings;
+        bool typeColors = settings.ColorCode && settings.ColorByDamageType;
+        if (settings.UseGameDamageIcons || typeColors)
+        {
+            DrawCurrentLegend(ui, settings.UseGameDamageIcons, typeColors);
+        }
+        else
+        {
+            DrawLegacyLegend(ui);
+        }
+
+        if (ui.Button("Close"))
+            ui.CloseScreen();
+        ui.DefaultFocus();
+    }
+
+    private static void DrawCurrentLegend(UiDraw ui, bool gameIcons, bool typeColors)
+    {
+        ui.Text(Title);
+        for (int type = 0; type < DamageIcons.Names.Length; type++)
+        {
+            if (gameIcons && DamageIcons.GameImage(type) is { } icon)
+            {
+                float size = 22 * ui.Scale;
+                ui.Image(icon, size, size);
+                ui.SameLine();
+            }
+            if (typeColors)
+                ui.Text(DamageIcons.TypeColor(type), DamageIcons.Names[type]);
+            else
+                ui.Text(DamageIcons.Names[type]);
+        }
+        ui.TextWrapped("▲ Weakness    ▼ Resistance    × Immunity    – Neutral");
+        ui.TextWrapped("Red bar · Health    Pale bar · Stun buildup    Crosshair beside the bar · Locked target");
+    }
+
+    private void DrawLegacyLegend(UiDraw ui)
     {
         if (_image is null && _imageBytes is not null)
             _image = Ui.LoadImage(_imageBytes);
@@ -50,9 +90,6 @@ internal sealed class HudLegend : IDisposable
             ui.TextWrapped("Red bar · Health    Pale bar · Stun buildup    Crosshair beside the bar · Locked target");
         }
 
-        if (ui.Button("Close"))
-            ui.CloseScreen();
-        ui.DefaultFocus();
     }
 
     public void Dispose()

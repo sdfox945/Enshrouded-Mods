@@ -4,22 +4,25 @@ namespace EnemyWeaknessHud;
 
 internal readonly record struct InspectRequest(uint Session, uint Sequence, EntityId Aim, bool Crosshair, bool Overhead,
     bool IncludeCrosshairLevel = false, bool IncludeHealthTotals = false, bool IncludePlayerReadings = false,
-    bool IncludeTamingProgress = false, bool IncludeTamingAlert = false)
+    bool IncludeTamingProgress = false, bool IncludeTamingAlert = false, byte VisibleEnemyAspect = 0)
     : INetMessage<InspectRequest>
 {
     public void Encode(NetWriter writer)
     {
         writer.UInt32(Session).UInt32(Sequence).Entity(Aim).Bool(Crosshair).Bool(Overhead);
-        if (IncludeCrosshairLevel || IncludeHealthTotals || IncludePlayerReadings || IncludeTamingProgress || IncludeTamingAlert)
+        bool visible = VisibleEnemyAspect != 0;
+        if (IncludeCrosshairLevel || IncludeHealthTotals || IncludePlayerReadings || IncludeTamingProgress || IncludeTamingAlert || visible)
             writer.Byte(IncludeCrosshairLevel ? (byte)1 : (byte)0);
-        if (IncludeHealthTotals || IncludePlayerReadings || IncludeTamingProgress || IncludeTamingAlert)
+        if (IncludeHealthTotals || IncludePlayerReadings || IncludeTamingProgress || IncludeTamingAlert || visible)
             writer.Byte(IncludeHealthTotals ? (byte)1 : (byte)0);
-        if (IncludePlayerReadings || IncludeTamingProgress || IncludeTamingAlert)
+        if (IncludePlayerReadings || IncludeTamingProgress || IncludeTamingAlert || visible)
             writer.Byte(IncludePlayerReadings ? (byte)1 : (byte)0);
-        if (IncludeTamingProgress || IncludeTamingAlert)
+        if (IncludeTamingProgress || IncludeTamingAlert || visible)
             writer.Byte(IncludeTamingProgress ? (byte)1 : (byte)0);
-        if (IncludeTamingAlert)
-            writer.Byte(1);
+        if (IncludeTamingAlert || visible)
+            writer.Byte(IncludeTamingAlert ? (byte)1 : (byte)0);
+        if (visible)
+            writer.Byte(VisibleEnemyAspect);
     }
 
     public static InspectRequest Decode(ref NetReader reader)
@@ -35,8 +38,9 @@ internal readonly record struct InspectRequest(uint Session, uint Sequence, Enti
         bool includePlayerReadings = !reader.End && reader.Byte() == 1;
         bool includeTamingProgress = !reader.End && reader.Byte() == 1;
         bool includeTamingAlert = !reader.End && reader.Byte() == 1;
+        byte visibleEnemyAspect = reader.End ? (byte)0 : reader.Byte();
         return new(session, sequence, aim, crosshair, overhead, includeCrosshairLevel, includeHealthTotals, includePlayerReadings,
-            includeTamingProgress, includeTamingAlert);
+            includeTamingProgress, includeTamingAlert, visibleEnemyAspect);
     }
 }
 

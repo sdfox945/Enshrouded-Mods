@@ -17,7 +17,10 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
     private EnemySnapshot? _snapshot;
     private OverlayView? _view;
     private UiImage? _symbols;
+    private readonly UiImage?[] _gameDamageIcons = new UiImage?[EnemyReading.DamageTypes];
     private int _aimDotSize;
+    // Aspect ratio times 32. Zero on the wire means the client did not request visible enemies.
+    private int _viewportAspect = 57;
 
     internal void OnReply(EnemySnapshot snapshot, NetPeer sender)
     {
@@ -71,7 +74,8 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
         var pinnedTarget = settings.CrosshairPanel.KeepPanelOnLockedTarget ? locked : EntityId.None;
         bool crosshair = ShowPanel(settings.CrosshairPanel, fighting, pinnedTarget);
         bool overhead = settings.OverheadHud.ShowOverheadStrip &&
-            (fighting || settings.OverheadHud.ShowOverheadOutsideCombat || !locked.IsNone || RangedAim.IsActive(local));
+            (fighting || settings.OverheadHud.ShowOverheadOutsideCombat || settings.OverheadHud.ShowVisibleEnemies ||
+                !locked.IsNone || RangedAim.IsActive(local));
         bool aimChanged = aim != _lastAim;
         if (now >= _nextRequest || (aimChanged && now >= _nextRequest - settings.PositionAndRange.RefreshMilliseconds + 125))
         {
@@ -82,7 +86,9 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
                     (settings.OverheadHud.ShowOverheadStrip && settings.OverheadHud.OverheadHealthText != HealthTextMode.Off),
                 IncludePlayerReadings: true,
                 IncludeTamingProgress: settings.Wildlife.ShowTamingProgress,
-                IncludeTamingAlert: settings.Wildlife.ShowTamingProgress);
+                IncludeTamingAlert: settings.Wildlife.ShowTamingProgress,
+                VisibleEnemyAspect: settings.OverheadHud.ShowOverheadStrip && settings.OverheadHud.ShowVisibleEnemies
+                    ? (byte)Volatile.Read(ref _viewportAspect) : (byte)0);
             if (Client.IsHosting)
                 inspectHost(query);
             else if (Network.Available && Network.Server?.HasChannel(EnemyWeaknessHudMod.ChannelName) == true)
@@ -134,6 +140,8 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
 
     internal void Draw(RenderFrameEvent frame)
     {
+        if (frame.Width > 0 && frame.Height > 0)
+            Volatile.Write(ref _viewportAspect, (int)Math.Clamp(Math.Round(frame.Width / (double)frame.Height * 32), 16, 255));
         if (!frame.Camera.Valid || frame.MenuOpen || frame.Capturing || frame.Screen.Kind != ScreenKind.InGame)
             return;
 
@@ -141,7 +149,10 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
         {
             if (_symbols is null && _symbolBytes is not null && Ui.Available)
                 _symbols = Ui.LoadImage(_symbolBytes);
-            EnemyOverlay.Draw(frame, view, _symbols);
+            if (view.Style.UseGameDamageIcons)
+                for (int type = 0; type < _gameDamageIcons.Length; type++)
+                    _gameDamageIcons[type] = DamageIcons.GameImage(type);
+            EnemyOverlay.Draw(frame, view, _symbols, view.Style.UseGameDamageIcons ? _gameDamageIcons : null);
         }
 
         int dotSize = Volatile.Read(ref _aimDotSize);

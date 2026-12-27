@@ -1,3 +1,4 @@
+using System.Numerics;
 using Kiln;
 
 namespace EnemyWeaknessHud;
@@ -8,6 +9,22 @@ internal static class RangedAim
         (PlayerStates.Check(player, PlayerStateId.InRangeCombatPreparing) == true ||
          PlayerStates.Check(player, PlayerStateId.InRangeCombatShooting) == true ||
          PlayerStates.Check(player, PlayerStateId.InRangeCombatKeepTarget) == true);
+
+    internal static bool WithinView(PlayerAim aim, WorldPosition feet, double aspect)
+    {
+        if (!(aim.FieldOfView is > 0 and < MathF.PI && aspect is >= 0.5 and <= 8))
+            return false;
+
+        var offset = new Vector3((float)(feet.X - aim.Origin.X), (float)(feet.Y + 1 - aim.Origin.Y),
+            (float)(feet.Z - aim.Origin.Z));
+        var camera = Vector3.Transform(offset, Quaternion.Conjugate(aim.Rotation));
+        if (!(camera.Z > 0))
+            return false;
+
+        double vertical = camera.Z * Math.Tan(aim.FieldOfView / 2);
+        // Creature anchors vary in height. The client's projection does the final clipping.
+        return Math.Abs(camera.X) <= vertical * aspect && Math.Abs(camera.Y) <= vertical + 1;
+    }
 
     // An approximate body-sized aim cone when the stock trace has no enemy.
     internal static double Score(PlayerAim aim, WorldPosition feet) =>

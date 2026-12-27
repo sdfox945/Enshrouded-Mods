@@ -139,6 +139,9 @@ public sealed class ClientSettings
         [ConfigKey("showOverheadHud")]
         public bool ShowOverheadStrip { get; set; } = true;
 
+        [Comment("Show overhead readings for visible enemies even before you aim at them or enter combat.")]
+        public bool ShowVisibleEnemies { get; set; }
+
         [Comment("Allow the overhead HUD while aiming outside combat.")]
         [ConfigKey("showOverheadHudOutsideCombat")]
         public bool ShowOverheadOutsideCombat { get; set; }
@@ -261,6 +264,12 @@ public sealed class ClientSettings
         [Comment("Use distinct colors for weakness, resistance, immunity, and neutral damage.")]
         [ConfigKey("colorDamageIndicators")]
         public bool ColorCode { get; set; } = true;
+
+        [Comment("When damage colors are on, color by damage type. The arrow, cross, or dash still shows the effect.")]
+        public bool ColorByDamageType { get; set; }
+
+        [Comment("Use the game's weapon tooltip icons when available. Turn off to use the original mod icons.")]
+        public bool UseGameDamageIcons { get; set; } = true;
 
         [Comment("Treat smaller changes in damage as neutral. Enter the difference from normal damage in percent.")]
         [ConfigKey("minimumDamageDifference")]

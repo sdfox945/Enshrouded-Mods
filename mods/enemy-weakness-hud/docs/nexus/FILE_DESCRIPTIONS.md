@@ -1,4 +1,13 @@
-# Enemy Weakness HUD 0.4.5 file description
+# Enemy Weakness HUD 0.5.0 file description
+
+- Display name **Enemy Weakness HUD 0.5.0**
+- Archive `enemy-weakness-hud-0.5.0.zip`
+
+```text
+Adds Visible Enemies mode, optional damage-type colors, and Enshrouded's damage icons with a toggle for the original icons. Dedicated gameplay verified on Kiln dev.33.35. Requires Mod API 0.2.49.
+```
+
+## 0.4.5 file description
 
 - Display name **Enemy Weakness HUD 0.4.5**
 - Archive `enemy-weakness-hud-0.4.5.zip`

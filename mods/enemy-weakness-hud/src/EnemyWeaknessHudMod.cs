@@ -32,7 +32,8 @@ public sealed class EnemyWeaknessHudMod : Mod
 
         if (Client.IsClient)
         {
-            _client = new(Config.Register<ClientSettings>(ConfigKind.Client), _channel, Context.Files, Context.Tasks,
+            var clientSettings = Config.Register<ClientSettings>(ConfigKind.Client);
+            _client = new(clientSettings, _channel, Context.Files, Context.Tasks,
                 request => Volatile.Write(ref _hostRequest, new HostRequest(Client.LocalPlayer, request)),
                 () => Volatile.Read(ref _hostResponse));
             Client.Tick += _client.OnTick;
@@ -40,7 +41,7 @@ public sealed class EnemyWeaknessHudMod : Mod
             Events.On<RenderFrameEvent>(_client.Draw);
             if (Ui.Available)
             {
-                _legend = new(Context.Files);
+                _legend = new(Context.Files, clientSettings);
                 if (!_legend.HasImage)
                     Log.Warn("The Enemy HUD Legend image is missing. The legend uses its text fallback.");
             }

@@ -5,13 +5,16 @@ using Kiln;
 namespace EnemyWeaknessHud;
 
 internal sealed record OverlayStyle(bool Weakness, bool Resistance, bool Immunity, bool Neutral, bool ColorCode,
+    bool ColorByDamageType, bool UseGameDamageIcons,
     bool Health, bool EnemyLevel, bool ColorEnemyLevels, int EnemyLevelColorThreshold, bool SpawnerHealth, bool Stun, bool EmptyStun,
     bool OverheadNumbers, int Threshold, int Distance, int MaxOverhead, int PanelScale, int OverheadScale, int IconScale,
     CrosshairPanelPlacement PanelPosition, int PanelOffset, int OverheadX, int OverheadY, int Opacity,
     bool PanelHealth, HealthTextMode PanelHealthText, HealthTextMode OverheadHealthText, bool ShowTamingProgress)
 {
     internal static OverlayStyle From(ClientSettings s) => new(s.DamageReadings.ShowWeaknesses, s.DamageReadings.ShowResistances, s.DamageReadings.ShowImmunities,
-        s.DamageReadings.ShowNeutralInCrosshair, s.DamageReadings.ColorCode, s.OverheadHud.ShowOverheadHealthBar, s.EnemyLevels.ShowEnemyLevel, s.EnemyLevels.ColorEnemyLevels, s.EnemyLevels.EnemyLevelColorThreshold,
+        s.DamageReadings.ShowNeutralInCrosshair, s.DamageReadings.ColorCode, s.DamageReadings.ColorByDamageType,
+        s.DamageReadings.UseGameDamageIcons, s.OverheadHud.ShowOverheadHealthBar, s.EnemyLevels.ShowEnemyLevel,
+        s.EnemyLevels.ColorEnemyLevels, s.EnemyLevels.EnemyLevelColorThreshold,
         s.OverheadHud.ShowSpawnerHealth, s.OverheadHud.ShowStunGauge, s.OverheadHud.ShowEmptyStunGauge, s.DamageReadings.ShowOverheadMultipliers,
         s.DamageReadings.MinimumDifferencePercent, s.PositionAndRange.DisplayDistanceMeters, s.PositionAndRange.MaxOverheadEnemies, s.ScaleAndAppearance.CrosshairSizePercent,
         s.ScaleAndAppearance.OverheadSizePercent, s.ScaleAndAppearance.OverheadDamageIconScale, s.CrosshairPanel.CrosshairPanelPosition,
@@ -58,7 +61,6 @@ internal sealed record TamingReadout(TamingProgress Progress)
 internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, string? LevelLabel, string? HealthLabel)
 {
     private const float MoveMilliseconds = 120;
-    private static readonly string[] Names = ["Cutting", "Piercing", "Blunt", "Poison", "Fire", "Ice", "Shroud", "Shock"];
     private WorldPosition? From { get; init; }
     private long MoveStarted { get; init; }
     internal TamingReadout? Taming { get; init; }
@@ -111,7 +113,7 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, 
             {
                 string precision = factor is > 0 and < 0.01f || Math.Abs(factor - 1f) is > 0 and < 0.01f
                     ? "0.####" : "0.##";
-                badges.Add(new(type, Names[type], "×" + factor.ToString(precision, CultureInfo.InvariantCulture), affinity));
+                badges.Add(new(type, DamageIcons.Names[type], "×" + factor.ToString(precision, CultureInfo.InvariantCulture), affinity));
             }
         }
 
@@ -166,7 +168,7 @@ internal static class EnemyOverlay
     private const float HeartSpacing = 11;
     private const float TamingAlertWidth = 13;
 
-    internal static void Draw(RenderFrameEvent frame, OverlayView view, UiImage? symbols)
+    internal static void Draw(RenderFrameEvent frame, OverlayView view, UiImage? symbols, UiImage?[]? gameIcons)
     {
         if (frame.Width < 24 || frame.Height < 24)
             return;
@@ -176,18 +178,18 @@ internal static class EnemyOverlay
         int count = 0;
         foreach (var enemy in view.Overhead)
         {
-            if (DrawOverhead(frame, view.Style, enemy, drawn[..count], viewportScale, symbols, view.PlayerLevel,
+            if (DrawOverhead(frame, view.Style, enemy, drawn[..count], viewportScale, symbols, gameIcons, view.PlayerLevel,
                 !enemy.Reading.IsPlayer && enemy.Reading.Entity == view.LockedTarget) is { } bounds)
                 drawn[count++] = bounds;
         }
         if (view.Panel is { } panel)
-            DrawPanel(frame, view.Style, panel, viewportScale, symbols, view.PlayerLevel);
+            DrawPanel(frame, view.Style, panel, viewportScale, symbols, gameIcons, view.PlayerLevel);
     }
 
     internal static float ViewportScale(float width, float height) => MathF.Min(width / 1920, height / 1080);
 
     private static PanelBounds? DrawOverhead(RenderFrameEvent frame, OverlayStyle style, EnemyDisplay display,
-        ReadOnlySpan<PanelBounds> drawn, float viewportScale, UiImage? symbols, int playerLevel, bool locked)
+        ReadOnlySpan<PanelBounds> drawn, float viewportScale, UiImage? symbols, UiImage?[]? gameIcons, int playerLevel, bool locked)
     {
         if (!frame.World.ToScreen(display.HeadAt(Environment.TickCount64), out var point))
             return null;
@@ -281,8 +283,8 @@ internal static class EnemyOverlay
         foreach (var badge in display.Badges)
         {
             draw.FillRect(left, y - 9 * iconScale, left + width - 2 * iconScale, y + 9 * iconScale, Back(style), 3 * iconScale);
-            var color = BadgeColor(style, badge.Affinity);
-            DrawType(draw, badge.Type, left + 7 * iconScale, y, iconScale, color, symbols);
+            var color = BadgeColor(style, badge.Type, badge.Affinity);
+            DrawType(draw, badge.Type, left + 7 * iconScale, y, iconScale, color, symbols, gameIcons?[badge.Type]);
             DrawAffinity(draw, badge.Affinity, left + 16 * iconScale, y, iconScale, color);
             if (style.OverheadNumbers)
                 draw.Text(left + 23 * iconScale, y, badge.Number, color, 11 * iconScale, middle: true);
@@ -343,7 +345,7 @@ internal static class EnemyOverlay
     }
 
     private static void DrawPanel(RenderFrameEvent frame, OverlayStyle style, EnemyDisplay display, float viewportScale,
-        UiImage? symbols, int playerLevel)
+        UiImage? symbols, UiImage?[]? gameIcons, int playerLevel)
     {
         float scale = viewportScale * style.PanelScale / 100f;
         var draw = frame.Draw;
@@ -397,8 +399,8 @@ internal static class EnemyOverlay
                 Muted, 13 * scale, middle: true);
         foreach (var badge in display.Badges)
         {
-            var color = BadgeColor(style, badge.Affinity);
-            DrawType(draw, badge.Type, x + 15 * scale, y, scale, color, symbols);
+            var color = BadgeColor(style, badge.Type, badge.Affinity);
+            DrawType(draw, badge.Type, x + 15 * scale, y, scale, color, symbols, gameIcons?[badge.Type]);
             DrawAffinity(draw, badge.Affinity, x + 29 * scale, y, scale, color);
             draw.Text(x + 39 * scale, y, badge.Name, Text, 14 * scale, middle: true);
             draw.Text(x + width - 11 * scale, y, badge.Number, color, 14 * scale, TextAlign.Right, middle: true);
@@ -449,7 +451,8 @@ internal static class EnemyOverlay
         return Text;
     }
 
-    private static Color BadgeColor(OverlayStyle style, Affinity affinity) => !style.ColorCode ? Text : affinity switch
+    internal static Color BadgeColor(OverlayStyle style, int type, Affinity affinity) =>
+        !style.ColorCode ? Text : style.ColorByDamageType ? DamageIcons.TypeColor(type) : affinity switch
     {
         Affinity.Weakness => new Color(159, 229, 155),
         Affinity.Resistance => new Color(251, 194, 115),
@@ -477,8 +480,16 @@ internal static class EnemyOverlay
         }
     }
 
-    private static void DrawType(RenderDraw draw, int type, float x, float y, float s, Color color, UiImage? symbols)
+    private static void DrawType(RenderDraw draw, int type, float x, float y, float s, Color color, UiImage? symbols, UiImage? gameIcon)
     {
+        if (gameIcon is { Width: > 0, Height: > 0 })
+        {
+            float scale = 13 * s / Math.Max(gameIcon.Width, gameIcon.Height);
+            float halfWidth = gameIcon.Width * scale / 2;
+            float halfHeight = gameIcon.Height * scale / 2;
+            draw.Image(gameIcon, x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight, color);
+            return;
+        }
         // The atlas holds the Poison, Fire, and Shroud silhouettes used in the legend.
         int cell = type switch { 3 => 0, 4 => 1, 6 => 2, _ => -1 };
         if (symbols is not null && cell >= 0)

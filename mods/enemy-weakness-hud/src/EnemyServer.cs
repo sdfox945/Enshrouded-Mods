@@ -82,12 +82,19 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
             bool playerReadings = request.IncludePlayerReadings && Players.Available && Combat.Available;
             bool inspectPvp = playerReadings && settings.Targets.ShowPvpOpponents && PlayerHostility.Available;
             var aim = ReadAimed(player, request.Aim, origin, settings, inspectPvp);
-            if (aim is null)
+            bool visibleEnemies = overheadAllowed && request.VisibleEnemyAspect >= 16;
+            bool scanCreatures = aim is null && (crosshairAllowed || (overheadAllowed &&
+                (settings.Targets.AllowPassiveWildlifeInspection || RangedAim.IsActive(player))));
+            var camera = visibleEnemies || scanCreatures || (aim is null && inspectPvp) ? ReadCamera(player, origin) : null;
+            if (camera is not null && (scanCreatures || visibleEnemies))
+                RefreshAimCandidates(origin, settings, session, now);
+            if (aim is null && camera is { } aimedView)
             {
-                bool scanCreatures = crosshairAllowed || (overheadAllowed &&
-                    (settings.Targets.AllowPassiveWildlifeInspection || RangedAim.IsActive(player)));
+                IEnumerable<EntityId> candidates = scanCreatures ? session.AimCandidates : [];
+                if (inspectPvp)
+                    candidates = candidates.Concat(Players.All.Where(other => other.State == PlayerState.InGame).Select(other => other.Entity));
                 if (scanCreatures || inspectPvp)
-                    aim = FindCameraTarget(player, origin, settings, session, now, scanCreatures, inspectPvp);
+                    aim = ReadCameraTarget(player, origin, aimedView, candidates, settings, inspectPvp);
             }
             if (request.IncludeTamingProgress && aim is { IsPlayer: false, IsSpawner: false } &&
                 ReadTamingProgress(aim.Entity, request.IncludeTamingAlert) is { } taming)
@@ -102,9 +109,12 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
                         session.Remember(aim.Entity, now);
                 }
 
+                if (visibleEnemies && camera is { } visibleView)
+                    AddVisibleEnemies(player, origin, visibleView, request.VisibleEnemyAspect / 32.0, session.AimCandidates, settings, overhead);
+
                 foreach (var (entity, seen) in session.Recent.OrderByDescending(pair => pair.Value).ToArray())
                 {
-                    if (entity == aim?.Entity)
+                    if (overhead.Any(row => row.Entity == entity))
                         continue;
                     bool expired = now - seen > settings.Limits.RecentCombatSeconds * 1000L;
                     if (entity.IsPlayer ? expired || !inspectPvp || !IsPvpOpponent(player, entity)
@@ -142,15 +152,14 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
         }
     }
 
-    private EnemyReading? FindCameraTarget(EntityId player, WorldPosition origin, ServerSettings settings, PlayerSession session, long now,
-        bool scanCreatures, bool inspectPvp)
-    {
-        if (!Capabilities.Is("players.aim") ||
-            PlayerStates.AimOf(player) is not { } camera || !(camera.Origin.DistanceTo(origin) <= 25))
-            return null;
+    private static PlayerAim? ReadCamera(EntityId player, WorldPosition origin) =>
+        Capabilities.Is("players.aim") && PlayerStates.AimOf(player) is { } camera && camera.Origin.DistanceTo(origin) <= 25
+            ? camera : null;
 
-        if (scanCreatures && (now >= session.NextAimScan || session.ScanOrigin.DistanceTo(origin) > 12 ||
-            session.ScanRange != settings.Limits.MaxDistanceMeters))
+    private static void RefreshAimCandidates(WorldPosition origin, ServerSettings settings, PlayerSession session, long now)
+    {
+        if (now >= session.NextAimScan || session.ScanOrigin.DistanceTo(origin) > 12 ||
+            session.ScanRange != settings.Limits.MaxDistanceMeters)
         {
             session.AimCandidates = Creatures.Available && Capabilities.Is("kiln.spawn")
                 ? Creatures.Near(origin, settings.Limits.MaxDistanceMeters) : [];
@@ -159,10 +168,33 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
             session.ScanOrigin = origin;
         }
 
-        IEnumerable<EntityId> candidates = scanCreatures ? session.AimCandidates : [];
-        if (inspectPvp)
-            candidates = candidates.Concat(Players.All.Where(other => other.State == PlayerState.InGame).Select(other => other.Entity));
-        return ReadCameraTarget(player, origin, camera, candidates, settings, inspectPvp);
+    }
+
+    internal void AddVisibleEnemies(EntityId player, WorldPosition origin, PlayerAim camera, double aspect,
+        IEnumerable<EntityId> candidates, ServerSettings settings, List<EnemyReading> overhead)
+    {
+        int limit = settings.Limits.MaxOverheadEnemies;
+        if (overhead.Count >= limit)
+            return;
+
+        List<(EntityId Entity, double Distance)> inView = [];
+        foreach (var entity in candidates)
+        {
+            if (entity.IsPlayer || overhead.Any(row => row.Entity == entity) || !World.TryGetPosition(entity, out var position))
+                continue;
+            double distance = origin.DistanceTo(position);
+            if (distance <= settings.Limits.MaxDistanceMeters && RangedAim.WithinView(camera, position, aspect))
+                inView.Add((entity, distance));
+        }
+
+        // Keep the additional authoritative reads bounded even in dense crowds.
+        foreach (var candidate in inView.OrderBy(row => row.Distance).ThenBy(row => row.Entity.Value).Take(3 * limit))
+        {
+            if (ReadTarget(player, candidate.Entity, origin, settings, inspectPvp: false, enemiesOnly: true) is { } reading)
+                overhead.Add(reading);
+            if (overhead.Count >= limit)
+                break;
+        }
     }
 
     internal EnemyReading? ReadCameraTarget(EntityId player, WorldPosition origin, PlayerAim camera,
@@ -229,7 +261,7 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
     }
 
     private EnemyReading? ReadTarget(EntityId player, EntityId entity, WorldPosition origin, ServerSettings settings, bool inspectPvp,
-        bool aimed = false, double? tameableBodyHeight = null)
+        bool aimed = false, double? tameableBodyHeight = null, bool enemiesOnly = false)
     {
         if (entity.IsNone || entity == player || !Capabilities.Is("kiln.world") ||
             !World.TryGetPosition(entity, out var position))
@@ -248,9 +280,11 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
 
         var creature = Creatures.Of(entity);
         if (!creature.Exists || creature.Inspect() is not { Dead: false } info)
-            return settings.Targets.IncludeDestructibleSpawners ? ReadSpawner(player, entity, position, (float)distance, settings) : null;
+            return !enemiesOnly && settings.Targets.IncludeDestructibleSpawners ? ReadSpawner(player, entity, position, (float)distance, settings) : null;
         var kind = ClassifyTarget(info.Faction, info.Kind, info.HasAi, settings.Targets.IncludeWildlife,
             aimed && settings.Targets.AllowPassiveWildlifeInspection);
+        if (enemiesOnly && kind != HudTargetKind.Enemy)
+            return null;
         bool passive = kind == HudTargetKind.PassiveWildlife;
         // Wild dogs and cats can report 0/0 while alive. Only the native wild phases
         // can substitute for missing health, never zero health with a known maximum.

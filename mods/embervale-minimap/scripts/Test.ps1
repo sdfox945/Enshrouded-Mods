@@ -4,27 +4,21 @@ param(
     [string] $KilnHostDir,
     [string] $DotNet = 'dotnet',
     [string] $MapCatalog,
-    [string] $ClientSupportDll
+    [string] $ClientSupportDll,
+    [switch] $KeepGenerated,
+    [string] $BuildPython
 )
 
 $ErrorActionPreference = 'Stop'
-$project = (Resolve-Path -LiteralPath "$PSScriptRoot/..").Path
-$hostDir = (Resolve-Path -LiteralPath $KilnHostDir).Path
-$work = Join-Path "$project/.out" ("checks-" + [Guid]::NewGuid().ToString('N'))
-$null = New-Item -ItemType Directory -Path $work
-
+. "$PSScriptRoot/Build-Tools.ps1"
 if ($ClientSupportDll -and !$MapCatalog) { throw 'The Client Support check needs the extracted map catalog.' }
-$argsForChecks = @("$work/terrain.rgba", "$work/fixtures")
-if ($MapCatalog) { $argsForChecks += (Resolve-Path -LiteralPath $MapCatalog).Path }
-if ($ClientSupportDll) { $argsForChecks += (Resolve-Path -LiteralPath $ClientSupportDll).Path }
-
-# A synthetic terrain atlas is sufficient for the deterministic checks.
-$pixels = [byte[]]::new(1280 * 1280 * 4)
-[Array]::Fill($pixels, [byte]144)
-[IO.File]::WriteAllBytes($argsForChecks[0], $pixels)
-
-& $DotNet build "$project/tests/EmbervaleMinimap.Checks.csproj" -c Release --artifacts-path "$work/build" `
-    "-p:KilnHostDir=$hostDir" --disable-build-servers
-if ($LASTEXITCODE -ne 0) { throw 'Could not build Embervale Minimap checks.' }
-& $DotNet "$work/build/bin/EmbervaleMinimap.Checks/release/EmbervaleMinimap.Checks.dll" @argsForChecks
-if ($LASTEXITCODE -ne 0) { throw 'Embervale Minimap checks failed.' }
+$python = Resolve-BuildPython $BuildPython
+$arguments = @(
+    'checks', '--dotnet', (Get-Command $DotNet -CommandType Application -ErrorAction Stop).Source,
+    '--client-host', (Resolve-Path -LiteralPath $KilnHostDir).Path
+)
+if ($MapCatalog) { $arguments += @('--catalog', (Resolve-Path -LiteralPath $MapCatalog).Path) }
+if ($ClientSupportDll) { $arguments += @('--support', (Resolve-Path -LiteralPath $ClientSupportDll).Path) }
+if ($KeepGenerated) { $arguments += '--keep-generated' }
+& $python -B "$PSScriptRoot/build_storage.py" @arguments
+if ($LASTEXITCODE -ne 0) { throw 'Embervale Minimap checks failed. See the job log above.' }

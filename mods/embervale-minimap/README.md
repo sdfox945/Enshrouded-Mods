@@ -75,7 +75,7 @@ Chest dimming requires the game to report an opened, empty chest while its area 
 
 ## Build and test
 
-Build on Windows x64 using PowerShell 7, the .NET 10 SDK, the x64 MSVC tools and a Windows SDK with WIC headers and libraries. Run the scripts from an x64 Developer PowerShell.
+Build on Windows x64 using PowerShell 7, the .NET 10 SDK, the x64 MSVC tools and a Windows SDK with WIC headers and libraries. Run the scripts from an x64 Developer PowerShell. The offline checks also require Python 3.11+ and the repository’s [shared test manager](../../tools/test-manager/README.md). Use `-BuildPython <python.exe>` to select an executable. The embedded Python ZIP is a separate edition resource.
 
 | Input | Source |
 | --- | --- |
@@ -94,7 +94,14 @@ Use `-ClientVersion` and `-ClientSupportVersion` with `-OutputDirectory` when bu
 
 The lore lookup contains only the extracted coordinates and numeric journal requirement IDs. [Extract-LoreCatalog.py](scripts/Extract-LoreCatalog.py) reproduces it from the verified game's local archive, Kiln's game-art marker cache, and the matching Kiln `tools/kfc` source.
 
-The test script uses a synthetic atlas and writes its fixtures to `.out/`. Pass `-MapCatalog` to test a locally extracted `admin-assets/map/game/markers.json`. Adding `-ClientSupportDll` exercises terrain decoding against that local cache when both its detail tiles and shaded tiles are present. Automated tests cover fog compositing, projection, scaling, preferences, marker filtering, chest dimming, and relay serialization. They do not verify gameplay on a new Enshrouded build.
+The test script uses a synthetic atlas and writes its fixtures to a fresh `.out/jobs/checks-*/` directory. Pass `-MapCatalog` to test a locally extracted `admin-assets/map/game/markers.json`. Adding `-ClientSupportDll` exercises terrain decoding against that local cache when both its detail tiles and shaded tiles are present. Automated tests cover fog compositing, projection, scaling, preferences, marker filtering, chest dimming, and relay serialization. They do not verify gameplay on a new Enshrouded build.
+
+### Offline checks and retained evidence
+
+The checks job prints its output path. Keep its build log, result, previews and fixtures. The runner reuses verified compilation outputs under `.out/incremental/` with a separate writer lock. It selects a new cache when the toolchain, runtime references or project inputs change in ways that require a fresh slot. Failed or changed slots remain available for diagnosis.
+
+Successful checks release the synthetic atlas and any verified, redundant dungeon-tool extractions owned by the job. Use `-KeepGenerated` to retain those copies for comparison. Offline checks use their own lock and do not acquire the shared game or server lease. Run `python -B tests/test_build_storage.py -v` on a filesystem that supports hard links to verify the storage helpers.
+
 
 ## Credits and license
 

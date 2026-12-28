@@ -9,7 +9,8 @@ internal sealed class MinimapAppearance : IDisposable
 {
     private const int Colors = 4;
     private const int Dungeon = 5;
-    private static readonly string[] Groups = ["Layout", "Markers", "Multiplayer", "Off-screen arrows", "Colors", "Dungeon"];
+    private const int IconSizes = 6;
+    private static readonly string[] Groups = ["Layout", "Markers", "Multiplayer", "Off-screen arrows", "Colors", "Dungeon", "Icon sizes"];
     private static readonly (string Path, string Label)[][] Fields =
     [
         [("shape", "Shape"), ("corner", "HUD position"), ("orientation", "Map orientation"),
@@ -20,16 +21,27 @@ internal sealed class MinimapAppearance : IDisposable
          ("horizontalInset", "Horizontal inset"), ("verticalInset", "Vertical inset"),
          ("reserveQuestTrackerSpace", "Reserve quest tracker space"), ("showTime", "Show time"),
          ("showWeather", "Show weather"), ("textScalePercent", "Time and weather scale")],
-        [("useVanillaIcons", "Use Vanilla Icons"), ("markerScalePercent", "Marker scale"), ("labelScalePercent", "Label scale"),
-         ("npcIconScalePercent", "NPC icon scale"), ("showMarkerLabels", "Always show labels"),
+        [("useVanillaIcons", "Use Vanilla Icons"), ("showMarkerLabels", "Always show labels"),
          ("showQuestObjectives", "Show quest objectives"), ("showLandmarks", "Show landmarks"),
          ("showAltars", "Show Flame Altars"), ("showSpires", "Show Ancient Spires"), ("showPings", "Show pings"),
          ("showCustomPins", "Show custom pins"), ("showNpcs", "Show NPCs"),
-         ("showLore", "Show lore"), ("loreIconScalePercent", "Lore icon scale"),
+         ("showPets", "Show Pets"), ("showTameableAnimals", "Show Tameable Animals"),
+         ("useSpeciesIcons", "Use Species Icons"),
+         ("showSpeciesCat", "Show Cats"),
+         ("showSpeciesDog", "Show Dogs"),
+         ("showSpeciesGoat", "Show Goats"),
+         ("showSpeciesBunny", "Show Bunnies"),
+         ("showSpeciesCatdeer", "Show Fae Deer"),
+         ("showSpeciesYak", "Show Yaks"),
+         ("showSpeciesTurkey", "Show Redtails & Sailers"),
+         ("showSpeciesCapybara", "Show Capybaras"),
+         ("showSpeciesSandDigger", "Show Sand Diggers"),
+         ("showSpeciesPanda", "Show Pandas"),
+         ("showLore", "Show lore"),
          ("collectedLoreDimmingPercent", "Collected lore dimming"),
          ("showGoldChests", "Show gold chests"), ("showSilverChests", "Show silver chests"),
          ("showWoodenChests", "Show wooden chests"), ("worldLootChestRangeMetres", "Chest range"),
-         ("chestIconScalePercent", "Chest icon scale"), ("lootedChestDimmingPercent", "Looted chest dimming"),
+         ("lootedChestDimmingPercent", "Looted chest dimming"),
          ("showUpdrafts", "Show nearby updrafts"), ("showJumpPads", "Show nearby jump pads"),
          ("showGrapplePoints", "Show nearby grapple points"), ("showFossils", "Show fossils"),
          ("showPearlClams", "Show pearl clams"), ("showFishingSpots", "Show fishing spots"),
@@ -40,8 +52,7 @@ internal sealed class MinimapAppearance : IDisposable
          ("showTeamWaypoints", "Show shared waypoints"), ("shareWaypoint", "Share my waypoint"),
          ("shareExploration", "Share exploration")],
         [("showOffMapArrows", "Show off-screen arrows"), ("showQuestOffMapArrows", "Quest arrows"),
-         ("showPlayerOffMapArrows", "Player arrows"), ("showWaypointOffMapArrows", "Waypoint arrows"),
-         ("offMapArrowScalePercent", "Off-screen arrow scale")],
+         ("showPlayerOffMapArrows", "Player arrows"), ("showWaypointOffMapArrows", "Waypoint arrows")],
         [],
         [("dungeonChestProximity", "Show nearby chests on unexplored floors"),
          ("dungeonChestProximityMetres", "Chest proximity range"),
@@ -51,7 +62,67 @@ internal sealed class MinimapAppearance : IDisposable
          ("showDungeonBeacons", "Show discovered Return Beacons"),
          ("showBarrierRunes", "Show Barrier Runes"),
          ("showArtifacts", "Show Artifacts"),
-         ("saveDungeonExploration", "Save dungeon exploration")]
+         ("saveDungeonExploration", "Save dungeon exploration")],
+        []
+    ];
+
+    private static readonly string[] ScaleGroups = ["General", "Players & pins", "Landmarks", "Loot & lore", "Traversal", "Dungeon", "Animals"];
+    private static readonly (string Path, string Label)[][] ScaleFields =
+    [
+        [(nameof(MinimapSettings.MarkerScalePercent), "General marker scale"),
+         (nameof(MinimapSettings.LabelScalePercent), "Label scale"),
+         (nameof(MinimapSettings.OffMapArrowScalePercent), "Off-screen arrow scale")],
+        [(nameof(MinimapSettings.LocalPlayerIconScalePercent), "My player arrow"),
+         (nameof(MinimapSettings.TeamPlayerIconScalePercent), "Other players"),
+         (nameof(MinimapSettings.LocalWaypointIconScalePercent), "My waypoint"),
+         (nameof(MinimapSettings.TeamWaypointIconScalePercent), "Shared waypoints"),
+         (nameof(MinimapSettings.CustomPinIconScalePercent), "Personal pins"),
+         (nameof(MinimapSettings.PingIconScalePercent), "Pings"),
+         (nameof(MinimapSettings.NpcIconScalePercent), "NPCs and survivors"),
+         (nameof(MinimapSettings.MainQuestIconScalePercent), "Main quest objectives"),
+         (nameof(MinimapSettings.SideQuestIconScalePercent), "Side quest objectives"),
+         (nameof(MinimapSettings.OtherQuestIconScalePercent), "Other quest objectives")],
+        [(nameof(MinimapSettings.AltarIconScalePercent), "Flame Altars"),
+         (nameof(MinimapSettings.FlameShrineIconScalePercent), "Flame Shrines"),
+         (nameof(MinimapSettings.SpireIconScalePercent), "Ancient Spires"),
+         (nameof(MinimapSettings.VaultIconScalePercent), "Ancient Vaults"),
+         (nameof(MinimapSettings.VillageIconScalePercent), "Villages"),
+         (nameof(MinimapSettings.FarmIconScalePercent), "Farms"),
+         (nameof(MinimapSettings.SurvivorCampIconScalePercent), "Survivor Camps"),
+         (nameof(MinimapSettings.EnemyCampIconScalePercent), "Enemy Camps"),
+         (nameof(MinimapSettings.CaveIconScalePercent), "Caves"),
+         (nameof(MinimapSettings.MineIconScalePercent), "Mines"),
+         (nameof(MinimapSettings.DungeonIconScalePercent), "Dungeon entrances"),
+         (nameof(MinimapSettings.TombIconScalePercent), "Hidden Tombs"),
+         (nameof(MinimapSettings.ShroudSiteIconScalePercent), "Shroud Roots and Elixir Wells"),
+         (nameof(MinimapSettings.ShroudLairIconScalePercent), "Shroud Lairs"),
+         (nameof(MinimapSettings.FastTravelIconScalePercent), "Fast travel points"),
+         (nameof(MinimapSettings.ObeliskIconScalePercent), "Ancient Obelisks"),
+         (nameof(MinimapSettings.NightSanctumIconScalePercent), "Night Sanctums"),
+         (nameof(MinimapSettings.BalefireIconScalePercent), "Balefires"),
+         (nameof(MinimapSettings.GemForgeIconScalePercent), "Gem Forges"),
+         (nameof(MinimapSettings.WaterSourceIconScalePercent), "Water sources"),
+         (nameof(MinimapSettings.GraveIconScalePercent), "Graves"),
+         (nameof(MinimapSettings.LandmarkIconScalePercent), "Other landmarks")],
+        [(nameof(MinimapSettings.LoreIconScalePercent), "Lore"),
+         (nameof(MinimapSettings.ChestIconScalePercent), "All world chests"),
+         (nameof(MinimapSettings.GoldChestIconScalePercent), "Gold chests"),
+         (nameof(MinimapSettings.SilverChestIconScalePercent), "Silver chests"),
+         (nameof(MinimapSettings.WoodenChestIconScalePercent), "Wooden chests"),
+         (nameof(MinimapSettings.FossilIconScalePercent), "Fossils"),
+         (nameof(MinimapSettings.PearlClamIconScalePercent), "Pearl clams"),
+         (nameof(MinimapSettings.FishingSpotIconScalePercent), "Fishing spots")],
+        [(nameof(MinimapSettings.UpdraftIconScalePercent), "Updrafts"),
+         (nameof(MinimapSettings.JumpPadIconScalePercent), "Jump pads"),
+         (nameof(MinimapSettings.GrappleIconScalePercent), "Grapple points"),
+         (nameof(MinimapSettings.DragonBrazierIconScalePercent), "Dragon Braziers"),
+         (nameof(MinimapSettings.PuzzleIconScalePercent), "Puzzles"),
+         (nameof(MinimapSettings.SecretDoorIconScalePercent), "Secret doors")],
+        [(nameof(MinimapSettings.BeaconIconScalePercent), "Return Beacons"),
+         (nameof(MinimapSettings.BarrierRuneIconScalePercent), "Barrier Runes"),
+         (nameof(MinimapSettings.ArtifactIconScalePercent), "Artifacts")],
+        [(nameof(MinimapSettings.PetIconScalePercent), "Pets"),
+         (nameof(MinimapSettings.TameableAnimalIconScalePercent), "Tameable Animals")]
     ];
 
     private static readonly string[] ColorNames = ["Main quests", "Side quests", "My waypoint", "Shared waypoints"];
@@ -64,6 +135,7 @@ internal sealed class MinimapAppearance : IDisposable
     private readonly UiKit _kit = new();
     private readonly IDisposable _page;
     private int _group, _colorChoice, _loadedColor = -1;
+    private int _scaleGroup;
     private float _hue, _saturation, _value;
     private UiImage? _preview;
     private (int Sprite, Color Color, float Scale) _previewKey;
@@ -110,9 +182,23 @@ internal sealed class MinimapAppearance : IDisposable
             return;
         }
         _loadedColor = -1;
+        if (_group == IconSizes)
+        {
+            DrawTabs(ui, kit, left, ScaleGroups, "icon-scale-group", ref _scaleGroup);
+            foreach (var (path, label) in ScaleFields[_scaleGroup])
+            {
+                kit.At(left, ui.Cursor.ScreenY);
+                var entry = MinimapPreferences.Fields[path];
+                DrawStepper(kit, entry, label, (int)entry.Property.GetValue(settings)!);
+            }
+            _editingName = false;
+            return;
+        }
 
         foreach (var (path, label) in Fields[_group])
         {
+            if (path.StartsWith("showSpecies", StringComparison.Ordinal) && !settings.ShowPets && !settings.ShowTameableAnimals)
+                continue;
             kit.At(left, ui.Cursor.ScreenY);
             var entry = MinimapPreferences.Fields[path];
             switch (entry.Property.GetValue(settings))
@@ -260,6 +346,7 @@ internal sealed class MinimapAppearance : IDisposable
         if (kit.Stepper(entry.Path, x, y, ref value, (long)range.Min, (long)range.Max, options))
             Save(entry.Path, (int)value);
         kit.At(area.X, y + MathF.Max(labelHeight, kit.LastStepper.Height) + kit.U(8));
+        kit.Draw.Space(0, 0);
     }
 
     private void DrawColors(UiDraw ui, UiKit kit, float left, MinimapSettings settings)

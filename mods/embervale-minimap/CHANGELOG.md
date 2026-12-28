@@ -2,6 +2,50 @@
 
 The packaged client and dedicated-server relay use separate version numbers. Entries below record project builds and include versions prepared for testing. See the [Nexus listing](https://www.nexusmods.com/enshrouded/mods/473?tab=files) for the files available there.
 
+## 1.3.4 client with Client Support 1.0.14 and dedicated relay 1.3.1
+
+- Customize individual marker sizes in the new Icon sizes tab, including each chest tier, players, waypoints, and animals.
+- Show nearby pets and tameable wildlife with optional species icons and individual filters, including Fae Deer and Redtails & Sailers. Both animal categories start off.
+- See Barrier Runes and Artifacts on other explored floors in the same Hollow Hall, with height indicators. Their markers dim when a pickup is detected and brighten when it returns.
+- Fixed a settings layout issue when a size control is last on the page.
+- Dedicated servers need the optional 1.3.1 relay for animal markers and shared dungeon pickup status.
+
+## 1.3.4-dev.8 client
+
+- Registers spacing after numeric settings controls to fix the ImGui layout warning when a stepper ends the page, including on Icon sizes.
+
+## 1.3.4-dev.7 client and 1.3.1-dev.4 relay
+
+- Adds ten species icons and individual filters under Markers. Known pets use teal and wild tameable animals use amber. The two animal categories still start off.
+- Adds an optional species channel for filtering before the marker limit. Older animal relays and unidentified species keep the generic markers.
+
+## 1.3.4-dev.6 client and 1.3.1-dev.3 relay
+
+- Adds a cached server-side animal lookup when the concurrent spatial query produces no usable candidates.
+- Records scan, eligibility, relay, and explored-terrain counts to help diagnose missing animal markers.
+
+## 1.3.4-dev.5 client and 1.3.1-dev.2 relay
+
+- Adds opt-in **Show Pets** and **Show Tameable Animals** marker filters for nearby loaded animals. Placed vanilla pets have a paw icon. Wild animals the game marks as tameable have a separate animal-head icon.
+- Adds independent sizing under **Icon sizes → Animals**. Dedicated servers use the updated optional relay to provide these markers.
+
+## 1.3.4-dev.4 client and 1.3.1-dev.1 relay
+
+- Dims fixed Barrier Rune and Artifact markers after the world reports the pickup entity was destroyed with a player close by. On dedicated servers this uses the updated optional relay.
+- Brightens those markers when the pickup entity reappears or after an estimated 30 minutes with the area unoccupied. A world restart clears the temporary collection state.
+
+## 1.3.4-dev.3 client
+
+- Keeps fixed Artifact markers visible from other floors after their location has been explored in the current Hollow Hall. Artifact height chevrons and labels use the pickup's elevation.
+
+## 1.3.4-dev.2 client
+
+- Keeps fixed Barrier Rune markers visible within minimap range when their floor has been explored in the current Hollow Hall. Height indicators show runes above or below the player.
+
+## 1.3.4-dev.1 client
+
+- Adds an **Icon sizes** tab with size controls for marker categories, individual chest tiers, player arrows, and waypoints. Existing size preferences carry over.
+
 ## 1.3.3 client with Client Support 1.0.14
 
 - Extends the optional Kiln Canvas to round north-up overworld maps and fits the round clip under the frame without shifting markers.

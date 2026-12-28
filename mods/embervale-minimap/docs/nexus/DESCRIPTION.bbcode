@@ -16,21 +16,23 @@ A customizable HUD minimap for Enshrouded with native exploration fog, loot and 
 [*]See gold, silver and wooden world chests in explored terrain. Control each chest type, its range, icon size, and looted dimming.
 [*]Enable [b]Markers → Show lore[/b] for lore markers in explored areas. Kiln's local journal dims collected lore. Client Support provides a fallback reader on supported builds.
 [*]Use the [b]Dungeon[/b] tab for the six Hollow Halls. Adjust the exploration range and dungeon zoom, show discovered Return Beacons, and save explored floors across relogs.
-[*]Enable [b]Show Barrier Runes[/b] or [b]Show Artifacts[/b] to mark fixed locations on explored Hollow Hall floors. Artifact markers show names and height differences. Both options start off.
+[*]Enable [b]Show Barrier Runes[/b] or [b]Show Artifacts[/b] to mark fixed pickups across explored floors in the same Hollow Hall. Height indicators show whether they are above or below you. Both options start off.
+[*]Enable [b]Show Pets[/b] or [b]Show Tameable Animals[/b] for nearby animals. Both options start off. Use species icons and filters such as [b]Show Fae Deer[/b] and [b]Show Redtails & Sailers[/b], or use the generic paw and animal-head artwork.
+[*]Use [b]Icon sizes[/b] to set separate sizes for marker categories, individual chest tiers, and animals.
 [*]Enable [b]Show nearby chests on unexplored floors[/b] to see chests over dungeon fog within a 3D distance of your choice. It is off by default and starts at 25 m when enabled.
 [/list]
 
 [b][color=#D5AD66]Requirements[/color][/b]
 
-On Windows x64, use Embervale Minimap 1.3.3 with Enshrouded [b]Hotfix 9 (1.0.2.5, Steam client 27410447)[/b] and [url=https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.17]Kiln dev.33.17[/url] or newer (Mod API 0.2.67). The client ZIP includes Client Support 1.0.14. Dedicated multiplayer can use the optional 1.3.0 relay. [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln on Nexus[/url]
+On Windows x64, use Embervale Minimap 1.3.4 with Enshrouded [b]Hotfix 9 (1.0.2.5, Steam client 27410447)[/b] and [url=https://github.com/frostdev-ops/kiln/releases/tag/v0.2.0-dev.33.17]Kiln dev.33.17[/url] or newer (Mod API 0.2.67). The client ZIP includes Client Support 1.0.14. Dedicated multiplayer can use the optional 1.3.1 relay. [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln on Nexus[/url]
 
 [b][color=#D5AD66]Installation[/color][/b]
 
 [list=1]
-[*]Close the game. In your Enshrouded profile, open [b]Play → Add mods[/b] and import [b]Embervale-Minimap-1.3.3-Kiln-Client.zip[/b].
+[*]Close the game. In your Enshrouded profile, open [b]Play → Add mods[/b] and import [b]Embervale-Minimap-1.3.4-Kiln-Client.zip[/b].
 [*]Enable both [b]Embervale Minimap[/b] and [b]Embervale Minimap Client Support[/b]. Let [b]Settings → Game art[/b] prepare the map data.
 [*]Launch through Kiln. Embervale generates the Hollow Hall floor cache from your installed game on the first launch for that game archive. The Dungeon tab shows its status.
-[*]For dedicated multiplayer features, stop the server, import [b]Embervale-Minimap-1.3.0-Kiln-Dedicated-Server.zip[/b] through [b]Servers → your server → Mods → Add mods[/b], and restart it.
+[*]For dedicated multiplayer features, stop the server, import [b]Embervale-Minimap-1.3.1-Kiln-Dedicated-Server.zip[/b] through [b]Servers → your server → Mods → Add mods[/b], and restart it.
 [/list]
 
 [b][color=#D5AD66]Configuration[/color][/b]
@@ -41,7 +43,7 @@ Open [b]Settings → Embervale Minimap[/b] in the in-game Kiln menu. Under [b]La
 
 Under [b]Dungeon[/b], exploration starts at 18 m and the zoom radius starts at 45 m. You can filter teammates to the current Hall, show discovered Return Beacons, and save exploration locally. Dungeon chest proximity includes the height difference when measuring range. Chests can appear over fog while rooms stay covered until explored.
 
-Barrier Rune and Artifact markers show fixed pickup sites. Their icons stay visible after collection. Rune-carrying enemies use the game's own indicators.
+Barrier Rune and Artifact markers stay visible and dim when a pickup is detected. They brighten when the entity returns, after an estimated 30 minutes with the area unoccupied, or after a world restart. Rune-carrying enemies use the game's own indicators.
 
 Preferences are stored in [b]kiln-fog-minimap-client.json[/b] in the active Kiln profile's configuration directory. Import updates into the same profile to keep them.
 
@@ -55,19 +57,17 @@ Preferences are stored in [b]kiln-fog-minimap-client.json[/b] in the active Kiln
 
 [b][color=#D5AD66]Multiplayer[/color][/b]
 
-Install the client ZIP for each player who wants the HUD. The solo and player-hosted co-op setups use the client ZIP. The optional dedicated relay supplies the roster, shared waypoints, quest categories, live chest state, and overworld exploration sharing. Its 1.3.0 update also provides teammate elevation for Hollow Hall filtering and height indicators.
+Install the client ZIP for each player who wants the HUD. The solo and player-hosted co-op setups use the client ZIP. The optional dedicated relay supplies the roster, shared waypoints, quest categories, live chest state, and overworld exploration sharing. Relay 1.3.1 adds animal markers and Hollow Hall pickup status and provides teammate elevation for dungeon filtering and height indicators.
 
 Turn on [b]Multiplayer → Share exploration[/b] to exchange new overworld discoveries with other opted-in players. Hollow Hall exploration and Return Beacon discovery are stored on the client.
 
 [b][color=#D5AD66]Compatibility & Testing[/color][/b]
 
-The 1.3.3 development builds were checked in a dedicated-server join on Hotfix 9 with Kiln dev.33.26. The test covered live lore progress through Kiln's journal, the corrected round canvas border, and fossil height indicators. Earlier 1.3.2 testing covered the square canvas in solo and on a dedicated-server join.
-
-The 1.3.0 release candidate was tested on the Windows Steam client build 27234833 (game data 1321983) joined to a dedicated server on Kiln dev.32.37. The live check covered the Hollow Hall map, roster, collected lore, and exploration saved across a relog. Automatic extraction and cache reuse were also checked offline from the release package. The 1.3.0 gameplay check was conducted on a dedicated server. Solo and player-hosted co-op retain the existing client-side setup.
+The client targets Enshrouded Hotfix 9 on Windows x64. The optional relay runs on a dedicated Kiln server. Animal markers and shared Hollow Hall pickup status require relay 1.3.1 in dedicated multiplayer.
 
 [b][color=#D5AD66]Updating & Uninstalling[/color][/b]
 
-Install the client update into the same Kiln profile. Dedicated servers can keep the optional 1.3.0 relay. To remove Embervale, disable or remove the client entries and optional relay in Kiln. Overworld terrain already revealed through shared exploration stays in the character's game map.
+Install the client update into the same Kiln profile. Update the optional dedicated relay to 1.3.1 to enable animal markers and dungeon pickup dimming on dedicated servers. To remove Embervale, disable or remove the client entries and optional relay in Kiln. Overworld terrain already revealed through shared exploration stays in the character's game map.
 
 [b][color=#D5AD66]Support[/color][/b]
 
@@ -95,7 +95,7 @@ While I can't guarantee every suggestion will be implemented, I'll consider idea
 
 [b][color=#D5AD66]License & Source Code[/color][/b]
 
-[url=https://github.com/sdfox945/Enshrouded-Mods/tree/embervale-minimap-v1.3.3/mods/embervale-minimap]Source code for 1.3.3[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]. The ZIP contains third-party license notices, including the packaged Python runtime's license. Embervale Minimap is unofficial and is not affiliated with or endorsed by Keen Games. Enshrouded and its content are the property of Keen Games GmbH.
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/embervale-minimap-v1.3.4/mods/embervale-minimap]Source code for 1.3.4[/url] · [url=https://github.com/sdfox945/Enshrouded-Mods/blob/main/LICENSE]MIT software license[/url]. The ZIP contains third-party license notices, including the packaged Python runtime's license. Embervale Minimap is unofficial and is not affiliated with or endorsed by Keen Games. Enshrouded and its content are the property of Keen Games GmbH.
 
 [b][color=#D5AD66]Credits & AI Disclosure[/color][/b]
 

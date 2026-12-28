@@ -4,15 +4,15 @@ Embervale Minimap adds a configurable HUD map to Enshrouded through Kiln. It ren
 
 | Component | Version | Runtime |
 | --- | --- | --- |
-| Embervale Minimap | 1.3.3 | Kiln dev.33.17 or newer for Hotfix 9 |
+| Embervale Minimap | 1.3.4 | Kiln dev.33.17 or newer for Hotfix 9 |
 | Embervale Minimap Client Support | 1.0.14, included in the client ZIP | Installed with the client |
-| Embervale Minimap Server Relay | 1.3.0 | Kiln dev.32.37 (Mod API 0.2.56) |
+| Embervale Minimap Server Relay | 1.3.1 | Kiln dev.32.37 (Mod API 0.2.56) |
 
 This table describes the maintained packaged edition. The classic line is historical. See the [changelog](CHANGELOG.md) for older versions and the relevant Nexus Files entry for each published package’s requirements.
 
-[GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-minimap-v1.3.3) · [Client ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.3/Embervale-Minimap-1.3.3-Kiln-Client.zip) · [Optional dedicated-server ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.0/Embervale-Minimap-1.3.0-Kiln-Dedicated-Server.zip)
+[GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-minimap-v1.3.4) · [Client ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.4/Embervale-Minimap-1.3.4-Kiln-Client.zip) · [Optional dedicated-server ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-minimap-v1.3.4/Embervale-Minimap-1.3.1-Kiln-Dedicated-Server.zip)
 
-Use Kiln dev.33.17 or newer on Enshrouded Hotfix 9 (1.0.2.5, Steam client 27410447). The 1.3.3 development builds exercised the local journal, round canvas, and collectible height indicators on a Windows dedicated-server join with Kiln dev.33.26. Earlier solo testing covered the 1.3.2 square canvas.
+Use Kiln dev.33.17 or newer on Enshrouded Hotfix 9 (1.0.2.5, Steam client 27410447). The optional 1.3.1 relay enables animal markers and shared Hollow Hall pickup status on dedicated servers.
 
 ## Features
 
@@ -28,7 +28,7 @@ Use Kiln dev.33.17 or newer on Enshrouded Hotfix 9 (1.0.2.5, Steam client 274104
 
 1. In Kiln, select your Enshrouded profile and import the client ZIP through **Play → Add mods**. Enable **Embervale Minimap** and **Embervale Minimap Client Support**.
 2. Let **Settings → Game art** finish preparing the local cache. Start the game through Kiln.
-3. Open **Settings → Embervale Minimap** in Kiln's in-game menu. The settings are grouped under Layout, Markers, Multiplayer, Off-screen arrows, Colors, and Dungeon.
+3. Open **Settings → Embervale Minimap** in Kiln's in-game menu. The 1.3.4 development build adds **Icon sizes** for marker, arrow, and label sizes.
 
 The defaults are **F6** to toggle the map, **Page Up / Page Down** to zoom, and **hold Home** for labels and chest or lore height differences. Rebind them on Kiln's **Keys** page.
 
@@ -46,13 +46,23 @@ Embervale stores preferences in `kiln-fog-minimap-client.json` in the active Kil
 
 The client ZIP includes a Windows x64 support DLL for detailed terrain tiles, selected character names, local weather, and journal lore progress. Client Support recognizes Steam client builds 27093864, 27234833, and 27410447. Journal dimming is available on 27234833 and 27410447. [Packaged edition instructions](docs/KILN-EDITION.md) · [Classic edition notes](docs/CLASSIC-EDITION.md)
 
+### Pets and tameable animals
+
+Under **Markers**, turn on **Show Pets** for nearby placed vanilla pets or **Show Tameable Animals** for nearby wild animals the game allows you to tame. Both settings start off. Pets appear in teal and wild tameable animals in amber. The markers display on explored overworld terrain within 85 m while the animal is loaded. Hold **Home** or turn on **Always show labels** to see their names. Size each category separately under **Icon sizes → Animals**.
+
+**Use Species Icons** starts on. Enabling either animal category reveals individual filters for cats, dogs, goats, bunnies, Fae Deer, yaks, Flightless Redtails and Round-Billed Sailers (one shared filter), capybaras, sand diggers and pandas. All ten start selected. Turning off species artwork keeps those filters and restores the paw and animal-head icons. Unknown animals use generic markers. Species identification on dedicated servers requires relay 1.3.1 or newer. Earlier animal relays provide generic markers only. Panda support depends on the game reporting a matching animal.
+
+The client provides the host-side logic in solo and player-hosted co-op. Dedicated servers need relay 1.3.1 or newer to send these markers. The pet filter covers vanilla pets. Livestock appear under tameable animals while still wild and eligible for taming.
+
 ### Hollow Halls
 
 Embervale generates floor plans and Return Beacon positions for all six Hollow Halls from the active Windows game archive. Import the client ZIP into Kiln and launch normally. Look under **Settings → Embervale Minimap → Dungeon** for generation status. The first run prepares the floors in the background, and later launches reuse the local cache. A change to the game archive triggers a fresh extraction.
 
-Turn on **Dungeon → Show Barrier Runes** to see fixed rune locations near explored floors. It starts off. The markers remain visible after collection.
+Turn on **Dungeon → Show Barrier Runes** to see fixed rune locations on explored floors. It starts off. Explored rune markers also show from other floors in the same Hall when within minimap range.
 
-Turn on **Dungeon → Show Artifacts** to see fixed artifact pickups on explored floors. Height chevrons show whether the pickup is above or below you. Hold **Home** or enable **Always show labels** for the item name and height difference. The markers remain visible after collection.
+Turn on **Dungeon → Show Artifacts** to see fixed artifact pickups on explored floors. Nearby artifacts show from other floors in the same Hall. Height chevrons show whether the pickup is above or below you. Hold **Home** or enable **Always show labels** for the item name and height difference.
+
+Fixed rune and artifact markers dim when the world reports the pickup entity was destroyed while a player was nearby. This is an estimate of collection. Markers brighten when the entity reappears, after about 30 minutes without a player within 200 m, or when the world restarts. The fallback approximates the [game's area reset rule](https://enshrouded.com/tr-TR/news/changelog-for-patch-1-v0701#game-world). On a dedicated server, dimming requires relay 1.3.1 or newer. Older relays still show the markers.
 
 **Dungeon** settings include:
 
@@ -69,13 +79,13 @@ The existing chest rules still apply on explored floors. Discovered chests stay 
 
 Turn on **Settings → Embervale Minimap → Multiplayer → Share exploration** to exchange newly explored overworld terrain with other opted-in players. The setting is off by default. Shared reveals permanently uncover your character's game map and carry into other worlds. Turning sharing off stops future exchange. Hollow Hall exploration is stored locally on the client.
 
-For a dedicated server, import the optional 1.3.0 relay ZIP through **Servers → your server → Mods → Add mods**, then restart. Players who want the minimap install the client ZIP. The relay supplies player markers, shared waypoints, quest categories, live chest status, and opt-in overworld exploration sharing. The client includes the host-side relay for player-hosted worlds. Solo installs use the client ZIP.
+For a dedicated server, import the optional 1.3.1 relay ZIP through **Servers → your server → Mods → Add mods**, then restart. Players who want the minimap install the client ZIP. The relay supplies player markers, shared waypoints, quest categories, live chest status, and opt-in overworld exploration sharing. The client includes the host-side relay for player-hosted worlds. Solo installs use the client ZIP.
 
 Chest dimming requires the game to report an opened, empty chest while its area is loaded. Character names and quest colors use fallback presentation when the corresponding data is unavailable. Selecting and clearing a tracked quest does not expose a tracked-quest ID to Embervale, so the map colors the native objectives it can associate with the journal.
 
 ## Build and test
 
-Build on Windows x64 using PowerShell 7, the .NET 10 SDK, the x64 MSVC tools and a Windows SDK with WIC headers and libraries. Run the scripts from an x64 Developer PowerShell. The offline checks also require Python 3.11+ and the repository’s [shared test manager](../../tools/test-manager/README.md). Use `-BuildPython <python.exe>` to select an executable. The embedded Python ZIP is a separate edition resource.
+Build on Windows x64 using PowerShell 7, the .NET 10 SDK, the x64 MSVC tools and a Windows SDK with WIC headers and libraries. Run the scripts from an x64 Developer PowerShell. The offline checks also require Python 3.11+ and the repository’s [shared test manager](../../tools/test-manager/README.md). Use `-BuildPython <python.exe>` to select an executable. The embedded Python ZIP is a separate edition resource. The development edition builder also uses Python 3.11+ and accepts the same override.
 
 | Input | Source |
 | --- | --- |
@@ -89,7 +99,7 @@ Build on Windows x64 using PowerShell 7, the .NET 10 SDK, the x64 MSVC tools and
 ./scripts/Test.ps1 -KilnHostDir <dev33.26-kiln-host>
 ```
 
-The build writes packages to `dist/kiln-1.3.3` by default. Use `-ClientOnly` to build just the client. The installed Kiln runtime supplies the framework assemblies and overworld game data.
+The build defaults to `dist/kiln-1.3.4` under this mod. Use a fresh `-OutputDirectory` for comparisons, or target the workspace's `dist/embervale-minimap` for new development packages. The scripts refuse existing archive names. Use `-ClientOnly` for the client and native companion. For both packages, omit that switch, include both SDK/API pairs in the feed and specify the relay host with `-KilnServerHostDir`.
 Use `-ClientVersion` and `-ClientSupportVersion` with `-OutputDirectory` when building a private client with changes to both components.
 
 The lore lookup contains only the extracted coordinates and numeric journal requirement IDs. [Extract-LoreCatalog.py](scripts/Extract-LoreCatalog.py) reproduces it from the verified game's local archive, Kiln's game-art marker cache, and the matching Kiln `tools/kfc` source.
@@ -102,6 +112,11 @@ The checks job prints its output path. Keep its build log, result, previews and 
 
 Successful checks release the synthetic atlas and any verified, redundant dungeon-tool extractions owned by the job. Use `-KeepGenerated` to retain those copies for comparison. Offline checks use their own lock and do not acquire the shared game or server lease. Run `python -B tests/test_build_storage.py -v` on a filesystem that supports hard links to verify the storage helpers.
 
+### Edition build evidence
+
+The edition builder keeps its own job record and separate locked client and relay caches. Use its `-KeepGenerated` option for comparisons or later steps that need the loose files. Feed paths and package hashes, SDK, host assemblies, .NET toolchain, platform, project settings and input membership control cache reuse. The native DLL is rebuilt privately with the selected compiler and headers. Failed or interrupted cache updates remain available for diagnosis.
+
+Successful edition jobs release only verified job-owned staging copies. For later checks, extract the exact managed `.kiln` and native DLL from the final client ZIP into a fresh private folder. The relay ZIP contains its independently versioned `.kiln`. Keep final archives referenced by approvals or recovery records. Follow the [storage standard](../../docs/standards/WORKSPACE_STORAGE_STANDARDS.md) for retention and the manager's exclusive lease and restoration protocol for actual game or server runs.
 
 ## Credits and license
 

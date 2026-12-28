@@ -2,6 +2,14 @@
 
 The [project changelog](../../CHANGELOG.md) preserves the build history.
 
+## Client 1.3.4 and dedicated relay 1.3.1
+
+- Customize individual marker sizes in the new Icon sizes tab, including each chest tier, players, waypoints, and animals.
+- Show nearby pets and tameable wildlife with optional species icons and individual filters, including Fae Deer and Redtails & Sailers. Both animal categories start off.
+- See Barrier Runes and Artifacts on other explored floors in the same Hollow Hall, with height indicators. Their markers dim when a pickup is detected and brighten when it returns.
+- Fixed a settings layout issue when a size control is last on the page.
+- Dedicated servers need the optional 1.3.1 relay for animal markers and shared dungeon pickup status.
+
 ## Client 1.3.3 with Client Support 1.0.14
 
 - Use Kiln Canvas now supports round north-up overworld maps. The round border covers the canvas edge without shifting markers or changing zoom.

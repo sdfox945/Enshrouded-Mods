@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>1.0.7</Version>
+    <Version>1.3.1</Version>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../client/MinimapRoster.cs;../client/WorldLootChest.cs;../client/WorldLootChestRelay.cs;../client/QuestMarkers.cs;../client/ExplorationRelay.cs" Link="%(Filename)%(Extension)" />
-    <KilnAssembly Include="Api;Client;Network;Time;Players;Quests;Spawn;World" />
+    <Compile Include="../client/MinimapRoster.cs;../client/WorldLootChest.cs;../client/WorldLootChestRelay.cs;../client/DungeonPickupRelay.cs;../client/AnimalMarkerRelay.cs;../client/QuestMarkers.cs;../client/ExplorationRelay.cs" Link="%(Filename)%(Extension)" />
+    <KilnAssembly Include="Api;Client;Creatures;Gameplay;Network;Time;Players;Quests;Spawn;Taming;World" />
     <Reference Include="@(KilnAssembly->'$(KilnHostDir)/Kiln.%(Identity).dll')" Private="false" />
     <None Update="kiln.mod.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

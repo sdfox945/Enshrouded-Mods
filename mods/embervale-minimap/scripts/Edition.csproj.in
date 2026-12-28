@@ -1,0 +1,44 @@
+<Project Sdk="Kiln.Sdk/{0}">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DebugType>none</DebugType>
+    <DefineConstants>$(DefineConstants);EMBERVALE_KILN_PACKAGE</DefineConstants>
+    <Version>{1}</Version>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <KilnModId>{2}</KilnModId>
+    <KilnModName>{3}</KilnModName>
+    <Description>{4}</Description>
+    <KilnSide>{5}</KilnSide>
+    <KilnApiVersion>{7}</KilnApiVersion>
+    <KilnClients>none</KilnClients>
+    <KilnServices>{6}</KilnServices>
+    <KilnGameIds>false</KilnGameIds>
+    <KilnGameTypes>false</KilnGameTypes>
+    <KilnModFolders>art;dungeon-tool</KilnModFolders>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="LICENSE.txt;THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Reference Include="$(EditionKilnHostDir)/Kiln.Api.dll" Private="false" />
+  </ItemGroup>
+  <!-- Compile against the tested runtime. KilnPack stamps the build from the resolved Kiln.Api assembly. -->
+  <Target Name="ExcludeSdkApiAssembly" BeforeTargets="CollectPackageReferences">
+    <ItemGroup>
+      <PackageReference Update="Kiln.Api" ExcludeAssets="compile;runtime" />
+    </ItemGroup>
+  </Target>
+  <Target Name="UseEditionRuntimeAssemblies" BeforeTargets="ResolveAssemblyReferences"
+          DependsOnTargets="_KilnServiceClosure;ResolveLockFileReferences">
+    <ItemGroup>
+      <_EditionSdkReference Include="@(Reference)"
+                            Condition="$([System.String]::Copy('%(Reference.Filename)').StartsWith('Kiln.'))" />
+      <_EditionRuntimeReference Include="@(_EditionSdkReference->'$(EditionKilnHostDir)/%(Filename)%(Extension)')" />
+      <Reference Remove="@(_EditionSdkReference)" />
+      <Reference Include="@(_EditionRuntimeReference)" Private="false" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_EditionRuntimeReference.FullPath)')"
+           Text="Missing tested runtime assembly %(_EditionRuntimeReference.Identity)." />
+  </Target>
+</Project>

@@ -9,7 +9,8 @@ internal readonly record struct MapSymbol(int Sprite, string Name, string Catego
 internal readonly record struct Annotation(float X, float Z, MapSymbol Symbol, string Label, Color? Tint,
     WorldLootChest? Chest = null, QuestMarkerKind Quest = QuestMarkerKind.None,
     MapGameMarkerVisibility? NativeVisibility = null, LoreProgressKey Lore = default, bool LoreCollected = false,
-    float? PlacementHeight = null, uint NativeType = 0, bool IsPersonalPin = false, MapFeature Feature = MapFeature.None)
+    float? PlacementHeight = null, uint NativeType = 0, bool IsPersonalPin = false, MapFeature Feature = MapFeature.None,
+    bool DungeonPickupCollected = false, AnimalSpecies Species = AnimalSpecies.Unknown)
 {
     public bool IsQuest => Symbol.Sprite == MapAnnotations.QuestSprite;
     public bool IsCompletedShroudSite => Symbol.Sprite == MapAnnotations.ShroudSiteSprite &&
@@ -49,6 +50,8 @@ internal sealed class MapAnnotations
     internal const int BeaconSprite = 39;
     internal const int BarrierRuneSprite = 40;
     internal const int ArtifactSprite = 41;
+    internal const int PetSprite = 42;
+    internal const int TameableAnimalSprite = 43;
     internal const uint ShroudSiteType = 0xffe5e444;
     // The root inside the first Elixir Well is a label-only marker with its own text ID.
     private const uint ElixirWellRootLoca = 0x1e73cf6b;

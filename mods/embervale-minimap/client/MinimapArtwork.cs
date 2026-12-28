@@ -9,6 +9,7 @@ internal sealed class MinimapArtwork : IDisposable
 {
     private readonly UiImage? _round, _square, _north, _symbols, _quest, _survivor, _roundPlate, _squarePlate;
     private readonly UiImage? _featureSymbols;
+    private readonly UiImage? _animalSymbols;
     private readonly Dictionary<int, byte[]> _markerMasks = [];
     private readonly Dictionary<int, UiImage> _tintedMarkers = [];
     private readonly UiImage? _loreScroll, _goldChest, _silverChest, _woodenChest;
@@ -23,6 +24,7 @@ internal sealed class MinimapArtwork : IDisposable
         _north = Load(open, "north-badge.rgba", 64, 64);
         // Feature tiles are stacked in MapFeature order, starting with Updraft.
         _featureSymbols = Load(open, "feature-atlas.rgba", 64, 64 * MapFeatures.Count);
+        _animalSymbols = Load(open, "animal-species.rgba", 64, 64 * (int)AnimalSpecies.Panda);
         if (Read(open, "art/marker-atlas.rgba", 64 * 64 * 30 * 4) is { } symbols)
         {
             _symbols = Ui.LoadImage(PngImage.Encode(symbols, 64, 64 * 30));
@@ -240,6 +242,18 @@ internal sealed class MinimapArtwork : IDisposable
         return true;
     }
 
+    public bool AnimalIcon(RenderDraw draw, Vector2 at, float size, Color tint, AnimalSpecies species)
+    {
+        int tile = (int)species - 1;
+        const int count = (int)AnimalSpecies.Panda;
+        if (_animalSymbols is null || (uint)tile >= count) return false;
+        draw.FillCircle(at.X, at.Y, size * 0.47f, new Color(22, 27, 25));
+        float half = size * 0.38f;
+        draw.ImagePart(_animalSymbols, at.X - half, at.Y - half, at.X + half, at.Y + half,
+            0, (tile * 64 + 0.5f) / (count * 64), 1, (tile * 64 + 63.5f) / (count * 64), tint);
+        return true;
+    }
+
     public bool LoreScroll(RenderDraw draw, Vector2 center, float size, byte opacity)
     {
         if (_loreScroll is null) return false;
@@ -310,6 +324,7 @@ internal sealed class MinimapArtwork : IDisposable
         _north?.Dispose();
         _symbols?.Dispose();
         _featureSymbols?.Dispose();
+        _animalSymbols?.Dispose();
         _quest?.Dispose();
         foreach (var marker in _tintedMarkers.Values) marker.Dispose();
         _survivor?.Dispose();

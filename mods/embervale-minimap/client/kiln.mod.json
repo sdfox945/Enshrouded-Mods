@@ -1,8 +1,8 @@
 {
   "id": "kiln-fog-minimap",
   "name": "Embervale Minimap",
-  "version": "1.0.9",
-  "apiVersion": "0.2.42",
+  "version": "1.3.4",
+  "apiVersion": "0.2.67",
   "entryAssembly": "EmbervaleMinimap.dll",
   "side": "client",
   "clients": "none",

@@ -76,6 +76,31 @@ public sealed class MinimapSettings
     public string SideQuestColor { get; set; } = DefaultSideQuestColor;
     [Comment("Show survivor icons and labels on the minimap.")]
     public bool ShowNpcs { get; set; } = true;
+    public bool ShowPets { get; set; }
+    public bool ShowTameableAnimals { get; set; }
+    public bool UseSpeciesIcons { get; set; } = true;
+    public bool ShowSpeciesCat { get; set; } = true;
+    public bool ShowSpeciesDog { get; set; } = true;
+    public bool ShowSpeciesGoat { get; set; } = true;
+    public bool ShowSpeciesBunny { get; set; } = true;
+    public bool ShowSpeciesCatdeer { get; set; } = true;
+    public bool ShowSpeciesYak { get; set; } = true;
+    public bool ShowSpeciesTurkey { get; set; } = true;
+    public bool ShowSpeciesCapybara { get; set; } = true;
+    public bool ShowSpeciesSandDigger { get; set; } = true;
+    public bool ShowSpeciesPanda { get; set; } = true;
+
+    internal ushort SpeciesMask => (ushort)(
+        (ShowSpeciesCat ? 1 << (int)AnimalSpecies.Cat : 0) |
+        (ShowSpeciesDog ? 1 << (int)AnimalSpecies.Dog : 0) |
+        (ShowSpeciesGoat ? 1 << (int)AnimalSpecies.Goat : 0) |
+        (ShowSpeciesBunny ? 1 << (int)AnimalSpecies.Bunny : 0) |
+        (ShowSpeciesCatdeer ? 1 << (int)AnimalSpecies.Catdeer : 0) |
+        (ShowSpeciesYak ? 1 << (int)AnimalSpecies.Yak : 0) |
+        (ShowSpeciesTurkey ? 1 << (int)AnimalSpecies.Turkey : 0) |
+        (ShowSpeciesCapybara ? 1 << (int)AnimalSpecies.Capybara : 0) |
+        (ShowSpeciesSandDigger ? 1 << (int)AnimalSpecies.SandDigger : 0) |
+        (ShowSpeciesPanda ? 1 << (int)AnimalSpecies.Panda : 0));
     [Comment("Show lore in explored areas. Entries confirmed in your journal are dimmed.")]
     public bool ShowLore { get; set; }
     [Comment("Use matching icons from Kiln's local Game Art cache when available.")]
@@ -103,6 +128,60 @@ public sealed class MinimapSettings
     public int LootedChestDimmingPercent { get; set; } = 38;
     [Comment("Size of world loot chest icons relative to the main marker scale."), Range(50, 200, 5)]
     public int ChestIconScalePercent { get; set; } = 100;
+
+    [Range(50, 200, 5)] public int LocalPlayerIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int TeamPlayerIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int LocalWaypointIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int TeamWaypointIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int CustomPinIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int PingIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int MainQuestIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int SideQuestIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int OtherQuestIconScalePercent { get; set; } = 100;
+
+    [Range(50, 200, 5)] public int AltarIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int FlameShrineIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int SpireIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int VaultIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int VillageIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int FarmIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int SurvivorCampIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int EnemyCampIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int CaveIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int MineIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int DungeonIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int TombIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int ShroudSiteIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int ShroudLairIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int FastTravelIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int ObeliskIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int NightSanctumIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int BalefireIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int GemForgeIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int WaterSourceIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int GraveIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int LandmarkIconScalePercent { get; set; } = 100;
+
+    [Range(50, 200, 5)] public int GoldChestIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int SilverChestIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int WoodenChestIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int FossilIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int PearlClamIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int FishingSpotIconScalePercent { get; set; } = 100;
+
+    [Range(50, 200, 5)] public int UpdraftIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int JumpPadIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int GrappleIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int DragonBrazierIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int PuzzleIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int SecretDoorIconScalePercent { get; set; } = 100;
+
+    [Range(50, 200, 5)] public int BeaconIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int BarrierRuneIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int ArtifactIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int PetIconScalePercent { get; set; } = 100;
+    [Range(50, 200, 5)] public int TameableAnimalIconScalePercent { get; set; } = 100;
+
     [Comment("World loot chest visibility distance in metres, independent of minimap zoom."),
         Range(WorldLootChest.MinimumRange, WorldLootChest.MaximumRange, 5)]
     public int WorldLootChestRangeMetres { get; set; } = 100;
@@ -165,6 +244,8 @@ public sealed class MinimapSettings
         MapAnnotations.BeaconSprite => ShowDungeonBeacons,
         MapAnnotations.BarrierRuneSprite => ShowBarrierRunes,
         MapAnnotations.ArtifactSprite => ShowArtifacts,
+        MapAnnotations.PetSprite => ShowPets,
+        MapAnnotations.TameableAnimalSprite => ShowTameableAnimals,
         _ => ShowLandmarks
     };
 
@@ -184,14 +265,103 @@ public sealed class MinimapSettings
 
     internal bool UseKilnCanvasForOverworld => UseKilnCanvas && Orientation == MinimapOrientation.NorthUp;
 
-    internal float SizeOfMarker(int sprite, MapLayout layout, bool lootChest = false, MapFeature feature = MapFeature.None)
+    internal AnimalMarkerKind AnimalMarkers =>
+        (ShowPets ? AnimalMarkerKind.Pet : AnimalMarkerKind.None) |
+        (ShowTameableAnimals ? AnimalMarkerKind.Tameable : AnimalMarkerKind.None);
+
+    internal float SizeOfMarker(Annotation marker, MapLayout layout, bool offMap = false)
     {
-        if (sprite == MapAnnotations.SurvivorSprite)
-            return layout.MarkerSize(12, Math.Clamp(NpcIconScalePercent, 50, 200) / 100f);
-        int scalePercent = sprite == MapAnnotations.LoreSprite ? LoreIconScalePercent : lootChest ? ChestIconScalePercent : 100;
-        int nominalSize = feature == MapFeature.SecretDoor ? 11 : sprite == MapAnnotations.QuestSprite ? 23 : 18;
-        return layout.MarkerSize(nominalSize, MarkerScale * (Math.Clamp(scalePercent, 50, 200) / 100f));
+        bool npc = marker.Symbol.Sprite == MapAnnotations.SurvivorSprite;
+        int nominalSize = offMap || marker.IsQuest ? 23 : npc ? 12 : marker.Feature == MapFeature.SecretDoor ? 11 : 18;
+        float baseScale = offMap ? OffMapArrowScale : npc ? 1 : MarkerScale;
+        return layout.MarkerSize(nominalSize, baseScale * IconScale(marker));
     }
+
+    internal float SizeOfPlayer(MapLayout layout, bool local, bool offMap = false) =>
+        layout.MarkerSize(local ? 16 : offMap ? 20 : 18,
+            (offMap ? OffMapArrowScale : MarkerScale) * IconScale(local ? LocalPlayerIconScalePercent : TeamPlayerIconScalePercent));
+
+    internal float SizeOfWaypoint(MapLayout layout, bool local, bool offMap, Annotation? tracked = null) =>
+        layout.MarkerSize(20, (offMap ? OffMapArrowScale : MarkerScale) *
+            IconScale(local ? LocalWaypointIconScalePercent : TeamWaypointIconScalePercent) *
+            (tracked is { } marker ? IconScale(marker) : 1));
+
+    private static float IconScale(int percent) => Math.Clamp(percent, 50, 200) / 100f;
+
+    private float IconScale(Annotation marker)
+    {
+        if (marker.Chest is { } chest)
+            return IconScale(ChestIconScalePercent) * IconScale(chest.Kind switch
+            {
+                ChestKind.Gold => GoldChestIconScalePercent,
+                ChestKind.Silver => SilverChestIconScalePercent,
+                ChestKind.Wood => WoodenChestIconScalePercent,
+                _ => 100
+            });
+        if (marker.Feature != MapFeature.None)
+            return IconScale(marker.Feature switch
+            {
+                MapFeature.Updraft => UpdraftIconScalePercent,
+                MapFeature.JumpPad => JumpPadIconScalePercent,
+                MapFeature.Grapple => GrappleIconScalePercent,
+                MapFeature.Fossil => FossilIconScalePercent,
+                MapFeature.PearlClam => PearlClamIconScalePercent,
+                MapFeature.FishingSpot => FishingSpotIconScalePercent,
+                MapFeature.DragonBrazier => DragonBrazierIconScalePercent,
+                MapFeature.Puzzle => PuzzleIconScalePercent,
+                MapFeature.SecretDoor => SecretDoorIconScalePercent,
+                _ => 100
+            });
+        if (marker.IsPersonalPin) return IconScale(CustomPinIconScalePercent);
+        if (marker.IsQuest)
+            return IconScale(marker.Quest switch
+            {
+                QuestMarkerKind.Main => MainQuestIconScalePercent,
+                QuestMarkerKind.Side => SideQuestIconScalePercent,
+                _ => OtherQuestIconScalePercent
+            });
+        return IconScale(marker.Symbol.Sprite switch
+        {
+            0 => AltarIconScalePercent,
+            16 => PingIconScalePercent,
+            MapAnnotations.ShroudSiteSprite => ShroudSiteIconScalePercent,
+            MapAnnotations.SurvivorSprite => NpcIconScalePercent,
+            MapAnnotations.LoreSprite => LoreIconScalePercent,
+            MapAnnotations.BeaconSprite => BeaconIconScalePercent,
+            MapAnnotations.BarrierRuneSprite => BarrierRuneIconScalePercent,
+            MapAnnotations.ArtifactSprite => ArtifactIconScalePercent,
+            MapAnnotations.PetSprite => PetIconScalePercent,
+            MapAnnotations.TameableAnimalSprite => TameableAnimalIconScalePercent,
+            _ => LandmarkScale(marker)
+        });
+    }
+
+    private int LandmarkScale(Annotation marker) => marker.Symbol.Category switch
+    {
+        "flame-shrine" => FlameShrineIconScalePercent,
+        "ancient-spire" => SpireIconScalePercent,
+        "ancient-vault" => VaultIconScalePercent,
+        "village" => VillageIconScalePercent,
+        "farm" => FarmIconScalePercent,
+        "camp" => SurvivorCampIconScalePercent,
+        "enemy-camp" => EnemyCampIconScalePercent,
+        "cave" => CaveIconScalePercent,
+        "mine" => MineIconScalePercent,
+        "dungeon" => DungeonIconScalePercent,
+        "tomb" => TombIconScalePercent,
+        "shroud-lair" => ShroudLairIconScalePercent,
+        "fast-travel" => FastTravelIconScalePercent,
+        "ancient-obelisk" => ObeliskIconScalePercent,
+        "night-sanctum" => NightSanctumIconScalePercent,
+        "balefire" => BalefireIconScalePercent,
+        "gem-forge" => GemForgeIconScalePercent,
+        _ => marker.NativeType switch
+        {
+            0x4293eae5 => WaterSourceIconScalePercent,
+            0x1ad8f96e => GraveIconScalePercent,
+            _ => LandmarkIconScalePercent
+        }
+    };
 
     private const string DefaultMainQuestColor = "#FFC76B";
     private const string DefaultSideQuestColor = "#8BCBFF";

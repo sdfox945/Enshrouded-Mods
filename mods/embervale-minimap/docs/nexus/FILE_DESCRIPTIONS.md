@@ -1,16 +1,14 @@
 # Nexus file descriptions
 
-These entries describe the packaged edition from this source tree. Earlier downloads remain documented on the [Nexus Mods file page](https://www.nexusmods.com/enshrouded/mods/473?tab=files).
-
-| Display name | Archive | Version | Category | Where it goes |
-| --- | --- | --- | --- | --- |
-| Embervale Minimap 1.3.3 Client | `Embervale-Minimap-1.3.3-Kiln-Client.zip` | 1.3.3 | Main Files | Windows x64 client with Kiln dev.33.17 or newer on Hotfix 9 |
-| Embervale Minimap 1.3.0 Dedicated Server | `Embervale-Minimap-1.3.0-Kiln-Dedicated-Server.zip` | 1.3.0 | Optional Files | Dedicated server with Kiln dev.32.37 |
+| Display name | Archive | Version | Category |
+| --- | --- | --- | --- |
+| Embervale Minimap 1.3.4 Client | `Embervale-Minimap-1.3.4-Kiln-Client.zip` | 1.3.4 | Main Files |
+| Embervale Minimap 1.3.1 Dedicated Server | `Embervale-Minimap-1.3.1-Kiln-Dedicated-Server.zip` | 1.3.1 | Optional Files |
 
 ## Client
 
-Adds round Kiln Canvas, live lore progress through Kiln's journal, optional vanilla icons, and Hollow Hall artifact and rune markers. Includes Client Support 1.0.14. Requires Kiln dev.33.17 or newer on Enshrouded Hotfix 9. Optional relay 1.3.0.
+Adds individual icon sizes, optional animal markers with species filters, and cross-floor Hollow Hall rune and artifact markers with pickup dimming. Includes Client Support 1.0.14. Requires Kiln dev.33.17 or newer on Windows x64 with Enshrouded Hotfix 9.
 
 ## Dedicated server
 
-Optional 1.3.0 relay for dedicated servers. Import into the server profile and restart. Adds dungeon teammate elevation and supports rosters, shared waypoints, chest status, and opt-in overworld exploration sharing. Requires Kiln dev.32.37.
+Optional relay for dedicated servers. Adds nearby pet and tameable-animal markers, species filters, and Hollow Hall pickup dimming for Minimap 1.3.4. Import into the dedicated server profile and restart. Requires Kiln dev.32.37 or newer.

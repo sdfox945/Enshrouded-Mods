@@ -21,16 +21,34 @@ class StorageTests(unittest.TestCase):
 
     def test_cache_identity(self):
         host = self.root / "host"
+        feed = self.root / "feed"
         host.mkdir()
+        feed.mkdir()
         dll = host / "Kiln.Api.dll"
+        package = feed / "sample.nupkg"
         dll.write_bytes(b"api")
-        args = SimpleNamespace(dotnet=Path(sys.executable))
-        first = build.digest(build.compile_inputs(args, host))
-        self.assertEqual(first, build.digest(build.compile_inputs(args, host)))
-        previous = dll.stat()
+        package.write_bytes(b"one")
+        args = SimpleNamespace(feed=feed, dotnet=Path(sys.executable))
+
+        def key(sdk="sdk1"):
+            return build.digest(build.compile_inputs(args, host, sdk))
+
+        first = key()
+        checks_first = build.digest(build.compile_inputs(args, host))
+        self.assertEqual(first, key())
+        self.assertNotEqual(first, key("sdk2"))
+        previous = package.stat()
+        package.write_bytes(b"two")
+        os.utime(package, ns=(previous.st_atime_ns, previous.st_mtime_ns))
+        self.assertNotEqual(first, key())
+        package.write_bytes(b"one")
+        self.assertEqual(first, key())
+        previous_host = dll.stat()
         dll.write_bytes(b"new")
-        os.utime(dll, ns=(previous.st_atime_ns, previous.st_mtime_ns))
-        self.assertNotEqual(first, build.digest(build.compile_inputs(args, host)))
+        os.utime(dll, ns=(previous_host.st_atime_ns, previous_host.st_mtime_ns))
+        self.assertEqual(previous_host.st_mtime_ns, dll.stat().st_mtime_ns)
+        self.assertNotEqual(first, key())
+        self.assertNotEqual(checks_first, build.digest(build.compile_inputs(args, host)))
 
     def test_reuse_and_failed_slot(self):
         inputs = {"version": "test"}
@@ -60,15 +78,18 @@ class StorageTests(unittest.TestCase):
         self.assertEqual((tree / "unknown").read_bytes(), b"hold")
 
     def test_release_only_unchanged_owned_files(self):
-        for case in ("normal", "modified", "linked", "replacement", "keep"):
+        for case in ("normal", "modified", "linked", "replacement", "keep", "lost_archive"):
             with self.subTest(case=case):
                 job = build.Job("fixture", case == "keep")
+                archive = self.root / (case + ".zip")
+                archive.write_bytes(b"archive")
+                job.report["outputs"][str(archive)] = build.storage.sha(archive)
                 outside = self.root / (case + ".evidence")
                 outside.write_bytes(b"outside")
                 trace = job.root / "evidence"
                 trace.write_bytes(b"hold")
                 copy = job.root / "copy"
-                copy.write_bytes(b"atlas")
+                copy.write_bytes(b"archive")
                 job.record(copy, build.storage.sha(copy))
                 if case == "modified":
                     copy.write_bytes(b"changed")
@@ -76,7 +97,9 @@ class StorageTests(unittest.TestCase):
                     (self.root / "other").hardlink_to(copy)
                 elif case == "replacement":
                     copy.rename(job.root / "original")
-                    copy.write_bytes(b"atlas")
+                    copy.write_bytes(b"archive")
+                elif case == "lost_archive":
+                    archive.rename(self.root / "moved")
                 job.finish()
                 self.assertEqual(copy.exists(), case != "normal")
                 self.assertTrue(build.storage.read(job.root / "result.json")["passed"])
@@ -84,6 +107,15 @@ class StorageTests(unittest.TestCase):
                 with self.assertRaises(build.storage.Blocked):
                     job.record(outside, build.storage.sha(outside))
                 self.assertEqual(outside.read_bytes(), b"outside")
+
+    def test_delivery_refuses_existing_relay_before_client(self):
+        job = build.Job("fixture", False)
+        client, relay = self.root / "client.zip", self.root / "relay.zip"
+        relay.write_bytes(b"approved")
+        with self.assertRaises(build.storage.Blocked):
+            build.deliver(job, [], [client, relay])
+        self.assertFalse(client.exists())
+        self.assertEqual(relay.read_bytes(), b"approved")
 
 
 if __name__ == "__main__":

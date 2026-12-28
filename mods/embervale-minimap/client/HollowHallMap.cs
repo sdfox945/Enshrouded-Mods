@@ -426,11 +426,11 @@ internal readonly record struct HollowHallView(HollowHallLayout Layout, HallCell
         return false;
     }
 
-    public bool ShowsRune(HallRune rune) => ShowsMarkerFloor(rune.Anchor);
-    public bool ShowsArtifact(HallArtifact artifact) => ShowsMarkerFloor(artifact.Anchor);
+    public bool ShowsRune(HallRune rune) => IsExplored(rune.Anchor);
 
-    private bool ShowsMarkerFloor(HallCell? floor) => floor is { } anchor && anchor.Hall == Floor.Hall &&
-        Math.Abs(anchor.Height - Floor.Height) <= VisibleHeightDifference && Visited.Contains(anchor);
+    public bool ShowsArtifact(HallArtifact artifact) => IsExplored(artifact.Anchor);
+
+    private bool IsExplored(HallCell? floor) => floor is { } anchor && anchor.Hall == Floor.Hall && Visited.Contains(anchor);
 
     public bool ShowsLore(Annotation marker)
     {

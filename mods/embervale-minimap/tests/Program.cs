@@ -39,6 +39,20 @@ static void Check(bool condition, string message)
 {
     if (!condition) throw new InvalidOperationException(message);
 }
+var sampledRune = new DungeonPickup(419, 241.75f, 9183, false);
+Check(sampledRune.Matches(sampledRune with { X = 419.25f, Y = 242, Z = 9183.5f }) &&
+      !sampledRune.Matches(sampledRune with { Artifact = true }) &&
+      !sampledRune.Matches(sampledRune with { Y = 244 }) &&
+      !sampledRune.Matches(sampledRune with { X = 420, Z = 9184 }),
+    "Pickup matching allows small placement offsets but keeps marker types and floors separate.");
+var pickupReset = new DungeonPickupRelay.Collection(0);
+long resetDelay = DungeonPickupRelay.ResetDelayMs;
+Check(!pickupReset.Update(resetDelay - 1, occupied: false) &&
+      !pickupReset.Update(resetDelay, occupied: true) &&
+      !pickupReset.Update(2 * resetDelay - 1, occupied: false) &&
+      pickupReset.Update(2 * resetDelay, occupied: false),
+    "A nearby player restarts the 30-minute fallback countdown.");
+Console.WriteLine("PASS: dungeon pickup matching and unoccupied reset fallback.");
 byte[] Draw(Vector2 center)
 {
     var image = new byte[size * size * 4];
@@ -99,10 +113,12 @@ Check(!hallLayout.HasRuneData && runeLayout.HasRuneData && runeLayout.Runes(1).C
       runeLayout.Fingerprint == hallLayout.Fingerprint && HollowHallLayout.Parse(runeLayoutBytes.AsSpan(0, runeLayoutBytes.Length - 1)) is null &&
       !new MinimapSettings().ShowsMarker(MapAnnotations.BarrierRuneSprite) &&
       new MinimapSettings { ShowBarrierRunes = true }.ShowsMarker(MapAnnotations.BarrierRuneSprite) &&
-      upperVisit.ShowsRune(elevatedRune) && !(upperVisit with { Floor = lowerFloor }).ShowsRune(elevatedRune) &&
+      upperVisit.ShowsRune(elevatedRune) && (upperVisit with { Floor = lowerFloor }).ShowsRune(elevatedRune) &&
+      !lowerVisit.ShowsRune(elevatedRune) &&
+      !(upperVisit with { Floor = lowerFloor with { Hall = 1 } }).ShowsRune(elevatedRune) &&
       !(unopened with { Floor = upperFloor }).ShowsRune(elevatedRune),
-    "Runes must be opt-in and floor-aware. Adding rune data must preserve the floor fingerprint.");
-Console.WriteLine("PASS: Barrier Rune cache compatibility, opt-in, and explored-floor visibility.");
+    "Runes must show across explored floors in the same Hall and preserve the original floor fingerprint.");
+Console.WriteLine("PASS: Barrier Rune cache compatibility, opt-in, and visibility across explored floors in the same Hall.");
 var artifactLayoutBytes = new byte[runeLayoutBytes.Length + 8 + 20];
 runeLayoutBytes.CopyTo(artifactLayoutBytes, 0);
 int artifactOffset = runeLayoutBytes.Length;
@@ -119,15 +135,18 @@ var artifactMarker = new Annotation(artifact.Point.X, artifact.Point.Z,
 Check(!runeLayout.HasArtifactData && artifactLayout.HasArtifactData && artifactLayout.Artifacts(1).Count == 0 &&
       artifactLayout.Fingerprint == hallLayout.Fingerprint && artifactLayout.Runes(0).Single() == elevatedRune &&
       artifact.Title == (0x8633b7e5u, "Mysterious Tome") &&
-      Annotation.ElevationDirection(artifactMarker.ElevationFrom(112)!.Value) == 1 &&
+      Annotation.ElevationDirection(artifactMarker.ElevationFrom(100)!.Value) == 1 &&
+      Annotation.ElevationDirection(artifactMarker.ElevationFrom(120)!.Value) == -1 &&
       !new MinimapSettings().ShowsMarker(MapAnnotations.ArtifactSprite) &&
       new MinimapSettings { ShowArtifacts = true }.ShowsMarker(MapAnnotations.ArtifactSprite) &&
-      upperVisit.ShowsArtifact(artifact) && !(upperVisit with { Floor = lowerFloor }).ShowsArtifact(artifact) &&
+      upperVisit.ShowsArtifact(artifact) && (upperVisit with { Floor = lowerFloor }).ShowsArtifact(artifact) &&
+      !lowerVisit.ShowsArtifact(artifact) &&
+      !(upperVisit with { Floor = lowerFloor with { Hall = 1 } }).ShowsArtifact(artifact) &&
       !(unopened with { Floor = upperFloor }).ShowsArtifact(artifact),
-    "Artifacts must keep their names and elevation, preserve existing caches, and be visible only on explored floors while enabled.");
+    "Artifacts must keep their names and elevation and appear across explored floors in the same Hall.");
 BitConverter.GetBytes(HallArtifact.KindCount).CopyTo(artifactLayoutBytes, artifactOffset + 12);
 Check(HollowHallLayout.Parse(artifactLayoutBytes) is null, "Unrecognized artifact identity was accepted.");
-Console.WriteLine("PASS: named artifact locations, height indicators, explored-floor gating and cache compatibility.");
+Console.WriteLine("PASS: named artifacts keep height indicators and show across explored floors in the same Hall.");
 var directlyAbove = new Vector2(115, 8000);
 Check(!unopened.ShowsChest(walledChest, directlyAbove, 112) &&
       unopened.ShowsChest(walledChest, directlyAbove, 112, proximity: 12) &&
@@ -527,13 +546,15 @@ Console.WriteLine("PASS: survivor matching and NPC names, ambiguous positions, a
 var npcOptions = new MinimapSettings();
 var npcLayout = new MapLayout(0, 0, 220);
 const int survivorSprite = MapAnnotations.SurvivorSprite;
-float defaultNpcSize = npcOptions.SizeOfMarker(survivorSprite, npcLayout);
-float normalMarkerSize = npcOptions.SizeOfMarker(11, npcLayout);
+var npcMarker = new Annotation(0, 0, new(survivorSprite, "Survivor", ""), "Survivor", null);
+var genericMarker = new Annotation(0, 0, unknownMarker, "Landmark", null);
+float defaultNpcSize = npcOptions.SizeOfMarker(npcMarker, npcLayout);
+float normalMarkerSize = npcOptions.SizeOfMarker(genericMarker, npcLayout);
 Check(npcOptions.ShowsMarker(survivorSprite) && defaultNpcSize < normalMarkerSize,
     "Survivors must be shown by default with a smaller icon.");
 npcOptions.NpcIconScalePercent = 150;
-Check(npcOptions.SizeOfMarker(survivorSprite, npcLayout) > defaultNpcSize &&
-      npcOptions.SizeOfMarker(11, npcLayout) == normalMarkerSize,
+Check(npcOptions.SizeOfMarker(npcMarker, npcLayout) > defaultNpcSize &&
+      npcOptions.SizeOfMarker(genericMarker, npcLayout) == normalMarkerSize,
     "Changing the NPC scale affected another marker or failed to resize the survivor.");
 npcOptions.ShowNpcs = false;
 Check(!npcOptions.ShowsMarker(survivorSprite) && npcOptions.ShowsMarker(11),
@@ -1093,14 +1114,17 @@ File.WriteAllText(markerOptionsPath, "{\"markerScalePercent\":125}");
 var markerOptions = new MinimapPreferences(markerOptionsPath);
 markerOptions.Poll(0);
 var markerOptionsLayout = new MapLayout(0, 0, 220);
-float regularSize = markerOptions.Value.SizeOfMarker(11, markerOptionsLayout);
-Check(MathF.Abs(markerOptions.Value.SizeOfMarker(11, markerOptionsLayout, feature: MapFeature.SecretDoor) -
+var scaleLore = genericMarker with { Symbol = new(MapAnnotations.LoreSprite, "Lore", "lore") };
+var scaleGold = genericMarker with { Chest = corridorChest };
+var scaleSilver = genericMarker with { Chest = walledChest };
+float regularSize = markerOptions.Value.SizeOfMarker(genericMarker, markerOptionsLayout);
+Check(MathF.Abs(markerOptions.Value.SizeOfMarker(genericMarker with { Feature = MapFeature.SecretDoor }, markerOptionsLayout) -
                 regularSize * (11f / 18f)) < 0.001f &&
-      markerOptions.Value.SizeOfMarker(11, markerOptionsLayout, feature: MapFeature.Puzzle) == regularSize,
+      markerOptions.Value.SizeOfMarker(genericMarker with { Feature = MapFeature.Puzzle }, markerOptionsLayout) == regularSize,
     "Secret doors should use a compact size without changing other map features.");
 Check(markerOptions.Value.CollectedLoreAlpha == 115 && markerOptions.Value.LootedChestBrightness == 158 &&
-      markerOptions.Value.SizeOfMarker(MapAnnotations.LoreSprite, markerOptionsLayout) == regularSize &&
-      markerOptions.Value.SizeOfMarker(11, markerOptionsLayout, lootChest: true) == regularSize,
+      markerOptions.Value.SizeOfMarker(scaleLore, markerOptionsLayout) == regularSize &&
+      markerOptions.Value.SizeOfMarker(scaleGold, markerOptionsLayout) == regularSize,
     "Existing profiles must keep their original marker scales and default dimming.");
 Check(markerOptions.TrySet("collectedLoreDimmingPercent", 100, out _) &&
       markerOptions.Value.CollectedLoreAlpha == 0 && markerOptions.Value.LootedChestBrightness == 158 &&
@@ -1114,11 +1138,116 @@ var markerOptionsReload = new MinimapPreferences(markerOptionsPath);
 markerOptionsReload.Poll(0);
 var savedMarkerOptions = markerOptionsReload.Value;
 Check(savedMarkerOptions.CollectedLoreAlpha == 0 && savedMarkerOptions.LootedChestBrightness == 255 &&
-      MathF.Abs(savedMarkerOptions.SizeOfMarker(MapAnnotations.LoreSprite, markerOptionsLayout) - regularSize * 1.5f) < 0.001f &&
-      MathF.Abs(savedMarkerOptions.SizeOfMarker(11, markerOptionsLayout, lootChest: true) - regularSize * 0.8f) < 0.001f &&
-      savedMarkerOptions.SizeOfMarker(11, markerOptionsLayout) == regularSize,
+      MathF.Abs(savedMarkerOptions.SizeOfMarker(scaleLore, markerOptionsLayout) - regularSize * 1.5f) < 0.001f &&
+      MathF.Abs(savedMarkerOptions.SizeOfMarker(scaleGold, markerOptionsLayout) - regularSize * 0.8f) < 0.001f &&
+      savedMarkerOptions.SizeOfMarker(genericMarker, markerOptionsLayout) == regularSize,
     "Marker controls must persist and affect only the selected marker category.");
 Console.WriteLine("PASS: independent lore and chest dimming and icon scales persist.");
+
+Check(markerOptionsReload.TrySet("goldChestIconScalePercent", 150, out _) &&
+      markerOptionsReload.TrySet("nightSanctumIconScalePercent", 50, out _) &&
+      markerOptionsReload.TrySet("fossilIconScalePercent", 150, out _) &&
+      markerOptionsReload.TrySet("localPlayerIconScalePercent", 150, out _) &&
+      markerOptionsReload.TrySet("teamPlayerIconScalePercent", 50, out _) &&
+      markerOptionsReload.TrySet("mainQuestIconScalePercent", 150, out _) &&
+      !markerOptionsReload.TrySet("fossilIconScalePercent", 205, out _),
+    "The new category sizes must be available to the full preference validation path.");
+var categoryPrefs = new MinimapPreferences(markerOptionsPath);
+categoryPrefs.Poll(0);
+var scales = categoryPrefs.Value;
+var sanctumMarker = genericMarker with { Symbol = MapAnnotations.For(0x6df85109, false) };
+var vaultMarker = genericMarker with { Symbol = MapAnnotations.For(0x549e3dba, false) };
+var mainMarker = genericMarker with { Symbol = questIcon, Quest = QuestMarkerKind.Main };
+Check(MathF.Abs(scales.SizeOfMarker(scaleGold, markerOptionsLayout) - regularSize * 1.2f) < 0.001f &&
+      MathF.Abs(scales.SizeOfMarker(scaleSilver, markerOptionsLayout) - regularSize * 0.8f) < 0.001f &&
+      scales.SizeOfMarker(sanctumMarker, markerOptionsLayout) == regularSize * 0.5f &&
+      scales.SizeOfMarker(vaultMarker, markerOptionsLayout) == regularSize &&
+      scales.SizeOfMarker(genericMarker with { Feature = MapFeature.Fossil }, markerOptionsLayout) == regularSize * 1.5f &&
+      scales.SizeOfPlayer(markerOptionsLayout, local: true) == 30 &&
+      scales.SizeOfPlayer(markerOptionsLayout, local: false, offMap: true) == 10 &&
+      scales.SizeOfMarker(mainMarker, markerOptionsLayout, offMap: true) == 34.5f &&
+      scales.SizeOfWaypoint(markerOptionsLayout, local: true, offMap: true, tracked: mainMarker) == 30,
+    "Category scales must apply to their on-map, tracked, and edge icons without mixing shared sprites or chest tiers.");
+Console.WriteLine("PASS: category scales persist and cover independent markers, tracked icons and off-screen arrows.");
+
+var animalPath = Path.Combine(fixtureKiln, "animal-markers-client.json");
+var animalOptions = new MinimapPreferences(animalPath);
+animalOptions.Poll(0);
+Check(animalOptions.Value.AnimalMarkers == AnimalMarkerKind.None &&
+      !animalOptions.Value.ShowsMarker(MapAnnotations.PetSprite) &&
+      !animalOptions.Value.ShowsMarker(MapAnnotations.TameableAnimalSprite),
+    "Both animal categories should start disabled.");
+Check(animalOptions.TrySet("showPets", true, out _) &&
+      animalOptions.Value.AnimalMarkers == AnimalMarkerKind.Pet &&
+      animalOptions.TrySet("showTameableAnimals", true, out _) &&
+      animalOptions.TrySet("petIconScalePercent", 50, out _) &&
+      animalOptions.TrySet("tameableAnimalIconScalePercent", 150, out _),
+    "Both animal categories and their individual sizes should be editable.");
+var reopenedAnimals = new MinimapPreferences(animalPath);
+reopenedAnimals.Poll(0);
+var pets = genericMarker with { Symbol = new(MapAnnotations.PetSprite, "Pet", "") };
+var tameable = genericMarker with { Symbol = new(MapAnnotations.TameableAnimalSprite, "Tameable Animal", "") };
+float animalBaseSize = reopenedAnimals.Value.SizeOfMarker(genericMarker, markerOptionsLayout);
+Check(reopenedAnimals.Value.AnimalMarkers == (AnimalMarkerKind.Pet | AnimalMarkerKind.Tameable) &&
+      reopenedAnimals.Value.SizeOfMarker(pets, markerOptionsLayout) == animalBaseSize * 0.5f &&
+      reopenedAnimals.Value.SizeOfMarker(tameable, markerOptionsLayout) == animalBaseSize * 1.5f,
+    "Animal marker preferences should survive reload and scale separately.");
+var animalRequest = new AnimalMarkerRequest(44, reopenedAnimals.Value.AnimalMarkers);
+writer.Clear();
+animalRequest.Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+Check(AnimalMarkerRequest.Decode(ref reader) == animalRequest, "Animal requests should preserve both selected categories.");
+AnimalMarker[] animalRows =
+[
+    new(new(4010, 2000), "Captain Whiskers", AnimalMarkerKind.Pet),
+    new(new(4014, 2007), "Wild Goat", AnimalMarkerKind.Tameable)
+];
+writer.Clear();
+new AnimalMarkerReply(44, animalRows).Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+var animalReply = AnimalMarkerReply.Decode(ref reader);
+Check(animalReply.Sequence == 44 && animalReply.Markers.SequenceEqual(animalRows),
+    "The relay should preserve live positions, names and marker categories.");
+Console.WriteLine("PASS: animal markers default off, save separate scales, and round-trip through the relay.");
+var speciesSettings = reopenedAnimals.Value;
+Check(speciesSettings.UseSpeciesIcons && speciesSettings.SpeciesMask == 0x7fe,
+    "Existing preferences should enable all ten species without changing animal category preferences.");
+string[] templates = ["Animal_Wildlife_Cat_02_striped_AG2", "Animal_Wildlife_Dog_03_dark_AG2",
+    "Animal_Wildlife_T1_Goat_AG2", "Animal_Wildlife_T2_Bunny_AG2", "Animal_Wildlife_T2_Catdeer_AG2",
+    "Animal_Wildlife_T5_Yak_AG2", "Animal_Wildlife_T4_Bird_Desert_AG2", "Animal_Wildlife_T6_Capybara_AG2",
+    "Enemy_Animal_Wildlife_T4_Transformer_Sanddigger", "Panda"];
+for (int i = 0; i < templates.Length; i++)
+{
+    var species = (AnimalSpecies)(i + 1);
+    Check(AnimalMarker.Identify(templates[i]) == species, $"Wrong animal atlas tile for {templates[i]}.");
+    var field = "showSpecies" + species;
+    Check(reopenedAnimals.TrySet(field, false, out _) &&
+          reopenedAnimals.Value.SpeciesMask == (0x7fe & ~(1 << (int)species)) &&
+          reopenedAnimals.TrySet(field, true, out _), $"Filter failed for {species}.");
+}
+Check(reopenedAnimals.TrySet("showSpeciesCat", false, out _) &&
+      reopenedAnimals.TrySet("useSpeciesIcons", false, out _), "Generic icons should be selectable.");
+var restoredAnimals = new MinimapPreferences(animalPath);
+restoredAnimals.Poll(0);
+ushort filterMask = restoredAnimals.Value.SpeciesMask;
+Check(!restoredAnimals.Value.UseSpeciesIcons && !AnimalMarker.Enabled(filterMask, AnimalSpecies.Cat) &&
+      AnimalMarker.Enabled(filterMask, AnimalSpecies.Catdeer) && AnimalMarker.Enabled(filterMask, AnimalMarker.Identify("Piglet")),
+    "Species filtering must persist independently of artwork and preserve generic fallbacks.");
+writer.Clear();
+var speciesRequest = new SpeciesRequest(animalRequest, filterMask);
+speciesRequest.Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+Check(SpeciesRequest.Decode(ref reader) == speciesRequest, "The species request lost the filters.");
+var identified = animalRows.Select((m, i) => m with { Species = i == 0 ? AnimalSpecies.Cat : AnimalSpecies.Goat }).ToArray();
+writer.Clear();
+new SpeciesReply(new(45, identified)).Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+Check(SpeciesReply.Decode(ref reader).Reply.Markers.SequenceEqual(identified), "The species reply lost marker identity.");
+writer.Clear();
+new AnimalMarkerReply(45, identified).Encode(writer);
+reader = new NetReader(writer.WrittenSpan);
+Check(AnimalMarkerReply.Decode(ref reader).Markers.SequenceEqual(animalRows), "Legacy animal replies should stay generic.");
+Console.WriteLine("PASS: all ten species, persisted filters, generic fallback and both animal protocols.");
 
 var sharingPath = Path.Combine(fixtureKiln, "exploration-sharing-client.json");
 var sharingPrefs = new MinimapPreferences(sharingPath);

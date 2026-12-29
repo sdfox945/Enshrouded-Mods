@@ -88,7 +88,10 @@ internal sealed class EnemyClient(ModConfig<ClientSettings> config, NetChannel? 
                 IncludeTamingProgress: settings.Wildlife.ShowTamingProgress,
                 IncludeTamingAlert: settings.Wildlife.ShowTamingProgress,
                 VisibleEnemyAspect: settings.OverheadHud.ShowOverheadStrip && settings.OverheadHud.ShowVisibleEnemies
-                    ? (byte)Volatile.Read(ref _viewportAspect) : (byte)0);
+                    ? (byte)Volatile.Read(ref _viewportAspect) : (byte)0,
+                IncludeMarks: (settings.EnemyMarks.ShowFocusedLight || settings.EnemyMarks.ShowCorruption) &&
+                    ((crosshair && settings.EnemyMarks.ShowMarksInPanel) ||
+                     (settings.OverheadHud.ShowOverheadStrip && settings.EnemyMarks.ShowMarksOverhead)));
             if (Client.IsHosting)
                 inspectHost(query);
             else if (Network.Available && Network.Server?.HasChannel(EnemyWeaknessHudMod.ChannelName) == true)

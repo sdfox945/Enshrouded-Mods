@@ -1,4 +1,5 @@
-# Enemy Weakness HUD 0.5.1
+# Enemy Weakness HUD 0.6.0
 
-- Restored the illustrated pause-menu legend for the game and classic damage icons, including Color by Damage Type.
-- Replaced font-dependent weakness and resistance triangles with artwork so both markers display correctly.
+- Track Focused Light (up to 3 stacks) and Corruption (up to 5 stacks) on the overhead HUD and crosshair panel.
+- Use the game’s status icons or the mod’s fallback icons. Toggle each effect and each display under Enemy Marks.
+- Server admins can turn off Allow Enemy Marks under Access. Update both the server or host and HUD clients to 0.6.0 to see marks.

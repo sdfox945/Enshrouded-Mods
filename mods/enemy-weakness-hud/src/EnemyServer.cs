@@ -99,6 +99,9 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
             if (request.IncludeTamingProgress && aim is { IsPlayer: false, IsSpawner: false } &&
                 ReadTamingProgress(aim.Entity, request.IncludeTamingAlert) is { } taming)
                 aim = aim with { Taming = taming };
+            bool inspectMarks = request.IncludeMarks && settings.Access.AllowEnemyMarks && Capabilities.Is("abilities.buff_list");
+            if (inspectMarks && aim is not null)
+                aim = WithMarks(aim);
             List<EnemyReading> overhead = [];
             if (overheadAllowed)
             {
@@ -130,6 +133,12 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
 
                 if (playerReadings && settings.Targets.ShowPlayerHealthOverhead)
                     AddNearbyPlayers(player, origin, settings, overhead);
+                if (inspectMarks)
+                {
+                    for (int index = 0; index < overhead.Count; index++)
+                        if (overhead[index].Entity != aim?.Entity)
+                            overhead[index] = WithMarks(overhead[index]);
+                }
             }
 
             var crosshair = crosshairAllowed && aim is { IsSpawner: false } ? aim : null;
@@ -150,6 +159,25 @@ internal sealed class EnemyServer(ModConfig<ServerSettings> config)
         {
             return empty;
         }
+    }
+
+    private static EnemyReading WithMarks(EnemyReading reading)
+    {
+        if (reading.IsPlayer || reading.IsSpawner || reading.IsPassiveWildlife)
+            return reading;
+
+        EnemyMarks marks = default;
+        try
+        {
+            foreach (var buff in Abilities.BuffsOf(reading.Entity))
+                marks = marks.Include(buff.Id);
+        }
+        catch (Exception error) when (error is KilnUnavailableException or NotSupportedException)
+        {
+            // A missing buff container or capability must not hide the other HUD readings.
+            return reading;
+        }
+        return marks.Any ? reading with { Marks = marks } : reading;
     }
 
     private static PlayerAim? ReadCamera(EntityId player, WorldPosition origin) =>

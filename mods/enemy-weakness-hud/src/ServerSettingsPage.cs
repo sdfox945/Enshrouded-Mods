@@ -10,6 +10,7 @@ internal sealed class ServerSettingsPage(ModConfig<ServerSettings> config)
         ("Access", "access.enableHudReadings", "Enable HUD readings"),
         ("Access", "access.allowCrosshairPanel", "Allow crosshair panel"),
         ("Access", "access.allowOverheadHud", "Allow overhead HUD"),
+        ("Access", "access.allowEnemyMarks", "Allow enemy marks"),
         ("Eligible Targets", "targets.requireClearVoxelLineOfSight", "Require clear voxel line of sight"),
         ("Eligible Targets", "targets.includeHostileWildlife", "Include hostile wildlife"),
         ("Eligible Targets", "targets.allowPassiveWildlifeInspection", "Allow passive wildlife inspection"),

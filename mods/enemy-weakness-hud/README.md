@@ -2,13 +2,13 @@
 
 Kelaren's Enshrouded HUD shows enemy levels, health, stun buildup, and damage susceptibilities before and during combat. See the [changelog](CHANGELOG.md) for version history.
 
-Download [Enemy Weakness HUD 0.5.1 on GitHub](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.5.1) as a standalone `.kiln` or importable ZIP. The ZIP is also available on [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/511?tab=files).
+Download [Enemy Weakness HUD 0.6.0 on GitHub](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.6.0) as a standalone `.kiln` or importable ZIP. The ZIP is also available on [Nexus Mods](https://www.nexusmods.com/enshrouded/mods/511?tab=files).
 
-Version **0.5.1** restores the illustrated pause-menu legend and lets it follow the selected icon set and color mode. [Nexus gallery](https://www.nexusmods.com/enshrouded/mods/511?tab=images)
+Version **0.6.0** adds Focused Light and Corruption stack counts to the overhead HUD and crosshair panel. [Nexus gallery](https://www.nexusmods.com/enshrouded/mods/511?tab=images)
 
 ## Installation
 
-Version **0.5.1** targets [Kiln](https://frostdev.io/kiln/) **0.2.0-dev.32.25** / Mod API **0.2.49**. Import `enemy-weakness-hud-0.5.1.kiln` into the client profile for solo or locally hosted play. Guests who want the HUD install the same package. See the release notes for the dedicated-session validation and its scope.
+Version **0.6.0** targets [Kiln](https://frostdev.io/kiln/) **0.2.0-dev.32.25** / Mod API **0.2.49**. Import `enemy-weakness-hud-0.6.0.kiln` into the client profile for solo or locally hosted play. Guests who want the HUD install the same package.
 
 For a dedicated server, drop the package onto the server's **Mods** page in Kiln and use the dialog's offer to add it to your client profile. You can also copy it into the server's `kiln/mods` folder and restart, then import it separately for each client that wants the HUD. Players without the HUD can join under Kiln's default policy. Update the client and dedicated server to use the same release. The mod uses the same network protocol as 0.2.0. Servers with strict mod version checks may require matching versions.
 
@@ -27,6 +27,9 @@ The server verifies target range and, by default, checks for terrain and voxel b
 Open **Enemy HUD Legend** from the in-game pause menu for all eight damage symbols, the four effect markers and both meter colors. The legend keeps the illustrated layout with either icon set and shows the damage-type palette when **Color by Damage Type** is enabled. The [original legend image](assets/enemy-hud-legend.png) is also available outside the game.
 
 ## In-game settings
+
+- **Enemy marks.** See Focused Light (up to three stacks) and Corruption (up to five) on eligible enemies. Under **Enemy Marks**, choose either display, either effect, and whether to use the game status icons. Both displays and both effects start on. The HUD uses its own icons when game artwork is unavailable. The marks describe the target's current effects. The HUD does not attribute them to a specific player.
+- **Server mark access.** **Allow Enemy Marks** starts on under **Access** in the server menu. Existing distance, line-of-sight, and display rules apply. Install 0.6.0 on both the dedicated server (or co-op host) and HUD clients for mark readings.
 
 - **Client.** Open **Kiln → Mods → Enemy Weakness HUD → Settings**. Settings are grouped under **Crosshair Panel**, **Overhead HUD**, **Aim Dot**, **Scale and Appearance**, **Position and Range**, **Enemy Levels**, and **Damage Readings**.
 - **Dedicated server.** Admins open **Kiln → Server → Enemy Weakness HUD**. Select an On/Off control under **Access** or **Eligible Targets** to save and apply it immediately. Under **Limits**, finish entering a number and select **Apply**. With 0.4.1 on both ends and Kiln config sync enabled, connected clients see the server's active values as read-only in their mod settings.

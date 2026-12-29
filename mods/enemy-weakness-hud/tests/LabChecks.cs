@@ -162,12 +162,13 @@ public static class LabChecks
     public static void RequestFlagsAreIndependentAndOptIn()
     {
         var viewer = new EntityId(1);
-        for (int flags = 0; flags < 64; flags++)
+        for (int flags = 0; flags < 128; flags++)
         {
             var request = new InspectRequest(1, 2, viewer, true, true,
                 IncludeCrosshairLevel: (flags & 1) != 0, IncludeHealthTotals: (flags & 2) != 0,
                 IncludePlayerReadings: (flags & 4) != 0, IncludeTamingProgress: (flags & 8) != 0,
-                IncludeTamingAlert: (flags & 16) != 0, VisibleEnemyAspect: (flags & 32) != 0 ? (byte)76 : (byte)0);
+                IncludeTamingAlert: (flags & 16) != 0, VisibleEnemyAspect: (flags & 32) != 0 ? (byte)76 : (byte)0,
+                IncludeMarks: (flags & 64) != 0);
             var writer = new NetWriter();
             request.Encode(writer);
             for (int padding = 0; padding <= 3; padding++)
@@ -186,6 +187,53 @@ public static class LabChecks
             !new InspectRequest(1, 2, viewer, true, true).IncludeTamingAlert &&
             new InspectRequest(1, 2, viewer, true, true).VisibleEnemyAspect == 0,
             "player display settings start off and an old client cannot opt in to new readings");
+    }
+
+    [KilnTest]
+    public static void EnemyMarkTiersUseBuffIdsAndClearWithTheSnapshot()
+    {
+        EnemyMarks marks = default;
+        Check(!marks.Include(0xf4e182ad).Include(0xffffffff).Any, "setup and unrelated buffs should not show");
+        Check(marks.Include(0xc92d180e).FocusedLight == 1 && marks.Include(0xc0c267ae).FocusedLight == 2 &&
+            marks.Include(0x3d9b0271).FocusedLight == 3, "all Focused Light tiers use distinct buff IDs");
+        uint[] corruptionIds = [0x26bfda91, 0xc0a941f0, 0xfcfb5ec6, 0x32734118, 0x504d285e];
+        for (int tier = 0; tier < corruptionIds.Length; tier++)
+            Check(marks.Include(corruptionIds[tier]).Corruption == tier + 1, "all Corruption tiers map to stack counts");
+        marks = marks.Include(0x3d9b0271).Include(0xc92d180e).Include(0x504d285e).Include(0x26bfda91);
+        Check(marks == new EnemyMarks(3, 5), "a transition with both tier IDs should show the higher tier");
+
+        var first = new EnemyReading(new EntityId(2048), "Marked", new(0, 0, 0), 10, .5f, .2f, new float[8],
+            Level: 6, CurrentHealth: 40, MaxHealth: 80) { Marks = marks };
+        var second = first with { Entity = new EntityId(4096), Marks = new(0, 2), Level = 3 };
+        var snapshot = new EnemySnapshot(1, 2, first.Entity, false, first, [second], 5, true);
+        var writer = new NetWriter();
+        snapshot.Encode(writer);
+        for (int padding = 0; padding <= 3; padding++)
+        {
+            var bytes = new byte[writer.WrittenSpan.Length + padding];
+            writer.WrittenSpan.CopyTo(bytes);
+            var reader = new NetReader(bytes);
+            var decoded = EnemySnapshot.Decode(ref reader);
+            Check(decoded.Crosshair is { CurrentHealth: 40, Level: 6 } panel && panel.Marks == new EnemyMarks(3, 5) &&
+                decoded.Overhead[0].Marks == new EnemyMarks(0, 2) && decoded.Overhead[0].Level == 3,
+                "mark stacks, levels and health totals must stay with their targets");
+        }
+        writer = new NetWriter();
+        (snapshot with { IncludeHealthTotals = false }).Encode(writer);
+        var withoutTotals = new NetReader(writer.WrittenSpan);
+        var marksOnly = EnemySnapshot.Decode(ref withoutTotals);
+        Check(!marksOnly.IncludeHealthTotals && marksOnly.Crosshair is { CurrentHealth: 0, MaxHealth: 0 } decodedPanel &&
+            decodedPanel.Marks == marks, "requesting stacks does not request exact health totals");
+
+        var settings = new ClientSettings();
+        settings.EnemyMarks.ShowMarksInPanel = false;
+        settings.EnemyMarks.ShowFocusedLight = false;
+        var style = OverlayStyle.From(settings);
+        Check(!EnemyDisplay.Make(first, style, detailed: true).Marks.Any &&
+            EnemyDisplay.Make(first, style, detailed: false).Marks == new EnemyMarks(0, 5),
+            "panel and per-effect switches apply independently");
+        Check(!EnemyDisplay.Make(first with { Marks = default }, style, detailed: false).Marks.Any,
+            "an unmarked snapshot clears the previous readout");
     }
 
     [KilnTest]

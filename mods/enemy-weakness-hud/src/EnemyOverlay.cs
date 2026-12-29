@@ -9,7 +9,8 @@ internal sealed record OverlayStyle(bool Weakness, bool Resistance, bool Immunit
     bool Health, bool EnemyLevel, bool ColorEnemyLevels, int EnemyLevelColorThreshold, bool SpawnerHealth, bool Stun, bool EmptyStun,
     bool OverheadNumbers, int Threshold, int Distance, int MaxOverhead, int PanelScale, int OverheadScale, int IconScale,
     CrosshairPanelPlacement PanelPosition, int PanelOffset, int OverheadX, int OverheadY, int Opacity,
-    bool PanelHealth, HealthTextMode PanelHealthText, HealthTextMode OverheadHealthText, bool ShowTamingProgress)
+    bool PanelHealth, HealthTextMode PanelHealthText, HealthTextMode OverheadHealthText, bool ShowTamingProgress,
+    bool ShowMarksOverhead, bool ShowMarksInPanel, bool ShowFocusedLight, bool ShowCorruption, bool UseGameMarkIcons)
 {
     internal static OverlayStyle From(ClientSettings s) => new(s.DamageReadings.ShowWeaknesses, s.DamageReadings.ShowResistances, s.DamageReadings.ShowImmunities,
         s.DamageReadings.ShowNeutralInCrosshair, s.DamageReadings.ColorCode, s.DamageReadings.ColorByDamageType,
@@ -20,7 +21,9 @@ internal sealed record OverlayStyle(bool Weakness, bool Resistance, bool Immunit
         s.ScaleAndAppearance.OverheadSizePercent, s.ScaleAndAppearance.OverheadDamageIconScale, s.CrosshairPanel.CrosshairPanelPosition,
         s.CrosshairPanel.CrosshairOffsetPixels, s.PositionAndRange.OverheadHorizontalOffsetPixels,
         s.PositionAndRange.OverheadVerticalOffsetPixels, s.ScaleAndAppearance.OpacityPercent, s.CrosshairPanel.ShowPanelHealthBar,
-        s.CrosshairPanel.PanelHealthText, s.OverheadHud.OverheadHealthText, s.Wildlife.ShowTamingProgress);
+        s.CrosshairPanel.PanelHealthText, s.OverheadHud.OverheadHealthText, s.Wildlife.ShowTamingProgress,
+        s.EnemyMarks.ShowMarksOverhead, s.EnemyMarks.ShowMarksInPanel, s.EnemyMarks.ShowFocusedLight,
+        s.EnemyMarks.ShowCorruption, s.EnemyMarks.UseGameMarkIcons);
 }
 
 internal enum Affinity { Weakness, Resistance, Immunity, Neutral }
@@ -64,6 +67,7 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, 
     private WorldPosition? From { get; init; }
     private long MoveStarted { get; init; }
     internal TamingReadout? Taming { get; init; }
+    internal EnemyMarks Marks { get; init; }
 
     internal bool ShowsStun(OverlayStyle style) => !Reading.IsPlayer && style.Stun && float.IsFinite(Reading.Stun) &&
         (style.EmptyStun || Reading.Stun > 0f);
@@ -73,7 +77,7 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, 
         (Reading.IsSpawner ? style.SpawnerHealth : style.Health);
     internal bool ShowsPanelHealth(OverlayStyle style) => !Reading.WildlifeWithoutHealth && (Reading.IsPlayer || style.PanelHealth);
     internal bool HasOverhead(OverlayStyle style) =>
-        ShowsName || ShowsHealth(style) || ShowsStun(style) || Badges.Length != 0 || Taming is not null;
+        ShowsName || ShowsHealth(style) || ShowsStun(style) || Badges.Length != 0 || Taming is not null || Marks.Any;
 
     internal EnemyDisplay Follow(EnemyDisplay? previous, long now)
     {
@@ -128,6 +132,10 @@ internal sealed record EnemyDisplay(EnemyReading Reading, DamageBadge[] Badges, 
             .ToArray(), levelLabel, FormatHealth(reading, healthMode))
         {
             Taming = style.ShowTamingProgress && reading.Taming is { IsValid: true } taming ? new(taming) : null,
+            Marks = (detailed ? style.ShowMarksInPanel : style.ShowMarksOverhead)
+                ? new(style.ShowFocusedLight ? reading.Marks.FocusedLight : (byte)0,
+                    style.ShowCorruption ? reading.Marks.Corruption : (byte)0)
+                : default,
         };
     }
 
@@ -167,6 +175,11 @@ internal static class EnemyOverlay
     private static readonly Color EmptyHeart = new(129, 119, 128);
     private const float HeartSpacing = 11;
     private const float TamingAlertWidth = 13;
+    private const float MarkCellWidth = 42;
+    private static readonly Color FocusedLightColor = new(255, 219, 135);
+    private static readonly Color CorruptionColor = new(209, 159, 246);
+    private static readonly string[] FocusedLightCounts = ["", "1/3", "2/3", "3/3"];
+    private static readonly string[] CorruptionCounts = ["", "1/5", "2/5", "3/5", "4/5", "5/5"];
 
     internal static void Draw(RenderFrameEvent frame, OverlayView view, UiImage? symbols, UiImage?[]? gameIcons)
     {
@@ -174,22 +187,31 @@ internal static class EnemyOverlay
             return;
 
         float viewportScale = ViewportScale(frame.Width, frame.Height);
+        (UiImage? Light, UiImage? Corruption) markIcons = default;
+        if (view.Style.UseGameMarkIcons)
+        {
+            if (view.Panel?.Marks.FocusedLight > 0 || Array.Exists(view.Overhead, target => target.Marks.FocusedLight > 0))
+                markIcons.Light = EnemyMarks.GameImage(corruption: false);
+            if (view.Panel?.Marks.Corruption > 0 || Array.Exists(view.Overhead, target => target.Marks.Corruption > 0))
+                markIcons.Corruption = EnemyMarks.GameImage(corruption: true);
+        }
         Span<PanelBounds> drawn = stackalloc PanelBounds[EnemySnapshot.MaxTargets];
         int count = 0;
         foreach (var enemy in view.Overhead)
         {
-            if (DrawOverhead(frame, view.Style, enemy, drawn[..count], viewportScale, symbols, gameIcons, view.PlayerLevel,
+            if (DrawOverhead(frame, view.Style, enemy, drawn[..count], viewportScale, symbols, gameIcons, markIcons, view.PlayerLevel,
                 !enemy.Reading.IsPlayer && enemy.Reading.Entity == view.LockedTarget) is { } bounds)
                 drawn[count++] = bounds;
         }
         if (view.Panel is { } panel)
-            DrawPanel(frame, view.Style, panel, viewportScale, symbols, gameIcons, view.PlayerLevel);
+            DrawPanel(frame, view.Style, panel, viewportScale, symbols, gameIcons, markIcons, view.PlayerLevel);
     }
 
     internal static float ViewportScale(float width, float height) => MathF.Min(width / 1920, height / 1080);
 
     private static PanelBounds? DrawOverhead(RenderFrameEvent frame, OverlayStyle style, EnemyDisplay display,
-        ReadOnlySpan<PanelBounds> drawn, float viewportScale, UiImage? symbols, UiImage?[]? gameIcons, int playerLevel, bool locked)
+        ReadOnlySpan<PanelBounds> drawn, float viewportScale, UiImage? symbols, UiImage?[]? gameIcons,
+        (UiImage? Light, UiImage? Corruption) markIcons, int playerLevel, bool locked)
     {
         if (!frame.World.ToScreen(display.HeadAt(Environment.TickCount64), out var point))
             return null;
@@ -208,7 +230,7 @@ internal static class EnemyOverlay
             ? taming.HeartCount * HeartSpacing + draw.MeasureText(taming.Count, 11).Width + 14 +
                 (taming.AlertMark is null ? 0 : TamingAlertWidth) : 0;
         float bars = lockWidthPoints + levelWidthPoints + barWidthPoints;
-        float cells = display.Badges.Length * cellWidth;
+        float cells = display.Badges.Length * cellWidth + display.Marks.Count * MarkCellWidth;
         if (bars + cells + nameWidthPoints + tamingWidthPoints == 0)
             return null;
 
@@ -290,7 +312,24 @@ internal static class EnemyOverlay
                 draw.Text(left + 23 * iconScale, y, badge.Number, color, 11 * iconScale, middle: true);
             left += width;
         }
+        if (display.Marks.FocusedLight > 0)
+        {
+            DrawOverheadMark(markIcons.Light, corruption: false, display.Marks.FocusedLight, left);
+            left += MarkCellWidth * iconScale;
+        }
+        if (display.Marks.Corruption > 0)
+            DrawOverheadMark(markIcons.Corruption, corruption: true, display.Marks.Corruption, left);
         return bounds;
+
+        void DrawOverheadMark(UiImage? icon, bool corruption, byte stacks, float position)
+        {
+            draw.FillRect(position, y - 9 * iconScale, position + (MarkCellWidth - 2) * iconScale, y + 9 * iconScale,
+                Back(style), 3 * iconScale);
+            DrawMarkIcon(draw, icon, corruption, position + 9 * iconScale, y, iconScale);
+            var color = corruption ? CorruptionColor : FocusedLightColor;
+            var label = corruption ? CorruptionCounts[stacks] : FocusedLightCounts[stacks];
+            draw.Text(position + 19 * iconScale, y, label, color, 11 * iconScale, middle: true);
+        }
     }
 
     private static void DrawTamingHearts(RenderDraw draw, float x, float y, float width, float scale,
@@ -345,7 +384,7 @@ internal static class EnemyOverlay
     }
 
     private static void DrawPanel(RenderFrameEvent frame, OverlayStyle style, EnemyDisplay display, float viewportScale,
-        UiImage? symbols, UiImage?[]? gameIcons, int playerLevel)
+        UiImage? symbols, UiImage?[]? gameIcons, (UiImage? Light, UiImage? Corruption) markIcons, int playerLevel)
     {
         float scale = viewportScale * style.PanelScale / 100f;
         var draw = frame.Draw;
@@ -362,7 +401,7 @@ internal static class EnemyOverlay
         float width = Math.Max(196 * scale, headerWidth);
         bool panelHealth = display.ShowsPanelHealth(style);
         int damageRows = display.Reading.IsPlayer ? 0 : Math.Max(1, display.Badges.Length);
-        float height = (36 + damageRows * 19 + (panelHealth ? 19 : 0) + (taming is null ? 0 : 19)) * scale;
+        float height = (36 + (damageRows + display.Marks.Count) * 19 + (panelHealth ? 19 : 0) + (taming is null ? 0 : 19)) * scale;
         float fit = Math.Min(1f, Math.Min((frame.Width - 12) / width, (frame.Height - 12) / height));
         scale *= fit;
         width *= fit;
@@ -394,6 +433,10 @@ internal static class EnemyOverlay
         }
         if (display.Reading.IsPlayer)
             return;
+        if (display.Marks.FocusedLight > 0)
+            DrawPanelMark(markIcons.Light, corruption: false, display.Marks.FocusedLight);
+        if (display.Marks.Corruption > 0)
+            DrawPanelMark(markIcons.Corruption, corruption: true, display.Marks.Corruption);
         if (display.Badges.Length == 0)
             draw.Text(x + 11 * scale, y, display.Reading.Factors.Any(float.IsFinite) ? "No matching defenses" : "Damage modifiers unavailable",
                 Muted, 13 * scale, middle: true);
@@ -406,6 +449,41 @@ internal static class EnemyOverlay
             draw.Text(x + width - 11 * scale, y, badge.Number, color, 14 * scale, TextAlign.Right, middle: true);
             y += 19 * scale;
         }
+
+        void DrawPanelMark(UiImage? icon, bool corruption, byte stacks)
+        {
+            DrawMarkIcon(draw, icon, corruption, x + 16 * scale, y, scale);
+            draw.Text(x + 29 * scale, y, corruption ? "Corruption" : "Focused Light", Text, 14 * scale, middle: true);
+            var stacksText = corruption ? CorruptionCounts[stacks] : FocusedLightCounts[stacks];
+            draw.Text(x + width - 11 * scale, y, stacksText, corruption ? CorruptionColor : FocusedLightColor,
+                14 * scale, TextAlign.Right, middle: true);
+            y += 19 * scale;
+        }
+    }
+
+    private static void DrawMarkIcon(RenderDraw draw, UiImage? icon, bool corruption, float x, float y, float scale)
+    {
+        if (icon is { Width: > 0, Height: > 0 })
+        {
+            float ratio = 7 * scale / Math.Max(icon.Width, icon.Height);
+            float halfWidth = icon.Width * ratio;
+            float halfHeight = icon.Height * ratio;
+            draw.Image(icon, x - halfWidth, y - halfHeight, x + halfWidth, y + halfHeight, new Color(255, 255, 255));
+            return;
+        }
+
+        // Gold diamond with side rays for light, violet shards for corruption.
+        Vector2 At(float dx, float dy) => new(x + dx * scale, y + dy * scale);
+        if (corruption)
+        {
+            draw.FillTriangle(At(-5, 4), At(-1, -6), At(1, 1), CorruptionColor);
+            draw.FillTriangle(At(0, 6), At(5, -3), At(6, 4), CorruptionColor);
+            return;
+        }
+        draw.FillTriangle(At(0, -7), At(-4, 0), At(4, 0), FocusedLightColor);
+        draw.FillTriangle(At(0, 7), At(-4, 0), At(4, 0), FocusedLightColor);
+        draw.Line(At(-7, 0), At(-5, 0), FocusedLightColor, scale);
+        draw.Line(At(5, 0), At(7, 0), FocusedLightColor, scale);
     }
 
     internal static (float X, float Y) PlacePanel(CrosshairPanelPlacement position, float viewportWidth, float viewportHeight,

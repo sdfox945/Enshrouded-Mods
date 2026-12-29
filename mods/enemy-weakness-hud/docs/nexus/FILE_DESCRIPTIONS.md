@@ -1,4 +1,13 @@
-# Enemy Weakness HUD 0.5.1 file description
+# Enemy Weakness HUD 0.6.0 file description
+
+- Display name **Enemy Weakness HUD 0.6.0**
+- Archive `enemy-weakness-hud-0.6.0.zip`
+
+```text
+Track Focused Light and Corruption stacks on both HUD displays using game status icons or custom fallbacks. Update host/server and HUD clients. Requires Kiln Mod API 0.2.49.
+```
+
+## 0.5.1 file description
 
 - Display name **Enemy Weakness HUD 0.5.1**
 - Archive `enemy-weakness-hud-0.5.1.zip`

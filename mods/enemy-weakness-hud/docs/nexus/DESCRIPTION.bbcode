@@ -7,6 +7,7 @@ Read an enemy's damage weaknesses before you attack, then follow its health and 
 [*]See weaknesses, resistances, immunities, and optional damage multipliers. The detailed aim panel hides in combat by default.[/*]
 [*]Enable [b]Show Visible Enemies[/b] to see overhead readings for nearby enemies in view before aiming at them or entering combat. Client and server caps still apply, up to eight overhead targets.[/*]
 [*]The HUD uses Enshrouded's eight weapon tooltip damage icons by default. Turn off [b]Use Game Damage Icons[/b] to use the original mod icons. Enable [b]Color by Damage Type[/b] to show types by color while the arrows, cross, or dash indicate the effect.[/*]
+[*]Track [b]Focused Light[/b] up to three stacks and [b]Corruption[/b] up to five on the overhead HUD and crosshair panel. Toggle each effect and display under [b]Enemy Marks[/b], and choose game status icons or custom fallbacks. Server admins control [b]Allow Enemy Marks[/b] under [b]Access[/b].
 [*]Track enemy health and stun buildup on the overhead HUD. Add health percentages, current and maximum health, or both. Supported destructible enemy spawners get a health bar.[/*]
 [*]Add a health bar to the crosshair panel and keep the panel visible on a locked target during combat. Both options start off.[/*]
 [*]See the enemy's level beside its health bar and in the crosshair panel. Both numbers share the same configurable colors.[/*]
@@ -33,7 +34,7 @@ Enemy Weakness HUD provides its own enhanced enemy health and stun display. Leav
 [b][color=#D5AD66]Requirements[/color][/b]
 [list]
 [*]Enshrouded on Windows and [url=https://www.nexusmods.com/enshrouded/mods/301]Kiln[/url] on a supported game build.[/*]
-[*]Version 0.5.1 targets Kiln dev.32.25 / Mod API 0.2.49. Dedicated gameplay checks used Kiln dev.33.35 on both sides.[/*]
+[*]Version 0.6.0 targets Kiln Mod API 0.2.49. Update the server or host and HUD clients to 0.6.0 for enemy mark readings.[/*]
 [*]For dedicated play, install the same package on the server and on each client that wants the HUD.[/*]
 [/list]
 [b][color=#D5AD66]Installation[/color][/b]
@@ -56,8 +57,8 @@ Enemy Weakness HUD provides its own enhanced enemy health and stun display. Leav
 [b][color=#D5AD66]Multiplayer[/color][/b]
 The dedicated server supplies enemy readings and enforces its visibility and distance settings. The client draws the HUD and controls its appearance. Players without the HUD can join under Kiln's default policy. A stricter server can require matching versions.
 
-[b][color=#D5AD66]Compatibility & Testing[/color][/b]
-The illustrated Enemy HUD Legend follows the selected icon set and color mode. See the [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.5.1]GitHub release[/url] for downloads and test details. Solo and player-hosted co-op remain unverified for 0.5.1.
+[b][color=#D5AD66]Compatibility[/color][/b]
+Import the same version on the host or dedicated server and each client that wants enemy mark readings. See the [url=https://github.com/sdfox945/Enshrouded-Mods/releases/tag/enemy-weakness-hud-v0.6.0]GitHub release[/url] for downloads and upgrade notes.
 
 
 [b][color=#D5AD66]Important Notes[/color][/b]

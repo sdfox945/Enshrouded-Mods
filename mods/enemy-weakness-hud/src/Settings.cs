@@ -43,6 +43,9 @@ public sealed class ServerSettings
         [Comment("Allow players to see the HUD above targets.")]
         [ConfigKey("allowOverheadHud")]
         public bool AllowOverheadStrip { get; set; } = true;
+
+        [Comment("Allow clients to see active Focused Light and Corruption stacks on enemies eligible for the HUD.")]
+        public bool AllowEnemyMarks { get; set; } = true;
     }
 
     public sealed class TargetsSettings
@@ -98,6 +101,25 @@ public sealed class ClientSettings
     public EnemyLevelsSettings EnemyLevels { get; set; } = new();
     public DamageReadingsSettings DamageReadings { get; set; } = new();
     public WildlifeSettings Wildlife { get; set; } = new();
+    public EnemyMarksSettings EnemyMarks { get; set; } = new();
+
+    public sealed class EnemyMarksSettings
+    {
+        [Comment("Show active gem marks beside the overhead damage icons.")]
+        public bool ShowMarksOverhead { get; set; } = true;
+
+        [Comment("Show active gem marks and stack counts in the crosshair panel.")]
+        public bool ShowMarksInPanel { get; set; } = true;
+
+        [Comment("Show the enemy's Focused Light mark, up to three stacks.")]
+        public bool ShowFocusedLight { get; set; } = true;
+
+        [Comment("Show the enemy's Corruption mark, up to five stacks.")]
+        public bool ShowCorruption { get; set; } = true;
+
+        [Comment("Use the game's gem status icons when available. Turn off to use the mod's fallback icons.")]
+        public bool UseGameMarkIcons { get; set; } = true;
+    }
 
     public sealed class WildlifeSettings
     {

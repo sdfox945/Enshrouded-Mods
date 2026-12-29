@@ -1,0 +1,17 @@
+{
+  "id": "embervale-reforged",
+  "name": "Embervale Reforged",
+  "version": "1.0.0",
+  "description": "Craft and advance the Ember Crucible to upgrade the equipment you already use.",
+  "authors": [
+    "Kelaren"
+  ],
+  "side": "both",
+  "clients": "mod",
+  "entryAssembly": "EmbervaleReforged.dll",
+  "apiVersion": "0.2.79",
+  "incompatible": {
+    "loot-overhaul": "*"
+  },
+  "views": "prepare"
+}

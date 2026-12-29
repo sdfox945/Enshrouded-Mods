@@ -1,0 +1,14 @@
+{
+  "gearBenchScale": 100,
+  "gemInventoryOnly": false,
+  "purchaseConfirmations": {
+    "enhance": true,
+    "rarity": true,
+    "reforge": true,
+    "upgradeGem": true,
+    "insertGem": true,
+    "extractGem": false,
+    "recycleGem": true,
+    "upgradeCrucible": true
+  }
+}

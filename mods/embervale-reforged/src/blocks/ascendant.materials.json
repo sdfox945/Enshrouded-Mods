@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "materials": {
+    "models_ember-crucible.ruby": {
+      "kind": "metal",
+      "tint": "#d12d24",
+      "roughness": 0.23,
+      "metallic": 0.28,
+      "emissive": {
+        "color": "#d12d24",
+        "strength": 0.42,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.amethyst": {
+      "kind": "metal",
+      "tint": "#ba60ff",
+      "roughness": 0.23,
+      "metallic": 0.28,
+      "emissive": {
+        "color": "#ba60ff",
+        "strength": 1.17,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.ivory": {
+      "kind": "metal",
+      "tint": "#ffdd93",
+      "roughness": 0.23,
+      "metallic": 0.28,
+      "emissive": {
+        "color": "#ffdd93",
+        "strength": 0.63,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.antique": {
+      "kind": "metal",
+      "albedo": "models/forge/asc-bronze.png",
+      "normal": "models/forge/bronze-normal.png",
+      "params": "models/forge/bronze-params.png",
+      "metallic": 1,
+      "roughness": 1
+    }
+  }
+}

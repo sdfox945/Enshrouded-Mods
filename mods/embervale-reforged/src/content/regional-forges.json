@@ -1,0 +1,535 @@
+{
+  "format": 1,
+  "templates": {
+    "add": [
+      {
+        "name": "Reforged_Gem_10_0",
+        "guid": "03f8cd9a-e3d0-522d-84a0-3a4d27bc33d9",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "3560a454-d9cf-4e6e-9883-4d66f3d8935e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 1.0
+        }
+      },
+      {
+        "name": "Reforged_Gem_10_10",
+        "guid": "73108582-a846-5af0-acf3-91e0550c2171",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "3560a454-d9cf-4e6e-9883-4d66f3d8935e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.9
+        }
+      },
+      {
+        "name": "Reforged_Gem_10_20",
+        "guid": "36cc39b0-40c6-5dea-8f65-69e14c0c05dd",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "3560a454-d9cf-4e6e-9883-4d66f3d8935e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.8
+        }
+      },
+      {
+        "name": "Reforged_Gem_10_25",
+        "guid": "7bc4d504-84a2-559c-a38e-89f8c34d7220",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "3560a454-d9cf-4e6e-9883-4d66f3d8935e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.75
+        }
+      },
+      {
+        "name": "Reforged_Gem_10_30",
+        "guid": "acc72f4b-fe67-58d4-88af-c8f2f456281e",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "3560a454-d9cf-4e6e-9883-4d66f3d8935e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.7
+        }
+      },
+      {
+        "name": "Reforged_Gem_10_40",
+        "guid": "f1227389-55e8-57f3-a87f-ec4fe5f5df60",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "3560a454-d9cf-4e6e-9883-4d66f3d8935e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.6
+        }
+      },
+      {
+        "name": "Reforged_Gem_15_0",
+        "guid": "c1e719df-b0c6-5ad7-b7a8-15915c5391fe",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "c5fa23cf-4648-4d8d-a212-d2d7c1232836"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 1.0
+        }
+      },
+      {
+        "name": "Reforged_Gem_15_10",
+        "guid": "89bba82b-4bad-54db-b342-fb6302da8c01",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "c5fa23cf-4648-4d8d-a212-d2d7c1232836"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.9
+        }
+      },
+      {
+        "name": "Reforged_Gem_15_20",
+        "guid": "587e76f8-1008-56c2-bf4c-f21f0b67afe2",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "c5fa23cf-4648-4d8d-a212-d2d7c1232836"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.8
+        }
+      },
+      {
+        "name": "Reforged_Gem_15_25",
+        "guid": "5a5dcf81-ee69-552c-a8d8-78e9cee748f6",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "c5fa23cf-4648-4d8d-a212-d2d7c1232836"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.75
+        }
+      },
+      {
+        "name": "Reforged_Gem_15_30",
+        "guid": "91c7d824-35c8-59f0-aa88-5de668d0d083",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "c5fa23cf-4648-4d8d-a212-d2d7c1232836"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.7
+        }
+      },
+      {
+        "name": "Reforged_Gem_15_40",
+        "guid": "75dd1d6c-ab2d-57dc-8f3f-de65d69ea29e",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "c5fa23cf-4648-4d8d-a212-d2d7c1232836"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.6
+        }
+      },
+      {
+        "name": "Reforged_Gem_20_0",
+        "guid": "8691c168-f9f7-5a16-a5a1-14dced7d9c40",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "4a0f7185-4b00-4f55-9938-3af14ae30fe9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 1.0
+        }
+      },
+      {
+        "name": "Reforged_Gem_20_10",
+        "guid": "0d3d2924-0600-5e0d-bf77-ea7a50a60a8b",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "4a0f7185-4b00-4f55-9938-3af14ae30fe9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.9
+        }
+      },
+      {
+        "name": "Reforged_Gem_20_20",
+        "guid": "4dab7d65-f411-541d-8965-ae2fb2fbd8cc",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "4a0f7185-4b00-4f55-9938-3af14ae30fe9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.8
+        }
+      },
+      {
+        "name": "Reforged_Gem_20_25",
+        "guid": "34f8e1d1-5b52-51bd-9fce-ea792bfee139",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "4a0f7185-4b00-4f55-9938-3af14ae30fe9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.75
+        }
+      },
+      {
+        "name": "Reforged_Gem_20_30",
+        "guid": "435206bb-a55c-576a-9e94-b67201456b7b",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "4a0f7185-4b00-4f55-9938-3af14ae30fe9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.7
+        }
+      },
+      {
+        "name": "Reforged_Gem_20_40",
+        "guid": "5dbefc31-120b-5379-b2f2-9c6db99a4b5e",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "4a0f7185-4b00-4f55-9938-3af14ae30fe9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.6
+        }
+      },
+      {
+        "name": "Reforged_Gem_30_0",
+        "guid": "96cb458a-e3c0-579f-a843-23e6174055f1",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "a195e16f-58d6-48c5-a538-c2dd76ba3c0e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 1.0
+        }
+      },
+      {
+        "name": "Reforged_Gem_30_10",
+        "guid": "12242534-5bf9-5a40-8779-fba08ca40fde",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "a195e16f-58d6-48c5-a538-c2dd76ba3c0e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.9
+        }
+      },
+      {
+        "name": "Reforged_Gem_30_20",
+        "guid": "b90ae5d8-3ece-5cf8-b6d2-68191d424af0",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "a195e16f-58d6-48c5-a538-c2dd76ba3c0e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.8
+        }
+      },
+      {
+        "name": "Reforged_Gem_30_25",
+        "guid": "cde05a82-df18-5f59-83bb-cf0eae5775a7",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "a195e16f-58d6-48c5-a538-c2dd76ba3c0e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.75
+        }
+      },
+      {
+        "name": "Reforged_Gem_30_30",
+        "guid": "22470388-1d8b-5185-b58c-39b186344f77",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "a195e16f-58d6-48c5-a538-c2dd76ba3c0e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.7
+        }
+      },
+      {
+        "name": "Reforged_Gem_30_40",
+        "guid": "e6e77425-0246-5523-8eb8-464551378484",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "a195e16f-58d6-48c5-a538-c2dd76ba3c0e"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.6
+        }
+      },
+      {
+        "name": "Reforged_Gem_35_0",
+        "guid": "b2b9b07e-0697-586d-8559-8926731d1137",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "e0fc98c6-4911-45a7-b6c4-178007dfafd9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 1.0
+        }
+      },
+      {
+        "name": "Reforged_Gem_35_10",
+        "guid": "d37abcb8-f809-5046-bbb2-e0ccdccc616b",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "e0fc98c6-4911-45a7-b6c4-178007dfafd9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.9
+        }
+      },
+      {
+        "name": "Reforged_Gem_35_20",
+        "guid": "a05cbd75-0b9c-54dd-a4e3-984c8a728d49",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "e0fc98c6-4911-45a7-b6c4-178007dfafd9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.8
+        }
+      },
+      {
+        "name": "Reforged_Gem_35_25",
+        "guid": "a242080c-5fad-5b00-b7b4-71de71dd8379",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "e0fc98c6-4911-45a7-b6c4-178007dfafd9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.75
+        }
+      },
+      {
+        "name": "Reforged_Gem_35_30",
+        "guid": "16661669-dabb-53b2-8b02-3a1533e8d7d9",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "e0fc98c6-4911-45a7-b6c4-178007dfafd9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.7
+        }
+      },
+      {
+        "name": "Reforged_Gem_35_40",
+        "guid": "698acf36-5561-5178-9b1c-8071ca138bb6",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "e0fc98c6-4911-45a7-b6c4-178007dfafd9"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.6
+        }
+      },
+      {
+        "name": "Reforged_Gem_40_0",
+        "guid": "5e55c6a8-cbf6-51a4-ade4-256e3d4bd438",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "28bff4d9-85c3-4bf9-8113-3ac9ef4acaa2"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 1.0
+        }
+      },
+      {
+        "name": "Reforged_Gem_40_10",
+        "guid": "ba1fef0b-252e-5fdf-9e36-1d4af0d3da13",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "28bff4d9-85c3-4bf9-8113-3ac9ef4acaa2"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.9
+        }
+      },
+      {
+        "name": "Reforged_Gem_40_20",
+        "guid": "e18183f2-fc84-5133-84d0-8d00032003c9",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "28bff4d9-85c3-4bf9-8113-3ac9ef4acaa2"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.8
+        }
+      },
+      {
+        "name": "Reforged_Gem_40_25",
+        "guid": "b4beccc6-cf85-591e-a006-3ab318da387a",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "28bff4d9-85c3-4bf9-8113-3ac9ef4acaa2"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.75
+        }
+      },
+      {
+        "name": "Reforged_Gem_40_30",
+        "guid": "9047df39-60b6-58f6-aa6e-190d06d2c8df",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "28bff4d9-85c3-4bf9-8113-3ac9ef4acaa2"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.7
+        }
+      },
+      {
+        "name": "Reforged_Gem_40_40",
+        "guid": "752b3818-0f96-59a3-b674-2da15cf1e75b",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "28bff4d9-85c3-4bf9-8113-3ac9ef4acaa2"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.6
+        }
+      },
+      {
+        "name": "Reforged_Gem_45_0",
+        "guid": "15afd503-b808-5d9d-af44-67336ea21781",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "93a1a857-0e37-4469-bc8c-71c92f0f3983"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 1.0
+        }
+      },
+      {
+        "name": "Reforged_Gem_45_10",
+        "guid": "a39a2dd0-81a3-5f90-80f3-6586650ee4d6",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "93a1a857-0e37-4469-bc8c-71c92f0f3983"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.9
+        }
+      },
+      {
+        "name": "Reforged_Gem_45_20",
+        "guid": "a7ce7bc7-d127-5a4c-865a-b74b16b42f0e",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "93a1a857-0e37-4469-bc8c-71c92f0f3983"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.8
+        }
+      },
+      {
+        "name": "Reforged_Gem_45_25",
+        "guid": "55667628-74e2-544d-9a0f-3bb3f844e22d",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "93a1a857-0e37-4469-bc8c-71c92f0f3983"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.75
+        }
+      },
+      {
+        "name": "Reforged_Gem_45_30",
+        "guid": "a4bdfcd8-f27f-5e33-b264-7e75171cc11c",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "93a1a857-0e37-4469-bc8c-71c92f0f3983"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.7
+        }
+      },
+      {
+        "name": "Reforged_Gem_45_40",
+        "guid": "a4e4979a-1e2b-5ec4-b526-6f5420210647",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "93a1a857-0e37-4469-bc8c-71c92f0f3983"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.6
+        }
+      },
+      {
+        "name": "Reforged_Gem_50_0",
+        "guid": "e37021cf-a8f2-5f25-97db-76b37438de11",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "6cef7530-dce7-47d0-8928-2cac889901c7"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 1.0
+        }
+      },
+      {
+        "name": "Reforged_Gem_50_10",
+        "guid": "b799c556-3843-5974-ac58-8dfff1454576",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "6cef7530-dce7-47d0-8928-2cac889901c7"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.9
+        }
+      },
+      {
+        "name": "Reforged_Gem_50_20",
+        "guid": "fc7b25c8-cc68-5bc9-87c0-5bc02cd3b656",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "6cef7530-dce7-47d0-8928-2cac889901c7"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.8
+        }
+      },
+      {
+        "name": "Reforged_Gem_50_25",
+        "guid": "acadbb44-392a-543d-807b-30158d2d501c",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "6cef7530-dce7-47d0-8928-2cac889901c7"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.75
+        }
+      },
+      {
+        "name": "Reforged_Gem_50_30",
+        "guid": "d0a9c212-b666-5119-a98c-f0d971a6e461",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "6cef7530-dce7-47d0-8928-2cac889901c7"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.7
+        }
+      },
+      {
+        "name": "Reforged_Gem_50_40",
+        "guid": "b347aafc-1d50-53bf-9086-f457a7a7b0d1",
+        "base": "TestTransform",
+        "copyComponents": {
+          "ShroudForge": "6cef7530-dce7-47d0-8928-2cac889901c7"
+        },
+        "fields": {
+          "ShroudForge.craftingCostModifier": 0.6
+        }
+      }
+    ]
+  }
+}

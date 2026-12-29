@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0-dev.33.35",
+  "releaseUrl": "https://github.com/frostdev-ops/kiln/releases/download/v0.2.0-dev.33.35",
+  "packages": {
+    "Kiln.Api.0.2.0-dev.33.35.nupkg": "99e79e51fe0ad7f0d3aff87864ba5153b5461ac016ce2fad99906024a3e97a4f",
+    "Kiln.Sdk.0.2.0-dev.33.35.nupkg": "103fa7e45104c4dcdfd0110801c3112f57d402c80d543ad6ebd07a56f7ab67e3"
+  }
+}

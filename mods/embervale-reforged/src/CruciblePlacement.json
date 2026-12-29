@@ -1,0 +1,104 @@
+{
+  "itemdata": {
+    "loot-overhaul.ember-crucible": {
+      "equipment.placementColliders[0].dataArray[0].offset.x": 0,
+      "equipment.placementColliders[0].dataArray[0].offset.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].offset.z": 0,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+      "equipment.placementColliders[0].joltObjects[0].hash": 2706862886
+    },
+    "loot-overhaul.ember-crucible-1": {
+      "equipment.placementColliders[0].dataArray[0].offset.x": 0,
+      "equipment.placementColliders[0].dataArray[0].offset.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].offset.z": 0,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+      "equipment.placementColliders[0].joltObjects[0].hash": 2383140667
+    },
+    "loot-overhaul.ember-crucible-10": {
+      "equipment.placementColliders[0].dataArray[0].offset.x": 0,
+      "equipment.placementColliders[0].dataArray[0].offset.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].offset.z": 0,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+      "equipment.placementColliders[0].joltObjects[0].hash": 2173114974
+    },
+    "loot-overhaul.ember-crucible-2": {
+      "equipment.placementColliders[0].dataArray[0].offset.x": 0,
+      "equipment.placementColliders[0].dataArray[0].offset.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].offset.z": 0,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+      "equipment.placementColliders[0].joltObjects[0].hash": 3495704339
+    },
+    "loot-overhaul.ember-crucible-3": {
+      "equipment.placementColliders[0].dataArray[0].offset.x": 0,
+      "equipment.placementColliders[0].dataArray[0].offset.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].offset.z": 0,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+      "equipment.placementColliders[0].joltObjects[0].hash": 3966214538
+    },
+    "loot-overhaul.ember-crucible-4": {
+      "equipment.placementColliders[0].dataArray[0].offset.x": 0,
+      "equipment.placementColliders[0].dataArray[0].offset.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].offset.z": 0,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+      "equipment.placementColliders[0].joltObjects[0].hash": 1995277507
+    },
+    "loot-overhaul.ember-crucible-6": {
+      "equipment.placementColliders[0].dataArray[0].offset.x": 0,
+      "equipment.placementColliders[0].dataArray[0].offset.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].offset.z": 0,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+      "equipment.placementColliders[0].joltObjects[0].hash": 3841562558
+    },
+    "loot-overhaul.ember-crucible-7": {
+      "equipment.placementColliders[0].dataArray[0].offset.x": 0,
+      "equipment.placementColliders[0].dataArray[0].offset.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].offset.z": 0,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+      "equipment.placementColliders[0].joltObjects[0].hash": 1410499711
+    },
+    "loot-overhaul.ember-crucible-8": {
+      "equipment.placementColliders[0].dataArray[0].offset.x": 0,
+      "equipment.placementColliders[0].dataArray[0].offset.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].offset.z": 0,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+      "equipment.placementColliders[0].joltObjects[0].hash": 1972372041
+    },
+    "loot-overhaul.ember-crucible-9": {
+      "equipment.placementColliders[0].dataArray[0].offset.x": 0,
+      "equipment.placementColliders[0].dataArray[0].offset.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].offset.z": 0,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+      "equipment.placementColliders[0].joltObjects[0].hash": 2540200564
+    },
+    "embervale-reforged.ember-crucible-11": {
+      "equipment.placementColliders[0].dataArray[0].offset.x": 0,
+      "equipment.placementColliders[0].dataArray[0].offset.y": 0.975,
+      "equipment.placementColliders[0].dataArray[0].offset.z": 0,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.y": 0.975,
+      "equipment.placementColliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+      "equipment.placementColliders[0].joltObjects[0].hash": 4084988159
+    }
+  },
+  "format": 1
+}

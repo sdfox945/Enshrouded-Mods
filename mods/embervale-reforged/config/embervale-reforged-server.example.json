@@ -1,0 +1,229 @@
+{
+  "crucible": {
+    "gemForging": true,
+    "gemMinimumTier": 2,
+    "requireAlchemist": true,
+    "gemProgression": true,
+    "allowFusion": true,
+    "fusionBars": 5,
+    "fusionEssence": 25,
+    "fusionCores": 3,
+    "enhanceDiscount": 20,
+    "rarityDiscount": 15,
+    "reforgeDiscount": 20,
+    "gemDiscount": 25,
+    "freeInsertion": true,
+    "enabled": true,
+    "requireFlame": true,
+    "allowMagicChests": true,
+    "stationCost": 1,
+    "rarityMetal": 1,
+    "rarityEssence": 1,
+    "reforgeMetal": 1,
+    "reforgeRunes": 1,
+    "rarity": [
+      {
+        "metal": 2,
+        "essence": 5
+      },
+      {
+        "metal": 3,
+        "essence": 10
+      },
+      {
+        "metal": 5,
+        "essence": 20
+      },
+      {
+        "metal": 8,
+        "essence": 40
+      }
+    ],
+    "tiers": [
+      {
+        "name": "Primitive Ember Crucible",
+        "flame": 1,
+        "cap": 5,
+        "materials": {
+          "Build_TerrainMaterial_T1_Stone": 20,
+          "Material_T1_Metal_Scraps": 10,
+          "Material_T1_Charcoal": 5,
+          "Material_T1_Fog_Essence01_ShroudSpores": 5
+        }
+      },
+      {
+        "name": "Reinforced Ember Crucible",
+        "flame": 2,
+        "cap": 10,
+        "materials": {
+          "Material_T1_Metal_Sheets": 8,
+          "Material_T1_Charcoal": 10,
+          "Material_T1_MushroomDrop_ShroudLiquid": 5,
+          "Material_T1_Fog_Core01_ShroudCore": 1
+        }
+      },
+      {
+        "name": "Copper Ember Crucible",
+        "flame": 3,
+        "cap": 15,
+        "materials": {
+          "Material_T2_Copper_Bar": 10,
+          "Material_T2_Amber": 5,
+          "Material_T1_Fog_Core01_ShroudCore": 2
+        }
+      },
+      {
+        "name": "Bronze Ember Crucible",
+        "flame": 4,
+        "cap": 20,
+        "materials": {
+          "Material_T3_Bronze_Bar": 10,
+          "Material_T3_Fossilized_Bone": 10,
+          "Material_T1_Fog_Core01_ShroudCore": 3
+        }
+      },
+      {
+        "name": "Iron Ember Crucible",
+        "flame": 5,
+        "cap": 25,
+        "materials": {
+          "Material_T4_Iron_Bar": 10,
+          "Material_T4_Sulfur": 10,
+          "Material_T1_Fog_Core01_ShroudCore": 4
+        }
+      },
+      {
+        "name": "Tempered Iron Ember Crucible",
+        "flame": 6,
+        "cap": 30,
+        "materials": {
+          "Material_T4_Iron_Bar": 20,
+          "Material_T4_Lapislazuli": 10,
+          "Material_T1_Fog_Core01_ShroudCore": 5
+        }
+      },
+      {
+        "name": "Steel Ember Crucible",
+        "flame": 7,
+        "cap": 35,
+        "materials": {
+          "Material_T5_Steel_Bar": 10,
+          "Material_T5_Obsidian": 10,
+          "Material_T1_Fog_Core01_ShroudCore": 6
+        }
+      },
+      {
+        "name": "Silver Ember Crucible",
+        "flame": 8,
+        "cap": 40,
+        "materials": {
+          "Material_T5_Silver_Bar": 10,
+          "Material_T5_Obsidian": 10,
+          "Material_T1_Fog_Core01_ShroudCore": 7
+        }
+      },
+      {
+        "name": "Gilded Ember Crucible",
+        "flame": 9,
+        "cap": 45,
+        "materials": {
+          "Material_T6_Gold_Bar": 10,
+          "Material_T6_Aquamarine": 10,
+          "Material_T1_Fog_Core01_ShroudCore": 8
+        }
+      },
+      {
+        "name": "Celestium Ember Crucible",
+        "flame": 10,
+        "cap": 50,
+        "materials": {
+          "Material_T7_Celesthium_Bar": 10,
+          "Material_T7_Moonstone": 10,
+          "Material_T1_Fog_Core01_ShroudCore": 10
+        }
+      }
+    ],
+    "bands": [
+      {
+        "from": 1,
+        "to": 5,
+        "metal": "Material_T1_Metal_Scraps",
+        "essence": "Material_T1_Fognest_Ressource",
+        "bars": 1,
+        "runes": 2
+      },
+      {
+        "from": 6,
+        "to": 10,
+        "metal": "Material_T1_Metal_Sheets",
+        "essence": "Material_T1_Fognest_Ressource",
+        "bars": 1,
+        "runes": 3
+      },
+      {
+        "from": 11,
+        "to": 15,
+        "metal": "Material_T2_Copper_Bar",
+        "essence": "Material_T2_Fognest_Ressource",
+        "bars": 1,
+        "runes": 4
+      },
+      {
+        "from": 16,
+        "to": 20,
+        "metal": "Material_T3_Bronze_Bar",
+        "essence": "Material_T3_Fognest_Ressource",
+        "bars": 1,
+        "runes": 5
+      },
+      {
+        "from": 21,
+        "to": 25,
+        "metal": "Material_T4_Iron_Bar",
+        "essence": "Material_T4_Fognest_Ressource",
+        "bars": 1,
+        "runes": 6
+      },
+      {
+        "from": 26,
+        "to": 30,
+        "metal": "Material_T4_Iron_Bar",
+        "essence": "Material_T4_Fognest_Ressource",
+        "bars": 2,
+        "runes": 8
+      },
+      {
+        "from": 31,
+        "to": 35,
+        "metal": "Material_T5_Steel_Bar",
+        "essence": "Material_T5_Fognest_Ressource",
+        "bars": 1,
+        "runes": 10
+      },
+      {
+        "from": 36,
+        "to": 40,
+        "metal": "Material_T5_Silver_Bar",
+        "essence": "Material_T5_Fognest_Ressource",
+        "bars": 1,
+        "runes": 12
+      },
+      {
+        "from": 41,
+        "to": 45,
+        "metal": "Material_T6_Gold_Bar",
+        "essence": "Material_T6_Fognest_Ressource",
+        "bars": 1,
+        "runes": 15
+      },
+      {
+        "from": 46,
+        "to": 50,
+        "metal": "Material_T7_Celesthium_Bar",
+        "essence": "Material_T7_Fognest_Ressource",
+        "bars": 1,
+        "runes": 20
+      }
+    ]
+  }
+}

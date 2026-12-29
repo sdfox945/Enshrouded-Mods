@@ -1,0 +1,795 @@
+{
+  "format": 1,
+  "vfx": {
+    "crucible-fire": {
+      "particles": [
+        {
+          "rate": 22,
+          "lifetime": [
+            0.2,
+            0.56
+          ],
+          "speed": [
+            0.05,
+            0.25
+          ],
+          "spread": "sphere",
+          "shape": {
+            "disc": 0.18
+          },
+          "acceleration": [
+            0,
+            1.5,
+            0
+          ],
+          "size": {
+            "keys": [
+              [
+                0,
+                0.08
+              ],
+              [
+                0.35,
+                0.21
+              ],
+              [
+                1,
+                0.02
+              ]
+            ]
+          },
+          "color": [
+            "#ffdb70",
+            "#ff7623",
+            "#e12b0e"
+          ],
+          "alpha": {
+            "linear": [
+              0.67,
+              0
+            ]
+          },
+          "intensity": 2,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        },
+        {
+          "rate": 10,
+          "lifetime": [
+            0.5,
+            1.15
+          ],
+          "shape": {
+            "disc": 0.18
+          },
+          "speed": [
+            0.08,
+            0.3
+          ],
+          "spread": "sphere",
+          "acceleration": [
+            0,
+            0.75,
+            0
+          ],
+          "drag": 0.28,
+          "size": {
+            "linear": [
+              0.046,
+              0.008
+            ]
+          },
+          "color": [
+            "#fff0aa",
+            "#ffa53a",
+            "#e44512"
+          ],
+          "alpha": {
+            "linear": [
+              1,
+              0
+            ]
+          },
+          "intensity": 2.1,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        }
+      ],
+      "light": {
+        "color": "#ff8d42",
+        "radius": 3,
+        "brightness": 1.4,
+        "flicker": 0.26
+      }
+    },
+    "crucible-hearth": {
+      "particles": [
+        {
+          "rate": 13,
+          "lifetime": [
+            0.2,
+            0.56
+          ],
+          "speed": [
+            0.05,
+            0.25
+          ],
+          "spread": "sphere",
+          "shape": {
+            "disc": 0.18
+          },
+          "acceleration": [
+            0,
+            1.5,
+            0
+          ],
+          "size": {
+            "keys": [
+              [
+                0,
+                0.08
+              ],
+              [
+                0.35,
+                0.21
+              ],
+              [
+                1,
+                0.02
+              ]
+            ]
+          },
+          "color": [
+            "#ffdb70",
+            "#ff7623",
+            "#e12b0e"
+          ],
+          "alpha": {
+            "linear": [
+              0.67,
+              0
+            ]
+          },
+          "intensity": 1.5,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        },
+        {
+          "rate": 5,
+          "lifetime": [
+            0.5,
+            1.15
+          ],
+          "shape": {
+            "disc": 0.18
+          },
+          "speed": [
+            0.08,
+            0.3
+          ],
+          "spread": "sphere",
+          "acceleration": [
+            0,
+            0.75,
+            0
+          ],
+          "drag": 0.28,
+          "size": {
+            "linear": [
+              0.046,
+              0.008
+            ]
+          },
+          "color": [
+            "#fff0aa",
+            "#ffa53a",
+            "#e44512"
+          ],
+          "alpha": {
+            "linear": [
+              1,
+              0
+            ]
+          },
+          "intensity": 2.1,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        }
+      ],
+      "light": {
+        "color": "#ff8d42",
+        "radius": 2.5,
+        "brightness": 1.05,
+        "flicker": 0.26
+      }
+    },
+    "orrery-stars": {
+      "particles": [
+        {
+          "rate": 22,
+          "lifetime": [
+            0.2,
+            0.56
+          ],
+          "speed": [
+            0.05,
+            0.25
+          ],
+          "spread": "sphere",
+          "shape": {
+            "disc": 0.18
+          },
+          "acceleration": [
+            0,
+            1.5,
+            0
+          ],
+          "size": {
+            "keys": [
+              [
+                0,
+                0.08
+              ],
+              [
+                0.35,
+                0.21
+              ],
+              [
+                1,
+                0.02
+              ]
+            ]
+          },
+          "color": [
+            "#ffdb70",
+            "#ff7623",
+            "#e12b0e"
+          ],
+          "alpha": {
+            "linear": [
+              0.67,
+              0
+            ]
+          },
+          "intensity": 2,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        },
+        {
+          "rate": 6,
+          "lifetime": [
+            0.5,
+            1.15
+          ],
+          "shape": {
+            "disc": 0.18
+          },
+          "speed": [
+            0.08,
+            0.3
+          ],
+          "spread": "sphere",
+          "acceleration": [
+            0,
+            0.75,
+            0
+          ],
+          "drag": 0.28,
+          "size": {
+            "linear": [
+              0.046,
+              0.008
+            ]
+          },
+          "color": [
+            "#fff0aa",
+            "#ffa53a",
+            "#e44512"
+          ],
+          "alpha": {
+            "linear": [
+              1,
+              0
+            ]
+          },
+          "intensity": 2.1,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        },
+        {
+          "rate": 3,
+          "maxCount": 5,
+          "lifetime": [
+            1.05,
+            1.55
+          ],
+          "speed": [
+            0.36,
+            0.5
+          ],
+          "shape": {
+            "disc": 0.19
+          },
+          "size": {
+            "linear": [
+              0.019,
+              0.004
+            ]
+          },
+          "color": [
+            "#539dff",
+            "#effaff"
+          ],
+          "alpha": {
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                0.49,
+                0
+              ],
+              [
+                0.71,
+                0.7
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "intensity": 1.35,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        }
+      ],
+      "light": {
+        "color": "#ff8d42",
+        "radius": 3,
+        "brightness": 1.4,
+        "flicker": 0.26
+      }
+    },
+    "crucible-stars-8": {
+      "particles": [
+        {
+          "rate": 22,
+          "lifetime": [
+            0.2,
+            0.56
+          ],
+          "speed": [
+            0.05,
+            0.25
+          ],
+          "spread": "sphere",
+          "shape": {
+            "disc": 0.18
+          },
+          "acceleration": [
+            0,
+            1.5,
+            0
+          ],
+          "size": {
+            "keys": [
+              [
+                0,
+                0.08
+              ],
+              [
+                0.35,
+                0.21
+              ],
+              [
+                1,
+                0.02
+              ]
+            ]
+          },
+          "color": [
+            "#ffdb70",
+            "#ff7623",
+            "#e12b0e"
+          ],
+          "alpha": {
+            "linear": [
+              0.67,
+              0
+            ]
+          },
+          "intensity": 2,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        },
+        {
+          "rate": 6,
+          "lifetime": [
+            0.5,
+            1.15
+          ],
+          "shape": {
+            "disc": 0.18
+          },
+          "speed": [
+            0.08,
+            0.3
+          ],
+          "spread": "sphere",
+          "acceleration": [
+            0,
+            0.75,
+            0
+          ],
+          "drag": 0.28,
+          "size": {
+            "linear": [
+              0.046,
+              0.008
+            ]
+          },
+          "color": [
+            "#fff0aa",
+            "#ffa53a",
+            "#e44512"
+          ],
+          "alpha": {
+            "linear": [
+              1,
+              0
+            ]
+          },
+          "intensity": 2.1,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        },
+        {
+          "rate": 2,
+          "maxCount": 6,
+          "lifetime": [
+            0.66,
+            1.02
+          ],
+          "speed": [
+            0.21,
+            0.36
+          ],
+          "shape": {
+            "disc": 0.14
+          },
+          "size": {
+            "linear": [
+              0.022,
+              0.008
+            ]
+          },
+          "color": [
+            "#9ccdff",
+            "#effaff"
+          ],
+          "alpha": {
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                0.45,
+                0.82
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "intensity": 1.35,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        }
+      ],
+      "light": {
+        "color": "#ff8d42",
+        "radius": 3,
+        "brightness": 1.4,
+        "flicker": 0.26
+      }
+    },
+    "crucible-stars-9": {
+      "particles": [
+        {
+          "rate": 22,
+          "lifetime": [
+            0.2,
+            0.56
+          ],
+          "speed": [
+            0.05,
+            0.25
+          ],
+          "spread": "sphere",
+          "shape": {
+            "disc": 0.18
+          },
+          "acceleration": [
+            0,
+            1.5,
+            0
+          ],
+          "size": {
+            "keys": [
+              [
+                0,
+                0.08
+              ],
+              [
+                0.35,
+                0.21
+              ],
+              [
+                1,
+                0.02
+              ]
+            ]
+          },
+          "color": [
+            "#ffdb70",
+            "#ff7623",
+            "#e12b0e"
+          ],
+          "alpha": {
+            "linear": [
+              0.67,
+              0
+            ]
+          },
+          "intensity": 2,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        },
+        {
+          "rate": 6,
+          "lifetime": [
+            0.5,
+            1.15
+          ],
+          "shape": {
+            "disc": 0.18
+          },
+          "speed": [
+            0.08,
+            0.3
+          ],
+          "spread": "sphere",
+          "acceleration": [
+            0,
+            0.75,
+            0
+          ],
+          "drag": 0.28,
+          "size": {
+            "linear": [
+              0.046,
+              0.008
+            ]
+          },
+          "color": [
+            "#fff0aa",
+            "#ffa53a",
+            "#e44512"
+          ],
+          "alpha": {
+            "linear": [
+              1,
+              0
+            ]
+          },
+          "intensity": 2.1,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        },
+        {
+          "rate": 2,
+          "maxCount": 6,
+          "lifetime": [
+            0.66,
+            1.02
+          ],
+          "speed": [
+            0.21,
+            0.36
+          ],
+          "shape": {
+            "disc": 0.14
+          },
+          "size": {
+            "linear": [
+              0.022,
+              0.008
+            ]
+          },
+          "color": [
+            "#4bdaca",
+            "#effaff"
+          ],
+          "alpha": {
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                0.45,
+                0.82
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "intensity": 1.35,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        }
+      ],
+      "light": {
+        "color": "#ff8d42",
+        "radius": 3,
+        "brightness": 1.4,
+        "flicker": 0.26
+      }
+    },
+    "ascendant-fire": {
+      "particles": [
+        {
+          "rate": 19,
+          "lifetime": [
+            0.2,
+            0.56
+          ],
+          "speed": [
+            0.05,
+            0.25
+          ],
+          "spread": "sphere",
+          "shape": {
+            "disc": 0.18
+          },
+          "acceleration": [
+            0,
+            1.5,
+            0
+          ],
+          "size": {
+            "keys": [
+              [
+                0,
+                0.08
+              ],
+              [
+                0.35,
+                0.21
+              ],
+              [
+                1,
+                0.02
+              ]
+            ]
+          },
+          "color": [
+            "#ffb039",
+            "#99dcff",
+            "#387cff"
+          ],
+          "alpha": {
+            "linear": [
+              0.67,
+              0
+            ]
+          },
+          "intensity": 1.6,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        },
+        {
+          "rate": 8,
+          "lifetime": [
+            0.5,
+            1.15
+          ],
+          "shape": {
+            "disc": 0.18
+          },
+          "speed": [
+            0.08,
+            0.3
+          ],
+          "spread": "sphere",
+          "acceleration": [
+            0,
+            0.75,
+            0
+          ],
+          "drag": 0.28,
+          "size": {
+            "linear": [
+              0.046,
+              0.008
+            ]
+          },
+          "color": [
+            "#fff8c4",
+            "#ffb456",
+            "#8eecff"
+          ],
+          "alpha": {
+            "linear": [
+              1,
+              0
+            ]
+          },
+          "intensity": 2.1,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        },
+        {
+          "rate": 5,
+          "maxCount": 8,
+          "lifetime": [
+            1.08,
+            1.62
+          ],
+          "speed": [
+            0.25,
+            0.41
+          ],
+          "shape": {
+            "disc": 0.19
+          },
+          "size": {
+            "linear": [
+              0.019,
+              0.004
+            ]
+          },
+          "color": [
+            "#54bdff",
+            "#fff6d5"
+          ],
+          "alpha": {
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                0.49,
+                0
+              ],
+              [
+                0.71,
+                0.7
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "intensity": 1.35,
+          "texture": "vfx/crucible-ember.png",
+          "blend": "additive"
+        }
+      ],
+      "light": {
+        "color": "#ffad55",
+        "radius": 3,
+        "brightness": 1.4,
+        "flicker": 0.18
+      }
+    }
+  }
+}

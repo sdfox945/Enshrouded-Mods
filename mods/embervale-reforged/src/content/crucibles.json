@@ -1,0 +1,980 @@
+{
+  "format": 1,
+  "items": {
+    "add": [
+      {
+        "guid": "ae3a93fa-879c-5298-abec-2cbd11d798c9",
+        "name": "loot-overhaul.ember-crucible",
+        "base": "Prop_Decoration_T2_Vase_Clay_01",
+        "displayName": "Iron Ember Crucible V",
+        "description": "Tier V · Copper cuffs and brass bind heavy forged iron.\nDefaults · Flame 5 · Gear base 25 · With 5 enhancements 30\nNext · Tempered Iron Ember Crucible VI\nSee the Gear Bench for current limits.",
+        "fields": {
+          "equipment.cursorConfig.attachAngleConfig.floorAngle": "Narrow",
+          "equipment.cursorConfig.attachAngleConfig.wallAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.ceilingAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.defaultAttachDirection": "Floor",
+          "equipment.cursorConfig.attachAngleConfig.hasSecondaryAttachDirection": false,
+          "equipment.buildZoneRequired": true,
+          "equipment.placementAABBmin.x": -0.5649999976158142,
+          "equipment.placementAABBmax.x": 0.5649999976158142,
+          "equipment.placementAABBmin.y": 0,
+          "equipment.placementAABBmax.y": 0.8999999761581421,
+          "equipment.placementAABBmin.z": -0.5649999976158142,
+          "equipment.placementAABBmax.z": 0.5649999976158142
+        },
+        "refs": {
+          "iconModel": "5ec322a4-8c33-5d63-b50e-794d3354574c",
+          "equipment.cursorModel": "5ec322a4-8c33-5d63-b50e-794d3354574c",
+          "equipment.placedEntity": "82d2fbf4-0896-549a-91df-891174631548"
+        }
+      },
+      {
+        "guid": "d12f75f2-a936-5419-a3c5-34a54ba589f6",
+        "name": "loot-overhaul.ember-crucible-1",
+        "base": "Prop_Decoration_T2_Vase_Clay_01",
+        "displayName": "Primitive Ember Crucible I",
+        "description": "Tier I · Stone and scrap iron cradle a small ember.\nDefaults · Flame 1 · Gear base 5 · With 5 enhancements 10\nNext · Reinforced Ember Crucible II\nSee the Gear Bench for current limits.",
+        "fields": {
+          "equipment.cursorConfig.attachAngleConfig.floorAngle": "Narrow",
+          "equipment.cursorConfig.attachAngleConfig.wallAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.ceilingAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.defaultAttachDirection": "Floor",
+          "equipment.cursorConfig.attachAngleConfig.hasSecondaryAttachDirection": false,
+          "equipment.buildZoneRequired": true,
+          "equipment.placementAABBmin.x": -0.5649999976158142,
+          "equipment.placementAABBmax.x": 0.5649999976158142,
+          "equipment.placementAABBmin.y": 0,
+          "equipment.placementAABBmax.y": 0.8999999761581421,
+          "equipment.placementAABBmin.z": -0.5649999976158142,
+          "equipment.placementAABBmax.z": 0.5649999976158142
+        },
+        "refs": {
+          "iconModel": "ed6fe345-1a73-570e-8736-ac2dbd21eb85",
+          "equipment.cursorModel": "ed6fe345-1a73-570e-8736-ac2dbd21eb85",
+          "equipment.placedEntity": "e863e934-757c-5b3c-b51d-026919e9e8cf"
+        }
+      },
+      {
+        "guid": "6ee3e3c0-e8ae-5f48-9819-2ff7263d166a",
+        "name": "loot-overhaul.ember-crucible-10",
+        "base": "Prop_Decoration_T2_Vase_Clay_01",
+        "displayName": "Celestium Ember Crucible X",
+        "description": "Tier X · Celestium suspends a ring of ancient runes.\nDefaults · Flame 10 · Gear base 50 · With 5 enhancements 55\nNext · Ascendant Crucible XI\nSee the Gear Bench for current limits.",
+        "fields": {
+          "equipment.cursorConfig.attachAngleConfig.floorAngle": "Narrow",
+          "equipment.cursorConfig.attachAngleConfig.wallAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.ceilingAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.defaultAttachDirection": "Floor",
+          "equipment.cursorConfig.attachAngleConfig.hasSecondaryAttachDirection": false,
+          "equipment.buildZoneRequired": true,
+          "equipment.placementAABBmin.x": -0.5649999976158142,
+          "equipment.placementAABBmax.x": 0.5649999976158142,
+          "equipment.placementAABBmin.y": 0,
+          "equipment.placementAABBmax.y": 0.8999999761581421,
+          "equipment.placementAABBmin.z": -0.5649999976158142,
+          "equipment.placementAABBmax.z": 0.5649999976158142
+        },
+        "refs": {
+          "iconModel": "bd1dfc4e-f959-5e25-8f32-c9ebc6858b3b",
+          "equipment.cursorModel": "bd1dfc4e-f959-5e25-8f32-c9ebc6858b3b",
+          "equipment.placedEntity": "dd0f10fb-5bf1-5253-83dc-2fe3105a4b24"
+        }
+      },
+      {
+        "guid": "aa6f09e4-3bec-5999-b007-51ef1e09e6f1",
+        "name": "loot-overhaul.ember-crucible-2",
+        "base": "Prop_Decoration_T2_Vase_Clay_01",
+        "displayName": "Reinforced Ember Crucible II",
+        "description": "Tier II · Riveted iron bands bind the stone hearth.\nDefaults · Flame 2 · Gear base 10 · With 5 enhancements 15\nNext · Copper Ember Crucible III\nSee the Gear Bench for current limits.",
+        "fields": {
+          "equipment.cursorConfig.attachAngleConfig.floorAngle": "Narrow",
+          "equipment.cursorConfig.attachAngleConfig.wallAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.ceilingAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.defaultAttachDirection": "Floor",
+          "equipment.cursorConfig.attachAngleConfig.hasSecondaryAttachDirection": false,
+          "equipment.buildZoneRequired": true,
+          "equipment.placementAABBmin.x": -0.5649999976158142,
+          "equipment.placementAABBmax.x": 0.5649999976158142,
+          "equipment.placementAABBmin.y": 0,
+          "equipment.placementAABBmax.y": 0.8999999761581421,
+          "equipment.placementAABBmin.z": -0.5649999976158142,
+          "equipment.placementAABBmax.z": 0.5649999976158142
+        },
+        "refs": {
+          "iconModel": "3b30755b-e543-5044-a991-55d51ba99847",
+          "equipment.cursorModel": "3b30755b-e543-5044-a991-55d51ba99847",
+          "equipment.placedEntity": "ec34ddfa-0ec0-53bb-8bf4-583afa4da807"
+        }
+      },
+      {
+        "guid": "6f8f872e-6282-58a5-b06f-66bb2758429f",
+        "name": "loot-overhaul.ember-crucible-3",
+        "base": "Prop_Decoration_T2_Vase_Clay_01",
+        "displayName": "Copper Ember Crucible III",
+        "description": "Tier III · Copper fittings feed the first glowing runes.\nDefaults · Flame 3 · Gear base 15 · With 5 enhancements 20\nNext · Bronze Ember Crucible IV\nSee the Gear Bench for current limits.",
+        "fields": {
+          "equipment.cursorConfig.attachAngleConfig.floorAngle": "Narrow",
+          "equipment.cursorConfig.attachAngleConfig.wallAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.ceilingAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.defaultAttachDirection": "Floor",
+          "equipment.cursorConfig.attachAngleConfig.hasSecondaryAttachDirection": false,
+          "equipment.buildZoneRequired": true,
+          "equipment.placementAABBmin.x": -0.5649999976158142,
+          "equipment.placementAABBmax.x": 0.5649999976158142,
+          "equipment.placementAABBmin.y": 0,
+          "equipment.placementAABBmax.y": 0.8999999761581421,
+          "equipment.placementAABBmin.z": -0.5649999976158142,
+          "equipment.placementAABBmax.z": 0.5649999976158142
+        },
+        "refs": {
+          "iconModel": "afc6291d-e41b-59ee-9198-22178b4c3497",
+          "equipment.cursorModel": "afc6291d-e41b-59ee-9198-22178b4c3497",
+          "equipment.placedEntity": "280304dd-8339-595f-9cf4-fc3ac3b135ff"
+        }
+      },
+      {
+        "guid": "344ddff3-0635-5c9e-b450-7a4a6d4f0083",
+        "name": "loot-overhaul.ember-crucible-4",
+        "base": "Prop_Decoration_T2_Vase_Clay_01",
+        "displayName": "Bronze Ember Crucible IV",
+        "description": "Tier IV · Engraved bronze frames a double-rimmed bowl.\nDefaults · Flame 4 · Gear base 20 · With 5 enhancements 25\nNext · Iron Ember Crucible V\nSee the Gear Bench for current limits.",
+        "fields": {
+          "equipment.cursorConfig.attachAngleConfig.floorAngle": "Narrow",
+          "equipment.cursorConfig.attachAngleConfig.wallAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.ceilingAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.defaultAttachDirection": "Floor",
+          "equipment.cursorConfig.attachAngleConfig.hasSecondaryAttachDirection": false,
+          "equipment.buildZoneRequired": true,
+          "equipment.placementAABBmin.x": -0.5649999976158142,
+          "equipment.placementAABBmax.x": 0.5649999976158142,
+          "equipment.placementAABBmin.y": 0,
+          "equipment.placementAABBmax.y": 0.8999999761581421,
+          "equipment.placementAABBmin.z": -0.5649999976158142,
+          "equipment.placementAABBmax.z": 0.5649999976158142
+        },
+        "refs": {
+          "iconModel": "d82915e9-b052-5a78-8bc9-089412910b5d",
+          "equipment.cursorModel": "d82915e9-b052-5a78-8bc9-089412910b5d",
+          "equipment.placedEntity": "54607779-1379-5d6b-bd19-4e0a5d709c2d"
+        }
+      },
+      {
+        "guid": "2e3919b7-8001-5f6c-a67f-c90b329fd6a3",
+        "name": "loot-overhaul.ember-crucible-6",
+        "base": "Prop_Decoration_T2_Vase_Clay_01",
+        "displayName": "Tempered Iron Ember Crucible VI",
+        "description": "Tier VI · Heat-darkened joints hold a tempered basin.\nDefaults · Flame 6 · Gear base 30 · With 5 enhancements 35\nNext · Steel Ember Crucible VII\nSee the Gear Bench for current limits.",
+        "fields": {
+          "equipment.cursorConfig.attachAngleConfig.floorAngle": "Narrow",
+          "equipment.cursorConfig.attachAngleConfig.wallAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.ceilingAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.defaultAttachDirection": "Floor",
+          "equipment.cursorConfig.attachAngleConfig.hasSecondaryAttachDirection": false,
+          "equipment.buildZoneRequired": true,
+          "equipment.placementAABBmin.x": -0.5649999976158142,
+          "equipment.placementAABBmax.x": 0.5649999976158142,
+          "equipment.placementAABBmin.y": 0,
+          "equipment.placementAABBmax.y": 0.8999999761581421,
+          "equipment.placementAABBmin.z": -0.5649999976158142,
+          "equipment.placementAABBmax.z": 0.5649999976158142
+        },
+        "refs": {
+          "iconModel": "050f4ed0-52e9-52cb-bf98-a9fa9325b305",
+          "equipment.cursorModel": "050f4ed0-52e9-52cb-bf98-a9fa9325b305",
+          "equipment.placedEntity": "54f90a10-945d-5129-8d7e-bf40ca45edc3"
+        }
+      },
+      {
+        "guid": "1a281f33-9a3c-5a35-b651-c61664dd4349",
+        "name": "loot-overhaul.ember-crucible-7",
+        "base": "Prop_Decoration_T2_Vase_Clay_01",
+        "displayName": "Steel Ember Crucible VII",
+        "description": "Tier VII · Obsidian sets off the keen edges of steel.\nDefaults · Flame 7 · Gear base 35 · With 5 enhancements 40\nNext · Silver Ember Crucible VIII\nSee the Gear Bench for current limits.",
+        "fields": {
+          "equipment.cursorConfig.attachAngleConfig.floorAngle": "Narrow",
+          "equipment.cursorConfig.attachAngleConfig.wallAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.ceilingAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.defaultAttachDirection": "Floor",
+          "equipment.cursorConfig.attachAngleConfig.hasSecondaryAttachDirection": false,
+          "equipment.buildZoneRequired": true,
+          "equipment.placementAABBmin.x": -0.5649999976158142,
+          "equipment.placementAABBmax.x": 0.5649999976158142,
+          "equipment.placementAABBmin.y": 0,
+          "equipment.placementAABBmax.y": 0.8999999761581421,
+          "equipment.placementAABBmin.z": -0.5649999976158142,
+          "equipment.placementAABBmax.z": 0.5649999976158142
+        },
+        "refs": {
+          "iconModel": "aa486f9b-11cf-5217-a0cf-6ac01d4b6e75",
+          "equipment.cursorModel": "aa486f9b-11cf-5217-a0cf-6ac01d4b6e75",
+          "equipment.placedEntity": "d6513551-6c2f-5b19-afdd-d807a3b10131"
+        }
+      },
+      {
+        "guid": "2d1559b5-eac3-5c02-b091-9859628ae68a",
+        "name": "loot-overhaul.ember-crucible-8",
+        "base": "Prop_Decoration_T2_Vase_Clay_01",
+        "displayName": "Silver Ember Crucible VIII",
+        "description": "Tier VIII · Silver traces the light of a frost-blue crystal.\nDefaults · Flame 8 · Gear base 40 · With 5 enhancements 45\nNext · Gilded Ember Crucible IX\nSee the Gear Bench for current limits.",
+        "fields": {
+          "equipment.cursorConfig.attachAngleConfig.floorAngle": "Narrow",
+          "equipment.cursorConfig.attachAngleConfig.wallAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.ceilingAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.defaultAttachDirection": "Floor",
+          "equipment.cursorConfig.attachAngleConfig.hasSecondaryAttachDirection": false,
+          "equipment.buildZoneRequired": true,
+          "equipment.placementAABBmin.x": -0.5649999976158142,
+          "equipment.placementAABBmax.x": 0.5649999976158142,
+          "equipment.placementAABBmin.y": 0,
+          "equipment.placementAABBmax.y": 0.8999999761581421,
+          "equipment.placementAABBmin.z": -0.5649999976158142,
+          "equipment.placementAABBmax.z": 0.5649999976158142
+        },
+        "refs": {
+          "iconModel": "bfb40430-75ae-5298-aff5-d8fc4d285d01",
+          "equipment.cursorModel": "bfb40430-75ae-5298-aff5-d8fc4d285d01",
+          "equipment.placedEntity": "03fe1751-7d64-59ea-9c45-28bf8a140138"
+        }
+      },
+      {
+        "guid": "bdc1b319-af41-5c12-a49d-f9a9e09f2152",
+        "name": "loot-overhaul.ember-crucible-9",
+        "base": "Prop_Decoration_T2_Vase_Clay_01",
+        "displayName": "Gilded Ember Crucible IX",
+        "description": "Tier IX · Gilded facets catch the glow of aquamarine.\nDefaults · Flame 9 · Gear base 45 · With 5 enhancements 50\nNext · Celestium Ember Crucible X\nSee the Gear Bench for current limits.",
+        "fields": {
+          "equipment.cursorConfig.attachAngleConfig.floorAngle": "Narrow",
+          "equipment.cursorConfig.attachAngleConfig.wallAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.ceilingAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.defaultAttachDirection": "Floor",
+          "equipment.cursorConfig.attachAngleConfig.hasSecondaryAttachDirection": false,
+          "equipment.buildZoneRequired": true,
+          "equipment.placementAABBmin.x": -0.5649999976158142,
+          "equipment.placementAABBmax.x": 0.5649999976158142,
+          "equipment.placementAABBmin.y": 0,
+          "equipment.placementAABBmax.y": 0.8999999761581421,
+          "equipment.placementAABBmin.z": -0.5649999976158142,
+          "equipment.placementAABBmax.z": 0.5649999976158142
+        },
+        "refs": {
+          "iconModel": "a91d2513-86a3-5a8e-861d-9e9d6856db76",
+          "equipment.cursorModel": "a91d2513-86a3-5a8e-861d-9e9d6856db76",
+          "equipment.placedEntity": "9841e407-7be5-5b12-8e32-6f101696e407"
+        }
+      },
+      {
+        "guid": "9ebb6e61-658b-5e85-9584-0920bff0d484",
+        "name": "embervale-reforged.ember-crucible-11",
+        "base": "Prop_Decoration_T2_Vase_Clay_01",
+        "displayName": "Ascendant Crucible XI",
+        "description": "Celestium and Ancient craft united. Imbues workshop actions with Ascendant efficiency.",
+        "fields": {
+          "equipment.cursorConfig.attachAngleConfig.floorAngle": "Narrow",
+          "equipment.cursorConfig.attachAngleConfig.wallAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.ceilingAngle": "Disabled",
+          "equipment.cursorConfig.attachAngleConfig.defaultAttachDirection": "Floor",
+          "equipment.cursorConfig.attachAngleConfig.hasSecondaryAttachDirection": false,
+          "equipment.buildZoneRequired": true,
+          "equipment.placementAABBmin.x": -0.5649999976158142,
+          "equipment.placementAABBmax.x": 0.5649999976158142,
+          "equipment.placementAABBmin.y": 0,
+          "equipment.placementAABBmax.y": 1.95,
+          "equipment.placementAABBmin.z": -0.5649999976158142,
+          "equipment.placementAABBmax.z": 0.5649999976158142
+        },
+        "refs": {
+          "iconModel": "5a28c852-25e2-5fad-9213-20a392e7ded5",
+          "equipment.cursorModel": "5a28c852-25e2-5fad-9213-20a392e7ded5",
+          "equipment.placedEntity": "c1990710-6c4f-56a8-9459-2dc89fab2e5f"
+        }
+      }
+    ]
+  },
+  "recipes": {
+    "add": [
+      {
+        "guid": "97b266e3-4dba-5dfa-aaf0-2d878deef0d6",
+        "name": "loot-overhaul.ember-crucible-1.recipe",
+        "station": "0x41bf48ce",
+        "inputs": [
+          {
+            "item": "Build_TerrainMaterial_T1_Stone",
+            "count": 20
+          },
+          {
+            "item": "Material_T1_Metal_Scraps",
+            "count": 10
+          },
+          {
+            "item": "Material_T1_Charcoal",
+            "count": 5
+          },
+          {
+            "item": "Material_T1_Fog_Essence01_ShroudSpores",
+            "count": 5
+          }
+        ],
+        "outputs": [
+          {
+            "item": "loot-overhaul.ember-crucible-1",
+            "count": 1
+          }
+        ],
+        "menuGroup": "0x41bf48ce/aa007b5a-f979-46fc-b4bc-4946f5cd684f"
+      }
+    ]
+  },
+  "templates": {
+    "add": [
+      {
+        "guid": "82d2fbf4-0896-549a-91df-891174631548",
+        "name": "loot-overhaul.ember-crucible.prop",
+        "base": "item:Prop_Decoration_T2_Vase_Clay_01",
+        "fields": {
+          "ModelResource.model": "918b6383-37e0-5f1d-b1ef-9ee1f96c9cd3",
+          "InteractionOfferRuntime.defaultVerbId": 3011999619,
+          "InteractionOfferRuntime.defaultSequence": 279711371,
+          "VfxComponent.attachmentOffset.orientationOffset.w": 1,
+          "VfxComponent.slot": "Root",
+          "VfxComponent.attachmentOffset.localOffset.y": 0.93,
+          "VfxComponentResource.vfx": "e5c79fbb-3623-5165-b939-ef8213a1caf5",
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.x": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.z": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 2706862886
+        },
+        "texts": {
+          "*": {
+            "verb": "Use Ember Crucible"
+          }
+        },
+        "addComponents": [
+          "InteractionOfferRuntime",
+          "ClientInteractionOffer",
+          "CheckPlayerInRange",
+          "VfxComponent",
+          "VfxComponentResource"
+        ]
+      },
+      {
+        "guid": "e863e934-757c-5b3c-b51d-026919e9e8cf",
+        "name": "loot-overhaul.ember-crucible-1.prop",
+        "base": "item:Prop_Decoration_T2_Vase_Clay_01",
+        "fields": {
+          "ModelResource.model": "b77f9c2e-f172-5e53-ba8a-ad2e0b9c2688",
+          "InteractionOfferRuntime.defaultVerbId": 1160314315,
+          "InteractionOfferRuntime.defaultSequence": 279711371,
+          "VfxComponent.attachmentOffset.orientationOffset.w": 1,
+          "VfxComponent.slot": "Root",
+          "VfxComponent.attachmentOffset.localOffset.y": 0.93,
+          "VfxComponentResource.vfx": "9cb65d2a-1e06-5137-9b61-428407221fa2",
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.x": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.z": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 2383140667
+        },
+        "texts": {
+          "*": {
+            "verb": "Use Ember Crucible"
+          }
+        },
+        "addComponents": [
+          "InteractionOfferRuntime",
+          "ClientInteractionOffer",
+          "CheckPlayerInRange",
+          "VfxComponent",
+          "VfxComponentResource"
+        ]
+      },
+      {
+        "guid": "dd0f10fb-5bf1-5253-83dc-2fe3105a4b24",
+        "name": "loot-overhaul.ember-crucible-10.prop",
+        "base": "item:Prop_Decoration_T2_Vase_Clay_01",
+        "fields": {
+          "ModelResource.model": "7cd3615a-cab2-57a5-b306-8d77b0b29fcd",
+          "InteractionOfferRuntime.defaultVerbId": 3556868230,
+          "InteractionOfferRuntime.defaultSequence": 279711371,
+          "VfxComponent.attachmentOffset.orientationOffset.w": 1,
+          "VfxComponent.slot": "Root",
+          "VfxComponent.attachmentOffset.localOffset.y": 0.93,
+          "VfxComponentResource.vfx": "6ce84de6-e358-5ede-a87d-8d4184d99ec9",
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.x": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.z": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 2173114974
+        },
+        "texts": {
+          "*": {
+            "verb": "Use Ember Crucible"
+          }
+        },
+        "addComponents": [
+          "InteractionOfferRuntime",
+          "ClientInteractionOffer",
+          "CheckPlayerInRange",
+          "VfxComponent",
+          "VfxComponentResource"
+        ]
+      },
+      {
+        "guid": "ec34ddfa-0ec0-53bb-8bf4-583afa4da807",
+        "name": "loot-overhaul.ember-crucible-2.prop",
+        "base": "item:Prop_Decoration_T2_Vase_Clay_01",
+        "fields": {
+          "ModelResource.model": "c25e95a8-f293-5ab9-9028-5ef6bc006567",
+          "InteractionOfferRuntime.defaultVerbId": 4176668509,
+          "InteractionOfferRuntime.defaultSequence": 279711371,
+          "VfxComponent.attachmentOffset.orientationOffset.w": 1,
+          "VfxComponent.slot": "Root",
+          "VfxComponent.attachmentOffset.localOffset.y": 0.93,
+          "VfxComponentResource.vfx": "9cb65d2a-1e06-5137-9b61-428407221fa2",
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.x": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.z": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 3495704339
+        },
+        "texts": {
+          "*": {
+            "verb": "Use Ember Crucible"
+          }
+        },
+        "addComponents": [
+          "InteractionOfferRuntime",
+          "ClientInteractionOffer",
+          "CheckPlayerInRange",
+          "VfxComponent",
+          "VfxComponentResource"
+        ]
+      },
+      {
+        "guid": "280304dd-8339-595f-9cf4-fc3ac3b135ff",
+        "name": "loot-overhaul.ember-crucible-3.prop",
+        "base": "item:Prop_Decoration_T2_Vase_Clay_01",
+        "fields": {
+          "ModelResource.model": "e71415a9-4d2c-5f22-9e17-4469320fe802",
+          "InteractionOfferRuntime.defaultVerbId": 2487773127,
+          "InteractionOfferRuntime.defaultSequence": 279711371,
+          "VfxComponent.attachmentOffset.orientationOffset.w": 1,
+          "VfxComponent.slot": "Root",
+          "VfxComponent.attachmentOffset.localOffset.y": 0.93,
+          "VfxComponentResource.vfx": "9cb65d2a-1e06-5137-9b61-428407221fa2",
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.x": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.z": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 3966214538
+        },
+        "texts": {
+          "*": {
+            "verb": "Use Ember Crucible"
+          }
+        },
+        "addComponents": [
+          "InteractionOfferRuntime",
+          "ClientInteractionOffer",
+          "CheckPlayerInRange",
+          "VfxComponent",
+          "VfxComponentResource"
+        ]
+      },
+      {
+        "guid": "54607779-1379-5d6b-bd19-4e0a5d709c2d",
+        "name": "loot-overhaul.ember-crucible-4.prop",
+        "base": "item:Prop_Decoration_T2_Vase_Clay_01",
+        "fields": {
+          "ModelResource.model": "c6bb5dce-2014-5d15-b383-164565025a98",
+          "InteractionOfferRuntime.defaultVerbId": 2037644465,
+          "InteractionOfferRuntime.defaultSequence": 279711371,
+          "VfxComponent.attachmentOffset.orientationOffset.w": 1,
+          "VfxComponent.slot": "Root",
+          "VfxComponent.attachmentOffset.localOffset.y": 0.93,
+          "VfxComponentResource.vfx": "e5c79fbb-3623-5165-b939-ef8213a1caf5",
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.x": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.z": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 1995277507
+        },
+        "texts": {
+          "*": {
+            "verb": "Use Ember Crucible"
+          }
+        },
+        "addComponents": [
+          "InteractionOfferRuntime",
+          "ClientInteractionOffer",
+          "CheckPlayerInRange",
+          "VfxComponent",
+          "VfxComponentResource"
+        ]
+      },
+      {
+        "guid": "54f90a10-945d-5129-8d7e-bf40ca45edc3",
+        "name": "loot-overhaul.ember-crucible-6.prop",
+        "base": "item:Prop_Decoration_T2_Vase_Clay_01",
+        "fields": {
+          "ModelResource.model": "081781bb-443d-57b1-bb31-d4a79dfe8c45",
+          "InteractionOfferRuntime.defaultVerbId": 534101726,
+          "InteractionOfferRuntime.defaultSequence": 279711371,
+          "VfxComponent.attachmentOffset.orientationOffset.w": 1,
+          "VfxComponent.slot": "Root",
+          "VfxComponent.attachmentOffset.localOffset.y": 0.93,
+          "VfxComponentResource.vfx": "e5c79fbb-3623-5165-b939-ef8213a1caf5",
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.x": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.z": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 3841562558
+        },
+        "texts": {
+          "*": {
+            "verb": "Use Ember Crucible"
+          }
+        },
+        "addComponents": [
+          "InteractionOfferRuntime",
+          "ClientInteractionOffer",
+          "CheckPlayerInRange",
+          "VfxComponent",
+          "VfxComponentResource"
+        ]
+      },
+      {
+        "guid": "d6513551-6c2f-5b19-afdd-d807a3b10131",
+        "name": "loot-overhaul.ember-crucible-7.prop",
+        "base": "item:Prop_Decoration_T2_Vase_Clay_01",
+        "fields": {
+          "ModelResource.model": "d9866918-df9f-5f2f-8f1d-48a6d0395e8b",
+          "InteractionOfferRuntime.defaultVerbId": 1024170323,
+          "InteractionOfferRuntime.defaultSequence": 279711371,
+          "VfxComponent.attachmentOffset.orientationOffset.w": 1,
+          "VfxComponent.slot": "Root",
+          "VfxComponent.attachmentOffset.localOffset.y": 0.93,
+          "VfxComponentResource.vfx": "e5c79fbb-3623-5165-b939-ef8213a1caf5",
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.x": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.z": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 1410499711
+        },
+        "texts": {
+          "*": {
+            "verb": "Use Ember Crucible"
+          }
+        },
+        "addComponents": [
+          "InteractionOfferRuntime",
+          "ClientInteractionOffer",
+          "CheckPlayerInRange",
+          "VfxComponent",
+          "VfxComponentResource"
+        ]
+      },
+      {
+        "guid": "03fe1751-7d64-59ea-9c45-28bf8a140138",
+        "name": "loot-overhaul.ember-crucible-8.prop",
+        "base": "item:Prop_Decoration_T2_Vase_Clay_01",
+        "fields": {
+          "ModelResource.model": "ed992ee1-5b71-52b6-9c70-dd2302e1899c",
+          "InteractionOfferRuntime.defaultVerbId": 531645294,
+          "InteractionOfferRuntime.defaultSequence": 279711371,
+          "VfxComponent.attachmentOffset.orientationOffset.w": 1,
+          "VfxComponent.slot": "Root",
+          "VfxComponent.attachmentOffset.localOffset.y": 0.93,
+          "VfxComponentResource.vfx": "b541002b-0e20-584d-bba5-2fb2f42ad62d",
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.x": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.z": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 1972372041
+        },
+        "texts": {
+          "*": {
+            "verb": "Use Ember Crucible"
+          }
+        },
+        "addComponents": [
+          "InteractionOfferRuntime",
+          "ClientInteractionOffer",
+          "CheckPlayerInRange",
+          "VfxComponent",
+          "VfxComponentResource"
+        ]
+      },
+      {
+        "guid": "9841e407-7be5-5b12-8e32-6f101696e407",
+        "name": "loot-overhaul.ember-crucible-9.prop",
+        "base": "item:Prop_Decoration_T2_Vase_Clay_01",
+        "fields": {
+          "ModelResource.model": "9a19f198-adb9-5714-bd32-00c06b6853c9",
+          "InteractionOfferRuntime.defaultVerbId": 3283176077,
+          "InteractionOfferRuntime.defaultSequence": 279711371,
+          "VfxComponent.attachmentOffset.orientationOffset.w": 1,
+          "VfxComponent.slot": "Root",
+          "VfxComponent.attachmentOffset.localOffset.y": 0.93,
+          "VfxComponentResource.vfx": "24556454-ab12-5074-a1b9-8ecc848ea41d",
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.x": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.z": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 2540200564
+        },
+        "texts": {
+          "*": {
+            "verb": "Use Ember Crucible"
+          }
+        },
+        "addComponents": [
+          "InteractionOfferRuntime",
+          "ClientInteractionOffer",
+          "CheckPlayerInRange",
+          "VfxComponent",
+          "VfxComponentResource"
+        ]
+      },
+      {
+        "name": "Orrery_orbit_heart",
+        "guid": "ca2e4c75-2bb7-5be9-ac3f-9a4ea655aa37",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "99d80056-9e30-50b3-9a1a-83754f677284"
+        }
+      },
+      {
+        "name": "Orrery_orbit_inner",
+        "guid": "eb9fb02b-fdcb-551e-a3ad-2ddf95790d48",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "4b89c85b-87c4-5de2-9056-8b67f2de8ded"
+        }
+      },
+      {
+        "name": "Orrery_orbit_outer",
+        "guid": "82f54023-bba9-5c88-bbc3-8ba2c4f59d12",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "bff188ad-996a-553e-ad68-c48ab15291cd"
+        }
+      },
+      {
+        "name": "Orrery_orbit_ice",
+        "guid": "ea5eeab4-36e1-5f14-81ef-971a3e175134",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "95fd243a-1351-550d-b6b0-1efb263bd2bc"
+        }
+      },
+      {
+        "name": "Orrery_orbit_sky",
+        "guid": "ff0cdc0a-4238-52db-ab89-8f4c9b2ebf99",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "75898b59-62d6-5a53-8bef-c3a9f44106ee"
+        }
+      },
+      {
+        "name": "Orrery_heart_1",
+        "guid": "183d3340-04b1-556a-b30b-d67196f5e55f",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "ee91b3f4-ae60-5f05-b2f9-9b2999b723d3"
+        }
+      },
+      {
+        "name": "Orrery_heart_2",
+        "guid": "68bdf57d-ce1a-5e75-908b-e8a577d2e417",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "3eff0fec-d470-54bb-818a-3cc931207f10"
+        }
+      },
+      {
+        "name": "Orrery_heart_3",
+        "guid": "93ee9fef-e84e-5e8d-bb56-2920c7c1aef7",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "09d039ae-c536-50d5-8d9c-ec8b596bd726"
+        }
+      },
+      {
+        "name": "Orrery_heart_4",
+        "guid": "1cb69d67-6ac2-52a8-9ade-6e1c80767108",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "2582c5e0-d0cb-5761-9ab4-59d3d98ea497"
+        }
+      },
+      {
+        "name": "Orrery_heart_5",
+        "guid": "a15c4678-6a88-5d40-93c1-4fb6db2438da",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "31ed94fd-93df-562a-8948-d2dec18491a7"
+        }
+      },
+      {
+        "name": "Orrery_heart_6",
+        "guid": "2d3aa378-b67f-5b4e-b486-426f73e84830",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "4bb23dbe-83e5-5456-b2ae-9365beb84a41"
+        }
+      },
+      {
+        "name": "Orrery_heart_7",
+        "guid": "beda424d-2c5e-5b92-b6df-632cefc1c799",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "144f8567-c60d-5490-bc40-e47ebb1ef2b6"
+        }
+      },
+      {
+        "name": "Orrery_heart_8",
+        "guid": "cb8bfa34-e476-540c-978a-95b236f86dce",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "37c1127e-d6d8-54b3-87a0-0b7246abc207"
+        }
+      },
+      {
+        "name": "Orrery_moon_8",
+        "guid": "4681b0f1-f8fb-58c1-8f3a-65158375c744",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "3940e483-ca1f-5600-9477-e4fe24d5de18"
+        }
+      },
+      {
+        "name": "Orrery_heart_9",
+        "guid": "085644ab-b671-5f2a-91f4-ee0e797e9d49",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "0c99a46e-2ea8-5e22-a0bb-7884cf07bc0d"
+        }
+      },
+      {
+        "name": "Orrery_moon_9",
+        "guid": "118828d2-74c4-582a-9e77-371a3bfb48a7",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "a6469b4d-bd44-5b0b-be40-cedc9154f059"
+        }
+      },
+      {
+        "name": "Orrery_asc_heart",
+        "guid": "7747bb80-2e60-58c7-b67b-83371d174d63",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "200acbb3-8c03-51e5-ae53-e6c4db65e6d3"
+        }
+      },
+      {
+        "name": "Orrery_asc_sol",
+        "guid": "afdd6d3b-58cf-529f-aa33-64d7aa3814cd",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "b12866b3-3fdc-53e9-8a39-4bb678e7237b"
+        }
+      },
+      {
+        "name": "Orrery_asc_luna",
+        "guid": "99a78a3a-5e24-5595-80f5-838915c57eb3",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "6f8b247a-9268-50f1-b055-b291319322a1"
+        }
+      },
+      {
+        "name": "Orrery_asc_dawn",
+        "guid": "268fafb2-9b9a-5ba7-b324-a1c3d27344c7",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "92cb02cf-2642-5766-bb6c-e23fa0260043"
+        }
+      },
+      {
+        "name": "Orrery_asc_blue",
+        "guid": "b684f262-35c7-50d6-a856-c8429b49e62d",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "9590df5a-7ffc-5616-9cf7-4b46c3034117"
+        }
+      },
+      {
+        "name": "Orrery_asc_teal",
+        "guid": "7c166edd-2451-5da4-84c3-c658be78a2ba",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "8c0ccdc6-b394-5cdc-a95b-4d8712a17a6c"
+        }
+      },
+      {
+        "name": "Orrery_asc_amber",
+        "guid": "17e652fe-a75d-5896-8779-4fd0adc16417",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "a0038609-b7bd-55ce-80c6-87e1104542d3"
+        }
+      },
+      {
+        "name": "Orrery_asc_violet",
+        "guid": "00e0c755-6825-59ca-8c60-6313839630c7",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "a5ff2fd7-2dde-5d73-8619-3fdea03f3b24"
+        }
+      },
+      {
+        "name": "Orrery_asc_drive",
+        "guid": "ed83cd3c-3429-5e2e-b505-b6b85b675536",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "fef69eb1-eb2f-57a5-991b-782ea6459a26"
+        }
+      },
+      {
+        "name": "Orrery_asc_pulse",
+        "guid": "650f6d17-0dbd-519f-8a8a-453abf828a66",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "4f5a6827-34f0-59cb-8ef8-5cc0c9508aa7"
+        }
+      },
+      {
+        "guid": "c1990710-6c4f-56a8-9459-2dc89fab2e5f",
+        "name": "embervale-reforged.ember-crucible-11.prop",
+        "base": "item:Prop_Decoration_T2_Vase_Clay_01",
+        "fields": {
+          "ModelResource.model": "670b9f6a-cb0a-5431-bba5-0984707a0288",
+          "InteractionOfferRuntime.defaultVerbId": 3235897316,
+          "InteractionOfferRuntime.defaultSequence": 279711371,
+          "VfxComponent.attachmentOffset.orientationOffset.w": 1,
+          "VfxComponent.slot": "Root",
+          "VfxComponent.attachmentOffset.localOffset.y": 0.93,
+          "VfxComponentResource.vfx": "0d7d2e46-c965-54ee-9b9a-95a0a21d89b1",
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.x": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].offset.z": 0,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.x": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.y": 0.44999998807907104,
+          "ColliderResourceComponent.colliders[0].dataArray[0].shape.halfSize.z": 0.5649999976158142,
+          "ColliderResourceComponent.colliders[0].joltObjects[0].hash": 2738720496
+        },
+        "texts": {
+          "*": {
+            "verb": "Use Ember Crucible"
+          }
+        },
+        "addComponents": [
+          "InteractionOfferRuntime",
+          "ClientInteractionOffer",
+          "CheckPlayerInRange",
+          "VfxComponent",
+          "VfxComponentResource"
+        ]
+      }
+    ]
+  }
+}

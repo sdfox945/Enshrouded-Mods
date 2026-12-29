@@ -1,0 +1,924 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "kind": "icon",
+      "guid": "d12f75f2-a936-5419-a3c5-34a54ba589f6",
+      "file": "icons/ember-crucible-1.png"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible-1.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "b77f9c2e-f172-5e53-ba8a-ad2e0b9c2688",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible-1.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible-1.blob"
+        }
+      ]
+    },
+    {
+      "kind": "icon",
+      "guid": "aa6f09e4-3bec-5999-b007-51ef1e09e6f1",
+      "file": "icons/ember-crucible-2.png"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible-2.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "c25e95a8-f293-5ab9-9028-5ef6bc006567",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible-2.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible-2.blob"
+        }
+      ]
+    },
+    {
+      "kind": "icon",
+      "guid": "6f8f872e-6282-58a5-b06f-66bb2758429f",
+      "file": "icons/ember-crucible-3.png"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible-3.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "e71415a9-4d2c-5f22-9e17-4469320fe802",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible-3.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible-3.blob"
+        }
+      ]
+    },
+    {
+      "kind": "icon",
+      "guid": "344ddff3-0635-5c9e-b450-7a4a6d4f0083",
+      "file": "icons/ember-crucible-4.png"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible-4.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "c6bb5dce-2014-5d15-b383-164565025a98",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible-4.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible-4.blob"
+        }
+      ]
+    },
+    {
+      "kind": "icon",
+      "guid": "ae3a93fa-879c-5298-abec-2cbd11d798c9",
+      "file": "icons/ember-crucible.png"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "918b6383-37e0-5f1d-b1ef-9ee1f96c9cd3",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible.blob"
+        }
+      ]
+    },
+    {
+      "kind": "icon",
+      "guid": "2e3919b7-8001-5f6c-a67f-c90b329fd6a3",
+      "file": "icons/ember-crucible-6.png"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible-6.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "081781bb-443d-57b1-bb31-d4a79dfe8c45",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible-6.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible-6.blob"
+        }
+      ]
+    },
+    {
+      "kind": "icon",
+      "guid": "1a281f33-9a3c-5a35-b651-c61664dd4349",
+      "file": "icons/ember-crucible-7.png"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible-7.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "d9866918-df9f-5f2f-8f1d-48a6d0395e8b",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible-7.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible-7.blob"
+        }
+      ]
+    },
+    {
+      "kind": "icon",
+      "guid": "2d1559b5-eac3-5c02-b091-9859628ae68a",
+      "file": "icons/ember-crucible-8.png"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible-8.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "ed992ee1-5b71-52b6-9c70-dd2302e1899c",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible-8.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible-8.blob"
+        }
+      ]
+    },
+    {
+      "kind": "icon",
+      "guid": "bdc1b319-af41-5c12-a49d-f9a9e09f2152",
+      "file": "icons/ember-crucible-9.png"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible-9.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "9a19f198-adb9-5714-bd32-00c06b6853c9",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible-9.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible-9.blob"
+        }
+      ]
+    },
+    {
+      "kind": "icon",
+      "guid": "6ee3e3c0-e8ae-5f48-9819-2ff7263d166a",
+      "file": "icons/ember-crucible-10.png"
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible-10.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "7cd3615a-cab2-57a5-b306-8d77b0b29fcd",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible-10.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible-10.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_orbit-heart.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "99d80056-9e30-50b3-9a1a-83754f677284",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_orbit-heart.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_orbit-heart.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_orbit-inner.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "4b89c85b-87c4-5de2-9056-8b67f2de8ded",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_orbit-inner.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_orbit-inner.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_orbit-outer.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "bff188ad-996a-553e-ad68-c48ab15291cd",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_orbit-outer.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_orbit-outer.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_orbit-ice.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "95fd243a-1351-550d-b6b0-1efb263bd2bc",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_orbit-ice.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_orbit-ice.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_orbit-sky.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "75898b59-62d6-5a53-8bef-c3a9f44106ee",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_orbit-sky.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_orbit-sky.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_celestium-still.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "bd1dfc4e-f959-5e25-8f32-c9ebc6858b3b",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_celestium-still.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_celestium-still.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_heart-1.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "ee91b3f4-ae60-5f05-b2f9-9b2999b723d3",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_heart-1.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_heart-1.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_still-1.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "ed6fe345-1a73-570e-8736-ac2dbd21eb85",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_still-1.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_still-1.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_heart-2.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "3eff0fec-d470-54bb-818a-3cc931207f10",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_heart-2.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_heart-2.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_still-2.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "3b30755b-e543-5044-a991-55d51ba99847",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_still-2.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_still-2.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_heart-3.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "09d039ae-c536-50d5-8d9c-ec8b596bd726",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_heart-3.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_heart-3.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_still-3.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "afc6291d-e41b-59ee-9198-22178b4c3497",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_still-3.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_still-3.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_heart-4.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "2582c5e0-d0cb-5761-9ab4-59d3d98ea497",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_heart-4.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_heart-4.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_still-4.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "d82915e9-b052-5a78-8bc9-089412910b5d",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_still-4.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_still-4.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_heart-5.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "31ed94fd-93df-562a-8948-d2dec18491a7",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_heart-5.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_heart-5.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_still-5.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "5ec322a4-8c33-5d63-b50e-794d3354574c",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_still-5.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_still-5.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_heart-6.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "4bb23dbe-83e5-5456-b2ae-9365beb84a41",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_heart-6.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_heart-6.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_still-6.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "050f4ed0-52e9-52cb-bf98-a9fa9325b305",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_still-6.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_still-6.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_heart-7.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "144f8567-c60d-5490-bc40-e47ebb1ef2b6",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_heart-7.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_heart-7.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_still-7.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "aa486f9b-11cf-5217-a0cf-6ac01d4b6e75",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_still-7.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_still-7.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_heart-8.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "37c1127e-d6d8-54b3-87a0-0b7246abc207",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_heart-8.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_heart-8.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_moon-8.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "3940e483-ca1f-5600-9477-e4fe24d5de18",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_moon-8.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_moon-8.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_still-8.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "bfb40430-75ae-5298-aff5-d8fc4d285d01",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_still-8.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_still-8.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_heart-9.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "0c99a46e-2ea8-5e22-a0bb-7884cf07bc0d",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_heart-9.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_heart-9.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_moon-9.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "a6469b4d-bd44-5b0b-be40-cedc9154f059",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_moon-9.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_moon-9.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_still-9.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "a91d2513-86a3-5a8e-861d-9e9d6856db76",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_still-9.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_still-9.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_ember-crucible-11.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "670b9f6a-cb0a-5431-bba5-0984707a0288",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_ember-crucible-11.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_ember-crucible-11.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_asc-heart.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "200acbb3-8c03-51e5-ae53-e6c4db65e6d3",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_asc-heart.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_asc-heart.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_asc-sol.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "b12866b3-3fdc-53e9-8a39-4bb678e7237b",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_asc-sol.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_asc-sol.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_asc-luna.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "6f8b247a-9268-50f1-b055-b291319322a1",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_asc-luna.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_asc-luna.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_asc-dawn.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "92cb02cf-2642-5766-bb6c-e23fa0260043",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_asc-dawn.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_asc-dawn.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_asc-blue.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "9590df5a-7ffc-5616-9cf7-4b46c3034117",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_asc-blue.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_asc-blue.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_asc-teal.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "8c0ccdc6-b394-5cdc-a95b-4d8712a17a6c",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_asc-teal.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_asc-teal.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_asc-amber.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "a0038609-b7bd-55ce-80c6-87e1104542d3",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_asc-amber.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_asc-amber.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_asc-violet.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "a5ff2fd7-2dde-5d73-8619-3fdea03f3b24",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_asc-violet.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_asc-violet.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_asc-drive.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "fef69eb1-eb2f-57a5-991b-782ea6459a26",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_asc-drive.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_asc-drive.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_asc-pulse.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "4f5a6827-34f0-59cb-8ef8-5cc0c9508aa7",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_asc-pulse.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_asc-pulse.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/models_still-11.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "5a28c852-25e2-5fad-9213-20a392e7ded5",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/models_still-11.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/models_still-11.blob"
+        }
+      ]
+    },
+    {
+      "kind": "icon",
+      "guid": "9ebb6e61-658b-5e85-9584-0920bff0d484",
+      "file": "icons/ember-crucible-11.png"
+    }
+  ]
+}

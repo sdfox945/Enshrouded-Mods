@@ -1,0 +1,308 @@
+{
+  "format": 1,
+  "materials": {
+    "models_ember-crucible.stone": {
+      "kind": "opaque",
+      "albedo": "models/forge/stone.png",
+      "normal": "models/forge/stone-normal.png",
+      "params": "models/forge/stone-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.bronze": {
+      "kind": "metal",
+      "albedo": "models/forge/bronze.png",
+      "normal": "models/forge/bronze-normal.png",
+      "params": "models/forge/bronze-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.silver": {
+      "kind": "metal",
+      "albedo": "models/forge/silver.png",
+      "normal": "models/forge/silver-normal.png",
+      "params": "models/forge/silver-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.bright": {
+      "kind": "metal",
+      "albedo": "models/forge/bright.png",
+      "normal": "models/forge/bright-normal.png",
+      "params": "models/forge/bright-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.burnished": {
+      "kind": "metal",
+      "albedo": "models/forge/burnished.png",
+      "normal": "models/forge/burnished-normal.png",
+      "params": "models/forge/burnished-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.gold": {
+      "kind": "metal",
+      "albedo": "models/forge/gold.png",
+      "normal": "models/forge/gold-normal.png",
+      "params": "models/forge/gold-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.sky": {
+      "kind": "metal",
+      "albedo": "models/forge/sky.png",
+      "normal": "models/forge/sky-normal.png",
+      "params": "models/forge/sky-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.chalk": {
+      "kind": "metal",
+      "tint": "#dbc3a7",
+      "metallic": 0.76,
+      "roughness": 0.35,
+      "emissive": {
+        "color": "#dbc3a7",
+        "strength": 0.072,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.pewter": {
+      "kind": "metal",
+      "tint": "#e8dccc",
+      "metallic": 0.76,
+      "roughness": 0.35,
+      "emissive": {
+        "color": "#e8dccc",
+        "strength": 0.1,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.redInlay": {
+      "kind": "metal",
+      "tint": "#ff9062",
+      "metallic": 0.76,
+      "roughness": 0.35,
+      "emissive": {
+        "color": "#ff9062",
+        "strength": 0.12,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.brassInlay": {
+      "kind": "metal",
+      "tint": "#ffbd66",
+      "metallic": 0.76,
+      "roughness": 0.35,
+      "emissive": {
+        "color": "#ffbd66",
+        "strength": 0.12,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.moon": {
+      "kind": "metal",
+      "tint": "#b1dfff",
+      "metallic": 0.76,
+      "roughness": 0.35,
+      "emissive": {
+        "color": "#b1dfff",
+        "strength": 0.15,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.goldInlay": {
+      "kind": "metal",
+      "tint": "#ffd377",
+      "metallic": 0.76,
+      "roughness": 0.35,
+      "emissive": {
+        "color": "#ffd377",
+        "strength": 0.15,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.obsidian": {
+      "kind": "opaque",
+      "tint": "#171326",
+      "roughness": 0.29
+    },
+    "models_ember-crucible.ice": {
+      "kind": "emissive",
+      "tint": "#48efd9",
+      "roughness": 0.26,
+      "emissive": {
+        "color": "#48efd9",
+        "strength": 1.02,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.deep": {
+      "kind": "emissive",
+      "tint": "#224ac9",
+      "roughness": 0.26,
+      "emissive": {
+        "color": "#224ac9",
+        "strength": 0.67,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.skyfire": {
+      "kind": "emissive",
+      "tint": "#388cff",
+      "roughness": 0.26,
+      "emissive": {
+        "color": "#388cff",
+        "strength": 1.08,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.star": {
+      "kind": "emissive",
+      "tint": "#b4f5ff",
+      "roughness": 0.26,
+      "emissive": {
+        "color": "#b4f5ff",
+        "strength": 1.22,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.frost": {
+      "kind": "emissive",
+      "tint": "#82c6ff",
+      "roughness": 0.26,
+      "emissive": {
+        "color": "#82c6ff",
+        "strength": 0.94,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.lagoon": {
+      "kind": "emissive",
+      "tint": "#057d75",
+      "roughness": 0.26,
+      "emissive": {
+        "color": "#057d75",
+        "strength": 0.65,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.sun": {
+      "kind": "emissive",
+      "tint": "#fff1ae",
+      "roughness": 0.26,
+      "emissive": {
+        "color": "#fff1ae",
+        "strength": 1.12,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.sapphire": {
+      "kind": "metal",
+      "albedo": "models/forge/sapphire.png",
+      "normal": "models/forge/sapphire-normal.png",
+      "params": "models/forge/sapphire-params.png",
+      "metallic": 1,
+      "roughness": 1,
+      "emissive": {
+        "color": "#167cff",
+        "strength": 1.44,
+        "exposure": 0.75,
+        "map": "models/forge/sapphire-glow.png"
+      }
+    },
+    "models_ember-crucible.midnight": {
+      "kind": "metal",
+      "albedo": "models/forge/midnight.png",
+      "normal": "models/forge/steel-normal.png",
+      "params": "models/forge/steel-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.glint": {
+      "kind": "emissive",
+      "tint": "#90ecff",
+      "roughness": 0.24,
+      "emissive": {
+        "color": "#90ecff",
+        "strength": 1.06,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.azure": {
+      "kind": "emissive",
+      "tint": "#218bff",
+      "roughness": 0.24,
+      "emissive": {
+        "color": "#218bff",
+        "strength": 0.86,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.citrine": {
+      "kind": "metal",
+      "albedo": "models/forge/citrine.png",
+      "normal": "models/forge/citrine-normal.png",
+      "params": "models/forge/citrine-params.png",
+      "metallic": 1,
+      "roughness": 1,
+      "emissive": {
+        "color": "#ff710e",
+        "strength": 1.44,
+        "exposure": 0.75,
+        "map": "models/forge/citrine-glow.png"
+      }
+    },
+    "models_ember-crucible.topaz": {
+      "kind": "metal",
+      "albedo": "models/forge/topaz.png",
+      "normal": "models/forge/topaz-normal.png",
+      "params": "models/forge/topaz-params.png",
+      "metallic": 1,
+      "roughness": 1,
+      "emissive": {
+        "color": "#ffac17",
+        "strength": 1.44,
+        "exposure": 0.75,
+        "map": "models/forge/topaz-glow.png"
+      }
+    },
+    "models_ember-crucible.polar": {
+      "kind": "metal",
+      "albedo": "models/forge/polar.png",
+      "normal": "models/forge/polar-normal.png",
+      "params": "models/forge/polar-params.png",
+      "metallic": 1,
+      "roughness": 1,
+      "emissive": {
+        "color": "#69ceff",
+        "strength": 1.44,
+        "exposure": 0.75,
+        "map": "models/forge/polar-glow.png"
+      }
+    },
+    "models_ember-crucible.aqua": {
+      "kind": "metal",
+      "albedo": "models/forge/aqua.png",
+      "normal": "models/forge/aqua-normal.png",
+      "params": "models/forge/aqua-params.png",
+      "metallic": 1,
+      "roughness": 1,
+      "emissive": {
+        "color": "#02dfb4",
+        "strength": 1.44,
+        "exposure": 0.75,
+        "map": "models/forge/aqua-glow.png"
+      }
+    },
+    "models_ember-crucible.tempered": {
+      "kind": "metal",
+      "albedo": "models/forge/tempered.png",
+      "normal": "models/forge/tempered-normal.png",
+      "params": "models/forge/tempered-params.png",
+      "metallic": 1,
+      "roughness": 1
+    }
+  }
+}

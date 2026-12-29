@@ -1,0 +1,113 @@
+{
+  "format": 1,
+  "materials": {
+    "models_ember-crucible.steel": {
+      "kind": "metal",
+      "albedo": "models/forge/steel.png",
+      "normal": "models/forge/steel-normal.png",
+      "params": "models/forge/steel-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.deck": {
+      "kind": "metal",
+      "albedo": "models/forge/deck.png",
+      "normal": "models/forge/deck-normal.png",
+      "params": "models/forge/deck-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.rim": {
+      "kind": "metal",
+      "albedo": "models/forge/rim.png",
+      "normal": "models/forge/rim-normal.png",
+      "params": "models/forge/rim-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.brass": {
+      "kind": "metal",
+      "albedo": "models/forge/brass.png",
+      "normal": "models/forge/brass-normal.png",
+      "params": "models/forge/brass-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.copper": {
+      "kind": "metal",
+      "albedo": "models/forge/copper.png",
+      "normal": "models/forge/copper-normal.png",
+      "params": "models/forge/copper-params.png",
+      "metallic": 1,
+      "roughness": 1
+    },
+    "models_ember-crucible.coal": {
+      "kind": "opaque",
+      "albedo": "models/forge/coal.png",
+      "normal": "models/forge/coal-normal.png",
+      "params": "models/forge/coal-params.png",
+      "metallic": 1,
+      "roughness": 1,
+      "emissive": {
+        "map": "models/forge/coal-glow.png",
+        "color": "#ff650d",
+        "strength": 1.65
+      }
+    },
+    "models_ember-crucible.recess": {
+      "kind": "opaque",
+      "tint": "#211910",
+      "roughness": 0.86
+    },
+    "models_ember-crucible.edge": {
+      "kind": "metal",
+      "tint": "#a49e94",
+      "metallic": 0.83,
+      "roughness": 0.33
+    },
+    "models_ember-crucible.rune": {
+      "kind": "emissive",
+      "tint": "#ff901e",
+      "roughness": 0.29,
+      "metallic": 0.12,
+      "emissive": {
+        "color": "#ff901e",
+        "strength": 1.15,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.amber": {
+      "kind": "emissive",
+      "tint": "#ff9a09",
+      "roughness": 0.29,
+      "metallic": 0.12,
+      "emissive": {
+        "color": "#ff9a09",
+        "strength": 0.94,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.honey": {
+      "kind": "emissive",
+      "tint": "#ff6706",
+      "roughness": 0.29,
+      "metallic": 0.12,
+      "emissive": {
+        "color": "#ff6706",
+        "strength": 0.69,
+        "exposure": 0.75
+      }
+    },
+    "models_ember-crucible.light": {
+      "kind": "emissive",
+      "tint": "#ffcf54",
+      "roughness": 0.29,
+      "metallic": 0.12,
+      "emissive": {
+        "color": "#ffcf54",
+        "strength": 1.25,
+        "exposure": 0.75
+      }
+    }
+  }
+}

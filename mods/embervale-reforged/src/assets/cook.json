@@ -1,0 +1,750 @@
+{
+  "format": 1,
+  "mod": "embervale-reforged",
+  "tool": "modelcook",
+  "out": "cooked",
+  "steps": [
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible-1.glb",
+      "guid": "b77f9c2e-f172-5e53-ba8a-ad2e0b9c2688",
+      "mode": "new",
+      "name": "models/ember-crucible-1",
+      "stem": "models_ember-crucible-1",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "stone": "models_ember-crucible.stone",
+        "recess": "models_ember-crucible.recess",
+        "chalk": "models_ember-crucible.chalk"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible-2.glb",
+      "guid": "c25e95a8-f293-5ab9-9028-5ef6bc006567",
+      "mode": "new",
+      "name": "models/ember-crucible-2",
+      "stem": "models_ember-crucible-2",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "stone": "models_ember-crucible.stone",
+        "steel": "models_ember-crucible.steel",
+        "recess": "models_ember-crucible.recess",
+        "pewter": "models_ember-crucible.pewter"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible-3.glb",
+      "guid": "e71415a9-4d2c-5f22-9e17-4469320fe802",
+      "mode": "new",
+      "name": "models/ember-crucible-3",
+      "stem": "models_ember-crucible-3",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "steel": "models_ember-crucible.steel",
+        "copper": "models_ember-crucible.copper",
+        "deck": "models_ember-crucible.deck",
+        "recess": "models_ember-crucible.recess",
+        "redInlay": "models_ember-crucible.redInlay"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible-4.glb",
+      "guid": "c6bb5dce-2014-5d15-b383-164565025a98",
+      "mode": "new",
+      "name": "models/ember-crucible-4",
+      "stem": "models_ember-crucible-4",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "bronze": "models_ember-crucible.bronze",
+        "deck": "models_ember-crucible.deck",
+        "recess": "models_ember-crucible.recess",
+        "steel": "models_ember-crucible.steel",
+        "brassInlay": "models_ember-crucible.brassInlay"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible.glb",
+      "guid": "918b6383-37e0-5f1d-b1ef-9ee1f96c9cd3",
+      "mode": "new",
+      "name": "models/ember-crucible",
+      "stem": "models_ember-crucible",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "steel": "models_ember-crucible.steel",
+        "deck": "models_ember-crucible.deck",
+        "recess": "models_ember-crucible.recess",
+        "brass": "models_ember-crucible.brass",
+        "brassInlay": "models_ember-crucible.brassInlay"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible-6.glb",
+      "guid": "081781bb-443d-57b1-bb31-d4a79dfe8c45",
+      "mode": "new",
+      "name": "models/ember-crucible-6",
+      "stem": "models_ember-crucible-6",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "tempered": "models_ember-crucible.tempered",
+        "burnished": "models_ember-crucible.burnished",
+        "recess": "models_ember-crucible.recess",
+        "brass": "models_ember-crucible.brass",
+        "pewter": "models_ember-crucible.pewter",
+        "topaz": "models_ember-crucible.topaz"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible-7.glb",
+      "guid": "d9866918-df9f-5f2f-8f1d-48a6d0395e8b",
+      "mode": "new",
+      "name": "models/ember-crucible-7",
+      "stem": "models_ember-crucible-7",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "steel": "models_ember-crucible.steel",
+        "bright": "models_ember-crucible.bright",
+        "silver": "models_ember-crucible.silver",
+        "recess": "models_ember-crucible.recess",
+        "sun": "models_ember-crucible.sun",
+        "pewter": "models_ember-crucible.pewter",
+        "topaz": "models_ember-crucible.topaz"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible-8.glb",
+      "guid": "ed992ee1-5b71-52b6-9c70-dd2302e1899c",
+      "mode": "new",
+      "name": "models/ember-crucible-8",
+      "stem": "models_ember-crucible-8",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "midnight": "models_ember-crucible.midnight",
+        "silver": "models_ember-crucible.silver",
+        "recess": "models_ember-crucible.recess",
+        "star": "models_ember-crucible.star",
+        "bright": "models_ember-crucible.bright",
+        "moon": "models_ember-crucible.moon",
+        "polar": "models_ember-crucible.polar"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible-9.glb",
+      "guid": "9a19f198-adb9-5714-bd32-00c06b6853c9",
+      "mode": "new",
+      "name": "models/ember-crucible-9",
+      "stem": "models_ember-crucible-9",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "obsidian": "models_ember-crucible.obsidian",
+        "gold": "models_ember-crucible.gold",
+        "recess": "models_ember-crucible.recess",
+        "ice": "models_ember-crucible.ice",
+        "bronze": "models_ember-crucible.bronze",
+        "goldInlay": "models_ember-crucible.goldInlay",
+        "aqua": "models_ember-crucible.aqua"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible-10.glb",
+      "guid": "7cd3615a-cab2-57a5-b306-8d77b0b29fcd",
+      "mode": "new",
+      "name": "models/ember-crucible-10",
+      "stem": "models_ember-crucible-10",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "midnight": "models_ember-crucible.midnight",
+        "silver": "models_ember-crucible.silver",
+        "bright": "models_ember-crucible.bright",
+        "sapphire": "models_ember-crucible.sapphire",
+        "glint": "models_ember-crucible.glint",
+        "azure": "models_ember-crucible.azure"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/orbit-heart.glb",
+      "guid": "99d80056-9e30-50b3-9a1a-83754f677284",
+      "mode": "new",
+      "name": "models/orbit-heart",
+      "stem": "models_orbit-heart",
+      "materialMap": {
+        "sapphire": "models_ember-crucible.sapphire",
+        "glint": "models_ember-crucible.glint"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/orbit-inner.glb",
+      "guid": "4b89c85b-87c4-5de2-9056-8b67f2de8ded",
+      "mode": "new",
+      "name": "models/orbit-inner",
+      "stem": "models_orbit-inner",
+      "materialMap": {
+        "sapphire": "models_ember-crucible.sapphire"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/orbit-outer.glb",
+      "guid": "bff188ad-996a-553e-ad68-c48ab15291cd",
+      "mode": "new",
+      "name": "models/orbit-outer",
+      "stem": "models_orbit-outer",
+      "materialMap": {
+        "sapphire": "models_ember-crucible.sapphire"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/orbit-ice.glb",
+      "guid": "95fd243a-1351-550d-b6b0-1efb263bd2bc",
+      "mode": "new",
+      "name": "models/orbit-ice",
+      "stem": "models_orbit-ice",
+      "materialMap": {
+        "midnight": "models_ember-crucible.midnight",
+        "silver": "models_ember-crucible.silver",
+        "glint": "models_ember-crucible.glint"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/orbit-sky.glb",
+      "guid": "75898b59-62d6-5a53-8bef-c3a9f44106ee",
+      "mode": "new",
+      "name": "models/orbit-sky",
+      "stem": "models_orbit-sky",
+      "materialMap": {
+        "midnight": "models_ember-crucible.midnight",
+        "silver": "models_ember-crucible.silver",
+        "azure": "models_ember-crucible.azure"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/celestium-still.glb",
+      "guid": "bd1dfc4e-f959-5e25-8f32-c9ebc6858b3b",
+      "mode": "new",
+      "name": "models/celestium-still",
+      "stem": "models_celestium-still",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "midnight": "models_ember-crucible.midnight",
+        "silver": "models_ember-crucible.silver",
+        "bright": "models_ember-crucible.bright",
+        "sapphire": "models_ember-crucible.sapphire",
+        "glint": "models_ember-crucible.glint",
+        "azure": "models_ember-crucible.azure"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/heart-1.glb",
+      "guid": "ee91b3f4-ae60-5f05-b2f9-9b2999b723d3",
+      "mode": "new",
+      "name": "models/heart-1",
+      "stem": "models_heart-1",
+      "materialMap": {
+        "citrine": "models_ember-crucible.citrine"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/still-1.glb",
+      "guid": "ed6fe345-1a73-570e-8736-ac2dbd21eb85",
+      "mode": "new",
+      "name": "models/still-1",
+      "stem": "models_still-1",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "stone": "models_ember-crucible.stone",
+        "recess": "models_ember-crucible.recess",
+        "chalk": "models_ember-crucible.chalk",
+        "citrine": "models_ember-crucible.citrine"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/heart-2.glb",
+      "guid": "3eff0fec-d470-54bb-818a-3cc931207f10",
+      "mode": "new",
+      "name": "models/heart-2",
+      "stem": "models_heart-2",
+      "materialMap": {
+        "citrine": "models_ember-crucible.citrine"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/still-2.glb",
+      "guid": "3b30755b-e543-5044-a991-55d51ba99847",
+      "mode": "new",
+      "name": "models/still-2",
+      "stem": "models_still-2",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "stone": "models_ember-crucible.stone",
+        "steel": "models_ember-crucible.steel",
+        "recess": "models_ember-crucible.recess",
+        "pewter": "models_ember-crucible.pewter",
+        "citrine": "models_ember-crucible.citrine"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/heart-3.glb",
+      "guid": "09d039ae-c536-50d5-8d9c-ec8b596bd726",
+      "mode": "new",
+      "name": "models/heart-3",
+      "stem": "models_heart-3",
+      "materialMap": {
+        "citrine": "models_ember-crucible.citrine",
+        "amber": "models_ember-crucible.amber"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/still-3.glb",
+      "guid": "afc6291d-e41b-59ee-9198-22178b4c3497",
+      "mode": "new",
+      "name": "models/still-3",
+      "stem": "models_still-3",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "steel": "models_ember-crucible.steel",
+        "copper": "models_ember-crucible.copper",
+        "deck": "models_ember-crucible.deck",
+        "recess": "models_ember-crucible.recess",
+        "redInlay": "models_ember-crucible.redInlay",
+        "citrine": "models_ember-crucible.citrine"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/heart-4.glb",
+      "guid": "2582c5e0-d0cb-5761-9ab4-59d3d98ea497",
+      "mode": "new",
+      "name": "models/heart-4",
+      "stem": "models_heart-4",
+      "materialMap": {
+        "topaz": "models_ember-crucible.topaz",
+        "amber": "models_ember-crucible.amber"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/still-4.glb",
+      "guid": "d82915e9-b052-5a78-8bc9-089412910b5d",
+      "mode": "new",
+      "name": "models/still-4",
+      "stem": "models_still-4",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "bronze": "models_ember-crucible.bronze",
+        "deck": "models_ember-crucible.deck",
+        "recess": "models_ember-crucible.recess",
+        "steel": "models_ember-crucible.steel",
+        "brassInlay": "models_ember-crucible.brassInlay",
+        "topaz": "models_ember-crucible.topaz"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/heart-5.glb",
+      "guid": "31ed94fd-93df-562a-8948-d2dec18491a7",
+      "mode": "new",
+      "name": "models/heart-5",
+      "stem": "models_heart-5",
+      "materialMap": {
+        "topaz": "models_ember-crucible.topaz",
+        "amber": "models_ember-crucible.amber"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/still-5.glb",
+      "guid": "5ec322a4-8c33-5d63-b50e-794d3354574c",
+      "mode": "new",
+      "name": "models/still-5",
+      "stem": "models_still-5",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "steel": "models_ember-crucible.steel",
+        "deck": "models_ember-crucible.deck",
+        "recess": "models_ember-crucible.recess",
+        "brass": "models_ember-crucible.brass",
+        "brassInlay": "models_ember-crucible.brassInlay",
+        "topaz": "models_ember-crucible.topaz"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/heart-6.glb",
+      "guid": "4bb23dbe-83e5-5456-b2ae-9365beb84a41",
+      "mode": "new",
+      "name": "models/heart-6",
+      "stem": "models_heart-6",
+      "materialMap": {
+        "topaz": "models_ember-crucible.topaz",
+        "amber": "models_ember-crucible.amber"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/still-6.glb",
+      "guid": "050f4ed0-52e9-52cb-bf98-a9fa9325b305",
+      "mode": "new",
+      "name": "models/still-6",
+      "stem": "models_still-6",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "tempered": "models_ember-crucible.tempered",
+        "burnished": "models_ember-crucible.burnished",
+        "recess": "models_ember-crucible.recess",
+        "brass": "models_ember-crucible.brass",
+        "pewter": "models_ember-crucible.pewter",
+        "topaz": "models_ember-crucible.topaz"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/heart-7.glb",
+      "guid": "144f8567-c60d-5490-bc40-e47ebb1ef2b6",
+      "mode": "new",
+      "name": "models/heart-7",
+      "stem": "models_heart-7",
+      "materialMap": {
+        "topaz": "models_ember-crucible.topaz",
+        "sun": "models_ember-crucible.sun"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/still-7.glb",
+      "guid": "aa486f9b-11cf-5217-a0cf-6ac01d4b6e75",
+      "mode": "new",
+      "name": "models/still-7",
+      "stem": "models_still-7",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "steel": "models_ember-crucible.steel",
+        "bright": "models_ember-crucible.bright",
+        "silver": "models_ember-crucible.silver",
+        "recess": "models_ember-crucible.recess",
+        "sun": "models_ember-crucible.sun",
+        "pewter": "models_ember-crucible.pewter",
+        "topaz": "models_ember-crucible.topaz"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/heart-8.glb",
+      "guid": "37c1127e-d6d8-54b3-87a0-0b7246abc207",
+      "mode": "new",
+      "name": "models/heart-8",
+      "stem": "models_heart-8",
+      "materialMap": {
+        "polar": "models_ember-crucible.polar",
+        "star": "models_ember-crucible.star"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/moon-8.glb",
+      "guid": "3940e483-ca1f-5600-9477-e4fe24d5de18",
+      "mode": "new",
+      "name": "models/moon-8",
+      "stem": "models_moon-8",
+      "materialMap": {
+        "polar": "models_ember-crucible.polar"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/still-8.glb",
+      "guid": "bfb40430-75ae-5298-aff5-d8fc4d285d01",
+      "mode": "new",
+      "name": "models/still-8",
+      "stem": "models_still-8",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "midnight": "models_ember-crucible.midnight",
+        "silver": "models_ember-crucible.silver",
+        "recess": "models_ember-crucible.recess",
+        "star": "models_ember-crucible.star",
+        "bright": "models_ember-crucible.bright",
+        "moon": "models_ember-crucible.moon",
+        "polar": "models_ember-crucible.polar"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/heart-9.glb",
+      "guid": "0c99a46e-2ea8-5e22-a0bb-7884cf07bc0d",
+      "mode": "new",
+      "name": "models/heart-9",
+      "stem": "models_heart-9",
+      "materialMap": {
+        "aqua": "models_ember-crucible.aqua",
+        "ice": "models_ember-crucible.ice"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/moon-9.glb",
+      "guid": "a6469b4d-bd44-5b0b-be40-cedc9154f059",
+      "mode": "new",
+      "name": "models/moon-9",
+      "stem": "models_moon-9",
+      "materialMap": {
+        "aqua": "models_ember-crucible.aqua"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/still-9.glb",
+      "guid": "a91d2513-86a3-5a8e-861d-9e9d6856db76",
+      "mode": "new",
+      "name": "models/still-9",
+      "stem": "models_still-9",
+      "materialMap": {
+        "rim": "models_ember-crucible.rim",
+        "coal": "models_ember-crucible.coal",
+        "honey": "models_ember-crucible.honey",
+        "amber": "models_ember-crucible.amber",
+        "obsidian": "models_ember-crucible.obsidian",
+        "gold": "models_ember-crucible.gold",
+        "recess": "models_ember-crucible.recess",
+        "ice": "models_ember-crucible.ice",
+        "bronze": "models_ember-crucible.bronze",
+        "goldInlay": "models_ember-crucible.goldInlay",
+        "aqua": "models_ember-crucible.aqua"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/ember-crucible-11.glb",
+      "guid": "670b9f6a-cb0a-5431-bba5-0984707a0288",
+      "mode": "new",
+      "name": "models/ember-crucible-11",
+      "stem": "models_ember-crucible-11",
+      "materialMap": {
+        "coal": "models_ember-crucible.coal",
+        "amber": "models_ember-crucible.amber",
+        "midnight": "models_ember-crucible.midnight",
+        "gold": "models_ember-crucible.gold",
+        "sapphire": "models_ember-crucible.sapphire",
+        "glint": "models_ember-crucible.glint",
+        "ruby": "models_ember-crucible.ruby",
+        "antique": "models_ember-crucible.antique"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/asc-heart.glb",
+      "guid": "200acbb3-8c03-51e5-ae53-e6c4db65e6d3",
+      "mode": "new",
+      "name": "models/asc-heart",
+      "stem": "models_asc-heart",
+      "materialMap": {
+        "gold": "models_ember-crucible.gold",
+        "ivory": "models_ember-crucible.ivory",
+        "sapphire": "models_ember-crucible.sapphire"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/asc-sol.glb",
+      "guid": "b12866b3-3fdc-53e9-8a39-4bb678e7237b",
+      "mode": "new",
+      "name": "models/asc-sol",
+      "stem": "models_asc-sol",
+      "materialMap": {
+        "gold": "models_ember-crucible.gold",
+        "ivory": "models_ember-crucible.ivory",
+        "antique": "models_ember-crucible.antique"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/asc-luna.glb",
+      "guid": "6f8b247a-9268-50f1-b055-b291319322a1",
+      "mode": "new",
+      "name": "models/asc-luna",
+      "stem": "models_asc-luna",
+      "materialMap": {
+        "gold": "models_ember-crucible.gold",
+        "ivory": "models_ember-crucible.ivory",
+        "antique": "models_ember-crucible.antique"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/asc-dawn.glb",
+      "guid": "92cb02cf-2642-5766-bb6c-e23fa0260043",
+      "mode": "new",
+      "name": "models/asc-dawn",
+      "stem": "models_asc-dawn",
+      "materialMap": {
+        "gold": "models_ember-crucible.gold",
+        "ivory": "models_ember-crucible.ivory",
+        "antique": "models_ember-crucible.antique"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/asc-blue.glb",
+      "guid": "9590df5a-7ffc-5616-9cf7-4b46c3034117",
+      "mode": "new",
+      "name": "models/asc-blue",
+      "stem": "models_asc-blue",
+      "materialMap": {
+        "sapphire": "models_ember-crucible.sapphire"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/asc-teal.glb",
+      "guid": "8c0ccdc6-b394-5cdc-a95b-4d8712a17a6c",
+      "mode": "new",
+      "name": "models/asc-teal",
+      "stem": "models_asc-teal",
+      "materialMap": {
+        "aqua": "models_ember-crucible.aqua"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/asc-amber.glb",
+      "guid": "a0038609-b7bd-55ce-80c6-87e1104542d3",
+      "mode": "new",
+      "name": "models/asc-amber",
+      "stem": "models_asc-amber",
+      "materialMap": {
+        "amber": "models_ember-crucible.amber"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/asc-violet.glb",
+      "guid": "a5ff2fd7-2dde-5d73-8619-3fdea03f3b24",
+      "mode": "new",
+      "name": "models/asc-violet",
+      "stem": "models_asc-violet",
+      "materialMap": {
+        "amethyst": "models_ember-crucible.amethyst"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/asc-drive.glb",
+      "guid": "fef69eb1-eb2f-57a5-991b-782ea6459a26",
+      "mode": "new",
+      "name": "models/asc-drive",
+      "stem": "models_asc-drive",
+      "materialMap": {
+        "gold": "models_ember-crucible.gold",
+        "antique": "models_ember-crucible.antique",
+        "glint": "models_ember-crucible.glint"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/asc-pulse.glb",
+      "guid": "4f5a6827-34f0-59cb-8ef8-5cc0c9508aa7",
+      "mode": "new",
+      "name": "models/asc-pulse",
+      "stem": "models_asc-pulse",
+      "materialMap": {
+        "ivory": "models_ember-crucible.ivory"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "../models/still-11.glb",
+      "guid": "5a28c852-25e2-5fad-9213-20a392e7ded5",
+      "mode": "new",
+      "name": "models/still-11",
+      "stem": "models_still-11",
+      "materialMap": {
+        "coal": "models_ember-crucible.coal",
+        "amber": "models_ember-crucible.amber",
+        "midnight": "models_ember-crucible.midnight",
+        "gold": "models_ember-crucible.gold",
+        "sapphire": "models_ember-crucible.sapphire",
+        "glint": "models_ember-crucible.glint",
+        "ruby": "models_ember-crucible.ruby",
+        "antique": "models_ember-crucible.antique",
+        "ivory": "models_ember-crucible.ivory",
+        "aqua": "models_ember-crucible.aqua",
+        "amethyst": "models_ember-crucible.amethyst"
+      }
+    }
+  ]
+}

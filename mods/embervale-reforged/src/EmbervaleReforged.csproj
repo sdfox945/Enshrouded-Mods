@@ -1,0 +1,43 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.33.35">
+  <!-- A Kiln mod. Build: the output folder is the mod folder (EmbervaleReforged.dll + generated kiln.mod.json).
+         dotnet build -t:KilnDeploy -p:KilnServer=<server folder> [-p:KilnReload=true]   copy into <server>/kiln/mods/<id>
+         dotnet build -t:KilnPack                                                       <id>-<version>.kiln
+       Every property is documented in Kiln.Sdk's Sdk/Kiln.Mod.targets and docs/kiln/modding/mdk.md.
+       mod-icon.png is the mod's icon in Kiln's menus and the launcher (a placeholder: replace it with a 256 x 256 PNG of
+       your own, docs/kiln/modding/mod-icons.md). -->
+  <PropertyGroup>
+    <KilnModId>embervale-reforged</KilnModId>
+    <KilnModName>Embervale Reforged</KilnModName>
+    <Version>1.0.0</Version>
+    <!-- Keep build-machine symbol paths out of the public Windows assembly. -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <Authors>Kelaren</Authors>
+    <Description>Craft and advance the Ember Crucible to upgrade the equipment you already use.</Description>
+    <!-- <PackageLicenseExpression>MIT</PackageLicenseExpression>   the licence others may use it under (kiln.mod.json "license") -->
+    <!-- Kiln service assemblies this mod uses (they ship with Kiln, never with the mod). -->
+    <KilnServices>Abilities;Registry;Audio;Blocks;Build;Saves;Chat;Client;Content;Creatures;Game;Gameplay;Items;Network;Permissions;Players;Quests;Settings;Spawn;Systems;Ui;World</KilnServices>
+    <KilnSide>both</KilnSide>
+    <KilnClients>mod</KilnClients>
+
+    <KilnPackExclude>assets/cooked/**;**/*.pdb</KilnPackExclude>
+    <!-- Kiln features it needs (kiln.mod.json "features"; Kiln does not load it where one is off): tasks.pool for Kiln
+         tasks (Context.Tasks, docs/kiln/modding/tasks.md). -->
+    <!-- <KilnFeatures>tasks.pool</KilnFeatures> -->
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="CruciblePlacement.json" LogicalName="CruciblePlacement.json" />
+    <EmbeddedResource Include="StockGemStats.json" LogicalName="StockGemStats.json" />
+    <KilnIncompatible Include="loot-overhaul" Version="*" />
+    <None Include="../README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="models/**/*;vfx/**/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Other mods this one needs:
+  <ItemGroup>
+    <KilnDependency Include="some-mod" Version="^1.0" />
+    <KilnDependency Include="nice-to-have" Version="*" Optional="true" />
+  </ItemGroup>
+  -->
+</Project>
+
+
+

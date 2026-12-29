@@ -1,0 +1,671 @@
+{
+  "format": 1,
+  "entries": [
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "185b31b0-33c0-5c50-9991-2a06e4ef39b6",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_scrap_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "4463d64b-be5b-5d78-8406-c6f1b37c0e67",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_scrap_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_scrap_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_copper.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "72fc8710-dd15-5c7c-98d0-343f5516f09a",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_copper.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_copper.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_copper_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "66dba68e-49a5-5542-9541-b110710aedde",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_copper_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_copper_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_globe.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "93e72143-47b6-5771-9c6b-6d1caf423a4d",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_globe.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_globe.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_globe_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "ab8a518f-6132-54f7-94aa-3e9c93292ec0",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_globe_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_globe_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_scrap_ground.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "531537aa-be30-5900-ac5f-3e2e306e7dbc",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_scrap_ground.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_scrap_ground.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_scrap_ground_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "7a7e9a6a-5ecd-54d0-ba1f-2721f37ce78c",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_scrap_ground_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_scrap_ground_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_copper_ground.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "96a276a3-baed-5ff5-acde-e9bc2ef6bafd",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_copper_ground.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_copper_ground.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_copper_ground_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "1da7f44b-b435-5b3f-a738-650b2e885d34",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_copper_ground_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_copper_ground_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_globe_ground.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "7f570059-9b54-54ef-a8ab-af20dbb1121e",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_globe_ground.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_globe_ground.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_globe_ground_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "8c039387-62ff-58fd-8ede-ec78911348c2",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_globe_ground_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_globe_ground_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_clip.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "ff620188-7f37-5dab-92fd-93215cd6fda4",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_clip.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_clip.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_camp_belt_unlit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "6c4d6798-ffe5-5dfe-8271-9a525f4a765f",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_camp_belt_unlit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_camp_belt_unlit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_camp_belt_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "dd661868-2d91-5994-a503-688bd740e0bd",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_camp_belt_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_camp_belt_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_camp_ground_unlit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "66543829-8698-5085-b78c-306ceaecc1fd",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_camp_ground_unlit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_camp_ground_unlit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_camp_ground_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "6393938d-b547-541a-ab80-dbc270868f94",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_camp_ground_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_camp_ground_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_shroud_belt_unlit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "69d2c752-8d9b-5105-99fc-a68fe9b1cec6",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_shroud_belt_unlit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_shroud_belt_unlit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_shroud_belt_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "15314f1b-cdbe-544e-86f7-fbb7d97ae298",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_shroud_belt_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_shroud_belt_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_shroud_ground_unlit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "c2e3f942-495b-5268-91e3-580545791367",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_shroud_ground_unlit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_shroud_ground_unlit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_shroud_ground_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "564571d8-b7bf-570b-a7b7-29bd5c4de3c2",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_shroud_ground_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_shroud_ground_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_guardian_belt_unlit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "1222a137-4b12-5fd4-bdfc-286fdc2f420e",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_guardian_belt_unlit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_guardian_belt_unlit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_guardian_belt_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "ad2b7a93-1009-5890-a1b7-bb5e134919c2",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_guardian_belt_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_guardian_belt_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_guardian_ground_unlit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "92658c27-1d35-5e50-b4bd-3ecc559b76a3",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_guardian_ground_unlit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_guardian_ground_unlit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_guardian_ground_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "57ee74bd-1403-52de-b902-2622a17f4a6b",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_guardian_ground_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_guardian_ground_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_wayfarer_belt_unlit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "1047b536-8fe0-566c-acce-3a8708ae870d",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_wayfarer_belt_unlit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_wayfarer_belt_unlit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_wayfarer_belt_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "adbfb759-758e-51d8-8caa-4fba555bf394",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_wayfarer_belt_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_wayfarer_belt_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_wayfarer_ground_unlit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "3dd5fc65-e38f-52d8-b9a6-c6a0fab4cc3c",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_wayfarer_ground_unlit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_wayfarer_ground_unlit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_wayfarer_ground_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "e2266563-d475-56ed-b279-8e9b3c815472",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_wayfarer_ground_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_wayfarer_ground_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_arcanist_belt_unlit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "79a5f41b-75a5-56b4-ab84-a608cd9afab9",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_arcanist_belt_unlit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_arcanist_belt_unlit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_arcanist_belt_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "90a792ef-58c8-5227-b65f-ec2951062a9d",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_arcanist_belt_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_arcanist_belt_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_arcanist_ground_unlit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "cf295f2f-0c1e-508d-9a9e-f5bff890854f",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_arcanist_ground_unlit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_arcanist_ground_unlit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_arcanist_ground_lit.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "463cecfb-2669-5f13-b3ec-d5b20fac101a",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_arcanist_ground_lit.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_arcanist_ground_lit.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_arcanist_belt_cage.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "cd468284-73ce-5ab7-b783-564376375008",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_arcanist_belt_cage.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_arcanist_belt_cage.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_arcanist_belt_core.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "cf2dbf3b-da5f-52ec-9aed-ca4ba1d98c98",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_arcanist_belt_core.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_arcanist_belt_core.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_arcanist_ground_cage.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "252fccfd-f2f2-52ce-a256-dc6b5ea46a93",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_arcanist_ground_cage.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_arcanist_ground_cage.blob"
+        }
+      ]
+    },
+    {
+      "kind": "blob",
+      "file": "cooked/embervale_lanterns_arcanist_ground_core.blob"
+    },
+    {
+      "kind": "resource",
+      "guid": "4e9cf8d4-fb96-5a8f-a806-7419a9b9c81c",
+      "type": "keen::RenderModel",
+      "part": 0,
+      "file": "cooked/embervale_lanterns_arcanist_ground_core.bin",
+      "mode": "new",
+      "patch": [
+        {
+          "offset": 272,
+          "blob": "cooked/embervale_lanterns_arcanist_ground_core.blob"
+        }
+      ]
+    }
+  ]
+}

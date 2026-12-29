@@ -1,0 +1,123 @@
+[i]Yet another lantern mod? Well… yes. But hear me out.[/i]
+
+I started working on Embervale Lanterns in early December 2026 with a simple idea for a hands-free light. Over the next three weeks, between tinkering with the mod and playing on a dedicated server with my son, that idea grew into eight lanterns, five magical specializations and a very strong opinion about where a lantern should sit on a pair of trousers.
+
+I've probably spent more time worrying about how a lantern hangs from a virtual belt than any reasonable person should.
+
+[b]Wear it while you explore. Set it down when the group stops. Call it back from anywhere in the same world.[/b]
+
+[b][color=#79AFC4]Requires Kiln on the host and every client. Install the same mod version on all of them.[/color][/b]
+
+[b][color=#D5AD66]Getting started[/color][/b]
+Craft a Scrap Belt Lantern by hand with 3 Metal Scraps and 2 Resin. Equip it in the [b]Lantern slot on the Character screen[/b]. This is the default for new installations.
+[list]
+[*][b]Tap L[/b] to turn the light on or off.
+[*][b]Hold L[/b] for about half a second to place or recall your lantern.
+[*][b]Shift+L[/b] opens the fitting editor and quick settings.
+[/list]
+Change bindings in Kiln. Controller bindings are available where supported. Leave a free backpack slot when unequipping.
+
+[b][color=#D5AD66]Choose your Tier IV lantern[/color][/b]
+Each specialty grants an owner bonus while equipped, even when deployed. Set the lantern down to generate a restoration orb. Both effects work with the light off. These are the default server values.
+[list]
+[*][b]Camp[/b] gives +5 stamina regeneration. Its orb restores 25% of maximum stamina every 30 seconds.
+[*][b]Shroud[/b] adds 30 seconds to maximum Shroud time. Its orb restores up to 20 seconds in ordinary Shroud every 30 seconds. It won't rescue you in deadly Shroud.
+[*][b]Guardian[/b] adds 3 percentage points of physical resistance. Its orb restores 25% of maximum health every 60 seconds.
+[*][b]Wayfarer[/b] improves sprint stamina efficiency by 10%. Its orb restores 15% of maximum stamina every 20 seconds.
+[*][b]Arcanist[/b] gives +1 mana regeneration. Its orb restores 25% of maximum mana every 30 seconds.
+[/list]
+Walk through an orb to collect it. Each orb works once, and the cooldown starts when someone collects it. A full resource bar leaves the orb available. Nearby players can collect orbs when sharing is enabled.
+
+[b][color=#D5AD66]Warmth, light and recall[/color][/b]
+A lit, deployed lantern grants frost resistance inside its glowing dome. The strongest overlapping bonus applies by default. Servers can allow stacking up to 10 points. The dome offers no protection from attacks, grants no freezing immunity and won't restore body heat like a campfire.
+
+Wayfarer uses three lights to illuminate the passage ahead. Its forward projection reaches up to 12 m in clear terrain. Walls, ceilings and stairs can shorten it. Place the lantern again to change its direction.
+
+Automatic recall brings your lantern back beyond 50 m by default. Choose Leave deployed to opt out. An existing orb stays for 30 seconds after automatic recall. Manual recall removes it immediately.
+
+[b][color=#D5AD66]Crafting progression[/color][/b]
+Recall and unequip your lantern before upgrading. Each recipe consumes the previous lantern. Craft a fresh Frosted Globe for each Tier IV branch. Look under Lanterns at the relevant station as you unlock recipes.
+
+[b]Default light radius[/b] is listed last. Wayfarer's radius and its forward projection are separate settings.
+[list]
+[*]Scrap Belt Lantern, Tier I — Hand crafting, 3 Metal Scraps and 2 Resin — 5 m
+[*]Copper Storm, Tier II — Workbench, Scrap Belt Lantern, 3 Copper Bars and 2 Resin — 8 m
+[*]Frosted Globe, Tier III — Alchemist, Copper Storm, 4 Iron Bars, 2 Glass and 1 Ectoplasm Gem — 11 m
+[*]Camp, Tier IV — Carpenter, Frosted Globe, 4 Bronze Bars, 2 Linen and 2 Resin — 12 m worn, 14 m deployed
+[*]Shroud, Tier IV — Alchemist, Frosted Globe, 3 Shroud Sacks, 4 Shroud Liquid and 1 Shroud Core — 9 m
+[*]Guardian, Tier IV — Blacksmith, Frosted Globe, 5 Iron Bars, 2 Bronze Bars and 4 Nails — 10 m
+[*]Wayfarer, Tier IV — Hunter, Frosted Globe, 3 Leather, 2 Glass and 2 Linen — 15 m
+[*]Arcanist, Tier IV — Alchemist, Frosted Globe, 3 Lapislazuli, 2 Glass and 2 Ectoplasm Gems — 11 m
+[/list]
+
+[b][color=#D5AD66]Make it fit[/color][/b]
+Automatic fitting and outfit memory are enabled by default. Shift+L lets you preview adjustments and save them for the current outfit. A lantern-specific adjustment takes priority over a shared outfit adjustment. Changing gear while editing discards the old preview.
+
+Adjust particle density, dome opacity and other visual effects locally. Your preferences won't change the server's bonus values or warmth radius.
+
+[b][color=#D5AD66]Installation and compatibility[/color][/b]
+Use Kiln dev.33.7 or later in the compatible release line. The release build was tested on dev.33.42 and the minimum runtime.
+[list]
+[*]Exit the game and stop the server before installing or updating.
+[*]Extract the ZIP. Import the .kiln file into the active Kiln profile or place one copy in kiln/mods.
+[*]For solo play, install locally. For co-op, install on the host and all joining clients. For dedicated play, install on the server and every client.
+[*]Restart all participants. The first client launch prepares models using the installed game files.
+[/list]
+[b]Optional Backpack mode[/b]
+Hosts and server administrators can select Backpack mode instead of the default Character slot. In Backpack mode, drag a lantern into the Lantern slot in your Backpack or click the empty slot to equip the highest-tier lantern in your bag. [b]Alt+L[/b] opens the alternate Backpack window in this mode.
+
+Empty the lantern slots on all affected characters before changing modes, then restart everyone. Each mode stores equipment separately. No custom runtime or other Embervale mod is required.
+
+I tested solo and dedicated multiplayer during development. The final renamed package passed automated and isolated server tests. Live testing of the renamed package and player-hosted co-op remains unconfirmed.
+
+[b][color=#D5AD66]Troubleshooting[/color][/b]
+[b]Missing bonuses at startup[/b] — Earlier Kiln builds occasionally failed to register bonuses. Hosts and admins can check Gameplay under Kiln → Server → Embervale Lanterns. Save the startup log, restart the affected host or server when convenient, and check registration and bonuses again. A restart may help but isn't guaranteed to resolve it.
+
+[b]A player's bonus is suspended[/b] — Rejoin and verify the effect. Keep the server log if it happens again.
+
+[b]Equipment still loading or unpaired[/b] — Reconnect to the original server. Keep your existing records and settings. Avoid switching modes, clearing storage or creating replacement items while pairing is unresolved.
+
+[b]Removing the mod[/b] — Back up your saves. Recall and unequip lanterns, then remove them from inventories and chests while the mod is installed. Stop all participants before removing the package. Leftover items won't convert to vanilla items.
+
+[b][color=#D5AD66]Support[/color][/b]
+Use Bugs for reproducible issues and Posts for questions. Include the game, Kiln and mod versions, your play mode, steps to reproduce and logs with personal information removed.
+
+[b][color=#D5AD66]Community Feedback & Mod Requests[/color][/b]
+
+I'm always looking for ways to improve my mods and enhance the Enshrouded experience. Community feedback, suggestions, and new ideas are always welcome!
+
+If you have an idea for any of the following, feel free to share it in the Posts section:
+
+[list]
+[*]New features or enhancements.
+[*]Gameplay and quality-of-life improvements.
+[*]Additional customization options.
+[*]User interface and usability improvements.
+[*]Ideas for entirely new Enshrouded mods.
+[/list]
+
+If you have a specific mod idea that you'd like to see developed, I'd love to hear about it. Please describe what you have in mind and how it would improve your gameplay experience.
+
+While I can't guarantee every suggestion will be implemented, I'll consider ideas based on their feasibility, available Kiln capabilities, and overall benefit to the community.
+
+[b][color=#79AFC4]Thank you for sharing your ideas and helping shape the future of my mods![/color][/b]
+
+[b][color=#D5AD66]License & Source Code[/color][/b]
+Software is MIT licensed, Copyright (c) 2026 sdfox945. The MIT software license does not grant separate reuse rights to artwork or branding. Please ask Kelaren before redistributing those assets separately; preserve attribution.
+[url=https://github.com/sdfox945/Enshrouded-Mods/tree/main/mods/embervale-lanterns]Embervale Lanterns source[/url]
+
+[b][color=#D5AD66]Credits[/color][/b]
+Embervale Lanterns by Kelaren. Thanks to Keen Games and the Kiln contributors. OpenAI Codex generated substantial code and procedural artwork under my direction. ChatGPT image generation produced the promotional illustration. Gameplay captures are mine. This unofficial community mod is not affiliated with or endorsed by Keen Games.
+
+[b][color=#D5AD66]More Mods by Kelaren[/color][/b]
+[url=https://www.nexusmods.com/profile/Kelaren/mods?gameId=5811]Kelaren’s Enshrouded mods[/url]
+
+[b][color=#D5AD66]Support My Work[/color][/b]
+
+Creating, testing, and maintaining mods is something I genuinely enjoy. I use paid AI development tools as part of my workflow, and voluntary donations help offset those expenses.
+
+My [url=https://ko-fi.com/kelaren]Ko-fi page[/url] is available for anyone who wishes to show their appreciation for my work. Every contribution, no matter the amount, is appreciated.
+
+All my mods and updates remain completely free for everyone, regardless of donations.
+
+[b][color=#79AFC4]Thank you for supporting my work and being part of the Enshrouded modding community![/color][/b]

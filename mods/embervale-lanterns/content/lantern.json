@@ -1,0 +1,614 @@
+{
+  "format": 1,
+  "items": {
+    "add": [
+      {
+        "guid": "92f74e50-0a83-5944-8b34-691ac6689df0",
+        "name": "EmbervaleLanterns_TravelLantern",
+        "base": "Material_T1_Resin",
+        "displayName": "Scrap Belt Lantern",
+        "description": "Tier I. A compact amber light. Upgrade at the Workbench to Copper Storm.",
+        "icon": "assets/src/b1.png",
+        "fields": { "maxStackSize": 1 }
+      },
+      {
+        "guid": "53b1d318-86ac-5adc-8d31-56d361ff078a",
+        "name": "EmbervaleLanterns_CopperStormLantern",
+        "base": "Material_T1_Resin",
+        "displayName": "Copper Storm Lantern",
+        "description": "Tier II. A shielded amber flame. Upgrade at the Alchemist to Frosted Globe.",
+        "icon": "assets/src/b2.png",
+        "fields": { "maxStackSize": 1 }
+      },
+      {
+        "guid": "621f31fb-e8d3-5425-86d0-fc7b3489571f",
+        "name": "EmbervaleLanterns_FrostedGlobeLantern",
+        "base": "Material_T1_Resin",
+        "displayName": "Frosted Globe Lantern",
+        "description": "Tier III. Bright ivory light. Return it to your backpack to craft any of five specialties.",
+        "icon": "assets/src/b3.png",
+        "fields": { "maxStackSize": 1 }
+      },
+      {
+        "guid": "23903b4d-c2f3-536e-99e2-51d3aa3b2889",
+        "name": "EmbervaleLanterns_CampLantern",
+        "base": "Material_T1_Resin",
+        "displayName": "Camp Lantern",
+        "description": "Tier IV. Broad light for camp, with extra reach when placed. Crafted from a Frosted Globe.",
+        "icon": "assets/src/camp.png",
+        "fields": {
+          "maxStackSize": 1
+        }
+      },
+      {
+        "guid": "46be0b1c-5d13-5f68-82fe-8aed05d57a70",
+        "name": "EmbervaleLanterns_ShroudLantern",
+        "base": "Material_T1_Resin",
+        "displayName": "Shroud Lantern",
+        "description": "Tier IV. Spectral blue light with less glare in fog. Crafted from a Frosted Globe.",
+        "icon": "assets/src/shroud.png",
+        "fields": {
+          "maxStackSize": 1
+        }
+      },
+      {
+        "guid": "370858cd-da3f-5e33-9873-58501000e8b2",
+        "name": "EmbervaleLanterns_GuardianLantern",
+        "base": "Material_T1_Resin",
+        "displayName": "Guardian Lantern",
+        "description": "Tier IV. Amber light behind a reinforced grille. Crafted from a Frosted Globe.",
+        "icon": "assets/src/guardian.png",
+        "fields": {
+          "maxStackSize": 1
+        }
+      },
+      {
+        "guid": "4e869211-1d61-5b83-bcb0-fc20e2bdda21",
+        "name": "EmbervaleLanterns_WayfarerLantern",
+        "base": "Material_T1_Resin",
+        "displayName": "Wayfarer's Lantern",
+        "description": "Tier IV. Deploy facing a passage to light the way ahead. Crafted from a Frosted Globe.",
+        "icon": "assets/src/wayfarer.png",
+        "fields": {
+          "maxStackSize": 1
+        }
+      },
+      {
+        "guid": "eafd5316-5bd1-5c4d-a3b1-58741ef77446",
+        "name": "EmbervaleLanterns_ArcanistLantern",
+        "base": "Material_T1_Resin",
+        "displayName": "Arcanist's Lantern",
+        "description": "Tier IV. A floating violet crystal for spellcasters. Crafted from a Frosted Globe.",
+        "icon": "assets/src/arcanist.png",
+        "fields": {
+          "maxStackSize": 1
+        }
+      },
+      {
+        "guid": "77f6edda-cfdb-57b2-92d8-c08666783fa8",
+        "name": "EmbervaleLanterns_EmptySlotIcon",
+        "base": "Material_T1_Resin",
+        "displayName": "Empty lantern slot",
+        "description": "Lantern equipment slot placeholder.",
+        "icon": "assets/src/empty-slot.png",
+        "fields": { "maxStackSize": 1 }
+      }
+    ]
+  },
+  "recipes": {
+    "add": [
+      {
+        "guid": "c580eeab-0494-588a-9688-efdeebc45ae3",
+        "name": "EmbervaleLanterns_TravelLantern_Recipe",
+        "station": "hand",
+        "inputs": [
+          { "item": "Material_T1_Metal_Scraps", "count": 3 },
+          { "item": "Material_T1_Resin", "count": 2 }
+        ],
+        "outputs": [{ "item": "EmbervaleLanterns_TravelLantern", "count": 1 }]
+      },
+      {
+        "guid": "01c0119e-becd-519b-9fcb-b20093efc6cc",
+        "name": "EmbervaleLanterns_CopperStormLantern_Recipe",
+        "station": "0x4da88f73",
+        "inputs": [
+          { "item": "EmbervaleLanterns_TravelLantern", "count": 1 },
+          { "item": "Material_T2_Copper_Bar", "count": 3 },
+          { "item": "Material_T1_Resin", "count": 2 }
+        ],
+        "outputs": [{ "item": "EmbervaleLanterns_CopperStormLantern", "count": 1 }]
+      },
+      {
+        "guid": "84dadaf3-d9f9-51b5-9345-2eb98c32500a",
+        "name": "EmbervaleLanterns_FrostedGlobeLantern_Recipe",
+        "station": "0xc86873f9",
+        "inputs": [
+          { "item": "EmbervaleLanterns_CopperStormLantern", "count": 1 },
+          { "item": "Material_T4_Iron_Bar", "count": 4 },
+          { "item": "Material_T4_Glass", "count": 2 },
+          { "item": "Material_T1_KryptCrystal", "count": 1 }
+        ],
+        "outputs": [{ "item": "EmbervaleLanterns_FrostedGlobeLantern", "count": 1 }]
+      },
+      {
+        "guid": "c7834f7b-c9e8-5d56-826a-31286740e74f",
+        "name": "EmbervaleLanterns_CampLantern_Recipe",
+        "station": "0xbddd74e6",
+        "inputs": [
+          {
+            "item": "EmbervaleLanterns_FrostedGlobeLantern",
+            "count": 1
+          },
+          {
+            "item": "Material_T3_Bronze_Bar",
+            "count": 4
+          },
+          {
+            "item": "Material_T2_Linen",
+            "count": 2
+          },
+          {
+            "item": "Material_T1_Resin",
+            "count": 2
+          }
+        ],
+        "outputs": [
+          {
+            "item": "EmbervaleLanterns_CampLantern",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "guid": "0a10b5f9-b47b-5278-8a26-151ce83118d4",
+        "name": "EmbervaleLanterns_ShroudLantern_Recipe",
+        "station": "0xc86873f9",
+        "inputs": [
+          {
+            "item": "EmbervaleLanterns_FrostedGlobeLantern",
+            "count": 1
+          },
+          {
+            "item": "Material_T2_Fog_Sack",
+            "count": 3
+          },
+          {
+            "item": "Material_T1_MushroomDrop_ShroudLiquid",
+            "count": 4
+          },
+          {
+            "item": "Material_T1_Fog_Core01_ShroudCore",
+            "count": 1
+          }
+        ],
+        "outputs": [
+          {
+            "item": "EmbervaleLanterns_ShroudLantern",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "guid": "8fcd31c3-188d-50cc-877c-55d6f678586e",
+        "name": "EmbervaleLanterns_GuardianLantern_Recipe",
+        "station": "0x41bf48ce",
+        "inputs": [
+          {
+            "item": "EmbervaleLanterns_FrostedGlobeLantern",
+            "count": 1
+          },
+          {
+            "item": "Material_T4_Iron_Bar",
+            "count": 5
+          },
+          {
+            "item": "Material_T3_Bronze_Bar",
+            "count": 2
+          },
+          {
+            "item": "Material_T1_Nails",
+            "count": 4
+          }
+        ],
+        "outputs": [
+          {
+            "item": "EmbervaleLanterns_GuardianLantern",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "guid": "05d5a7a0-189c-5c3f-bcb3-4d05bee00353",
+        "name": "EmbervaleLanterns_WayfarerLantern_Recipe",
+        "station": "0x841ad755",
+        "inputs": [
+          {
+            "item": "EmbervaleLanterns_FrostedGlobeLantern",
+            "count": 1
+          },
+          {
+            "item": "Material_T3_Leather",
+            "count": 3
+          },
+          {
+            "item": "Material_T4_Glass",
+            "count": 2
+          },
+          {
+            "item": "Material_T2_Linen",
+            "count": 2
+          }
+        ],
+        "outputs": [
+          {
+            "item": "EmbervaleLanterns_WayfarerLantern",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "guid": "21c6957c-6f5e-5e6b-bac8-7c85484f1024",
+        "name": "EmbervaleLanterns_ArcanistLantern_Recipe",
+        "station": "0xc86873f9",
+        "inputs": [
+          {
+            "item": "EmbervaleLanterns_FrostedGlobeLantern",
+            "count": 1
+          },
+          {
+            "item": "Material_T4_Lapislazuli",
+            "count": 3
+          },
+          {
+            "item": "Material_T4_Glass",
+            "count": 2
+          },
+          {
+            "item": "Material_T1_KryptCrystal",
+            "count": 2
+          }
+        ],
+        "outputs": [
+          {
+            "item": "EmbervaleLanterns_ArcanistLantern",
+            "count": 1
+          }
+        ]
+      }
+    ]
+  },
+  "templates": {
+    "add": [
+      {
+        "guid": "b6f25197-d02d-5d58-854f-424053a871a1",
+        "name": "EmbervaleLanterns_HipModel",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "185b31b0-33c0-5c50-9991-2a06e4ef39b6",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "78b3a5d7-c172-5431-a8b9-260a28c5a15c",
+        "name": "EmbervaleLanterns_BeltClip",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "ff620188-7f37-5dab-92fd-93215cd6fda4",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "d44426b1-0a51-52de-87db-f15ee30661c6",
+        "name": "EmbervaleLanterns_Scrap_Lit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": { "ModelResource.model": "4463d64b-be5b-5d78-8406-c6f1b37c0e67", "SlotAttachment.attachmentSlot": "Pelvis" }
+      },
+      {
+        "guid": "3067dfbc-d617-5666-a0a1-27c6e337ee7c",
+        "name": "EmbervaleLanterns_Copper_Unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": { "ModelResource.model": "72fc8710-dd15-5c7c-98d0-343f5516f09a", "SlotAttachment.attachmentSlot": "Pelvis" }
+      },
+      {
+        "guid": "09a40b26-5fc2-5e5e-bff4-1212bdb0209f",
+        "name": "EmbervaleLanterns_Copper_Lit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": { "ModelResource.model": "66dba68e-49a5-5542-9541-b110710aedde", "SlotAttachment.attachmentSlot": "Pelvis" }
+      },
+      {
+        "guid": "caa3b937-52f7-5d45-a29a-a142295d6373",
+        "name": "EmbervaleLanterns_Globe_Unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": { "ModelResource.model": "93e72143-47b6-5771-9c6b-6d1caf423a4d", "SlotAttachment.attachmentSlot": "Pelvis" }
+      },
+      {
+        "guid": "c85ced41-5758-59eb-b620-383840e67bca",
+        "name": "EmbervaleLanterns_Globe_Lit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": { "ModelResource.model": "ab8a518f-6132-54f7-94aa-3e9c93292ec0", "SlotAttachment.attachmentSlot": "Pelvis" }
+      },
+      {
+        "guid": "05e8d062-b728-5586-a7cd-4bba2e1f0db0",
+        "name": "EmbervaleLanterns_Ground_Scrap_Unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": ["SlotAttachment"],
+        "fields": { "ModelResource.model": "531537aa-be30-5900-ac5f-3e2e306e7dbc" }
+      },
+      {
+        "guid": "f41757a3-19e0-592f-a9c9-8a9aa10f112a",
+        "name": "EmbervaleLanterns_Ground_Scrap_Lit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": ["SlotAttachment"],
+        "fields": { "ModelResource.model": "7a7e9a6a-5ecd-54d0-ba1f-2721f37ce78c" }
+      },
+      {
+        "guid": "08558996-8b5e-5852-b65c-c70ae7c8eb96",
+        "name": "EmbervaleLanterns_Ground_Copper_Unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": ["SlotAttachment"],
+        "fields": { "ModelResource.model": "96a276a3-baed-5ff5-acde-e9bc2ef6bafd" }
+      },
+      {
+        "guid": "8e444577-6000-5e2f-b63b-b96198e8fdd8",
+        "name": "EmbervaleLanterns_Ground_Copper_Lit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": ["SlotAttachment"],
+        "fields": { "ModelResource.model": "1da7f44b-b435-5b3f-a738-650b2e885d34" }
+      },
+      {
+        "guid": "b555fb6e-4c00-567c-a090-a94cafe12a84",
+        "name": "EmbervaleLanterns_Ground_Globe_Unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": ["SlotAttachment"],
+        "fields": { "ModelResource.model": "7f570059-9b54-54ef-a8ab-af20dbb1121e" }
+      },
+      {
+        "guid": "ffe6d730-2022-513b-938e-407d12b3a9a5",
+        "name": "EmbervaleLanterns_Ground_Globe_Lit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": ["SlotAttachment"],
+        "fields": { "ModelResource.model": "8c039387-62ff-58fd-8ede-ec78911348c2" }
+      },
+      {
+        "guid": "5201cf24-8ce9-59dc-ac52-1a13a264894b",
+        "name": "EmbervaleLanterns_CampLantern_belt_unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "6c4d6798-ffe5-5dfe-8271-9a525f4a765f",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "1d39ff9a-311d-5a61-8f91-1b5b35fbc0b2",
+        "name": "EmbervaleLanterns_CampLantern_belt_lit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "dd661868-2d91-5994-a503-688bd740e0bd",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "7b455e2e-8a33-5f7c-82c8-9e614e3ef050",
+        "name": "EmbervaleLanterns_CampLantern_ground_unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "66543829-8698-5085-b78c-306ceaecc1fd"
+        }
+      },
+      {
+        "guid": "60171e8a-bdd2-5d5e-b1dd-007b761dc936",
+        "name": "EmbervaleLanterns_CampLantern_ground_lit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "6393938d-b547-541a-ab80-dbc270868f94"
+        }
+      },
+      {
+        "guid": "8895381c-e905-56fd-b19c-f44499eb2e60",
+        "name": "EmbervaleLanterns_ShroudLantern_belt_unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "69d2c752-8d9b-5105-99fc-a68fe9b1cec6",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "ee3d18eb-cd0f-5e09-bde8-6381e9ff2368",
+        "name": "EmbervaleLanterns_ShroudLantern_belt_lit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "15314f1b-cdbe-544e-86f7-fbb7d97ae298",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "148c350d-9de4-5871-bc6f-1f69c9969140",
+        "name": "EmbervaleLanterns_ShroudLantern_ground_unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "c2e3f942-495b-5268-91e3-580545791367"
+        }
+      },
+      {
+        "guid": "cef23f0d-d2a9-5809-969a-acde6aba1e33",
+        "name": "EmbervaleLanterns_ShroudLantern_ground_lit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "564571d8-b7bf-570b-a7b7-29bd5c4de3c2"
+        }
+      },
+      {
+        "guid": "0340f458-afca-59f2-ac5e-57c9eada0c26",
+        "name": "EmbervaleLanterns_GuardianLantern_belt_unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "1222a137-4b12-5fd4-bdfc-286fdc2f420e",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "a22dc2e9-d825-50ea-b305-4e75a8cfac8e",
+        "name": "EmbervaleLanterns_GuardianLantern_belt_lit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "ad2b7a93-1009-5890-a1b7-bb5e134919c2",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "9dc762cf-29e5-5900-abe2-45fafbd5ec5e",
+        "name": "EmbervaleLanterns_GuardianLantern_ground_unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "92658c27-1d35-5e50-b4bd-3ecc559b76a3"
+        }
+      },
+      {
+        "guid": "c8bddfc5-9a2d-5553-8248-7b7aac354c74",
+        "name": "EmbervaleLanterns_GuardianLantern_ground_lit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "57ee74bd-1403-52de-b902-2622a17f4a6b"
+        }
+      },
+      {
+        "guid": "190c9262-d092-57fc-bc7e-439acf186040",
+        "name": "EmbervaleLanterns_WayfarerLantern_belt_unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "1047b536-8fe0-566c-acce-3a8708ae870d",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "0b58487e-38f0-501d-be88-6359dc6a87b9",
+        "name": "EmbervaleLanterns_WayfarerLantern_belt_lit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "adbfb759-758e-51d8-8caa-4fba555bf394",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "836b5933-561e-5980-b2e1-bf7d68cd4d51",
+        "name": "EmbervaleLanterns_WayfarerLantern_ground_unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "3dd5fc65-e38f-52d8-b9a6-c6a0fab4cc3c"
+        }
+      },
+      {
+        "guid": "964aff94-12fd-53dd-9502-310776c86e74",
+        "name": "EmbervaleLanterns_WayfarerLantern_ground_lit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "e2266563-d475-56ed-b279-8e9b3c815472"
+        }
+      },
+      {
+        "guid": "49a82fc4-cf84-5f74-a825-7bcf26767bb6",
+        "name": "EmbervaleLanterns_ArcanistLantern_belt_unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "79a5f41b-75a5-56b4-ab84-a608cd9afab9",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "2db9fd30-4a26-5215-b392-6107541f7853",
+        "name": "EmbervaleLanterns_ArcanistLantern_belt_lit",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "90a792ef-58c8-5227-b65f-ec2951062a9d",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "f004f738-2e8a-52c9-ab18-9261bf40b856",
+        "name": "EmbervaleLanterns_ArcanistLantern_ground_unlit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "cf295f2f-0c1e-508d-9a9e-f5bff890854f"
+        }
+      },
+      {
+        "guid": "db15c14b-bfb0-5702-8d6f-cc57319d2805",
+        "name": "EmbervaleLanterns_ArcanistLantern_ground_lit",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "463cecfb-2669-5f13-b3ec-d5b20fac101a"
+        }
+      },
+      {
+        "guid": "c3de524c-483a-5d68-8746-64aa0f3294ca",
+        "name": "EmbervaleLanterns_Arcane_belt_cage",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "cd468284-73ce-5ab7-b783-564376375008",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "4f538907-5267-5829-8986-7be50d4d489d",
+        "name": "EmbervaleLanterns_Arcane_belt_core",
+        "base": "Visuals_Sword_03_noglow",
+        "fields": {
+          "ModelResource.model": "cf2dbf3b-da5f-52ec-9aed-ca4ba1d98c98",
+          "SlotAttachment.attachmentSlot": "Pelvis"
+        }
+      },
+      {
+        "guid": "6a374cbd-7129-56e6-a557-6f6bea2a48b0",
+        "name": "EmbervaleLanterns_Arcane_ground_cage",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "252fccfd-f2f2-52ce-a256-dc6b5ea46a93"
+        }
+      },
+      {
+        "guid": "fc7b77cd-39bd-59f0-8e3e-1e90a5a2af12",
+        "name": "EmbervaleLanterns_Arcane_ground_core",
+        "base": "Visuals_Sword_03_noglow",
+        "removeComponents": [
+          "SlotAttachment"
+        ],
+        "fields": {
+          "ModelResource.model": "4e9cf8d4-fb96-5a8f-a806-7419a9b9c81c"
+        }
+      }
+    ]
+  }
+}

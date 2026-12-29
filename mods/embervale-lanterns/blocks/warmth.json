@@ -1,0 +1,16 @@
+{
+  "format": 1,
+  "vfx": {
+    "warmth-mote": {
+      "cullDistance": 80,
+      "particles": [{
+        "texture": "vfx/warmth-falloff.png",
+        "blend": "additive", "emissive": 1, "faceCamera": true,
+        "color": "#ffffff", "intensity": 1.45,
+        "size": 0.148, "alpha": [0, 0.72, 0.72, 0],
+        "speed": 0, "spin": 0, "rate": 30, "lifetime": 0.10,
+        "depthFade": 0.055, "maxCount": 4
+      }]
+    }
+  }
+}

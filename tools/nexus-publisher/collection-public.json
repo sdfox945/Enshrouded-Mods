@@ -10,9 +10,12 @@
       "status": "publication unverified"
     },
     {
-      "slug": "belt-lantern",
-      "name": "Belt Lantern",
-      "status": "publication unverified"
+      "slug": "embervale-lanterns",
+      "name": "Embervale Lanterns",
+      "identity_prepared": "2026-12-29",
+      "identity_note": "Permanent Embervale Lanterns identity; initial release in preparation.",
+      "status": "unpublished draft",
+      "nexus_mod_id": 593
     },
     {
       "slug": "chest-storage-sizes",

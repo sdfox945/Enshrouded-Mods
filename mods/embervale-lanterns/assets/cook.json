@@ -1,0 +1,389 @@
+{
+  "format": 1,
+  "mod": "embervale-lanterns",
+  "tool": "modelcook",
+  "out": "cooked",
+  "steps": [
+    {
+      "op": "model", "gltf": "src/b1.glb", "guid": "185b31b0-33c0-5c50-9991-2a06e4ef39b6",
+      "mode": "new", "name": "embervale_lanterns", "stem": "embervale_lanterns",
+      "materialMap": { "iron": "b1.iron", "trim": "b1.trim", "glass": "b1.glass" }
+    },
+    {
+      "op": "model", "gltf": "src/b1.glb", "guid": "4463d64b-be5b-5d78-8406-c6f1b37c0e67",
+      "mode": "new", "name": "embervale_lanterns_scrap_lit", "stem": "embervale_lanterns_scrap_lit",
+      "materialMap": { "iron": "b1.iron", "trim": "b1.trim", "glass": "b1.glow" }
+    },
+    {
+      "op": "model", "gltf": "src/b2.glb", "guid": "72fc8710-dd15-5c7c-98d0-343f5516f09a",
+      "mode": "new", "name": "embervale_lanterns_copper", "stem": "embervale_lanterns_copper",
+      "materialMap": { "iron": "b2.iron", "trim": "b2.trim", "glass": "b2.glass" }
+    },
+    {
+      "op": "model", "gltf": "src/b2.glb", "guid": "66dba68e-49a5-5542-9541-b110710aedde",
+      "mode": "new", "name": "embervale_lanterns_copper_lit", "stem": "embervale_lanterns_copper_lit",
+      "materialMap": { "iron": "b2.iron", "trim": "b2.trim", "glass": "b2.glow" }
+    },
+    {
+      "op": "model", "gltf": "src/b3.glb", "guid": "93e72143-47b6-5771-9c6b-6d1caf423a4d",
+      "mode": "new", "name": "embervale_lanterns_globe", "stem": "embervale_lanterns_globe",
+      "materialMap": { "iron": "b3.iron", "trim": "b3.trim", "glass": "b3.glass" }
+    },
+    {
+      "op": "model", "gltf": "src/b3.glb", "guid": "ab8a518f-6132-54f7-94aa-3e9c93292ec0",
+      "mode": "new", "name": "embervale_lanterns_globe_lit", "stem": "embervale_lanterns_globe_lit",
+      "materialMap": { "iron": "b3.iron", "trim": "b3.trim", "glass": "b3.glow" }
+    },
+    {
+      "op": "model", "gltf": "src/b1-ground.glb", "guid": "531537aa-be30-5900-ac5f-3e2e306e7dbc",
+      "mode": "new", "name": "embervale_lanterns_scrap_ground", "stem": "embervale_lanterns_scrap_ground",
+      "materialMap": { "iron": "b1.iron", "trim": "b1.trim", "glass": "b1.glass" }
+    },
+    {
+      "op": "model", "gltf": "src/b1-ground.glb", "guid": "7a7e9a6a-5ecd-54d0-ba1f-2721f37ce78c",
+      "mode": "new", "name": "embervale_lanterns_scrap_ground_lit", "stem": "embervale_lanterns_scrap_ground_lit",
+      "materialMap": { "iron": "b1.iron", "trim": "b1.trim", "glass": "b1.glow" }
+    },
+    {
+      "op": "model", "gltf": "src/b2-ground.glb", "guid": "96a276a3-baed-5ff5-acde-e9bc2ef6bafd",
+      "mode": "new", "name": "embervale_lanterns_copper_ground", "stem": "embervale_lanterns_copper_ground",
+      "materialMap": { "iron": "b2.iron", "trim": "b2.trim", "glass": "b2.glass" }
+    },
+    {
+      "op": "model", "gltf": "src/b2-ground.glb", "guid": "1da7f44b-b435-5b3f-a738-650b2e885d34",
+      "mode": "new", "name": "embervale_lanterns_copper_ground_lit", "stem": "embervale_lanterns_copper_ground_lit",
+      "materialMap": { "iron": "b2.iron", "trim": "b2.trim", "glass": "b2.glow" }
+    },
+    {
+      "op": "model", "gltf": "src/b3-ground.glb", "guid": "7f570059-9b54-54ef-a8ab-af20dbb1121e",
+      "mode": "new", "name": "embervale_lanterns_globe_ground", "stem": "embervale_lanterns_globe_ground",
+      "materialMap": { "iron": "b3.iron", "trim": "b3.trim", "glass": "b3.glass" }
+    },
+    {
+      "op": "model", "gltf": "src/b3-ground.glb", "guid": "8c039387-62ff-58fd-8ede-ec78911348c2",
+      "mode": "new", "name": "embervale_lanterns_globe_ground_lit", "stem": "embervale_lanterns_globe_ground_lit",
+      "materialMap": { "iron": "b3.iron", "trim": "b3.trim", "glass": "b3.glow" }
+    },
+    {
+      "op": "model", "gltf": "src/clip.glb", "guid": "ff620188-7f37-5dab-92fd-93215cd6fda4",
+      "mode": "new", "name": "embervale_lanterns_clip", "stem": "embervale_lanterns_clip",
+      "materialMap": { "iron": "b1.iron" }
+    },
+    {
+      "op": "model",
+      "gltf": "src/camp.glb",
+      "guid": "6c4d6798-ffe5-5dfe-8271-9a525f4a765f",
+      "mode": "new",
+      "name": "embervale_lanterns_camp_belt_unlit",
+      "stem": "embervale_lanterns_camp_belt_unlit",
+      "materialMap": {
+        "iron": "camp.iron",
+        "trim": "camp.trim",
+        "glass": "camp.glass"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/camp.glb",
+      "guid": "dd661868-2d91-5994-a503-688bd740e0bd",
+      "mode": "new",
+      "name": "embervale_lanterns_camp_belt_lit",
+      "stem": "embervale_lanterns_camp_belt_lit",
+      "materialMap": {
+        "iron": "camp.iron",
+        "trim": "camp.trim",
+        "glass": "camp.glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/camp-ground.glb",
+      "guid": "66543829-8698-5085-b78c-306ceaecc1fd",
+      "mode": "new",
+      "name": "embervale_lanterns_camp_ground_unlit",
+      "stem": "embervale_lanterns_camp_ground_unlit",
+      "materialMap": {
+        "iron": "camp.iron",
+        "trim": "camp.trim",
+        "glass": "camp.glass"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/camp-ground.glb",
+      "guid": "6393938d-b547-541a-ab80-dbc270868f94",
+      "mode": "new",
+      "name": "embervale_lanterns_camp_ground_lit",
+      "stem": "embervale_lanterns_camp_ground_lit",
+      "materialMap": {
+        "iron": "camp.iron",
+        "trim": "camp.trim",
+        "glass": "camp.glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/shroud.glb",
+      "guid": "69d2c752-8d9b-5105-99fc-a68fe9b1cec6",
+      "mode": "new",
+      "name": "embervale_lanterns_shroud_belt_unlit",
+      "stem": "embervale_lanterns_shroud_belt_unlit",
+      "materialMap": {
+        "iron": "shroud.iron",
+        "trim": "shroud.trim",
+        "glass": "shroud.glass"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/shroud.glb",
+      "guid": "15314f1b-cdbe-544e-86f7-fbb7d97ae298",
+      "mode": "new",
+      "name": "embervale_lanterns_shroud_belt_lit",
+      "stem": "embervale_lanterns_shroud_belt_lit",
+      "materialMap": {
+        "iron": "shroud.iron",
+        "trim": "shroud.trim",
+        "glass": "shroud.glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/shroud-ground.glb",
+      "guid": "c2e3f942-495b-5268-91e3-580545791367",
+      "mode": "new",
+      "name": "embervale_lanterns_shroud_ground_unlit",
+      "stem": "embervale_lanterns_shroud_ground_unlit",
+      "materialMap": {
+        "iron": "shroud.iron",
+        "trim": "shroud.trim",
+        "glass": "shroud.glass"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/shroud-ground.glb",
+      "guid": "564571d8-b7bf-570b-a7b7-29bd5c4de3c2",
+      "mode": "new",
+      "name": "embervale_lanterns_shroud_ground_lit",
+      "stem": "embervale_lanterns_shroud_ground_lit",
+      "materialMap": {
+        "iron": "shroud.iron",
+        "trim": "shroud.trim",
+        "glass": "shroud.glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/guardian.glb",
+      "guid": "1222a137-4b12-5fd4-bdfc-286fdc2f420e",
+      "mode": "new",
+      "name": "embervale_lanterns_guardian_belt_unlit",
+      "stem": "embervale_lanterns_guardian_belt_unlit",
+      "materialMap": {
+        "iron": "guardian.iron",
+        "trim": "guardian.trim",
+        "glass": "guardian.glass",
+        "runes": "guardian.runes"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/guardian.glb",
+      "guid": "ad2b7a93-1009-5890-a1b7-bb5e134919c2",
+      "mode": "new",
+      "name": "embervale_lanterns_guardian_belt_lit",
+      "stem": "embervale_lanterns_guardian_belt_lit",
+      "materialMap": {
+        "iron": "guardian.iron",
+        "trim": "guardian.trim",
+        "glass": "guardian.glow",
+        "runes": "guardian.rune-glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/guardian-ground.glb",
+      "guid": "92658c27-1d35-5e50-b4bd-3ecc559b76a3",
+      "mode": "new",
+      "name": "embervale_lanterns_guardian_ground_unlit",
+      "stem": "embervale_lanterns_guardian_ground_unlit",
+      "materialMap": {
+        "iron": "guardian.iron",
+        "trim": "guardian.trim",
+        "glass": "guardian.glass",
+        "runes": "guardian.runes"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/guardian-ground.glb",
+      "guid": "57ee74bd-1403-52de-b902-2622a17f4a6b",
+      "mode": "new",
+      "name": "embervale_lanterns_guardian_ground_lit",
+      "stem": "embervale_lanterns_guardian_ground_lit",
+      "materialMap": {
+        "iron": "guardian.iron",
+        "trim": "guardian.trim",
+        "glass": "guardian.glow",
+        "runes": "guardian.rune-glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/wayfarer.glb",
+      "guid": "1047b536-8fe0-566c-acce-3a8708ae870d",
+      "mode": "new",
+      "name": "embervale_lanterns_wayfarer_belt_unlit",
+      "stem": "embervale_lanterns_wayfarer_belt_unlit",
+      "materialMap": {
+        "iron": "wayfarer.iron",
+        "trim": "wayfarer.trim",
+        "glass": "wayfarer.glass"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/wayfarer.glb",
+      "guid": "adbfb759-758e-51d8-8caa-4fba555bf394",
+      "mode": "new",
+      "name": "embervale_lanterns_wayfarer_belt_lit",
+      "stem": "embervale_lanterns_wayfarer_belt_lit",
+      "materialMap": {
+        "iron": "wayfarer.iron",
+        "trim": "wayfarer.trim",
+        "glass": "wayfarer.glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/wayfarer-ground.glb",
+      "guid": "3dd5fc65-e38f-52d8-b9a6-c6a0fab4cc3c",
+      "mode": "new",
+      "name": "embervale_lanterns_wayfarer_ground_unlit",
+      "stem": "embervale_lanterns_wayfarer_ground_unlit",
+      "materialMap": {
+        "iron": "wayfarer.iron",
+        "trim": "wayfarer.trim",
+        "glass": "wayfarer.glass"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/wayfarer-ground.glb",
+      "guid": "e2266563-d475-56ed-b279-8e9b3c815472",
+      "mode": "new",
+      "name": "embervale_lanterns_wayfarer_ground_lit",
+      "stem": "embervale_lanterns_wayfarer_ground_lit",
+      "materialMap": {
+        "iron": "wayfarer.iron",
+        "trim": "wayfarer.trim",
+        "glass": "wayfarer.glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/arcanist.glb",
+      "guid": "79a5f41b-75a5-56b4-ab84-a608cd9afab9",
+      "mode": "new",
+      "name": "embervale_lanterns_arcanist_belt_unlit",
+      "stem": "embervale_lanterns_arcanist_belt_unlit",
+      "materialMap": {
+        "iron": "arcanist.iron",
+        "trim": "arcanist.trim",
+        "glass": "arcanist.glass",
+        "runes": "arcanist.runes"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/arcanist.glb",
+      "guid": "90a792ef-58c8-5227-b65f-ec2951062a9d",
+      "mode": "new",
+      "name": "embervale_lanterns_arcanist_belt_lit",
+      "stem": "embervale_lanterns_arcanist_belt_lit",
+      "materialMap": {
+        "iron": "arcanist.iron",
+        "trim": "arcanist.trim",
+        "glass": "arcanist.glow",
+        "runes": "arcanist.rune-glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/arcanist-ground.glb",
+      "guid": "cf295f2f-0c1e-508d-9a9e-f5bff890854f",
+      "mode": "new",
+      "name": "embervale_lanterns_arcanist_ground_unlit",
+      "stem": "embervale_lanterns_arcanist_ground_unlit",
+      "materialMap": {
+        "iron": "arcanist.iron",
+        "trim": "arcanist.trim",
+        "glass": "arcanist.glass",
+        "runes": "arcanist.runes"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/arcanist-ground.glb",
+      "guid": "463cecfb-2669-5f13-b3ec-d5b20fac101a",
+      "mode": "new",
+      "name": "embervale_lanterns_arcanist_ground_lit",
+      "stem": "embervale_lanterns_arcanist_ground_lit",
+      "materialMap": {
+        "iron": "arcanist.iron",
+        "trim": "arcanist.trim",
+        "glass": "arcanist.glow",
+        "runes": "arcanist.rune-glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/arcanist-belt-cage.glb",
+      "guid": "cd468284-73ce-5ab7-b783-564376375008",
+      "mode": "new",
+      "name": "embervale_lanterns_arcanist_belt_cage",
+      "stem": "embervale_lanterns_arcanist_belt_cage",
+      "materialMap": {
+        "iron": "arcanist.iron",
+        "trim": "arcanist.trim",
+        "runes": "arcanist.rune-glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/arcanist-belt-core.glb",
+      "guid": "cf2dbf3b-da5f-52ec-9aed-ca4ba1d98c98",
+      "mode": "new",
+      "name": "embervale_lanterns_arcanist_belt_core",
+      "stem": "embervale_lanterns_arcanist_belt_core",
+      "materialMap": {
+        "glass": "arcanist.glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/arcanist-ground-cage.glb",
+      "guid": "252fccfd-f2f2-52ce-a256-dc6b5ea46a93",
+      "mode": "new",
+      "name": "embervale_lanterns_arcanist_ground_cage",
+      "stem": "embervale_lanterns_arcanist_ground_cage",
+      "materialMap": {
+        "iron": "arcanist.iron",
+        "trim": "arcanist.trim",
+        "runes": "arcanist.rune-glow"
+      }
+    },
+    {
+      "op": "model",
+      "gltf": "src/arcanist-ground-core.glb",
+      "guid": "4e9cf8d4-fb96-5a8f-a806-7419a9b9c81c",
+      "mode": "new",
+      "name": "embervale_lanterns_arcanist_ground_core",
+      "stem": "embervale_lanterns_arcanist_ground_core",
+      "materialMap": {
+        "glass": "arcanist.glow"
+      }
+    }
+  ]
+}

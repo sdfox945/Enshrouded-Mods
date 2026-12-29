@@ -1,0 +1,4 @@
+# Artwork provenance
+The lantern GLBs, texture/parameter maps, inventory images and particle artwork come from this project's original procedural authoring tools and approved source assets. The permanent-identity change does not alter their geometry or image bytes. No extracted armor mesh is distributed; fitting uses numeric profiles.
+AI tools assisted development and original procedural artwork. Rendering references were generated with Blender from the actual models and material maps. They are not gameplay captures.
+Software retains the root MIT license and attribution. The MIT software notice does not grant separate reuse rights to artwork or branding. Ask Kelaren before redistributing those assets separately. Promotional illustration was generated with ChatGPT image generation under Kelaren's direction. Gameplay captures are Kelaren's. This unofficial mod is not affiliated with or endorsed by Keen Games.

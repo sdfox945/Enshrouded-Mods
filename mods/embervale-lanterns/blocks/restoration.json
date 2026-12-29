@@ -1,0 +1,765 @@
+{
+  "format": 1,
+  "vfx": {
+    "orb-vitality": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/orb-vitality.png",
+          "emissive": 1,
+          "blend": "alpha",
+          "rate": 24,
+          "lifetime": 0.094,
+          "maxCount": 4,
+          "color": "#ffffff",
+          "intensity": 1.55,
+          "alpha": [
+            0,
+            0.94,
+            0.94,
+            0
+          ],
+          "size": 0.31,
+          "roll": 0,
+          "spin": 0,
+          "speed": 0
+        }
+      ]
+    },
+    "motes-vitality": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/arcane-mote.png",
+          "emissive": 1,
+          "blend": "additive",
+          "rate": 6,
+          "lifetime": [
+            0.85,
+            1.6
+          ],
+          "speed": [
+            0.054,
+            0.126
+          ],
+          "color": [
+            "#ff2946",
+            "#ffd478",
+            "#ff2946"
+          ],
+          "shape": {
+            "ring": 0.116
+          },
+          "spread": {
+            "cone": 29
+          },
+          "maxCount": 10,
+          "intensity": 2.2,
+          "alpha": [
+            0,
+            0.98,
+            0.72,
+            0
+          ],
+          "size": [
+            0.01,
+            0.026,
+            0.016,
+            0
+          ]
+        }
+      ]
+    },
+    "take-vitality": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/arcane-mote.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 12,
+          "maxCount": 12,
+          "lifetime": [
+            0.27,
+            0.57
+          ],
+          "color": [
+            "#ffd478",
+            "#ff2946"
+          ],
+          "spread": "sphere",
+          "speed": [
+            0.26,
+            0.69
+          ],
+          "drag": 2.2,
+          "alpha": [
+            0.87,
+            0.73,
+            0
+          ],
+          "intensity": 2.25,
+          "size": [
+            0.032,
+            0.027,
+            0
+          ]
+        }
+      ]
+    },
+    "orb-endurance": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/orb-endurance.png",
+          "emissive": 1,
+          "blend": "alpha",
+          "rate": 24,
+          "lifetime": 0.094,
+          "maxCount": 4,
+          "color": "#ffffff",
+          "intensity": 1.55,
+          "alpha": [
+            0,
+            0.94,
+            0.94,
+            0
+          ],
+          "size": 0.31,
+          "roll": 0,
+          "spin": 0,
+          "speed": 0
+        }
+      ]
+    },
+    "motes-endurance": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/arcane-mote.png",
+          "emissive": 1,
+          "blend": "additive",
+          "rate": 6,
+          "lifetime": [
+            0.85,
+            1.6
+          ],
+          "speed": [
+            0.054,
+            0.126
+          ],
+          "color": [
+            "#15df91",
+            "#d5ff8b",
+            "#15df91"
+          ],
+          "shape": {
+            "ring": 0.116
+          },
+          "spread": {
+            "cone": 29
+          },
+          "maxCount": 10,
+          "intensity": 2.2,
+          "alpha": [
+            0,
+            0.98,
+            0.72,
+            0
+          ],
+          "size": [
+            0.01,
+            0.026,
+            0.016,
+            0
+          ]
+        }
+      ]
+    },
+    "take-endurance": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/arcane-mote.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 12,
+          "maxCount": 12,
+          "lifetime": [
+            0.27,
+            0.57
+          ],
+          "color": [
+            "#d5ff8b",
+            "#15df91"
+          ],
+          "spread": "sphere",
+          "speed": [
+            0.26,
+            0.69
+          ],
+          "drag": 2.2,
+          "alpha": [
+            0.87,
+            0.73,
+            0
+          ],
+          "intensity": 2.25,
+          "size": [
+            0.032,
+            0.027,
+            0
+          ]
+        }
+      ]
+    },
+    "orb-arcane": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/orb-arcane.png",
+          "emissive": 1,
+          "blend": "alpha",
+          "rate": 24,
+          "lifetime": 0.094,
+          "maxCount": 4,
+          "color": "#ffffff",
+          "intensity": 1.55,
+          "alpha": [
+            0,
+            0.94,
+            0.94,
+            0
+          ],
+          "size": 0.31,
+          "roll": 0,
+          "spin": 0,
+          "speed": 0
+        }
+      ]
+    },
+    "motes-arcane": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/arcane-mote.png",
+          "emissive": 1,
+          "blend": "additive",
+          "rate": 6,
+          "lifetime": [
+            0.85,
+            1.6
+          ],
+          "speed": [
+            0.054,
+            0.126
+          ],
+          "color": [
+            "#538eff",
+            "#edbfff",
+            "#538eff"
+          ],
+          "shape": {
+            "ring": 0.116
+          },
+          "spread": {
+            "cone": 29
+          },
+          "maxCount": 10,
+          "intensity": 2.2,
+          "alpha": [
+            0,
+            0.98,
+            0.72,
+            0
+          ],
+          "size": [
+            0.01,
+            0.026,
+            0.016,
+            0
+          ]
+        }
+      ]
+    },
+    "take-arcane": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/arcane-mote.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 12,
+          "maxCount": 12,
+          "lifetime": [
+            0.27,
+            0.57
+          ],
+          "color": [
+            "#edbfff",
+            "#538eff"
+          ],
+          "spread": "sphere",
+          "speed": [
+            0.26,
+            0.69
+          ],
+          "drag": 2.2,
+          "alpha": [
+            0.87,
+            0.73,
+            0
+          ],
+          "intensity": 2.25,
+          "size": [
+            0.032,
+            0.027,
+            0
+          ]
+        }
+      ]
+    },
+    "return-scrap-glow": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/camp-cinder.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 10,
+          "maxCount": 10,
+          "lifetime": [
+            0.31,
+            0.67
+          ],
+          "color": [
+            "#ffbb78",
+            "#fff6d7",
+            "#ffbb78"
+          ],
+          "size": [
+            0.029,
+            0.039,
+            0
+          ],
+          "alpha": [
+            0.61,
+            0.9,
+            0
+          ],
+          "intensity": 1.8,
+          "shape": {
+            "ring": 0.061
+          },
+          "spread": {
+            "cone": 18
+          },
+          "speed": [
+            0.22799999999999998,
+            0.38
+          ]
+        }
+      ]
+    },
+    "return-copper-glow": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/camp-cinder.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 10,
+          "maxCount": 10,
+          "lifetime": [
+            0.31,
+            0.67
+          ],
+          "color": [
+            "#ffcc8a",
+            "#fff6d7",
+            "#ffcc8a"
+          ],
+          "size": [
+            0.029,
+            0.039,
+            0
+          ],
+          "alpha": [
+            0.61,
+            0.9,
+            0
+          ],
+          "intensity": 1.8,
+          "shape": {
+            "ring": 0.061
+          },
+          "spread": {
+            "cone": 32
+          },
+          "speed": [
+            0.27,
+            0.45
+          ]
+        }
+      ]
+    },
+    "return-globe-glow": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/arcane-mote.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 10,
+          "maxCount": 10,
+          "lifetime": [
+            0.31,
+            0.67
+          ],
+          "color": [
+            "#fff0d5",
+            "#fff6d7",
+            "#fff0d5"
+          ],
+          "size": [
+            0.029,
+            0.039,
+            0
+          ],
+          "alpha": [
+            0.61,
+            0.9,
+            0
+          ],
+          "intensity": 1.8,
+          "shape": {
+            "ring": 0.061
+          },
+          "spread": {
+            "cone": 41
+          },
+          "speed": [
+            0.186,
+            0.31
+          ]
+        }
+      ]
+    },
+    "return-camp-glow": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/camp-cinder.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 10,
+          "maxCount": 10,
+          "lifetime": [
+            0.31,
+            0.67
+          ],
+          "color": [
+            "#ffbd64",
+            "#fff6d7",
+            "#ffbd64"
+          ],
+          "size": [
+            0.029,
+            0.039,
+            0
+          ],
+          "alpha": [
+            0.61,
+            0.9,
+            0
+          ],
+          "intensity": 1.8,
+          "shape": {
+            "ring": 0.061
+          },
+          "spread": {
+            "cone": 22
+          },
+          "speed": [
+            0.348,
+            0.58
+          ]
+        }
+      ]
+    },
+    "return-shroud-glow": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/shroud-veil.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 10,
+          "maxCount": 10,
+          "lifetime": [
+            0.31,
+            0.67
+          ],
+          "color": [
+            "#74e0e3",
+            "#fff6d7",
+            "#74e0e3"
+          ],
+          "size": [
+            0.082,
+            0.039,
+            0
+          ],
+          "alpha": [
+            0.61,
+            0.9,
+            0
+          ],
+          "intensity": 1.8,
+          "shape": {
+            "ring": 0.061
+          },
+          "spread": {
+            "cone": 35
+          },
+          "speed": [
+            0.23399999999999999,
+            0.39
+          ]
+        }
+      ]
+    },
+    "return-guardian-glow": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/guardian-spark.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 10,
+          "maxCount": 10,
+          "lifetime": [
+            0.31,
+            0.67
+          ],
+          "color": [
+            "#ff904b",
+            "#fff6d7",
+            "#ff904b"
+          ],
+          "size": [
+            0.029,
+            0.039,
+            0
+          ],
+          "alpha": [
+            0.61,
+            0.9,
+            0
+          ],
+          "intensity": 1.8,
+          "shape": {
+            "ring": 0.061
+          },
+          "spread": {
+            "cone": 51
+          },
+          "speed": [
+            0.276,
+            0.46
+          ]
+        }
+      ]
+    },
+    "return-wayfarer-glow": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/wayfarer-dust.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 10,
+          "maxCount": 10,
+          "lifetime": [
+            0.31,
+            0.67
+          ],
+          "color": [
+            "#ffe8bf",
+            "#fff6d7",
+            "#ffe8bf"
+          ],
+          "size": [
+            0.029,
+            0.039,
+            0
+          ],
+          "alpha": [
+            0.61,
+            0.9,
+            0
+          ],
+          "intensity": 1.8,
+          "shape": {
+            "ring": 0.061
+          },
+          "spread": {
+            "cone": 21
+          },
+          "speed": [
+            0.306,
+            0.51
+          ]
+        }
+      ]
+    },
+    "return-arcanist-glow": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/arcane-mote.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 10,
+          "maxCount": 10,
+          "lifetime": [
+            0.31,
+            0.67
+          ],
+          "color": [
+            "#c3a1ff",
+            "#fff6d7",
+            "#c3a1ff"
+          ],
+          "size": [
+            0.029,
+            0.039,
+            0
+          ],
+          "alpha": [
+            0.61,
+            0.9,
+            0
+          ],
+          "intensity": 1.8,
+          "shape": {
+            "ring": 0.061
+          },
+          "spread": {
+            "cone": 66
+          },
+          "speed": [
+            0.222,
+            0.37
+          ]
+        }
+      ]
+    },
+    "orb-shroud-time": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/orb-shroud-time.png",
+          "emissive": 1,
+          "blend": "alpha",
+          "rate": 24,
+          "lifetime": 0.094,
+          "maxCount": 4,
+          "color": "#ffffff",
+          "intensity": 1.55,
+          "alpha": [
+            0,
+            0.94,
+            0.94,
+            0
+          ],
+          "size": 0.31,
+          "roll": 0,
+          "spin": 0,
+          "speed": 0
+        }
+      ]
+    },
+    "motes-shroud-time": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/arcane-mote.png",
+          "emissive": 1,
+          "blend": "additive",
+          "rate": 6,
+          "lifetime": [
+            0.85,
+            1.6
+          ],
+          "speed": [
+            0.054,
+            0.126
+          ],
+          "color": [
+            "#36e0dd",
+            "#ccfff3",
+            "#36e0dd"
+          ],
+          "shape": {
+            "ring": 0.116
+          },
+          "spread": {
+            "cone": 29
+          },
+          "maxCount": 10,
+          "intensity": 2.2,
+          "alpha": [
+            0,
+            0.98,
+            0.72,
+            0
+          ],
+          "size": [
+            0.01,
+            0.026,
+            0.016,
+            0
+          ]
+        }
+      ]
+    },
+    "take-shroud-time": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/arcane-mote.png",
+          "emissive": 1,
+          "blend": "additive",
+          "burst": 12,
+          "maxCount": 12,
+          "lifetime": [
+            0.27,
+            0.57
+          ],
+          "color": [
+            "#ccfff3",
+            "#36e0dd"
+          ],
+          "spread": "sphere",
+          "speed": [
+            0.26,
+            0.69
+          ],
+          "drag": 2.2,
+          "alpha": [
+            0.87,
+            0.73,
+            0
+          ],
+          "intensity": 2.25,
+          "size": [
+            0.032,
+            0.027,
+            0
+          ]
+        }
+      ]
+    }
+  }
+}

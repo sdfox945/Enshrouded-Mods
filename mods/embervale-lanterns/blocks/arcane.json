@@ -1,0 +1,272 @@
+{
+  "format": 1,
+  "vfx": {
+    "arcanist-dust": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "rate": 6,
+          "lifetime": [
+            1.1,
+            2.2
+          ],
+          "shape": {
+            "ring": 0.084
+          },
+          "speed": [
+            0.032,
+            0.076
+          ],
+          "spread": "up",
+          "size": {
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                0.18,
+                0.023
+              ],
+              [
+                0.64,
+                0.019
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "alpha": {
+            "keys": [
+              [
+                0,
+                0
+              ],
+              [
+                0.18,
+                0.92
+              ],
+              [
+                0.68,
+                0.74
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "color": [
+            "#79caff",
+            "#ebe0ff",
+            "#b475ff"
+          ],
+          "emissive": 1,
+          "blend": "additive",
+          "maxCount": 14,
+          "texture": "vfx/arcane-mote.png"
+        }
+      ]
+    },
+    "arcanist-circle": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "mesh": "quad-xz",
+          "faceCamera": false,
+          "speed": 0,
+          "spin": 0,
+          "lifetime": 3600,
+          "alpha": 0.84,
+          "size": 0.405,
+          "texture": "vfx/arcanist-sigil.png",
+          "emissive": 1,
+          "blend": "additive",
+          "color": "#c8a4ff",
+          "maxCount": 1,
+          "burst": 1,
+          "roll": 0,
+          "intensity": 2.45
+        }
+      ]
+    },
+    "arcanist-pulse": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "rate": 5,
+          "lifetime": 0.55,
+          "alpha": [
+            0,
+            0.19,
+            0
+          ],
+          "maxCount": 4,
+          "color": [
+            "#d4aeff",
+            "#878aff"
+          ],
+          "size": 0.132,
+          "texture": "vfx/arcane-halo.png"
+        }
+      ]
+    },
+    "arcanist-orbit": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "rate": 30,
+          "lifetime": 0.42,
+          "maxCount": 14,
+          "alpha": [
+            0.94,
+            0.74,
+            0.35,
+            0
+          ],
+          "size": {
+            "keys": [
+              [
+                0,
+                0.021
+              ],
+              [
+                0.18,
+                0.016
+              ],
+              [
+                0.7,
+                0.009
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "color": [
+            "#c1f5ff",
+            "#62bcff",
+            "#5955ff"
+          ],
+          "texture": "vfx/arcane-stream.png"
+        }
+      ]
+    },
+    "arcanist-worn": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "rate": 3,
+          "lifetime": [
+            0.7,
+            1.6
+          ],
+          "shape": {
+            "ring": 0.049
+          },
+          "speed": [
+            0.021,
+            0.044
+          ],
+          "spread": "up",
+          "size": [
+            0,
+            0.018,
+            0.013,
+            0
+          ],
+          "alpha": [
+            0,
+            0.84,
+            0.64,
+            0
+          ],
+          "color": [
+            "#86caff",
+            "#d5a6ff"
+          ],
+          "emissive": 1,
+          "blend": "additive",
+          "maxCount": 5,
+          "texture": "vfx/arcane-mote.png"
+        }
+      ]
+    },
+    "arcanist-still-circle": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "mesh": "quad-xz",
+          "faceCamera": false,
+          "speed": 0,
+          "spin": 0,
+          "lifetime": 3600,
+          "alpha": 0.84,
+          "size": 0.405,
+          "texture": "vfx/arcanist-sigil.png",
+          "emissive": 1,
+          "blend": "additive",
+          "color": "#c8a4ff",
+          "maxCount": 1,
+          "burst": 1,
+          "roll": 0,
+          "intensity": 2.45
+        }
+      ]
+    },
+    "arcanist-violet": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "rate": 30,
+          "lifetime": 0.42,
+          "maxCount": 14,
+          "alpha": [
+            0.94,
+            0.74,
+            0.35,
+            0
+          ],
+          "size": {
+            "keys": [
+              [
+                0,
+                0.021
+              ],
+              [
+                0.18,
+                0.016
+              ],
+              [
+                0.7,
+                0.009
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          "color": [
+            "#f3d5ff",
+            "#be79ff",
+            "#9742ff"
+          ],
+          "texture": "vfx/arcane-stream.png"
+        }
+      ]
+    }
+  }
+}

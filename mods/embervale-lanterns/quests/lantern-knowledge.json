@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "comment": "Player knowledge for the existing lantern item and recipe IDs. Loaded before the game starts tracking new items.",
+  "knowledge": {
+    "scrap-lantern": { "id": "0x9304793f", "track": "pickup", "scope": "both" },
+    "copper-lantern": { "id": "0x08a24718", "track": "pickup", "scope": "both" },
+    "globe-lantern": { "id": "0x39a4af20", "track": "pickup", "scope": "both" },
+    "scrap-recipe": { "id": "0xdaa6e88a", "track": "craft", "scope": "player" },
+    "copper-recipe": { "id": "0xffd83b1c", "track": "craft", "scope": "player" },
+    "globe-recipe": { "id": "0x46f6f2e7", "track": "craft", "scope": "player" },
+    "camp-lantern": {"id": "0xa2c691a1", "track": "pickup", "scope": "both"},
+    "camp-recipe": {"id": "0x1efdbcd7", "track": "craft", "scope": "player"},
+    "shroud-lantern": {"id": "0x874c7500", "track": "pickup", "scope": "both"},
+    "shroud-recipe": {"id": "0x0ac5d97a", "track": "craft", "scope": "player"},
+    "guardian-lantern": {"id": "0x767beffe", "track": "pickup", "scope": "both"},
+    "guardian-recipe": {"id": "0xe68cbad8", "track": "craft", "scope": "player"},
+    "wayfarer-lantern": {"id": "0x4571722e", "track": "pickup", "scope": "both"},
+    "wayfarer-recipe": {"id": "0x4077bc4a", "track": "craft", "scope": "player"},
+    "arcanist-lantern": {"id": "0x31719bc9", "track": "pickup", "scope": "both"},
+    "arcanist-recipe": {"id": "0x0e76f049", "track": "craft", "scope": "player"}
+  }
+}

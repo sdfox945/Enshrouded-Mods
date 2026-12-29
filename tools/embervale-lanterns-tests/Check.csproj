@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RestoreSources>$(MSBuildProjectDirectory)</RestoreSources>
+    <EnableSourceLink>false</EnableSourceLink>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(HostDir)/*.dll" Exclude="$(HostDir)/Kiln.TestKit.dll" />
+    <Reference Include="$(KitDir)/Kiln.TestKit.dll" />
+    <Reference Include="$(PackageDir)/EmbervaleLanterns.dll" />
+  </ItemGroup>
+</Project>

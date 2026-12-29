@@ -1,0 +1,281 @@
+{
+  "format": 1,
+  "materials": {
+    "b1.iron": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b1.iron.png",
+      "normal": "assets/src/textures/b1.iron-normal.png",
+      "params": "assets/src/textures/b1.iron-params.png"
+    },
+    "b1.trim": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b1.trim.png",
+      "normal": "assets/src/textures/b1.trim-normal.png",
+      "params": "assets/src/textures/b1.trim-params.png"
+    },
+    "b1.glass": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b1.glass.png",
+      "normal": "assets/src/textures/b1.glass-normal.png",
+      "params": "assets/src/textures/b1.glass-params.png"
+    },
+    "b1.glow": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b1.glass.png",
+      "normal": "assets/src/textures/b1.glass-normal.png",
+      "params": "assets/src/textures/b1.glass-params.png",
+      "emissive": {
+        "map": "assets/src/textures/b1.emissive.png",
+        "color": "#ff962f",
+        "strength": 1.7,
+        "exposure": 0.7
+      }
+    },
+    "b2.iron": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b2.iron.png",
+      "normal": "assets/src/textures/b2.iron-normal.png",
+      "params": "assets/src/textures/b2.iron-params.png"
+    },
+    "b2.trim": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b2.trim.png",
+      "normal": "assets/src/textures/b2.trim-normal.png",
+      "params": "assets/src/textures/b2.trim-params.png"
+    },
+    "b2.glass": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b2.glass.png",
+      "normal": "assets/src/textures/b2.glass-normal.png",
+      "params": "assets/src/textures/b2.glass-params.png"
+    },
+    "b2.glow": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b2.glass.png",
+      "normal": "assets/src/textures/b2.glass-normal.png",
+      "params": "assets/src/textures/b2.glass-params.png",
+      "emissive": {
+        "map": "assets/src/textures/b2.emissive.png",
+        "color": "#ffb64d",
+        "strength": 2.4,
+        "exposure": 0.7
+      }
+    },
+    "b3.iron": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b3.iron.png",
+      "normal": "assets/src/textures/b3.iron-normal.png",
+      "params": "assets/src/textures/b3.iron-params.png"
+    },
+    "b3.trim": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/b3.trim.png",
+      "normal": "assets/src/textures/b3.trim-normal.png",
+      "params": "assets/src/textures/b3.trim-params.png"
+    },
+    "b3.glass": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b3.glass.png",
+      "normal": "assets/src/textures/b3.glass-normal.png",
+      "params": "assets/src/textures/b3.glass-params.png"
+    },
+    "b3.glow": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/b3.glass.png",
+      "normal": "assets/src/textures/b3.glass-normal.png",
+      "params": "assets/src/textures/b3.glass-params.png",
+      "emissive": {
+        "map": "assets/src/textures/b3.emissive.png",
+        "color": "#ffdfab",
+        "strength": 2.9,
+        "exposure": 0.7
+      }
+    },
+    "camp.iron": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/camp.iron.png",
+      "normal": "assets/src/textures/camp.iron-normal.png",
+      "params": "assets/src/textures/camp.iron-params.png"
+    },
+    "camp.trim": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/camp.trim.png",
+      "normal": "assets/src/textures/camp.trim-normal.png",
+      "params": "assets/src/textures/camp.trim-params.png"
+    },
+    "camp.glass": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/camp.glass.png",
+      "normal": "assets/src/textures/camp.glass-normal.png",
+      "params": "assets/src/textures/camp.glass-params.png"
+    },
+    "camp.glow": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/camp.glass.png",
+      "normal": "assets/src/textures/camp.glass-normal.png",
+      "params": "assets/src/textures/camp.glass-params.png",
+      "emissive": {
+        "map": "assets/src/textures/camp.emissive.png",
+        "color": "#ffb34b",
+        "strength": 2.5,
+        "exposure": 0.7
+      }
+    },
+    "shroud.iron": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/shroud.iron.png",
+      "normal": "assets/src/textures/shroud.iron-normal.png",
+      "params": "assets/src/textures/shroud.iron-params.png"
+    },
+    "shroud.trim": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/shroud.trim.png",
+      "normal": "assets/src/textures/shroud.trim-normal.png",
+      "params": "assets/src/textures/shroud.trim-params.png"
+    },
+    "shroud.glass": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/shroud.glass.png",
+      "normal": "assets/src/textures/shroud.glass-normal.png",
+      "params": "assets/src/textures/shroud.glass-params.png"
+    },
+    "shroud.glow": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/shroud.glass.png",
+      "normal": "assets/src/textures/shroud.glass-normal.png",
+      "params": "assets/src/textures/shroud.glass-params.png",
+      "emissive": {
+        "map": "assets/src/textures/shroud.emissive.png",
+        "color": "#69ebe4",
+        "strength": 2.1,
+        "exposure": 0.7
+      }
+    },
+    "guardian.iron": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/guardian.iron.png",
+      "normal": "assets/src/textures/guardian.iron-normal.png",
+      "params": "assets/src/textures/guardian.iron-params.png"
+    },
+    "guardian.trim": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/guardian.trim.png",
+      "normal": "assets/src/textures/guardian.trim-normal.png",
+      "params": "assets/src/textures/guardian.trim-params.png"
+    },
+    "guardian.glass": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/guardian.glass.png",
+      "normal": "assets/src/textures/guardian.glass-normal.png",
+      "params": "assets/src/textures/guardian.glass-params.png"
+    },
+    "guardian.glow": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/guardian.glass.png",
+      "normal": "assets/src/textures/guardian.glass-normal.png",
+      "params": "assets/src/textures/guardian.glass-params.png",
+      "emissive": {
+        "map": "assets/src/textures/guardian.emissive.png",
+        "color": "#ff7729",
+        "strength": 2.75,
+        "exposure": 0.7
+      }
+    },
+    "guardian.runes": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/guardian.runes.png",
+      "normal": "assets/src/textures/guardian.runes-normal.png",
+      "params": "assets/src/textures/guardian.runes-params.png"
+    },
+    "guardian.rune-glow": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/guardian.runes.png",
+      "normal": "assets/src/textures/guardian.runes-normal.png",
+      "params": "assets/src/textures/guardian.runes-params.png",
+      "emissive": {
+        "map": "assets/src/textures/guardian.rune-emissive.png",
+        "color": "#ff7729",
+        "strength": 1.65,
+        "exposure": 0.7
+      }
+    },
+    "wayfarer.iron": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/wayfarer.iron.png",
+      "normal": "assets/src/textures/wayfarer.iron-normal.png",
+      "params": "assets/src/textures/wayfarer.iron-params.png"
+    },
+    "wayfarer.trim": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/wayfarer.trim.png",
+      "normal": "assets/src/textures/wayfarer.trim-normal.png",
+      "params": "assets/src/textures/wayfarer.trim-params.png"
+    },
+    "wayfarer.glass": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/wayfarer.glass.png",
+      "normal": "assets/src/textures/wayfarer.glass-normal.png",
+      "params": "assets/src/textures/wayfarer.glass-params.png"
+    },
+    "wayfarer.glow": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/wayfarer.glass.png",
+      "normal": "assets/src/textures/wayfarer.glass-normal.png",
+      "params": "assets/src/textures/wayfarer.glass-params.png",
+      "emissive": {
+        "map": "assets/src/textures/wayfarer.emissive.png",
+        "color": "#ffdda4",
+        "strength": 3.4,
+        "exposure": 0.7
+      }
+    },
+    "arcanist.iron": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/arcanist.iron.png",
+      "normal": "assets/src/textures/arcanist.iron-normal.png",
+      "params": "assets/src/textures/arcanist.iron-params.png"
+    },
+    "arcanist.trim": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/arcanist.trim.png",
+      "normal": "assets/src/textures/arcanist.trim-normal.png",
+      "params": "assets/src/textures/arcanist.trim-params.png"
+    },
+    "arcanist.glass": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/arcanist.glass.png",
+      "normal": "assets/src/textures/arcanist.glass-normal.png",
+      "params": "assets/src/textures/arcanist.glass-params.png"
+    },
+    "arcanist.glow": {
+      "kind": "opaque",
+      "albedo": "assets/src/textures/arcanist.glass.png",
+      "normal": "assets/src/textures/arcanist.glass-normal.png",
+      "params": "assets/src/textures/arcanist.glass-params.png",
+      "emissive": {
+        "map": "assets/src/textures/arcanist.emissive.png",
+        "color": "#c494ff",
+        "strength": 3.35,
+        "exposure": 0.7
+      }
+    },
+    "arcanist.runes": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/arcanist.runes.png",
+      "normal": "assets/src/textures/arcanist.runes-normal.png",
+      "params": "assets/src/textures/arcanist.runes-params.png"
+    },
+    "arcanist.rune-glow": {
+      "kind": "metal",
+      "albedo": "assets/src/textures/arcanist.runes.png",
+      "normal": "assets/src/textures/arcanist.runes-normal.png",
+      "params": "assets/src/textures/arcanist.runes-params.png",
+      "emissive": {
+        "map": "assets/src/textures/arcanist.rune-emissive.png",
+        "color": "#c494ff",
+        "strength": 1.65,
+        "exposure": 0.7
+      }
+    }
+  }
+}

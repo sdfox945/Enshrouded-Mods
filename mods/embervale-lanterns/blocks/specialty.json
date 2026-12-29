@@ -1,0 +1,512 @@
+{
+  "format": 1,
+  "vfx": {
+    "camp-flame": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/camp-flame.png",
+          "color": "#ff922a",
+          "size": 0.091,
+          "alpha": 0.61,
+          "intensity": 1.75,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "burst": 1,
+          "maxCount": 1,
+          "lifetime": 3600,
+          "roll": 0,
+          "spin": 0
+        }
+      ]
+    },
+    "camp-coals": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/camp-flame.png",
+          "color": "#ffae47",
+          "size": 0.205,
+          "alpha": [
+            0,
+            0.37,
+            0
+          ],
+          "intensity": 1,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "rate": 24,
+          "lifetime": 0.105,
+          "maxCount": 4
+        }
+      ]
+    },
+    "camp-embers": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/warmth-falloff.png",
+          "color": [
+            "#ff7421",
+            "#ffdc6a",
+            "#ff6121",
+            "#b32d12"
+          ],
+          "size": [
+            0.015,
+            0.07,
+            0.057,
+            0.036,
+            0
+          ],
+          "alpha": [
+            0,
+            1,
+            0.93,
+            0.62,
+            0
+          ],
+          "intensity": 2.8,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": [
+            0.115,
+            0.235
+          ],
+          "rate": 7,
+          "lifetime": [
+            1.05,
+            2.25
+          ],
+          "maxCount": 16,
+          "spread": {
+            "cone": 24
+          },
+          "drag": 0.43,
+          "gravity": 0.022,
+          "shape": {
+            "ring": 0.026
+          },
+          "spin": [
+            -85,
+            85
+          ],
+          "roll": [
+            -30,
+            30
+          ]
+        }
+      ]
+    },
+    "camp-haze": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/camp-haze.png",
+          "color": "#ffbf72",
+          "size": [
+            0.11,
+            0.215,
+            0.25
+          ],
+          "alpha": [
+            0,
+            0.11,
+            0.067,
+            0
+          ],
+          "intensity": 1,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0.13,
+          "rate": 2.5,
+          "lifetime": 1.38,
+          "maxCount": 4,
+          "spread": {
+            "cone": 14
+          },
+          "spin": [
+            -26,
+            26
+          ]
+        }
+      ]
+    },
+    "shroud-heart": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/shroud-veil.png",
+          "color": "#31e9ff",
+          "size": 0.219,
+          "alpha": 0.31,
+          "intensity": 1.35,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "burst": 1,
+          "maxCount": 1,
+          "lifetime": 3600,
+          "roll": 0,
+          "spin": 0
+        }
+      ]
+    },
+    "shroud-veil": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/shroud-veil.png",
+          "color": "#31e9ff",
+          "size": 0.246,
+          "alpha": [
+            0,
+            0.34,
+            0
+          ],
+          "intensity": 1,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "rate": 24,
+          "lifetime": 0.105,
+          "maxCount": 4
+        }
+      ]
+    },
+    "shroud-wisp": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/shroud-wisp.png",
+          "color": [
+            "#1387dd",
+            "#59fff6",
+            "#83caff",
+            "#19a0cc"
+          ],
+          "size": [
+            0.082,
+            0.166,
+            0.213,
+            0.18
+          ],
+          "alpha": [
+            0,
+            0.72,
+            0.64,
+            0.34,
+            0
+          ],
+          "intensity": 1.4,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": [
+            0.06,
+            0.12
+          ],
+          "rate": 2.8,
+          "maxCount": 8,
+          "lifetime": [
+            1.75,
+            2.7
+          ],
+          "shape": {
+            "ring": 0.061
+          },
+          "spread": {
+            "cone": 26
+          },
+          "roll": [
+            -17,
+            17
+          ],
+          "spin": [
+            -14,
+            14
+          ],
+          "flipbook": {
+            "columns": 8,
+            "rows": 4,
+            "fps": 0
+          }
+        }
+      ]
+    },
+    "shroud-mist": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/shroud-mist.png",
+          "color": [
+            "#248eab",
+            "#43cef5",
+            "#5b94db"
+          ],
+          "size": [
+            0.16,
+            0.292,
+            0.34
+          ],
+          "alpha": [
+            0,
+            0.165,
+            0.113,
+            0
+          ],
+          "intensity": 1,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": [
+            0.041,
+            0.08
+          ],
+          "rate": 2.2,
+          "maxCount": 8,
+          "lifetime": [
+            2.1,
+            3.5
+          ],
+          "shape": {
+            "ring": 0.077
+          },
+          "spread": {
+            "cone": 74
+          },
+          "roll": [
+            0,
+            360
+          ],
+          "spin": [
+            -26,
+            26
+          ],
+          "depthFade": 0.028
+        }
+      ]
+    },
+    "guardian-crest": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/guardian-engraving.png",
+          "color": "#ff982a",
+          "size": 0.0525,
+          "alpha": 0.94,
+          "intensity": 3,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "burst": 1,
+          "maxCount": 1,
+          "lifetime": 3600,
+          "roll": 0,
+          "spin": 0,
+          "mesh": "quad-xz",
+          "faceCamera": false
+        }
+      ]
+    },
+    "guardian-crown": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/guardian-crest.png",
+          "color": "#ff7624",
+          "size": 0.238,
+          "alpha": [
+            0,
+            0.34,
+            0
+          ],
+          "intensity": 1.5,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "rate": 24,
+          "lifetime": 0.105,
+          "maxCount": 4
+        }
+      ]
+    },
+    "guardian-ward": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/guardian-ward.png",
+          "color": "#ff9939",
+          "size": 0.485,
+          "alpha": 0.82,
+          "intensity": 2.35,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "burst": 1,
+          "maxCount": 1,
+          "lifetime": 3600,
+          "roll": 0,
+          "spin": 0,
+          "mesh": "quad-xz",
+          "faceCamera": false
+        }
+      ]
+    },
+    "guardian-sparks": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/warmth-falloff.png",
+          "color": [
+            "#ffe18b",
+            "#ff982e",
+            "#ee3612"
+          ],
+          "size": [
+            0.018,
+            0.078,
+            0.055,
+            0
+          ],
+          "alpha": [
+            0,
+            1,
+            0.81,
+            0
+          ],
+          "intensity": 3.35,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": [
+            0.31,
+            0.54
+          ],
+          "rate": 1.6,
+          "maxCount": 3,
+          "lifetime": [
+            0.41,
+            0.81
+          ],
+          "spread": {
+            "cone": 63
+          },
+          "gravity": -1.18,
+          "shape": {
+            "ring": 0.034
+          },
+          "faceCamera": true
+        }
+      ]
+    },
+    "wayfarer-optic": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/wayfarer-optic.png",
+          "color": "#fff3c8",
+          "size": 0.144,
+          "alpha": 0.68,
+          "intensity": 1.84,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "burst": 1,
+          "maxCount": 1,
+          "lifetime": 3600,
+          "roll": 0,
+          "spin": 0
+        }
+      ]
+    },
+    "wayfarer-glint": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/wayfarer-optic.png",
+          "color": "#fff3c8",
+          "size": 0.141,
+          "alpha": [
+            0,
+            0.53,
+            0
+          ],
+          "intensity": 1.48,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "rate": 24,
+          "lifetime": 0.105,
+          "maxCount": 4
+        }
+      ]
+    },
+    "wayfarer-dust": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/warmth-falloff.png",
+          "color": [
+            "#fff6c3",
+            "#ffdaa1"
+          ],
+          "size": [
+            0.012,
+            0.056,
+            0.048,
+            0.03,
+            0
+          ],
+          "alpha": [
+            0,
+            0.97,
+            0.76,
+            0.6,
+            0
+          ],
+          "intensity": 2.2,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": [
+            0.155,
+            0.327
+          ],
+          "rate": 9,
+          "maxCount": 19,
+          "lifetime": [
+            1.1,
+            2.1
+          ],
+          "spread": {
+            "cone": 10
+          },
+          "gravity": -0.016,
+          "spawnRadius": 0.024
+        }
+      ]
+    },
+    "wayfarer-shaft": {
+      "cullDistance": 40,
+      "particles": [
+        {
+          "texture": "vfx/wayfarer-shaft.png",
+          "color": "#ffeaaf",
+          "size": 0.92,
+          "alpha": 0.22,
+          "intensity": 1.28,
+          "blend": "additive",
+          "emissive": 1,
+          "speed": 0,
+          "burst": 1,
+          "maxCount": 1,
+          "lifetime": 3600,
+          "roll": 0,
+          "spin": 0,
+          "depthFade": 0.022,
+          "mesh": "quad-xz",
+          "faceCamera": false
+        }
+      ]
+    }
+  }
+}

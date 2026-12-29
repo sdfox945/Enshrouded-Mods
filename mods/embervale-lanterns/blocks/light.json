@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "vfx": {
+    "camp-worn": {"light":{"color":"#ffbd64","radius":12,"brightness":2.5,"lifetime":0}},
+    "camp-worn-shortest": {"light":{"color":"#ffbd64","radius":8,"brightness":2.5,"lifetime":0}},
+    "camp-worn-shorter": {"light":{"color":"#ffbd64","radius":10,"brightness":2.5,"lifetime":0}},
+    "camp-worn-longer": {"light":{"color":"#ffbd64","radius":14,"brightness":2.5,"lifetime":0}},
+    "camp-worn-longest": {"light":{"color":"#ffbd64","radius":16,"brightness":2.5,"lifetime":0}},
+    "scrap-glow": {
+      "light": {
+        "color": "#ffbb78",
+        "radius": 5,
+        "brightness": 1.1,
+        "lifetime": 0
+      }
+    },
+    "copper-glow": {
+      "light": {
+        "color": "#ffcc8a",
+        "radius": 8,
+        "brightness": 2.3,
+        "lifetime": 0
+      }
+    },
+    "globe-glow": {
+      "light": {
+        "color": "#fff0d5",
+        "radius": 11,
+        "brightness": 3.1,
+        "lifetime": 0
+      }
+    },
+    "scrap-glow-shortest": {"light":{"color":"#ffbb78","radius":1,"brightness":1.1,"lifetime":0}},
+    "scrap-glow-shorter": {"light":{"color":"#ffbb78","radius":3,"brightness":1.1,"lifetime":0}},
+    "scrap-glow-longer": {"light":{"color":"#ffbb78","radius":7,"brightness":1.1,"lifetime":0}},
+    "scrap-glow-longest": {"light":{"color":"#ffbb78","radius":9,"brightness":1.1,"lifetime":0}},
+    "copper-glow-shortest": {"light":{"color":"#ffcc8a","radius":4,"brightness":2.3,"lifetime":0}},
+    "copper-glow-shorter": {"light":{"color":"#ffcc8a","radius":6,"brightness":2.3,"lifetime":0}},
+    "copper-glow-longer": {"light":{"color":"#ffcc8a","radius":10,"brightness":2.3,"lifetime":0}},
+    "copper-glow-longest": {"light":{"color":"#ffcc8a","radius":12,"brightness":2.3,"lifetime":0}},
+    "globe-glow-shortest": {"light":{"color":"#fff0d5","radius":7,"brightness":3.1,"lifetime":0}},
+    "globe-glow-shorter": {"light":{"color":"#fff0d5","radius":9,"brightness":3.1,"lifetime":0}},
+    "globe-glow-longer": {"light":{"color":"#fff0d5","radius":13,"brightness":3.1,"lifetime":0}},
+    "globe-glow-longest": {"light":{"color":"#fff0d5","radius":15,"brightness":3.1,"lifetime":0}},
+    "camp-glow": {"light": {"color": "#ffbd64", "radius": 14, "brightness": 2.5, "lifetime": 0}},
+    "camp-glow-shortest": {"light": {"color": "#ffbd64", "radius": 10, "brightness": 2.5, "lifetime": 0}},
+    "camp-glow-shorter": {"light": {"color": "#ffbd64", "radius": 12, "brightness": 2.5, "lifetime": 0}},
+    "camp-glow-longer": {"light": {"color": "#ffbd64", "radius": 16, "brightness": 2.5, "lifetime": 0}},
+    "camp-glow-longest": {"light": {"color": "#ffbd64", "radius": 18, "brightness": 2.5, "lifetime": 0}},
+    "shroud-glow": {"light": {"color": "#64bcff", "radius": 9, "brightness": 1.9, "lifetime": 0, "fog": 0.15}},
+    "shroud-glow-shortest": {"light": {"color": "#64bcff", "radius": 5, "brightness": 1.9, "lifetime": 0, "fog": 0.15}},
+    "shroud-glow-shorter": {"light": {"color": "#64bcff", "radius": 7, "brightness": 1.9, "lifetime": 0, "fog": 0.15}},
+    "shroud-glow-longer": {"light": {"color": "#64bcff", "radius": 11, "brightness": 1.9, "lifetime": 0, "fog": 0.15}},
+    "shroud-glow-longest": {"light": {"color": "#64bcff", "radius": 13, "brightness": 1.9, "lifetime": 0, "fog": 0.15}},
+    "guardian-glow": {"light": {"color": "#ff904b", "radius": 10, "brightness": 3.4, "lifetime": 0}},
+    "guardian-glow-shortest": {"light": {"color": "#ff904b", "radius": 6, "brightness": 3.4, "lifetime": 0}},
+    "guardian-glow-shorter": {"light": {"color": "#ff904b", "radius": 8, "brightness": 3.4, "lifetime": 0}},
+    "guardian-glow-longer": {"light": {"color": "#ff904b", "radius": 12, "brightness": 3.4, "lifetime": 0}},
+    "guardian-glow-longest": {"light": {"color": "#ff904b", "radius": 14, "brightness": 3.4, "lifetime": 0}},
+    "wayfarer-glow": {"light": {"color": "#ffe8bf", "radius": 15, "brightness": 2.1, "lifetime": 0}},
+    "wayfarer-glow-shortest": {"light": {"color": "#ffe8bf", "radius": 11, "brightness": 2.1, "lifetime": 0}},
+    "wayfarer-glow-shorter": {"light": {"color": "#ffe8bf", "radius": 13, "brightness": 2.1, "lifetime": 0}},
+    "wayfarer-glow-longer": {"light": {"color": "#ffe8bf", "radius": 17, "brightness": 2.1, "lifetime": 0}},
+    "wayfarer-glow-longest": {"light": {"color": "#ffe8bf", "radius": 19, "brightness": 2.1, "lifetime": 0}},
+    "arcanist-glow": {"light": {"color": "#c3a1ff", "radius": 11, "brightness": 2.8, "lifetime": 0}},
+    "arcanist-glow-shortest": {"light": {"color": "#c3a1ff", "radius": 7, "brightness": 2.8, "lifetime": 0}},
+    "arcanist-glow-shorter": {"light": {"color": "#c3a1ff", "radius": 9, "brightness": 2.8, "lifetime": 0}},
+    "arcanist-glow-longer": {"light": {"color": "#c3a1ff", "radius": 13, "brightness": 2.8, "lifetime": 0}},
+    "arcanist-glow-longest": {"light": {"color": "#c3a1ff", "radius": 15, "brightness": 2.8, "lifetime": 0}}
+  }
+}

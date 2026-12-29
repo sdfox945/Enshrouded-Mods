@@ -2,7 +2,7 @@
 
 Embervale Loot Multipliers by Kelaren tunes loot quality, drop quantities, terrain mining yields and recurring farm production in Enshrouded. **1.0.0** requires stock **Kiln 0.2.0-dev.33.40** or a newer compatible release with Mod API **0.2.81** or later. [Settings and production](docs/SETTINGS_AND_PRODUCTION.md) · [Mining coverage](docs/MINING_091.md)
 
-[Download 1.0.0](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-loot-multipliers-v1.0.0)
+[Nexus Mods](https://www.nexusmods.com/enshrouded/mods/595) · [GitHub release](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-loot-multipliers-v1.0.0)
 
 ## Installation model
 

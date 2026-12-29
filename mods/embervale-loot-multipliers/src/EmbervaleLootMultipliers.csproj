@@ -1,0 +1,20 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.33.40">
+  <PropertyGroup>
+    <KilnModId>embervale-loot-multipliers</KilnModId>
+    <KilnModName>Embervale Loot Multipliers</KilnModName>
+    <Version>1.0.0</Version>
+    <Authors>Kelaren</Authors>
+    <Description>Configure loot quality, drop and mining quantities, personal bonus gear, and farm and fruit tree production.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/sdfox945/Enshrouded-Mods</PackageProjectUrl>
+    <KilnSide>both</KilnSide>
+    <KilnClients>none</KilnClients>
+    <PathMap>$(MSBuildProjectDirectory)=/_/src</PathMap>
+    <KilnServices>Abilities;Blocks;Chat;Client;Combat;Content;Creatures;Game;Gameplay;Items;Network;Permissions;Players;Registry;Settings;Spawn;Taming;Ui;World</KilnServices>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="art/*.png" LogicalName="ELM.Art.%(Filename).png" />
+    <KilnDependency Include="kiln" Version=">=0.2.0-dev.33.40" />
+    <KilnIncompatible Include="loot-overhaul" Version="*" />
+  </ItemGroup>
+</Project>

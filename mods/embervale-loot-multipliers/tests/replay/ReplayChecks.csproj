@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(KilnHost)/Kiln.*.dll" Exclude="$(KilnHost)/Kiln.Host.dll" />
+    <Reference Include="$(KilnTestSupport)/Kiln.Host.dll;$(KilnTestSupport)/Kiln.TestKit.dll;$(KilnTestSupport)/xunit.v3.*.dll" />
+  </ItemGroup>
+</Project>

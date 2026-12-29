@@ -1,0 +1,4 @@
+.deps/
+.work/
+**/bin/
+**/obj/

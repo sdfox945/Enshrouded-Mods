@@ -1,0 +1,8 @@
+{
+  "version": "0.2.0-dev.33.40",
+  "releaseUrl": "https://github.com/Kiln-Team/kiln/releases/download/v0.2.0-dev.33.40",
+  "packages": {
+    "Kiln.Api.0.2.0-dev.33.40.nupkg": "749e243eda704bf43eb74dd314888e77c47bd8b677cd49d08f323b1a9212a453",
+    "Kiln.Sdk.0.2.0-dev.33.40.nupkg": "a3cc35d4afc8d7e79b37689a1fc70937e6923d126120c67015c4abd01cc2cb10"
+  }
+}

@@ -36,6 +36,8 @@ An existing approval covering the same operation and low-space condition is suff
 
 ## Tests and checkpoints
 
+Register each temporary deployment and secondary runtime when installed. Record the owner and continuing use of shared, incremental, borrowed or protected resources separately. Finalize the entire operation under its existing lease after all borrowed targets have been restored and checked. Report test outcome, restoration and housekeeping independently. Record missing or changed inputs, unresolved results, locked copies and cleanup failures as holds. An interrupted job can recover its baseline without rerunning completed tests. Keep the original result and a separate recovery record. Retirement after a hold requires a new review.
+
 Use the [test manager](../../tools/test-manager/README.md#successful-run-housekeeping). Retain the result, relevant logs, restoration and installation receipts, input versions and hashes, configuration, environment identity, exact fixtures, repro steps and necessary screenshots. Exclude credentials from reports. Preserve saves, persistent data and independent backups. Keep failing, interrupted, pending, diagnostic and unresolved runs until resolved or explicitly released. An interrupted marker requires the normal recovery procedure. Recovery itself never authorizes cleanup.
 
 After complete success, release redundant deployed inputs, temporary game overlays, runtime members, extractions and packaging stages only when proven disposable. Keep incremental products while they save rebuilds. Preserve exceptions for inspection, active comparisons or unresolved warnings.
@@ -52,6 +54,18 @@ Keep compact evidence after housekeeping. Avoid permanent absolute paths to disp
 | Backups and logs | Back up affected inputs narrowly. Keep the last verified restore source and active rollback points. Rotate by purpose after a successor is verified. Exclude backup destinations from their own input. Keep relevant logs and failure traces, avoid repeated full snapshots. |
 | Research and media | Reuse validated datasets by source build and extraction recipe. Release owned temporary extraction or conversion outputs only after verifying results and regeneration. Keep original media, approved artwork, attribution, licenses and unique captures. |
 | Worktrees | Review large generated outputs at milestones and closure. Never automatically remove repositories, branches, worktrees, unique commits, indexes, ignored source, untracked work or local changes. |
+
+## Framework and build lifecycle
+
+Keep the accepted gameplay runtime, previous verified rollback and each pending candidate independent. Acceptance precedes any change to the rollback window. Preserve the matching stock rollback, role manifests, compatibility controls, exact upstream identities, contribution patches, build recipe and current incremental state. For experiments keep the active candidate, stock and independent comparison variants, references and pending review or debugging inputs. Separate mod integration and release preparation from these families.
+
+Reuse verified local feeds and immutable inputs. Key writable build slots by family, role and source/toolchain identities with one writer per slot. Reuse a compatible extraction only after checking its provenance. Store final packages and proof outside temporary stages. Keep symbols and exact sealed files while required. Prefer a tested reconstruction recipe to indefinite historical execution when the owner has released that requirement. Existing resources still require separate retirement approval.
+
+## Scoped storage review
+
+Use [operation accounting](../../tools/test-manager/README.md#operation-accounting) for substantial generated output. Measure owned paths at start, material staging boundaries and closeout. Separate logical size, allocation, shared bytes, verified releases and net retained change. Report partial measurements and observed peaks as such. Review related operations together. Avoid rescanning the workspace or hashing unchanged game data for routine reporting.
+
+Use **1 GiB** of new retained generated output for a brief review and **5 GiB** for an explicit explanation, owner and future review condition. A **525 GiB** measured workspace or **under 150 GiB** free on the working drive prompts a scoped review. These configurable indicators are informational. They confer no deletion authority and do not stop development. Existing preflight space rules still apply.
 
 ## Existing sessions and worktrees
 

@@ -17,6 +17,8 @@ import time
 import uuid
 import zipfile
 
+import storage_accounting as accounting
+
 
 class Blocked(RuntimeError):
     pass
@@ -90,6 +92,7 @@ class Lease:
         self.path = path
 
     def __enter__(self):
+        self.operations = []
         self.file = self.path.open("a+b", buffering=0)
         try:
             if os.fstat(self.file.fileno()).st_size == 0:
@@ -107,11 +110,18 @@ class Lease:
         return self
 
     def __exit__(self, *args):
-        self.file.close()
+        try:
+            for op in self.operations:
+                if not op.finished:
+                    op.retain("interrupted", "Lease ended before explicit closeout")
+        finally:
+            self.file.close()
 
-    def results(self, workspace, run):
+    def results(self, workspace, run, *, owner=None, operation=None, inputs=None):
         """Only a newly created result directory, never a recovery or an old run."""
-        return RunStorage(self, workspace, run)
+        op = RunStorage(self, workspace, run, owner=owner, operation=operation, inputs=inputs)
+        self.operations.append(op)
+        return op
 
 
 class Transaction:
@@ -210,28 +220,78 @@ def _checked_copy(path, digest, index=None):
     require(index is None or index == current, f"File replaced: {path.name}")
     before = path.stat()
     require(sha(path) == digest, f"Copy changed: {path.name}")
-    return path, current, before.st_size, before.st_mtime_ns
+    return path, current, before.st_size, before.st_mtime_ns, digest
 
 
 def _release_files(root, plan, summary):
-    # Never remove a directory tree. Only unlink positively identified, unchanged files.
-    for target, index, size, modified in plan:
+    # Release only verified leaves. Empty parents and unknown siblings are outside the plan.
+    summary["physical_released"] = 0
+    for target, index, size, modified, digest in dict.fromkeys(plan):
         try:
-            require(target.is_relative_to(root) and independent(clean_path(target)) == index
-                    and target.stat().st_size == size and target.stat().st_mtime_ns == modified,
-                    "Output replaced")
-            target.unlink()
+            require(target.is_relative_to(root), "Output outside operation")
+            allocated = accounting.release_copy(clean_path(target), index, size, modified, digest)
+            try:
+                target.lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                raise Blocked(f"Output still present: {target}")
+            summary["physical_released"] += allocated
             summary["removed"] += 1
             summary["bytes"] += size
         except (OSError, Blocked) as error:
             summary["held"].append(str(error))
-    # Only an empty parent of a selected file can disappear. Unknown siblings stay.
-    parents = {p for target, *_ in plan for p in target.parents if p != root and p.is_relative_to(root)}
-    for parent in sorted(parents, key=lambda p: -len(p.parts)):
+
+
+class BuildStage:
+    """Own one new scratch scope. Only copies made by this object can be released."""
+
+    def __init__(self, parent, owner, operation, *, inputs=None):
+        self.root = clean_path(parent) / ("stage-" + uuid.uuid4().hex)
+        self.root.mkdir()
+        self.owner = identity(self.root)
+        self.finished = False
+        self.copies = {}
+        self.usage = accounting.Operation(owner, operation, [self.root], inputs=inputs)
+        accounting.new_record(self.root / "storage-open.json", self.usage.data)
+
+    def stage_copy(self, source, relative, digest):
+        require(not self.finished and identity(clean_path(self.root)) == self.owner, "Inactive stage")
+        require(not source.is_relative_to(self.root) and sha(clean_path(source)) == digest, "Input differs")
+        dest = scoped(self.root, "copies/" + relative)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with source.open("rb") as reader, dest.open("xb") as writer:
+            shutil.copyfileobj(reader, writer)
+        self.copies[dest] = source, digest, independent(dest)
+        return dest
+
+    def finish(self, evidence, *, passed):
+        if self.finished:
+            return
+        self.finished = True
+        summary = dict(removed=0, bytes=0, held=[], test_status="unverified")
         try:
-            clean_path(parent).rmdir()
-        except (OSError, Blocked):
-            pass
+            require(identity(clean_path(self.root)) == self.owner, "Replaced build stage")
+            require(passed is True and evidence not in self.copies, "Keep failed or incomplete build")
+            proof = read(clean_path(evidence))
+            require(proof.get("verified") is True and not any(proof.get(k) for k in ("error", "failed", "errors"))
+                    and proof.get("passed") is not False, "Build verification missing or failed")
+            summary["test_status"] = "verified"
+            self.usage.sample()
+            plan = []
+            ledger = []
+            for dest, (source, digest, index) in self.copies.items():
+                ledger.append(dict(path=str(dest.relative_to(self.root)), source=str(source), sha256=digest))
+                try:
+                    require(sha(clean_path(source)) == digest, "Missing or changed build input")
+                    plan.append(_checked_copy(dest, digest, index))
+                except (OSError, Blocked) as error:
+                    summary["held"].append(str(error))
+            accounting.new_record(self.root / "storage.json", ledger)
+            _release_files(self.root, plan, summary)
+        except Exception as error:
+            summary["held"].append(str(error))
+        return terminal(self, summary, "partial" if summary["held"] else "complete")
 
 
 class BundleScratch:
@@ -243,13 +303,23 @@ class BundleScratch:
         self.root = clean_path(parent) / (prefix + uuid.uuid4().hex)
         self.root.mkdir()
         self.owner = identity(self.root)
+        self.finished = False
+        self.usage = accounting.Operation(parent.name, self.root.name, [self.root])
+        accounting.new_record(self.root / "storage-open.json", self.usage.data)
 
     def finish(self, evidence, *, stage=None, installed=None):
         """After verification, retain receipts, templates, sentinels, reports and all unknown files."""
+        if self.finished:
+            return
+        self.finished = True
         summary = {"removed": 0, "bytes": 0, "held": [], "sources": []}
         try:
-            require(identity(clean_path(self.root)) == self.owner and read(clean_path(evidence)),
-                    "Missing packaging evidence or replaced root")
+            require(identity(clean_path(self.root)) == self.owner, "Replaced root")
+            self.usage.sample()
+            proof = read(clean_path(evidence))
+            require(proof and isinstance(proof, dict) and not any(proof.get(k) for k in ("error", "failed", "errors"))
+                    and all(proof.get(k) is not False for k in ("passed", "verified", "restored", "complete"))
+                    and (stage or installed), "Missing or unsuccessful packaging evidence")
             plan = []
             if stage:
                 archive, digest = stage
@@ -290,18 +360,40 @@ class BundleScratch:
             with (self.root / "storage.json").open("x", encoding="utf-8") as out:
                 json.dump(summary["sources"], out)
             _release_files(self.root, plan, summary)
-            with (self.root / "housekeeping.json").open("x", encoding="utf-8") as out:
-                json.dump(summary, out)
-            if summary["held"]:
-                print(f"Review retained copies in {self.root}", file=sys.stderr)
         except Exception as error:
-            print(f"Bundle scratch retained or incomplete: {self.root}: {error}", file=sys.stderr)
+            summary["held"].append(str(error))
+        return terminal(self, summary, "partial" if summary["held"] else "complete")
+
+
+def terminal(operation, summary, status):
+    """Create a separate terminal receipt. Never rewrite a test verdict."""
+    try:
+        require(identity(clean_path(operation.root)) == operation.owner, "Replaced operation root")
+        if summary["held"] and not summary["removed"] and status == "partial":
+            status = "held"
+        summary["status"] = status
+        reason = "; ".join(summary["held"]) or "Verified registered copies released. Preserve evidence and unknown files."
+        review = summary.get("review") or ("Owner review before any later retirement" if status != "complete"
+                                           else "Normal retention review")
+        summary["accounting"] = operation.usage.close(reason, review, recovered=summary.get("physical_released", 0))
+        if "explain retention" in summary["accounting"]["indicators"]:
+            summary["review_required"] = True
+            print(f"Review retained outputs and record the continuing requirement: {operation.root}", file=sys.stderr)
+        if summary["accounting"]["net_allocated"] is None and status == "complete":
+            summary["status"] = "measurement incomplete"
+        accounting.new_record(operation.root / "housekeeping.json", summary)
+        if summary["status"] != "complete":
+            print(f"Housekeeping {summary['status']}: {operation.root}", file=sys.stderr)
+    except Exception as error:
+        summary["status"] = "receipt incomplete"
+        print(f"Housekeeping receipt unavailable: {operation.root}: {error}", file=sys.stderr)
+    return summary
 
 
 class RunStorage:
     """In-memory ownership for one new, leased run. No discovery or retroactive sweep."""
 
-    def __init__(self, lease, workspace, run):
+    def __init__(self, lease, workspace, run, *, owner=None, operation=None, inputs=None):
         self.lock, self.root = lease.file, clean_path(run)
         self.marker = scoped(workspace, "testing/leases/active.json")
         require(not lease.file.closed and Path(lease.file.name) == self.marker.with_name("pair.lock"),
@@ -316,18 +408,61 @@ class RunStorage:
         self.receipts = {}
         self.holds = []
         self.finished = False
+        self.usage = accounting.Operation(owner or re.sub(r"-[a-f0-9]{8,}$", "", run.name),
+                                          operation or run.name, [run], inputs=inputs)
+        accounting.new_record(run / "storage-open.json", self.usage.data)
 
-    def _record(self, tx, dest, source, hashes, *, bundle=None, tools=False, package=None):
-        require(tx.prepared and not tx.restored and tx.run.is_relative_to(self.root)
+    def retain(self, status, reason, *, review="Owner review before any later retirement", test_status=None):
+        if self.finished:
+            return
+        require(status in ("interrupted", "manual pending", "failed or incomplete", "kept comparison"),
+                "Expected a retained-run status")
+        self.finished = True
+        return terminal(self, {"removed": 0, "bytes": 0, "physical_released": 0,
+            "held": [*self.holds, reason], "registered_groups": len(self.groups),
+            "review": review,
+            "restored": all(tx.restored for tx in self.transactions) if self.transactions else None,
+            "test_status": test_status or status}, status)
+
+    def _check_coverage(self):
+        # Discover unregistered installer receipts for review only.
+        known = {tx.run / "generated/kiln/.install.json" for tx in self.receipts}
+        for directory, folders, files in os.walk(self.root, onerror=self._walk_error):
+            current = Path(directory)
+            folders[:] = [name for name in folders if name not in ("baseline", "world", "savegame", "characters")
+                          and not (getattr((current / name).lstat(), "st_file_attributes", 0) & 0x400)]
+            if ".install.json" in files and current.name == "kiln" and current.parent.name == "generated":
+                if current / ".install.json" not in known:
+                    self.holds.append(f"Unregistered installer scope: {current.relative_to(self.root)}")
+
+    def _walk_error(self, error):
+        self.holds.append(f"Unverified scope: {error}")
+
+    def borrowed(self, tx):
+        """Enroll a prepared transaction, including lanes with no copied packages."""
+        require(not self.finished and not self.lock.closed and tx.prepared and not tx.restored and tx.run.is_relative_to(self.root)
                 and not self.root.is_relative_to(tx.root) and not tx.root.is_relative_to(self.root),
                 "Unowned or completed transaction")
         self.transactions.add(tx)
+        self.usage.borrowed.add(tx.run / "baseline")
+
+    def _record(self, tx, dest, source, hashes, *, bundle=None, tools=False, package=None):
+        self.borrowed(tx)
         # Capture the actual staged file identity before starting the test.
         files = {}
         for name, digest in hashes.items():
             path = scoped(dest, name)
             files[name] = (digest, independent(path))
+        require(files, "No eligible registered leaves")
         base = tx.run / ("kiln-data/cooktools" if tools else "generated")
+        journal = clean_path(self.root / "storage-groups.jsonl")
+        if self.groups:
+            require(independent(journal) == self.journal_id, "Changed registration journal")
+        with journal.open("a" if self.groups else "x", encoding="utf-8") as stream:
+            self.journal_id = independent(journal)
+            stream.write(json.dumps({"group": len(self.groups)+1, "under": str(base.relative_to(self.root)),
+                "source": str(source), "files": len(files), "bundle": bundle, "package": package,
+                "registered": utc()}) + "\n")
         self.groups.append((tx, base, clean_path(source), files, bundle, tools, package))
 
     def installed(self, tx, archive, *, game=None):
@@ -344,7 +479,8 @@ class RunStorage:
                 source, qualified = game
                 files = {n: h for n, h in qualified.items() if re.fullmatch(
                     r"enshrouded(?:_server)?\.(?:exe|kfc|kfc_resources)|enshrouded_(?:016|054)\.dat|nvngx_dlss\.dll|libxess\.dll", n)}
-                self._record(tx, tx.root, source, files)
+                if files:
+                    self._record(tx, tx.root, source, files)
         except (OSError, Blocked, KeyError, TypeError, ValueError) as error:
             self.holds.append(str(error))
             print(f"Retaining unconfirmed test inputs: {error}", file=sys.stderr)
@@ -404,26 +540,38 @@ class RunStorage:
         """Invoke after the final verdict and baseline checks, still inside the same lease."""
         if self.finished:
             return
+        if passed is not True:
+            return self.retain("failed or incomplete", "Whole-operation success was not established")
         self.finished = True
-        if not passed:
-            return
-        summary = {"removed": 0, "bytes": 0, "held": self.holds, "inputs": []}
+        summary = {"removed": 0, "bytes": 0, "held": self.holds, "inputs": [],
+                   "registered_groups": len(self.groups), "test_status": "unverified", "restored": None}
         try:
             require(not self.lock.closed and not read(clean_path(self.marker))["active"], "Lease or recovery pending")
             require(identity(clean_path(self.root)) == self.owner, "Replaced run root")
+            require(not (self.root / "housekeeping.json").exists(), "Unexpected terminal receipt")
             require(evidence.parent == self.root and evidence.name in ("suite.json", "result.json"),
                     "Missing final evidence")
             verdict = read(clean_path(evidence))
             require(isinstance(verdict, dict) and verdict, "Empty final evidence")
-            for result in [verdict, *(v for v in verdict.values() if isinstance(v, dict))]:
-                require(not any(result.get(k) for k in ("error", "errors", "failed", "registration_findings"))
+            self.usage.sample()
+            results = [verdict, *(v for v in verdict.values() if isinstance(v, dict))]
+            require(any(result.get(k) is True for result in results for k in
+                        ("restored", "baseline_restored", "baseline_verified", "overlay_restored", "passed")),
+                    "Missing positive completion evidence")
+            summary["restored"] = all(t.restored for t in self.transactions) if self.transactions else None
+            for result in results:
+                require(not any(result.get(k) for k in ("error", "errors", "failed", "registration_findings", "severe"))
                         and all(result.get(k) is not False for k in
-                                ("restored", "baseline_restored", "overlay_restored"))
+                                ("passed", "complete", "functional", "restored", "baseline_verified", "baseline_restored", "overlay_restored"))
+                        and result.get("manual_review") in (None, True, "passed", "accepted", "approved")
+                        and result.get("exit") in (None, 0)
                         and (result.get("startup") is not False or result.get("cooks"))
                         and all(c.get("exit") == 0 for c in result.get("cooks", []))
-                        and not any(t.get("exit") or t.get("failed") or t.get("skipped")
+                        and not any(t.get("exit") != 0 or t.get("failed") or t.get("skipped") or not t.get("passed")
                                     for t in result.get("tests", [])), "Unresolved test evidence")
+            summary["test_status"] = "passed"
             require(all(t.restored for t in self.transactions), "Incomplete restoration")
+            self._check_coverage()
             for tx, digest in self.receipts.items():
                 require(tx.restored and "kiln" in tx.parked
                         and sha(clean_path(tx.run / "generated/kiln/.install.json")) == digest,
@@ -452,12 +600,9 @@ class RunStorage:
                 os.fsync(out.fileno())
             _release_files(self.root, plan, summary)
             del summary["inputs"]
-            with (self.root / "housekeeping.json").open("x", encoding="utf-8") as out:
-                json.dump(summary, out, indent=2)
-            if summary["held"]:
-                print(f"Review retained copies in {self.root}", file=sys.stderr)
         except Exception as error:
-            print(f"Housekeeping incomplete in {self.root}: {error}", file=sys.stderr)
+            summary["held"].append(str(error))
+        return terminal(self, summary, "partial" if summary["held"] else "complete")
 
 
 def processes_stopped(paths):
@@ -670,6 +815,8 @@ def run_server(workspace, config, profile, root, exe, run, result_root, *, stora
     proc = None
     try:
         tx.prepare(SERVER_STATE)
+        if storage:
+            storage.borrowed(tx)
         write(root / "enshrouded_server.json", settings)
         admin = run / "baseline/kiln/mods/kiln-admin"
         if admin.is_dir():
@@ -709,7 +856,7 @@ def run_server(workspace, config, profile, root, exe, run, result_root, *, stora
     finally:
         assert_targets_idle(workspace, config)
         tx.restore(SERVER_STATE)
-        output["baseline_restored"] = True
+        output["baseline_restored"] = tx.restored
         write(run / "summary.json", output)
     return output
 
@@ -733,6 +880,7 @@ def run_cook(workspace, config, profile, root, run, *, storage=None):
         assert_targets_idle(workspace, config)
         tx.prepare(COOK_STATE)
         if storage:
+            storage.borrowed(tx)
             storage.copied(tx, tools, run / "kiln-data/cooktools", config["cook_tools_fingerprint"], tools=True)
         with OwnedJob() as job:
             for package, _ in chosen:
@@ -751,7 +899,7 @@ def run_cook(workspace, config, profile, root, run, *, storage=None):
     finally:
         assert_targets_idle(workspace, config)
         tx.restore(COOK_STATE)
-        output["baseline_restored"] = True
+        output["baseline_restored"] = tx.restored
         write(run / "summary.json", output)
     return output
 
@@ -795,7 +943,8 @@ def suite(workspace, config, testing, names, profiles, marker, *, lease=None, ke
     verify_files(root, server["immutable"])
     results_root = testing / "results"
     batch = results_root / (datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8])
-    storage = lease.results(workspace, batch) if lease and not keep else None
+    storage = lease.results(workspace, batch, owner="shared testing", operation=",".join(names),
+                            inputs={n: profiles[n]["runtime"] for n in names}) if lease else None
     if not storage:
         batch.mkdir()
     records = {}
@@ -827,10 +976,16 @@ def suite(workspace, config, testing, names, profiles, marker, *, lease=None, ke
     verify_files(root, server["immutable"])
     write(batch / "suite.json", records)
     write(marker, {**read(marker), "active": False, "closed": utc()})
-    print(json.dumps({"run": str(batch), "results": records}, indent=2))
     success = all(passed(records[n], profiles[n]) for n in names)
+    closeout = None
     if storage:
-        storage.finish(batch / "suite.json", passed=success)
+        if keep:
+            closeout = storage.retain("kept comparison" if success else "failed or incomplete",
+                                      "Explicit --keep-generated", test_status="passed" if success else None)
+        else:
+            closeout = storage.finish(batch / "suite.json", passed=success)
+    print(json.dumps({"run": str(batch), "results": records,
+                      "housekeeping": closeout["status"] if closeout else "unavailable"}, indent=2))
     return not success
 
 
@@ -887,6 +1042,10 @@ def main():
                     COOK_STATE if role == "cook" else SERVER_STATE)
             verify_files(root, target["immutable"])
             write(marker, {**state, "active": False, "recovered": utc()})
+            if (saved / "storage-open.json").is_file():
+                accounting.new_record(saved / ("restoration-" + uuid.uuid4().hex + ".json"),
+                    {"restored": True, "time": utc(), "status": "recovered, evidence held",
+                     "review": "Inspect original verdict and surviving inputs before any retirement."})
             print("Scoped baseline restored and verified")
             return 0
         require(not state.get("active"), "An interrupted run needs explicit recovery")

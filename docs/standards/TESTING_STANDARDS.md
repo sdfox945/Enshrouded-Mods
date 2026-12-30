@@ -40,6 +40,8 @@ Prefer loopback and freshly restored disposable fixtures. Keep patched and stock
 
 ## Exclusive runtime ownership
 
+Use the [shared closeout protocol](../../tools/test-manager/README.md#successful-run-housekeeping) for the whole operation, including secondary overlays. Register copies on creation. Verify baseline restoration before finalizing under the same lease. Keep failed, interrupted and pending manual evidence with a reason and owner. A successful test can still have incomplete housekeeping. Use [scoped review indicators](WORKSPACE_STORAGE_STANDARDS.md#scoped-storage-review) for material retention.
+
 The manager acquires one OS-backed lease for the entire pair. Use its read-only plan before each run, then opt in with `--execute`. The run stores package and runtime provenance, fixture and process records, and recovery intent. A stale marker requires explicit recovery after image/path verification. Time alone does not clear ownership. Restore the verified baseline before releasing the lease. Offline builds can proceed independently if they use their own outputs.
 
 ## Gameplay-mode validation

@@ -160,6 +160,7 @@ public sealed partial class EmbervaleReforgedMod
 
     private async Task UpgradeStation(Player actor,Session session,ForgeRequest request,InventoryContents inventory,ForgeStock stock)
     {
+        int world=Volatile.Read(ref _forgeWorld);
         var player=actor.Entity;
         var station=session.Station.Id;
         var progress=session.View.Progress!;
@@ -217,6 +218,7 @@ public sealed partial class EmbervaleReforgedMod
                 EntityData.Set(station,StationKey,work);
                 Log.Info($"Crucible order {work.Id:N}, tier {tier} to {tier+1}, payment ticket {ticket}, {work.Cost}.");
                 var receipt=await Receipt(ticket);
+                if (!SameForgeWorld(world)) return;
                 if (!session.Station.IsAlive || Pending(station)?.Id!=work.Id)
                 {
                     Log.Warn($"Check Crucible order {work.Id:N}, lost station during payment. Receipt {receipt}.");
@@ -239,7 +241,8 @@ public sealed partial class EmbervaleReforgedMod
             }
             if (!work.Ready(TierOf(station),request.Target)) return;
             // If access changed during the native step the paid order stays on this station.
-            if (!ValidVisit(player,session,Environment.TickCount64) ||
+            if (!_sessions.TryGetValue(player,out var open) || !ReferenceEquals(open,session) ||
+                !ValidVisit(player,session,Environment.TickCount64) ||
                 Players.Find(player) is not { } buyer || StationAccess(buyer,station,true,true,work).Length>0 ||
                 !ReferenceEquals(session.Rules,Rules()) || progress.RequireFlame &&
                 (WorldProgress.FlameLevel??0)<progress.Tiers[tier].Flame)
@@ -284,6 +287,7 @@ public sealed partial class EmbervaleReforgedMod
             QueueCrucible(next);
             SendRefreshing(player,session);
             await Context.Scheduler.NextTick();
+            if (!SameForgeWorld(world)) return;
             Log.Info($"Crucible order {work.Id:N} installed tier {tier+1}.");
             foreach (var (id,visit) in _sessions.Where(p=>p.Value.Station==session.Station).ToArray())
             {
@@ -293,9 +297,12 @@ public sealed partial class EmbervaleReforgedMod
         }
         finally
         {
-            _upgrading.Exit(station);
-            if (session.Station.IsAlive && Pending(station)!=null) Guard(station);
-            else ReleaseGuard(station);
+            if (SameForgeWorld(world))
+            {
+                _upgrading.Exit(station);
+                if (session.Station.IsAlive && Pending(station)!=null) Guard(station);
+                else ReleaseGuard(station);
+            }
         }
     }
 }

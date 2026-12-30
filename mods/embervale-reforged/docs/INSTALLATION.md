@@ -10,12 +10,14 @@ Use Windows x64 and [Kiln](https://frostdev.io/kiln/wiki/install). The public su
 
 Close each game or stop the intended server before replacing files. Use [Kiln’s import instructions](https://frostdev.io/kiln/wiki/install#mods-as-one-kiln-file) for the managed archive. For manual installation, merge the ZIP’s kiln folder into the corresponding game or server root. Preserve these paths relative to that root.
 
-- kiln/mods/embervale-reforged-1.0.0.kiln
+- kiln/mods/embervale-reforged-1.0.1.kiln
 - kiln/native/ember-crucible-native/ember-crucible-native.dll
 - kiln/native/ember-crucible-native/native.json
 
 Keep the accompanying native LICENSE alongside the binary. Enable the managed mod in the intended Kiln profile. If you used a folder-based managed install, set it aside before switching to the archive because Kiln gives the folder precedence. Keep one matching managed copy and one companion in each location. Start the host or server and clients after all peers are updated.
 
 The server or local host controls progression, materials, access and item changes. A matching client supplies the interface and custom presentation. Companion-dependent paid actions can be unavailable when the companion is missing. A client that lacks the managed mod cannot satisfy the server's required mod check.
+
+To update from 1.0.0, replace the managed archive on the host or dedicated server and every playing client. Keep native companion 0.4.0 if it is already installed.
 
 See [configuration](CONFIGURATION.md) and [updating, recovery and safe removal](MIGRATION.md).

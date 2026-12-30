@@ -74,8 +74,9 @@ public sealed partial class EmbervaleReforgedMod
 
     private void BenchClosed()
     {
+        var closing=Interlocked.Exchange(ref _localForgeVisit,null);
         if (_benchOpen && _bench.View.Token!=Guid.Empty && _benchWorld==Client.ClientWorldSession && Client.InGame)
-            SendBenchRequest(new(_bench.View.Token,0,ForgeAction.Close,0,_bench.View.Visit));
+            SendBenchRequest(new(_bench.View.Token,0,ForgeAction.Close,0,_bench.View.Visit),closing);
         _wheelActive = false;
         _layout.Scroll.Release();
         _repeat.Reset();
@@ -127,6 +128,7 @@ public sealed partial class EmbervaleReforgedMod
             if (view.Open)
             {
                 _benchWorld = Client.ClientWorldSession;
+                _localForgeVisit = new(_benchWorld,view.Visit);
                 _benchOpen = true;
                 _benchScreen?.Open();
                 _focusVisible = _padMode;
@@ -166,7 +168,9 @@ public sealed partial class EmbervaleReforgedMod
         if (ui.Width < 1 || ui.Height < 1) return;
         long now = Environment.TickCount64;
         _bench.Preferences(_purchasePreferences);
-        if (Interlocked.Exchange(ref _sendFailed, 0) != 0) _bench.Failure("The host did not receive the request.");
+        if (Interlocked.Exchange(ref _sendFailed,null) is { } failed &&
+            failed.Visit==_bench.View.Visit && failed.Token==_bench.View.Token)
+            _bench.Failure("The host did not receive the request.");
         var port = BenchPort.Fit(ui.Width, ui.Height, _benchScale);
         var pad = PadInput.Available ? PadInput.Read(Volatile.Read(ref _padIndex)) : default;
         var held = pad.Connected ? pad.Buttons : PadButtons.None;
@@ -353,17 +357,5 @@ public sealed partial class EmbervaleReforgedMod
         { return default; }
     }
 
-    private int _sendFailed;
-    private void SendBenchRequest(ForgeRequest request)
-    {
-        var world = _benchWorld;
-        Client.Post(() =>
-        {
-            if (!Client.InGame || Client.ClientWorldSession != world) return;
-            if (Client.IsHosting) _ = ExecuteRequest(Client.LocalPlayer, request);
-            else if (_channel?.SendToServer(request) != true && request.Action is not (ForgeAction.Refresh or ForgeAction.Close or ForgeAction.Recover))
-                Interlocked.Exchange(ref _sendFailed, 1);
-        });
-    }
 }
 #pragma warning restore KILNX033

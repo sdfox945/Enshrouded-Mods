@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed an issue that could cause Kiln to disable Embervale Reforged while the Gear Bench was open in solo or player-hosted co-op. Gear Bench refreshes and purchases now use the host's server tick.
+- Replace the managed package on the host or dedicated server and every playing client. Keep native companion 0.4.0.
+
 ## 1.0.0
 
 Initial public release of standalone Embervale Reforged.

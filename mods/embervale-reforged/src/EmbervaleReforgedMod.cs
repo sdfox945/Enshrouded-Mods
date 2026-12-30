@@ -37,6 +37,7 @@ public sealed partial class EmbervaleReforgedMod : Mod
         }
 
         Context.Tick.Pre += SweepForge;
+        _forgeDispatchActive = true;
         _channel = Network.Channel(ModId + ":forge", "8", maxMessageBytes: 512 * 1024)
             .RegisterJson<ForgeRequest>(ReceiveForgeRequest, NetDirection.ToServer)
             .RegisterJson<ForgeView>((view, _) => ReceiveForgeView(view), NetDirection.ToClient)
@@ -48,6 +49,8 @@ public sealed partial class EmbervaleReforgedMod : Mod
 
     public override void OnUnload()
     {
+        _forgeDispatchActive = false;
+        Interlocked.Increment(ref _forgeWorld);
         _forgeInputGuard?.Dispose();
         StopGemServices();
         StopOrrery();
@@ -59,6 +62,7 @@ public sealed partial class EmbervaleReforgedMod : Mod
         ReleaseGuards();
         DisposeGearBench();
         _sessions.Clear();
+        _busy.Clear();
     }
 
     [Command("lootforge", Description = "How to use the Ember Crucible")]
@@ -117,12 +121,6 @@ public sealed partial class EmbervaleReforgedMod : Mod
         TierOf(station)>0 && World.Available && World.Position(player) is { } playerPosition &&
         World.Position(station) is { } stationPosition && playerPosition.DistanceTo(stationPosition) <= RangeMetres;
 
-    private void ReceiveForgeRequest(ForgeRequest request, NetContext context)
-    {
-        if (!context.Player.IsNone)
-            _ = ExecuteRequest(context.Player, request);
-    }
-
     private long _sweepAfter;
     private void SweepForge(in TickInfo tick)
     {
@@ -142,6 +140,7 @@ public sealed partial class EmbervaleReforgedMod : Mod
     [Subscribe]
     private void EndForgeWorld(ServerStoppingEvent _)
     {
+        Interlocked.Increment(ref _forgeWorld);
         _sessions.Clear();
         _busy.Clear();
         _priceDiagnostics.Clear();
@@ -166,9 +165,8 @@ public sealed partial class EmbervaleReforgedMod : Mod
             actor is { IsDead:false }, session.Station.IsAlive && AtForge(player,session.Station.Id));
     }
 
-    private async Task ExecuteRequest(EntityId player, ForgeRequest request)
+    private async Task ExecuteRequest(EntityId player, ForgeRequest request, Session session)
     {
-        if (!_sessions.TryGetValue(player, out var session) || request.Visit != session.View.Visit) return;
         if (request.Action == ForgeAction.Close)
         {
             _sessions.Remove(player);
@@ -278,12 +276,6 @@ public sealed partial class EmbervaleReforgedMod : Mod
             var result=await Purchase(player,current,row.View,request,stock,session.View,session.Rules);
             await SettlePurchase(player,session,request,result);
         }
-        catch (Exception error)
-        {
-            Log.Warn($"Crucible request for {player} failed. {error.Message}");
-            if (_sessions.Remove(player))
-                SendView(player,ForgeView.Closed(session.Token,"Check your gear and materials before reopening the Crucible."));
-        }
         finally
         {
             if (_busy.TryGetValue(player,out var order) && order==session.Token) _busy.Remove(player);
@@ -336,12 +328,13 @@ public sealed partial class EmbervaleReforgedMod : Mod
 
     private async Task<PaidReforge.Receipt?> Receipt(ulong ticket)
     {
+        int world=Volatile.Read(ref _forgeWorld);
         long expires=Environment.TickCount64+15000;
-        do
+        while (SameForgeWorld(world) && Environment.TickCount64<expires)
         {
             if (PaidReforge.TryRead(ticket) is { } receipt) return receipt;
             await Context.Scheduler.NextTick();
-        } while (Environment.TickCount64<expires);
+        }
         return null;
     }
 

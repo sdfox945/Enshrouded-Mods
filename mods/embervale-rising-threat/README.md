@@ -4,6 +4,8 @@ Keep earlier regions challenging as your world's shared Flame Strength grows. At
 
 ## Install or upgrade
 
+Download [Embervale Rising Threat on Nexus Mods](https://www.nexusmods.com/enshrouded/mods/598).
+
 Use **[Kiln dev.33.40 or a compatible newer release](https://www.nexusmods.com/enshrouded/mods/301)**, Mod API **0.2.81** or later, on Enshrouded **1.0.2.5 Hotfix #9**. Extract the Nexus ZIP, stop the game or dedicated server hosting the world, and install `embervale-rising-threat-1.0.0.kiln` using Kiln Launcher or the server's `kiln/mods` directory. Replace the older archive when upgrading. Keep a backup of `embervale-rising-threat-server.json` and disable Enemy Leveler or other mods that set creature levels.
 
 | Play mode | Install the package on |

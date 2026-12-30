@@ -14,7 +14,15 @@ Use **[Kiln dev.33.40 or a compatible newer release](https://www.nexusmods.com/e
 | Solo | The local game profile that hosts the world. |
 | Player-hosted co-op | The host's game profile. Guests can join without the package. |
 
-Open **Insert → Server → Embervale Rising Threat** while in a running world. The local host or a player with `embervale-rising-threat.settings.edit` can submit changes.
+After importing an update in Kiln Launcher, check that the intended version is enabled in the active host profile.
+
+## Open the settings
+
+1. Load into a world, press **Insert**, and select **Server**.
+2. Under **Permissions**, turn on **Server windows — All worlds** and **On this server** for the current world. Both switches apply in solo too.
+3. Scroll through **Offered**, select **Embervale Rising Threat**, then choose **Open Embervale Rising Threat**.
+
+The local host can edit settings. Dedicated administrators need a compatible Kiln client and Kiln admin access or the `embervale-rising-threat.settings.edit` permission. The Server window holds the host's settings.
 
 ## Server settings
 
@@ -27,7 +35,15 @@ Open **Insert → Server → Embervale Rising Threat** while in a running world.
 
 **Save** applies the whole draft. **Back** and **Refresh** keep edits. Use Refresh to update the status and preview while editing. **Cancel** reloads the saved settings. **Reset Defaults** loads a draft after confirmation. Save applies it to the server. Each administrator has an independent draft. If someone saves first, Cancel reloads their current settings. Choose bounded values from dropdowns, or enter an exact radius or variation percentage in the numeric fields.
 
-The server keeps `embervale-rising-threat-server.json` in its Kiln config directory, normally `kiln/config`. Existing settings, including diagnostics, carry forward. Invalid edits retain the last valid settings. An invalid file on first load suspends adjustments.
+Starting with 1.0.1, Rising Threat creates `embervale-rising-threat-server.json` with all defaults when a world host starts and the file is missing. Version 1.0.0 creates it on the first **Save**. Existing configurations carry forward. Deleting the file while the world is running uses in-memory defaults. The next host startup or an explicit **Save** can recreate it.
+
+- **Launcher profile on Windows** — `%LOCALAPPDATA%\Kiln\profiles\<profile-id>\config\`
+- **Dedicated server** — the server's `kiln/config/` directory.
+- **Manual install without a profile** — the game's `kiln/config/` directory.
+
+Once the file exists, Kiln Launcher's **Configs** file list can show it as raw JSON for the applicable local profile or server. The in-game editor lives in **Server**.
+
+If another program temporarily locks the JSON, close it and wait for the next settings check, or use **Refresh**. Invalid edits retain the last valid settings. An invalid file on first load suspends adjustments until the file is corrected.
 
 ## Coverage and level rules
 
@@ -41,6 +57,8 @@ The primary combat bodies of Lord Vorgoth, the Fell Dragon and the Hollow Halls 
 
 Player positions determine where the mod searches. Shared **Flame Strength** sets enemy targets independently of character levels and individual Flame Altar build-area upgrades. The base target is `clamp(Flame Strength × 5 − 2, 1, 48)` with the default settings. The maximum assigned level applies to levels Rising Threat sets. Naturally stronger enemies keep their levels unless lowering is enabled. Each enemy's native maximum also applies. Variation is stable for the life of the enemy and only affects upward adjustments. Lowering uses the target before variation.
 
+Elite and boss offsets change their category targets before variation. Both offsets default to 0 and both rank variation switches default to off. At Flame 6, default targets are 26–28 for weaker ordinary enemies and 28 for elites and bosses. With optional offsets of +1 for elites and +2 for bosses, a range of two levels below and above, and both rank variation switches on, the previews are 26–30, 27–31 and 28–32.
+
 | Flame | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Default target before variation | 3 | 8 | 13 | 18 | 23 | 28 | 33 | 38 | 43 | 48 | 48 |
@@ -52,6 +70,8 @@ An eligible living enemy can receive its first adjustment during spawning or com
 The game generates all loot through its native systems. Level-dependent drops can reflect the enemy's resulting level. Fixed rewards and regional loot rules still apply. Rising Threat leaves loot tables, drop quantities, rarity, enhancement levels and equipment ceilings to the game and any separate loot mods.
 
 [Embervale Reforged](https://www.nexusmods.com/enshrouded/mods/596) adds optional equipment upgrading. The default offset can leave room for upgrades, depending on the loot roll, character, Crucible tier and item. Compare gear by **base level** because unlocked enhancements can increase the displayed level. [Embervale Loot Multipliers](https://www.nexusmods.com/enshrouded/mods/595) adds optional reward and resource multipliers. Each companion mod has its own independent settings. When comparing native drops, turn off any separate enemy loot adjustment or bonus gear feature.
+
+If the settings window is missing, resume the world, check both Server switches and scroll through **Offered**. The host log records settings registration and configuration readiness. When reporting a persistent issue, include the active mod and Kiln versions, your play mode, whether other Server windows appear, and relevant sanitized log lines.
 
 If a level stays the same, check that the package is installed on the host, the menu shows a valid Flame Strength, and the enemy is in range. Previously assessed or naturally stronger enemies can keep their level. Rising Threat suspends scaling when Enemy Leveler is loaded and skips conflicting creature level overrides. Turn on Diagnostics and search the authority's `kiln/logs/kiln.log` for **Tracking**, **Nearby coverage**, **Deferred**, **Raised**, **Lowered**, **Post-write sample**, **Death container** and **Gear**. Tracking separates full records, queued work, completed decisions, and diagnostic saturation. Initial verification reports native health observations and unexpected level drift. When the corpse is the loot container, its log entry can link rewards to the stored decision.
 

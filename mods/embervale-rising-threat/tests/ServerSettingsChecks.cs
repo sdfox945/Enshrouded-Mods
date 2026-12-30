@@ -37,9 +37,10 @@ internal static class ServerSettingsChecks
         long now = 1_000;
         var live = new ServerSettingsStatus(6, true, false, 2, 27, 21, 16, 13, 2, 34, 1, 7, 0, 0, 3);
         int refreshed = 0;
+        bool forceRefresh = false;
         var editor = new ServerSettingsEditor(file,
             viewer => SettingsDraft.CanEdit(!viewer.Player.IsNone, viewer.Hosted, allowed.Contains(viewer.Player)),
-            () => live, () => { refreshed++; file.Refresh(); }, () => now);
+            () => live, force => { refreshed++; forceRefresh = force; file.Refresh(force); }, () => now);
         int widestPage = 0;
         int largestPayload = 0;
         var tested = new HashSet<string>(StringComparer.Ordinal);
@@ -123,6 +124,7 @@ internal static class ServerSettingsChecks
             int previousRefreshes = refreshed;
             diagnostics = Go(admin, diagnostics, "Refresh", new() { ["diagnostics"] = "true" });
             Equal(previousRefreshes + 1, refreshed, "refresh requests authoritative status");
+            Equal(true, forceRefresh, "manual refresh forces a fresh read of the configuration");
             Equal(true, diagnostics.Rows.OfType<ServerToggleRow>().Single().Value, "refresh preserves an unsaved edit");
             Equal(false, File.Exists(path), "navigation and refresh leave the config file alone");
 

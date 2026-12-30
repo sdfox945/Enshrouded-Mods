@@ -9,7 +9,7 @@ internal readonly record struct ServerSettingsStatus(int? Flame, bool Ready, boo
     long GuardWrites = 0, long SummonWrites = 0, int? UnsupportedThisInterval = null);
 
 internal sealed class ServerSettingsEditor(ThreatSettingsFile file, Func<ServerUiViewer, bool> canEdit,
-    Func<ServerSettingsStatus> status, Action refreshStatus, Func<long>? clock = null)
+    Func<ServerSettingsStatus> status, Action<bool> refreshStatus, Func<long>? clock = null)
 {
     private const int DraftLifetimeMs = 300_000;
     private const int DraftLimit = 32;
@@ -38,7 +38,7 @@ internal sealed class ServerSettingsEditor(ThreatSettingsFile file, Func<ServerU
         {
             if (_sessions.Count >= DraftLimit)
                 return new ServerPage([Text("busy", "Too many settings drafts are open.")]);
-            refreshStatus();
+            refreshStatus(false);
             _sessions.Add(key, session = new Session(file.Value, file.Revision));
         }
         session.Draft.LastSeen = now;
@@ -76,7 +76,7 @@ internal sealed class ServerSettingsEditor(ThreatSettingsFile file, Func<ServerU
         {
             case ActionKind.Save:
                 var error = draft.Save(file);
-                refreshStatus();
+                refreshStatus(false);
                 if (error is null)
                 {
                     // Kiln can show a reply both as feedback and as a page notice.
@@ -91,7 +91,7 @@ internal sealed class ServerSettingsEditor(ThreatSettingsFile file, Func<ServerU
                 break;
             case ActionKind.Cancel:
                 file.Refresh(force: true);
-                refreshStatus();
+                refreshStatus(false);
                 draft.Cancel(file.Value, file.Revision);
                 message = "Draft discarded.";
                 break;
@@ -100,7 +100,7 @@ internal sealed class ServerSettingsEditor(ThreatSettingsFile file, Func<ServerU
                 message = "Defaults loaded into the draft. Save applies them.";
                 break;
             case ActionKind.Refresh:
-                refreshStatus();
+                refreshStatus(true);
                 break;
             case ActionKind.Navigate:
                 draft.Navigate(action.Destination);
@@ -198,7 +198,7 @@ internal sealed class ServerSettingsEditor(ThreatSettingsFile file, Func<ServerU
                 Integer("offset", "Target offset", value.TargetLevelOffset, ThreatSettings.MinOffset, ThreatSettings.MaxOffset, (s, n) => s with { TargetLevelOffset = n });
                 Integer("maximum", "Maximum assigned level", value.MaximumScalingTarget, ThreatSettings.MinTarget, ThreatSettings.MaxTarget, (s, n) => s with { MaximumScalingTarget = n });
                 Integer("radius", "Detection radius (m)", value.DetectionRadius, ThreatSettings.MinDetectionRadius, ThreatSettings.MaxDetectionRadius, (s, n) => s with { DetectionRadius = n });
-                Note("scaling-note", "One decision per enemy life. Flame and settings changes affect newly assessed enemies.");
+                Note("scaling-note", "Flame Strength sets the target. A negative offset leaves room for gear upgrades. Assessed enemies keep their levels.");
                 int first = Math.Clamp((live.Flame ?? 6) - 2, 1, 7);
                 rows.Add(Text("progression-title", "Progression Preview", ServerTextStyle.Heading));
                 AddTable(rows, "progression", ["Flame", "Ordinary", "Elite", "Boss"],
@@ -227,7 +227,7 @@ internal sealed class ServerSettingsEditor(ThreatSettingsFile file, Func<ServerU
                 Integer("elite-offset", "Elite level offset", value.EliteLevelOffset, -ThreatSettings.MaxCategoryOffset, ThreatSettings.MaxCategoryOffset, (s, n) => s with { EliteLevelOffset = n });
                 Integer("boss-offset", "Boss level offset", value.BossLevelOffset, -ThreatSettings.MaxCategoryOffset, ThreatSettings.MaxCategoryOffset, (s, n) => s with { BossLevelOffset = n });
                 Switch("lower-boss", "Allow lowering stronger bosses", value.LowerBosses, (s, n) => s with { LowerBosses = n });
-                Note("enemy-note", "Family, dungeon and rank switches all apply. Stronger bosses also require lowering to be on.");
+                Note("enemy-note", "Elite and boss offsets come before variation. Family, dungeon and rank switches all apply. Lowering bosses also needs its own switch.");
                 RankPreview(rows, value, draftTarget);
                 break;
             case SettingsSection.Variation:
@@ -238,7 +238,7 @@ internal sealed class ServerSettingsEditor(ThreatSettingsFile file, Func<ServerU
                 Integer("above", "Maximum levels above", value.MaximumLevelsAbove, 0, ThreatSettings.MaxVariation, (s, n) => s with { MaximumLevelsAbove = n });
                 Switch("vary-elite", "Vary elites and minibosses", value.VaryEliteLevels, (s, n) => s with { VaryEliteLevels = n });
                 Switch("vary-boss", "Vary bosses", value.VaryBossLevels, (s, n) => s with { VaryBossLevels = n });
-                Note("variation-note", "Chance controls whether variation applies. Each enemy keeps one draw per life.");
+                Note("variation-note", "Chance decides whether to roll. Below and above set the range around each target. Elite and boss rolls are optional. Each enemy keeps its roll for life.");
                 RankPreview(rows, value, draftTarget);
                 break;
             case SettingsSection.Diagnostics:

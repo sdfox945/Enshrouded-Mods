@@ -75,8 +75,12 @@ internal sealed record ThreatSettings
     public static int BaseCeiling(int flame) => Math.Min(5 * flame, 50);
 }
 
+internal enum SettingsFileState { Unchecked, Missing, Loaded, Locked, AccessDenied, TooLarge, InvalidJson, InvalidValues, ReadFailed }
+
 internal sealed class ThreatSettingsFile(string path)
 {
+    private sealed class OversizedSettingsFile() : IOException("Settings file exceeds 16 KiB.");
+
     private const int SizeLimit = 16_384;
     private static readonly JsonSerializerOptions Json = new()
     {
@@ -93,6 +97,7 @@ internal sealed class ThreatSettingsFile(string path)
     private bool _checked;
     private string? _source;
     public ThreatSettings Value { get; private set; } = new();
+    public SettingsFileState State { get; private set; }
     public string? Error { get; private set; }
     public bool Usable { get; private set; }
     public ulong Revision { get; private set; }
@@ -110,16 +115,56 @@ internal sealed class ThreatSettingsFile(string path)
             {
                 var value = source is null ? new ThreatSettings() :
                     JsonSerializer.Deserialize<ThreatSettings>(source, Json) ?? throw new JsonException("Enter a settings object.");
-                if (value.Validate() is { } invalid) throw new JsonException(invalid);
+                if (value.Validate() is { } invalid)
+                {
+                    State = SettingsFileState.InvalidValues;
+                    Error = invalid;
+                    return;
+                }
                 Publish(source, value);
             }
+            State = source is null ? SettingsFileState.Missing : SettingsFileState.Loaded;
             Error = null;
             Usable = true;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
+            State = error switch
+            {
+                OversizedSettingsFile => SettingsFileState.TooLarge,
+                JsonException => SettingsFileState.InvalidJson,
+                UnauthorizedAccessException => SettingsFileState.AccessDenied,
+                IOException io when OperatingSystem.IsWindows() && (io.HResult & 0xffff) is 32 or 33 => SettingsFileState.Locked,
+                _ => SettingsFileState.ReadFailed,
+            };
+            // A sharing or access failure can clear while the file's stamp stays the same.
+            if (State is not (SettingsFileState.InvalidJson or SettingsFileState.TooLarge))
+                _checked = false;
             Error = error.Message;
         }
+    }
+
+    public string? InitializeAuthority()
+    {
+        Refresh(force: true);
+        if (State != SettingsFileState.Missing) return null;
+
+        string pending = PendingPath();
+        try
+        {
+            WritePending(pending, Serialize(Value));
+            File.Move(pending, path, overwrite: false);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // The no-overwrite move can lose to an administrator or another initializer.
+            Refresh(force: true);
+            return State == SettingsFileState.Missing ? error.Message : null;
+        }
+        finally { DeletePending(pending); }
+
+        Refresh(force: true);
+        return null;
     }
 
     public string? Save(ThreatSettings value, ulong expectedRevision)
@@ -130,27 +175,39 @@ internal sealed class ThreatSettingsFile(string path)
         if (value.Validate() is { } invalid) return invalid;
         if (value == Value && _source is not null) return null;
 
-        string pending = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        string pending = PendingPath();
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            var source = JsonSerializer.Serialize(value, Json) + Environment.NewLine;
-            File.WriteAllText(pending, source);
+            var source = Serialize(value);
+            WritePending(pending, source);
             if (Read() != _source) return "The configuration file changed during this edit. Try again.";
-            File.Move(pending, path, overwrite: true);
+            File.Move(pending, path, overwrite: _source is not null);
             _checked = false;
             Publish(source, value);
+            State = SettingsFileState.Loaded;
             return null;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             return $"The settings could not be saved. {error.Message}";
         }
-        finally
-        {
-            try { File.Delete(pending); }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
-        }
+        finally { DeletePending(pending); }
+    }
+
+    private string PendingPath() => path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+
+    private static string Serialize(ThreatSettings value) => JsonSerializer.Serialize(value, Json) + Environment.NewLine;
+
+    private void WritePending(string pending, string source)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(pending, source);
+    }
+
+    private static void DeletePending(string pending)
+    {
+        try { File.Delete(pending); }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
     }
 
     private (DateTime, long)? Stamp()
@@ -164,11 +221,11 @@ internal sealed class ThreatSettingsFile(string path)
         try
         {
             using var stream = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete);
-            if (stream.Length > SizeLimit) throw new IOException("Settings file exceeds 16 KiB.");
+            if (stream.Length > SizeLimit) throw new OversizedSettingsFile();
             using var reader = new StreamReader(stream);
             var buffer = new char[SizeLimit + 1];
             int length = reader.ReadBlock(buffer);
-            if (length > SizeLimit) throw new IOException("Settings file exceeds 16 KiB.");
+            if (length > SizeLimit) throw new OversizedSettingsFile();
             return new string(buffer, 0, length);
         }
         catch (FileNotFoundException) { return null; }

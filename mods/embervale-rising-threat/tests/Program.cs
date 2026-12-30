@@ -915,4 +915,5 @@ coverage.Support(ownerKey);
 coverage.Reject(ownerKey, CoverageOutcome.QueueCapacity);
 Equal(1, coverage.Entries.Count(e => e.Outcome == CoverageOutcome.QueueCapacity), "coverage distinguishes queue saturation");
 ServerSettingsChecks.Run((valid, note) => Equal(true, valid, note));
+SettingsReliabilityChecks.Run((valid, note) => Equal(true, valid, note));
 Console.WriteLine($"Rising Threat offline checks passed ({assertions} assertions).");

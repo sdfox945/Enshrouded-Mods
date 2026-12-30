@@ -13,7 +13,6 @@ public sealed partial class RisingThreatMod : Mod
     private readonly ThreatTracker _tracker = new();
     private readonly List<IDisposable> _worldSubscriptions = [];
     private ThreatSettingsFile _settings = null!;
-    private IDisposable? _window;
     private bool _world;
     private bool _watching;
     private bool _watchingNatural;
@@ -23,7 +22,8 @@ public sealed partial class RisingThreatMod : Mod
     private ulong _targetRevision;
     private int? _flame;
     private int? _target;
-    private string? _lastConfigError;
+    private SettingsFileState _lastConfigState;
+    private bool _initializeConfig;
     private string? _lastRuntimeStatus;
     private long _nextConfig;
     private long _nextProbe;
@@ -35,6 +35,7 @@ public sealed partial class RisingThreatMod : Mod
     public override void OnLoad()
     {
         _settings = new(Path.Combine(Config.Directory, Id + "-server.json"));
+        _settingsWindow = CreateSettingsWindowRegistration();
         RefreshSettings();
         Context.Tick.Pre += Tick;
         if (Lifecycle.IsServerRunning) StartWorld();
@@ -59,6 +60,7 @@ public sealed partial class RisingThreatMod : Mod
     {
         if (_world) return;
         _world = true;
+        _initializeConfig = true;
         _flameDirty = true;
         _nextConfig = _nextProbe = _nextFlame = _nextAudit = _nextDiscovery = 0;
         _nextPlayer = 0;
@@ -69,9 +71,9 @@ public sealed partial class RisingThreatMod : Mod
         _world = _watching = _watchingNatural = _ready = _competition = false;
         foreach (var subscription in _worldSubscriptions) subscription.Dispose();
         _worldSubscriptions.Clear();
-        _window?.Dispose();
-        _window = null;
+        _settingsWindow?.CloseWorld();
         _settingsEditor = null;
+        _lastConfigState = SettingsFileState.Unchecked;
         StopTelemetry();
         _healthSamples.Clear();
         _healthOrder.Clear();
@@ -97,7 +99,9 @@ public sealed partial class RisingThreatMod : Mod
         if (now >= _nextConfig)
         {
             _nextConfig = now + 5_000;
-            RefreshSettings();
+            bool initialize = _initializeConfig;
+            _initializeConfig = false;
+            RefreshSettings(initialize: initialize);
         }
         if (now >= _nextProbe)
         {
@@ -133,7 +137,7 @@ public sealed partial class RisingThreatMod : Mod
             _targetRevision++;
         }
 
-        if (_window is null && ServerUi.Available) RegisterSettingsWindow();
+        _settingsWindow.Probe();
         if (!_watching && Gameplay.EntityEventsAvailable && Capabilities.Is("kiln.creatures") &&
             Capabilities.Is("spawn.owner") && Capabilities.Is("kiln.combat"))
         {
@@ -201,18 +205,13 @@ public sealed partial class RisingThreatMod : Mod
         UpdateTarget();
     }
 
-    private void RefreshSettings()
+    private void RefreshSettings(bool force = false, bool initialize = false)
     {
-        _settings.Refresh();
-        if (_settings.Error != _lastConfigError)
-        {
-            _lastConfigError = _settings.Error;
-            if (_lastConfigError is not null)
-            {
-                string action = _settings.Usable ? "Keeping the previous valid settings" : "Scaling suspended until configuration is valid";
-                Log.Warn($"{action}. {_lastConfigError}");
-            }
-        }
+        string? creationError = null;
+        if (initialize) creationError = _settings.InitializeAuthority();
+        else _settings.Refresh(force);
+        if (_world) ReportConfiguration(creationError);
+
         var next = _settings.Value;
         if (next == _policy) return;
         bool diagnosticsChanged = _policy.EnableDiagnostics != next.EnableDiagnostics;
@@ -223,6 +222,26 @@ public sealed partial class RisingThreatMod : Mod
         UpdateTarget();
         if (!diagnosticsChanged || !_world) return;
         ConfigureTelemetry();
+    }
+
+    private void ReportConfiguration(string? creationError)
+    {
+        var state = _settings.State;
+        if (state == _lastConfigState && creationError is null) return;
+        bool recovered = _lastConfigState is not (SettingsFileState.Unchecked or SettingsFileState.Missing or SettingsFileState.Loaded);
+        _lastConfigState = state;
+        if (_settings.Error is { } error)
+        {
+            string action = _settings.Usable ? "Keeping the previous valid settings" : "Scaling suspended until configuration is valid";
+            Log.Warn($"{action}. Settings configuration {state}: {error}");
+        }
+        else if (creationError is not null)
+            Log.Warn($"Could not create the default settings configuration. Using defaults in memory. {creationError}");
+        else if (state == SettingsFileState.Missing)
+            Log.Info("Embervale Rising Threat settings configuration is missing. Using defaults in memory.");
+        else
+            Log.Info(recovered ? "Embervale Rising Threat settings configuration recovered." :
+                "Embervale Rising Threat settings configuration ready.");
     }
 
     private void UpdateTarget()

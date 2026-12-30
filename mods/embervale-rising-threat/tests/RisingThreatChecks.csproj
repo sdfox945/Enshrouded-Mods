@@ -12,6 +12,7 @@
     <Compile Include="../src/ThreatTracker.cs" Link="ThreatTracker.cs" />
     <Compile Include="../src/SettingsDraft.cs" Link="SettingsDraft.cs" />
     <Compile Include="../src/ServerSettingsEditor.cs" Link="ServerSettingsEditor.cs" />
+    <Compile Include="../src/SettingsWindowRegistration.cs" Link="SettingsWindowRegistration.cs" />
     <EmbeddedResource Include="../src/HostileCatalog.tsv" LogicalName="HostileCatalog.tsv" />
     <None Include="../config/embervale-rising-threat-server.example.json"
           Link="embervale-rising-threat-server.example.json" CopyToOutputDirectory="PreserveNewest" />

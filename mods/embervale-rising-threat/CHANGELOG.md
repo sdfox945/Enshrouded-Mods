@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+- Create the default server configuration on host startup when its file is missing. Existing settings carry forward.
+- Recover automatically when a temporary file lock or access problem clears.
+- Log Server window registration and recovery to help diagnose missing settings.
+- Clarify how to open the settings and how elite and boss offsets interact with level variation.
+
 ## 1.0.0
 
 - Scale eligible enemies with the world's shared Flame Strength, with configurable upward and optional downward scaling.

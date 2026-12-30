@@ -17,7 +17,7 @@ Ordinary Gem Forge operations use the Crucible. The vanilla **Placeable Gem Forg
 
 ## Install and configure
 
-Use **Embervale-Reforged-1.0.1.zip** with Windows x64 and [Kiln](https://frostdev.io/kiln/wiki/install). The supported release baseline is **Kiln 0.2.0-dev.33.41 or later** on a compatible game build. The bundled **Ember Crucible Reforging 0.4.0** companion is required for the full feature set.
+Use **Embervale-Reforged-1.0.2.zip** with Windows x64 and [Kiln](https://frostdev.io/kiln/wiki/install). The supported release baseline is **Kiln 0.2.0-dev.33.41 or later** on a compatible game build. The bundled **Ember Crucible Reforging 0.4.0** companion is required for the full feature set.
 
 Install matching copies of the managed mod and companion on the solo or co-op host, the dedicated server if used, and every joining client. The bundle already contains both pieces. Manual installs use the included kiln folder layout. Put the managed archive in kiln/mods and keep the companion manifest and DLL together in kiln/native/ember-crucible-native. The separate managed archive is useful if companion 0.4.0 is already installed. Keep one copy of each component in each installation.
 

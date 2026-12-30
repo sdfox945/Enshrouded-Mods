@@ -11,9 +11,14 @@ public sealed partial class EmbervaleReforgedMod
     private readonly BenchState _bench = new();
     private readonly BenchDrawing _layout = new();
     private readonly GameBenchCanvas _canvas = new();
-    private readonly System.Collections.Concurrent.ConcurrentQueue<ForgeView> _incoming = new();
-    private readonly System.Collections.Concurrent.ConcurrentQueue<GemOrderProgress> _incomingProgress=new();
-    private readonly System.Collections.Concurrent.ConcurrentQueue<ForgeRefreshing> _incomingRefreshing=new();
+    private readonly record struct BenchMessage<T>(uint World,NetPeer? Peer,T Value)
+    {
+        public bool Current => World==Client.ClientWorldSession && Client.InGame &&
+            (Peer==null ? Client.IsHosting : ReferenceEquals(Peer,Network.Server));
+    }
+    private readonly System.Collections.Concurrent.ConcurrentQueue<BenchMessage<ForgeView>> _incoming = new();
+    private readonly System.Collections.Concurrent.ConcurrentQueue<BenchMessage<GemOrderProgress>> _incomingProgress=new();
+    private readonly System.Collections.Concurrent.ConcurrentQueue<BenchMessage<ForgeRefreshing>> _incomingRefreshing=new();
     private long _recoverAfter;
     private readonly GemReadoutCache _gemReadouts=new();
     private KeyListener? _keys, _wheelListener;
@@ -101,10 +106,13 @@ public sealed partial class EmbervaleReforgedMod
         _benchTheme?.Dispose();
     }
 
-    private void ReceiveForgeView(ForgeView view)
+    private void ReceiveForgeView(ForgeView view,NetPeer? peer=null) => ReceiveBench(_incoming,view,peer);
+
+    private void ReceiveBench<T>(System.Collections.Concurrent.ConcurrentQueue<BenchMessage<T>> queue,T value,NetPeer? peer)
     {
-        if (Client.Available && Client.IsClient)
-            _incoming.Enqueue(view);
+        if (!Client.Available || !Client.IsClient) return;
+        var message=new BenchMessage<T>(Client.ClientWorldSession,peer,value);
+        if (message.Current) queue.Enqueue(message);
     }
 
     private void BenchFrame(UiDraw ui)
@@ -112,8 +120,10 @@ public sealed partial class EmbervaleReforgedMod
         if (_benchWorld != 0 && (!Client.InGame || _benchWorld != Client.ClientWorldSession))
             _benchScreen?.Close();
         // A refresh can arrive in the same frame as its preceding quote. Preserve the token chain.
-        while (_incoming.TryDequeue(out var view))
+        while (_incoming.TryDequeue(out var message))
         {
+            if (!message.Current) continue;
+            var view=message.Value;
             bool lockInput=view.Open;
             bool hadPurchase=_bench.Waiting;
             if (!Client.InGame || (!view.Open && !_benchOpen) || !_bench.Accept(view)) continue;
@@ -135,8 +145,10 @@ public sealed partial class EmbervaleReforgedMod
             }
             _suppress |= lockInput;
         }
-        while (_incomingProgress.TryDequeue(out var progress)) _bench.UpdateProgress(progress);
-        while (_incomingRefreshing.TryDequeue(out var phase)) _bench.BeginRefresh(phase);
+        while (_incomingProgress.TryDequeue(out var progress))
+            if (progress.Current) _bench.UpdateProgress(progress.Value);
+        while (_incomingRefreshing.TryDequeue(out var phase))
+            if (phase.Current) _bench.BeginRefresh(phase.Value);
         // Keep the visit alive while reading, reviewing, or switching application focus.
         long now = Environment.TickCount64;
         if (_benchOpen && _bench.TimedOut(now) && now>=_recoverAfter)

@@ -18,11 +18,12 @@ public sealed partial class EmbervaleReforgedMod
     private readonly HashSet<EntityRef> _workingForges = [];
     private IDisposable? _forgeInputGuard;
 
-    private void StopGemServices()
+    private void StopGemServices(bool reap=false)
     {
-        _retiredOrreryParts.AddRange(_workingForges);
+        if (reap) _retiredOrreryParts.AddRange(_workingForges);
         _workingForges.Clear();
         _gemOrders.Clear();
+        DisposeLifecycle(Interlocked.Exchange(ref _forgeInputGuard,null),"Gem Forge input guard");
     }
 
     // Player-originated requests cannot use the private helper. Kiln code actions
@@ -299,6 +300,7 @@ public sealed partial class EmbervaleReforgedMod
             return await ImproveGem(player,session,request,now,row,item,holder,source);
         _gemOrders[item]=session.Token;
         _gemOrders[subject]=session.Token;
+        int world=Volatile.Read(ref _forgeWorld);
         GemCraftResult result;
         EntityRef forge=default;
         try
@@ -320,9 +322,12 @@ public sealed partial class EmbervaleReforgedMod
         }
         finally
         {
-            ReleaseGem(subject,session.Token);
-            ReleaseGem(item,session.Token);
-            RetireGemForge(forge);
+            if (SameForgeWorld(world))
+            {
+                ReleaseGem(subject,session.Token);
+                ReleaseGem(item,session.Token);
+                RetireGemForge(forge);
+            }
         }
         if (!result.Ok) return (false,$"Gem Forge refused the action. {result.Reason?.Replace("Shroud Forge","Gem Forge")}");
         if (action==ForgeAction.Recycle && !row.Loose && result.Carrier.Entity.Id!=item.Entity.Id)
@@ -377,6 +382,7 @@ public sealed partial class EmbervaleReforgedMod
     private async Task<(bool Ok,string Text)> ImproveGem(Player player,Session session,ForgeRequest request,
         WorkshopState initial,ForgeGear row,ItemInstanceRef item,EntityId holder,LooseGem? loose)
     {
+        int world=Volatile.Read(ref _forgeWorld);
         int first=row.GemLevel;
         int target=request.Target==0 ? first+1 : request.Target;
         var quote=initial.Quote;
@@ -391,12 +397,14 @@ public sealed partial class EmbervaleReforgedMod
         _gemOrders[item]=session.Token;
         EntityRef forge=default;
         ForgeType? active=null;
-        var receiptGem=EntityId.None;
+        ItemInstanceRef receiptGem=default;
         string stop="";
         bool awaitingReceipt=false;
+        int pendingReads=0;
+        bool reportedProjectionLag=false;
         try
         {
-            while (paid.Level<target)
+            while (paid.Level<target && SameForgeWorld(world))
             {
                 if (!_sessions.TryGetValue(actorId,out var visit) || !ReferenceEquals(visit,session) ||
                     !ValidVisit(actorId,session,Environment.TickCount64) || TierOf(session.Station.Id)!=quote.Progress.Tier ||
@@ -427,21 +435,51 @@ public sealed partial class EmbervaleReforgedMod
                     break;
                 }
 
+                GemStepRead readback;
                 if (loose!=null)
                 {
                     var source=context.Loose.FirstOrDefault(g=>g.Item==item && g.Holder==loose.Holder &&
-                        g.Slot==loose.Slot && g.Mark==loose.Mark && g.Entry.Level==paid.Level);
+                        g.Slot==loose.Slot);
                     if (source==null)
                     {
-                        stop="The loose gem moved or its identity changed.";
+                        stop="The original loose gem is no longer in its authorized holder and slot.";
                         break;
                     }
+                    // Gems.Upgrade judges the Level attribute. InventorySlot.Level
+                    // reads ItemState.itemLevelUi, which can still show the old
+                    // level after the successful receipt.
+                    int? level=Items.GearOf(source.Item)?.Level;
+                    readback=GemUpgradeReadback.Check(loose.Mark,source.Mark,source.Entry.Level,level,paid.Level,paid.Level!=first);
+                    if (!reportedProjectionLag && readback==GemStepRead.Ready && source.Entry.Level!=paid.Level)
+                    {
+                        reportedProjectionLag=true;
+                        Log.Info($"Gem Forge sequence reconciled live level {level} while inventory showed {source.Entry.Level}.");
+                    }
                 }
-                else if (gear==null || !bag.Slots.Any(s=>s.Ref==item && s.Slot==gear.Slot && s.MoveMark==gear.MoveMark) ||
-                    Items.GearOf(item) is not { } equipment || !ForgeRules.SameGear(gear.State,equipment) ||
-                    Socket(equipment) is not { } socket || socket.Gem.Value!=row.Gem || socket.Level!=paid.Level)
+                else
                 {
-                    stop="The socket or its equipment changed.";
+                    var slot=gear==null ? null : bag.Slots.FirstOrDefault(s=>s.Ref==item && s.Slot==gear.Slot);
+                    if (gear==null || slot==null ||
+                    Items.GearOf(item) is not { } equipment || !ForgeRules.SameGear(gear.State,equipment) ||
+                        Socket(equipment) is not { } socket || socket.Gem.Value!=row.Gem)
+                    {
+                        stop="The socket or its equipment changed.";
+                        break;
+                    }
+                    readback=GemUpgradeReadback.Check(gear.MoveMark,slot.MoveMark,socket.Level,null,paid.Level,paid.Level!=first);
+                }
+                if (readback==GemStepRead.Pending && pendingReads++<GemUpgradeReadback.MaxPendingReads)
+                {
+                    await Context.Scheduler.NextTick();
+                    continue;
+                }
+                if (readback!=GemStepRead.Ready)
+                {
+                    stop=readback switch {
+                        GemStepRead.MovementChanged => "The gem or equipment moved during the order.",
+                        GemStepRead.LevelChanged => "The gem level changed outside this order.",
+                        _ => "The inventory did not confirm the last upgrade in time. Check the gem and materials."
+                    };
                     break;
                 }
 
@@ -477,6 +515,7 @@ public sealed partial class EmbervaleReforgedMod
                         ? GemPayer.PlayerThenBaseStorage : GemPayer.Player };
                 awaitingReceipt=true;
                 var result=await Gems.Upgrade(actorId,item,forge.Id,options);
+                if (!SameForgeWorld(world)) break;
                 awaitingReceipt=false;
                 if (!result.Ok && result.Paid.Count==0 && result.LevelAfter<=paid.Level)
                 {
@@ -485,22 +524,27 @@ public sealed partial class EmbervaleReforgedMod
                 }
                 // The native receipt may omit a serial for a gem in a chest or a socket.
                 // Match its entity and type here; re-resolve the complete stamped ref before each step.
-                var reported=result.Gem.Entity.Id;
-                bool identity=!reported.IsNone && result.Gem.Item.Value==row.Gem &&
-                    (loose!=null ? reported==item.Entity.Id :
-                        result.Carrier.Entity.Id==item.Entity.Id && (receiptGem.IsNone || reported==receiptGem));
-                if (!identity || result.Player!=actorId || result.Forge!=forge.Id || !result.Ok ||
+                bool SameReceiptItem(ItemInstanceRef prior, ItemInstanceRef found) =>
+                    prior.Entity.Id==found.Entity.Id && (prior.Entity.Serial==0 || found.Entity.Serial==0 ||
+                        prior.Entity.Serial==found.Entity.Serial);
+                bool identity=!result.Gem.IsNone && result.Gem.Item.Value==row.Gem &&
+                    (loose!=null ? SameReceiptItem(item,result.Gem) :
+                        SameReceiptItem(item,result.Carrier) && (receiptGem.IsNone || SameReceiptItem(receiptGem,result.Gem)));
+                if (!identity || result.Player!=actorId || result.Forge!=forge.Id ||
+                    result.Action!=GemCraftAction.Upgrade || !result.Ok ||
                     !paid.Record(result.LevelBefore,result.LevelAfter,result.Paid.Item.Value,result.Paid.Count,step))
                 {
                     Log.Warn($"Gem upgrade stopped after an unexpected native receipt. {result}");
                     stop="The last payment or upgrade could not be verified. Check the gem and materials before trying again.";
                     break;
                 }
-                receiptGem=reported;
+                if (receiptGem.IsNone || result.Gem.Entity.Serial!=0) receiptGem=result.Gem;
+                pendingReads=0;
                 if (_sessions.TryGetValue(actorId,out var owning) && ReferenceEquals(owning,session) &&
                     !_gemOrders.ContainsKey(result.Gem) && locked.Add(result.Gem)) _gemOrders[result.Gem]=session.Token;
                 if (total>1 && paid.Level<target && _sessions.TryGetValue(actorId,out var open) && ReferenceEquals(open,session))
                     SendGemProgress(actorId,new(session.Token,session.View.Visit,paid.Level-first,total));
+                if (paid.Level<target) await Context.Scheduler.NextTick();
             }
         }
         catch (Exception error)
@@ -511,8 +555,11 @@ public sealed partial class EmbervaleReforgedMod
         }
         finally
         {
-            foreach (var subject in locked) ReleaseGem(subject,session.Token);
-            RetireGemForge(forge);
+            if (SameForgeWorld(world))
+            {
+                foreach (var subject in locked) ReleaseGem(subject,session.Token);
+                RetireGemForge(forge);
+            }
         }
         var text=paid.Summary(stop);
         Log.Info(text);

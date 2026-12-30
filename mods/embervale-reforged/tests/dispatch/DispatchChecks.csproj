@@ -7,6 +7,6 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/ForgeDispatch.cs;../../src/ForgeLease.cs" />
+    <Compile Include="../../src/ForgeDispatch.cs;../../src/ForgeLease.cs;../../src/Orrery.cs;../../src/CelestiumMotion.cs" />
   </ItemGroup>
 </Project>

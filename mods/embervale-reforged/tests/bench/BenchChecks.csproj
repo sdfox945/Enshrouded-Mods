@@ -9,6 +9,7 @@
   <ItemGroup>
     <Reference Include="$(KilnHost)/Kiln.*.dll" />
     <EmbeddedResource Include="../../src/StockGemStats.json" LogicalName="StockGemStats.json" />
+    <Compile Include="../../src/GemUpgradeReadback.cs" />
     <Compile Include="../../src/PurchaseReadback.cs;../../src/GemStatistics.cs;../../src/GemEffects.cs;../../src/GemEffectTemplates.cs;../../src/GemDescriptionResolver.cs;../../src/GemReadoutCache.cs;../../src/PurchasePreferences.cs;../../src/GemProgression.cs;../../src/WorkshopPanel.cs;../../src/WorkshopQuote.cs;../../src/WorkshopCatalog.cs;../../src/BenchDrawing.cs;../../src/BenchPresentation.cs;../../src/BenchGuidance.cs;../../src/BenchState.cs;../../src/ForgeQuote.cs;../../src/ForgeStock.cs;../../src/BenchInput.cs;../../src/ForgeLease.cs;../../src/Progression.cs;../../src/CrucibleSettingsFile.cs;../../src/CelestiumMotion.cs;../../src/Crucibles.cs" />
   </ItemGroup>
 </Project>

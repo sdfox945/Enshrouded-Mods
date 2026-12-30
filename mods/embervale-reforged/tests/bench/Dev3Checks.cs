@@ -63,6 +63,7 @@ internal static class Dev3Checks
             longPlan.UpgradeCosts(socket with {GemLevel=34},36).Single().Needed==longPlan.UpgradeStep(34).Needed+longPlan.UpgradeStep(35).Needed &&
             longPlan.Progress.Profile(34,ForgeAction.Improve).Cap==35 &&
             longPlan.Progress.Profile(35,ForgeAction.Improve).Cap==40,"all grade transitions and both grade V profiles");
+        GemSequenceChecks.Run(longPlan,shop,socket,bag.Display(),chest.Display());
         for (int failure=0;failure<7;failure++)
         {
             var receipt=new GemUpgradeReceipt(15,22,"Gem");

@@ -17,10 +17,12 @@ public sealed partial class EmbervaleReforgedMod
     private readonly NetChannel _channel=new();
     private readonly HashSet<EntityId> _busy=[];
     private readonly List<string> _log=[];
-    private (TestScheduler Scheduler, int Unused) Context { get; }=(new(),0);
+    private TestContext Context { get; }=new();
     private sealed class FixtureLog(List<string> messages)
     {
         public void Warn(string message) => messages.Add(message);
+        public void Info(string _) { }
+        public void Debug(string _) { }
     }
     private FixtureLog Log => new(_log);
 
@@ -68,7 +70,7 @@ public sealed partial class EmbervaleReforgedMod
     }
 
     internal void Send(ForgeRequest request) => SendBenchRequest(request);
-    internal void Network(ForgeRequest request) =>
+    internal void Deliver(ForgeRequest request) =>
         Scheduler.Tick(() => ReceiveForgeRequest(request,new(Player)));
     internal void Close()
     {

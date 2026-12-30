@@ -8,7 +8,7 @@
   <PropertyGroup>
     <KilnModId>embervale-reforged</KilnModId>
     <KilnModName>Embervale Reforged</KilnModName>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
     <!-- Keep build-machine symbol paths out of the public Windows assembly. -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <Authors>Kelaren</Authors>

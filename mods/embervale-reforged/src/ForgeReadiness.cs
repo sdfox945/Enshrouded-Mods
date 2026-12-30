@@ -22,7 +22,7 @@ public sealed partial class EmbervaleReforgedMod
     {
         var phase=new ForgeRefreshing(session.View.Visit,session.Token);
         if (Client.Available && Client.IsClient && Client.IsHosting && Client.LocalPlayer==player)
-            _incomingRefreshing.Enqueue(phase);
+            ReceiveBench(_incomingRefreshing,phase,null);
         else
             _channel?.SendTo(player,phase);
     }

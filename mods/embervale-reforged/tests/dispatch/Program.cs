@@ -44,7 +44,7 @@ foreach (var mode in new[] { "remote co-op guest","dedicated client" })
     mod.Send(quote);
     Flush(mod);
     Check(mod.Sent==1 && mod.Executions==0,$"{mode}: client only sends to server");
-    mod.Network(quote);
+    mod.Deliver(quote);
     Check(mod.Refreshes==1 && mod.Scheduler.Pending==0,$"{mode}: server executes on the receiving tick");
 }
 
@@ -96,15 +96,15 @@ foreach (var transition in new[] { "world change","disconnect","player change","
 var stale=new EmbervaleReforgedMod();
 var old=stale.Quote(ForgeAction.Reforge);
 stale.Open();
-stale.Network(old);
+stale.Deliver(old);
 Check(stale.Executions==0,"server rejects a stale visit");
-stale.Network(stale.Quote(ForgeAction.Reforge) with {Token=old.Token});
+stale.Deliver(stale.Quote(ForgeAction.Reforge) with {Token=old.Token});
 Check(stale.Charges==0,"server rejects a stale quote");
 stale.AtStation=false;
-stale.Network(stale.Quote(ForgeAction.Reforge));
+stale.Deliver(stale.Quote(ForgeAction.Reforge));
 stale.AtStation=true;
 stale.Now=90_000;
-stale.Network(stale.Quote(ForgeAction.Reforge));
+stale.Deliver(stale.Quote(ForgeAction.Reforge));
 Check(stale.Charges==0,"range and lease loss prevent a charge");
 
 var validation=new EmbervaleReforgedMod { FailValidation=true };
@@ -137,7 +137,8 @@ refused.Send(failed);
 Flush(refused);
 Check(refused.RefusedRequest==failed,"explicit send refusal is correlated with its original quote");
 
+EmbervaleReforgedMod.CheckOrrery(Check);
 GC.Collect();
 GC.WaitForPendingFinalizers();
 Check(unobserved==0,"no unobserved task exceptions");
-Console.WriteLine($"Passed {passed} dispatch assertions.");
+Console.WriteLine($"Passed {passed} dispatch and lifecycle assertions.");

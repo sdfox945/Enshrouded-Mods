@@ -40,49 +40,92 @@ public sealed partial class EmbervaleReforgedMod
         new("650f6d17-0dbd-519f-8a8a-453abf828a66"), // Orrery_asc_pulse
     ];
     private sealed record Pose(uint Id, int Tier, int Slot, double X, double Y, double Z, float Heading, double Phase);
-    private sealed record Atlas(Pose[] Actors);
+    private sealed record Atlas(Pose[] Actors,Guid Sync=default,long Revision=0);
+    private sealed record AtlasRequest(Guid Sync);
+    private sealed record ClientAtlas(uint World, NetPeer? Peer, Dictionary<EntityId,Pose> Poses);
     private sealed record OrreryGroup(int Tier, EntityRef Station, WorldPosition At, Quaternion Rotation, EntityRef[] Children, Pose[] Poses);
     private readonly Dictionary<EntityId, OrreryGroup> _orreries = [];
     private readonly Dictionary<EntityId, long> _pendingOrreries = [];
     private readonly List<EntityRef> _retiredOrreryParts = [];
-    private Dictionary<EntityId, Pose> _poses = [];
+    private readonly Dictionary<NetPeer,Guid> _atlasSubscribers = new(ReferenceEqualityComparer.Instance);
+    private sealed class RemoteAtlas(uint world,NetPeer peer)
+    {
+        public readonly uint World=world;
+        public readonly NetPeer Peer=peer;
+        public readonly Guid Sync=Guid.NewGuid();
+        public long Revision=-1;
+        public long RetryAt;
+        public int Attempts;
+        public bool RejectedSnapshot;
+    }
+    private RemoteAtlas? _remoteAtlas;
+    private ClientAtlas? _clientAtlas;
     private NetChannel? _orreryChannel;
     private IDisposable? _entityWatch, _joinWatch, _leaveWatch;
     private ProgramWrap? _renderTransform, _teleportTransform;
     private Atlas _atlas = new([]);
     private string? _orreryWorld;
+    private uint _orrerySession;
+    private uint? _stoppedOrrerySession;
+    private uint _bindWorld;
+    private ulong _bindFirstStep;
+    private bool _reportedTransforms;
+    private long _atlasRevision;
     private long _auditAt, _pollAt, _bindAt, _poseLogAt, _samples;
-    private bool _clientMotion, _atlasDirty;
+    private volatile bool _clientMotion;
+    private bool _atlasDirty;
 
     private void StartOrrery()
     {
         if (!Network.Available || !Client.Available) return;
-        _orreryChannel = Network.Channel(ModId + ":celestium", "3", required: false, maxMessageBytes: 1024 * 1024)
-            .RegisterJson<Atlas>((atlas, _) => AcceptOrrery(atlas), NetDirection.ToClient);
-        _orreryChannel.Ready += SendOrrery;
+        _orreryChannel = Network.Channel(ModId + ":celestium", "4", required: false, maxMessageBytes: 1024 * 1024)
+            .RegisterJson<Atlas>((atlas, context) => AcceptOrrery(atlas,context.Sender), NetDirection.ToClient)
+            .RegisterJson<AtlasRequest>(SendOrrery,NetDirection.ToServer);
         Context.Tick.Pre += ReconcileOrreries;
-        if (Gameplay.Available && Gameplay.EntityEventsAvailable && Client.IsDedicatedServer)
-            RegisterOrreryEvents();
         if (!Client.IsClient || Client.IsDedicatedServer) return;
         _clientMotion = true;
-        Client.Tick += BindOrrery;
+        Client.Tick += SyncOrreryClient;
         Network.Disconnected += ForgetOrrery;
     }
 
-    private void SendOrrery(NetPeer peer)
+    private void SendOrrery(AtlasRequest request,NetContext context)
     {
-        if (!peer.IsServer) _orreryChannel?.SendTo(peer, _atlas);
+        var peer=context.Sender;
+        if (peer.IsServer || peer.State!=NetPeerState.Ready || request.Sync==Guid.Empty || !OwnsOrreryWorld()) return;
+        _atlasSubscribers[peer]=request.Sync;
+        if (_orreryChannel?.SendTo(peer,_atlas with {Sync=request.Sync})==true)
+            Log.Debug($"Crucible sent requested atlas revision {_atlas.Revision}, models={_atlas.Actors.Length}.");
     }
 
-    private void ForgetOrrery(NetPeer peer) => ClearOrreryRender();
-
-    private void ClearOrreryRender()
+    private void SyncOrreryClient(in TickInfo tick)
     {
-        Volatile.Write(ref _poses, []);
-        _renderTransform?.Dispose();
-        _teleportTransform?.Dispose();
-        _renderTransform = _teleportTransform = null;
-        _bindAt = 0;
+        uint world=Client.ClientWorldSession;
+        if (!_clientMotion || !Client.IsRemote || Network.Server is not { State:NetPeerState.Ready } peer ||
+            world==0 ||
+            _orreryChannel is not { } channel) return;
+        if (_remoteAtlas is not { } sync || sync.World!=world || !ReferenceEquals(sync.Peer,peer))
+        {
+            _remoteAtlas=sync=new(world,peer);
+            Log.Debug($"Crucible remote world {world} ready for atlas synchronization.");
+        }
+        long now=Environment.TickCount64;
+        if (sync.Revision>=0 || sync.Attempts>=7 || now<sync.RetryAt) return;
+        bool sent=channel.SendToServer(new AtlasRequest(sync.Sync));
+        sync.RetryAt=now+Math.Min(10_000,1000L<<sync.Attempts++);
+        if (sync.Attempts is 1 or 7)
+            Log.Debug($"Crucible atlas request {sync.Attempts}/7 for world {world}, sent={sent}.");
+    }
+
+    private void ForgetOrrery(NetPeer peer)
+    {
+        // Kiln takes the stages out at world stop and reapplies them by name on the
+        // next client world. Its mod owner removes them at unload. Disconnect only
+        // revokes the departing connection's poses, without requiring another tick.
+        if (_remoteAtlas is { } sync && ReferenceEquals(sync.Peer,peer))
+            _remoteAtlas=null;
+        var current=Volatile.Read(ref _clientAtlas);
+        if (current!=null && ReferenceEquals(current.Peer,peer))
+            Interlocked.CompareExchange(ref _clientAtlas,null,current);
     }
 
     private void StopOrrery()
@@ -90,33 +133,77 @@ public sealed partial class EmbervaleReforgedMod
         Context.Tick.Pre -= ReconcileOrreries;
         if (_clientMotion)
         {
-            Client.Tick -= BindOrrery;
             Network.Disconnected -= ForgetOrrery;
+            Client.Tick -= SyncOrreryClient;
         }
-        ClearOrreryRender();
-        ResetOrreryWorld();
-        _joinWatch?.Dispose();
-        _leaveWatch?.Dispose();
-        _entityWatch?.Dispose();
-        if (_orreryChannel is not null)
+        _clientMotion = false;
+        _remoteAtlas=null;
+        Volatile.Write(ref _clientAtlas,null);
+        _renderTransform = _teleportTransform = null;
+        try
         {
-            _orreryChannel.Ready -= SendOrrery;
-            _orreryChannel.Dispose();
-            _orreryChannel = null;
+            if (OrreryIdentityReady())
+            {
+                foreach (var group in _orreries.Values) _retiredOrreryParts.AddRange(group.Children);
+                ReapOrreryParts();
+            }
         }
+        finally
+        {
+            try { ResetOrreryWorld(); }
+            finally
+            {
+                if (Interlocked.Exchange(ref _orreryChannel,null) is { } channel)
+                {
+                    DisposeLifecycle(channel,"Crucible animation channel");
+                }
+            }
+        }
+    }
+
+    private void EndOrreryWorld()
+    {
+        _stoppedOrrerySession=Client.ServerWorldSession;
+        ResetOrreryWorld();
     }
 
     private void ResetOrreryWorld()
     {
-        foreach (var group in _orreries.Values) _retiredOrreryParts.AddRange(group.Children);
-        ReapOrreryParts();
+        // Transient children have DoNotSave and belong to the destroyed world. The
+        // old entity registry may already be gone, so neither reap nor broadcast.
         _orreries.Clear();
         _pendingOrreries.Clear();
+        _retiredOrreryParts.Clear();
+        _atlasSubscribers.Clear();
         _atlasDirty = true;
+        _atlas = new([]);
         _orreryWorld = null;
-        _auditAt = 0;
-        ClearOrreryRender();
-        PublishOrrery();
+        _auditAt = _pollAt = 0;
+        _auditIndex = 0;
+        var current=Volatile.Read(ref _clientAtlas);
+        if (current is { Peer:null })
+            Interlocked.CompareExchange(ref _clientAtlas,null,current);
+        StopOrreryWatchers();
+    }
+
+    private bool OwnsOrreryWorld() => _orreryWorld!=null &&
+        _orrerySession==Client.ServerWorldSession && _stoppedOrrerySession!=_orrerySession;
+
+    private bool OrreryIdentityReady() => OwnsOrreryWorld() && Game.IsTickThread &&
+        Saves.WorldDataReady && Saves.WorldId==_orreryWorld && World.Available &&
+        Capabilities.Is("identity.entities") && Capabilities.Is("spawn.destroy");
+
+    private void StopOrreryWatchers()
+    {
+        DisposeLifecycle(Interlocked.Exchange(ref _joinWatch,null),"Crucible entity join handler");
+        DisposeLifecycle(Interlocked.Exchange(ref _leaveWatch,null),"Crucible entity leave handler");
+        DisposeLifecycle(Interlocked.Exchange(ref _entityWatch,null),"Crucible entity watch");
+    }
+
+    private void DisposeLifecycle(IDisposable? resource,string label)
+    {
+        try { resource?.Dispose(); }
+        catch (KilnUnavailableException error) { Log.Warn($"{label} retired during world teardown. {error.Message}"); }
     }
 
     private void OnCrucibleLoaded(EntityJoinLevelEvent change)
@@ -127,6 +214,7 @@ public sealed partial class EmbervaleReforgedMod
 
     private void OnCrucibleUnloaded(EntityLeaveLevelEvent change)
     {
+        if (!OwnsOrreryWorld()) return;
         if (!StationTypes.ContainsKey(change.Template.GetValueOrDefault()) && !_orreries.ContainsKey(change.Entity)) return;
         if (_orreries.Remove(change.Entity, out var group))
         {
@@ -139,13 +227,15 @@ public sealed partial class EmbervaleReforgedMod
     [Subscribe]
     private void OnCrucibleBuilt(BuildEvent change)
     {
-        if (!change.IsPlacement || !StationItems.Contains(change.ItemId)) return;
+        if (!OwnsOrreryWorld() || !change.IsPlacement || !StationItems.Contains(change.ItemId)) return;
         if (change.Target.IsNone) _auditAt = 0;
         else QueueCrucible(change.Target);
     }
 
-    private void QueueCrucible(EntityId station) =>
-        _pendingOrreries.TryAdd(station, Environment.TickCount64 + 50);
+    private void QueueCrucible(EntityId station)
+    {
+        if (OwnsOrreryWorld()) _pendingOrreries.TryAdd(station,Environment.TickCount64+50);
+    }
 
     private void RegisterOrreryEvents()
     {
@@ -158,18 +248,26 @@ public sealed partial class EmbervaleReforgedMod
         }
         catch (KilnUnavailableException error)
         {
+            StopOrreryWatchers();
             Log.Warn($"Celestium lifecycle events unavailable. {error.Message}");
         }
     }
 
     private void ReapOrreryParts()
     {
-        if (_retiredOrreryParts.Count == 0 || !Capabilities.Is("spawn.destroy")) return;
+        if (_retiredOrreryParts.Count==0 || !OrreryIdentityReady()) return;
         for (int i = _retiredOrreryParts.Count - 1; i >= 0; i--)
         {
             var part = _retiredOrreryParts[i];
-            if (!part.IsAlive || Spawn.DestroyIfAlive(part))
-                _retiredOrreryParts.RemoveAt(i);
+            try
+            {
+                if (!part.IsAlive || Spawn.DestroyIfAlive(part)) _retiredOrreryParts.RemoveAt(i);
+            }
+            catch (KilnUnavailableException error)
+            {
+                Log.Debug($"Crucible visual cleanup is waiting for world services. {error.Message}");
+                return;
+            }
         }
     }
 
@@ -204,19 +302,32 @@ public sealed partial class EmbervaleReforgedMod
 
     private void ReconcileOrreries(in TickInfo tick)
     {
-        if (!Client.IsDedicatedServer && !Client.IsHosting) return;
+        if (!Game.IsTickThread) return;
         long now = Environment.TickCount64;
+        if (Client.IsRemote)
+        {
+            TryBindOrrery(now);
+            return;
+        }
+        if (!Client.IsDedicatedServer && !Client.IsHosting) return;
+        uint session=Client.ServerWorldSession;
+        if (_orreryWorld!=null && _orrerySession!=session) ResetOrreryWorld();
+        if (_stoppedOrrerySession==session) return;
         if (now < _pollAt) return;
         _pollAt = now + 500;
         if (!Capabilities.Is("kiln.saves") || !Saves.WorldDataReady || Saves.WorldId is not { Length: > 0 } world ||
             !Build.Available || !Capabilities.Is("spawn.world") || !Capabilities.Is("spawn.destroy")) return;
 
-        if (_orreryWorld != world)
+        if (_orreryWorld!=world)
         {
             if (_orreryWorld is not null) ResetOrreryWorld();
             _orreryWorld = world;
+            _orrerySession = session;
             _auditAt = 0;
         }
+        if (!OrreryIdentityReady()) return;
+        foreach (var peer in _atlasSubscribers.Keys.Where(peer=>peer.State!=NetPeerState.Ready).ToArray())
+            _atlasSubscribers.Remove(peer);
 
         // Entity events and build notifications cover ordinary changes. The staggered
         // audit finds already-loaded stations after hot load, and recovers a missed notice.
@@ -264,43 +375,86 @@ public sealed partial class EmbervaleReforgedMod
         }
         PublishOrrery();
         // In a hosted session Kiln authorizes registration on the host tick, even for a client-world wrap.
-        if (_clientMotion && Client.IsHosting) TryBindOrrery(now);
+        if (_clientMotion && Client.IsHosting)
+        {
+            if (CurrentAtlas()==null) AcceptOrrery(_atlas,null);
+            TryBindOrrery(now);
+        }
     }
 
     private void PublishOrrery()
     {
-        if (!_atlasDirty || _orreryChannel is null) return;
+        if (!_atlasDirty || _orreryChannel is null || !OwnsOrreryWorld()) return;
         _atlasDirty = false;
-        _atlas = new([.. _orreries.Values.SelectMany(group => group.Poses)]);
-        if (Client.IsHosting && _clientMotion) AcceptOrrery(_atlas);
-        int peers = _orreryChannel.SendToAll(_atlas);
+        _atlas = new([.. _orreries.Values.SelectMany(group => group.Poses)],Revision:++_atlasRevision);
+        if (Client.IsHosting && _clientMotion) AcceptOrrery(_atlas,null);
+        int peers=0;
+        foreach (var (peer,sync) in _atlasSubscribers)
+            if (_orreryChannel.SendTo(peer,_atlas with {Sync=sync})) peers++;
         Log.Info($"Crucible stations={_orreries.Count} models={_atlas.Actors.Length} pendingCleanup={_retiredOrreryParts.Count} peers={peers}");
     }
 
-    private void AcceptOrrery(Atlas atlas)
+    private void AcceptOrrery(Atlas atlas,NetPeer? peer)
     {
+        uint world=Client.ClientWorldSession;
+        if (!_clientMotion || !Client.InGame || world==0 ||
+            (peer==null ? !Client.IsHosting : !ReferenceEquals(peer,Network.Server))) return;
+        var sync=peer==null ? null : _remoteAtlas;
+        if (peer!=null && (sync==null || sync.World!=world || !ReferenceEquals(sync.Peer,peer) ||
+            atlas.Sync!=sync.Sync || atlas.Revision<=sync.Revision))
+        {
+            if (sync is { RejectedSnapshot:false })
+            {
+                sync.RejectedSnapshot=true;
+                Log.Debug($"Crucible ignored an atlas outside the current request or revision for world {world}.");
+            }
+            return;
+        }
         var next = new Dictionary<EntityId, Pose>(atlas.Actors.Length);
         foreach (var pose in atlas.Actors)
             if (pose.Tier is >=1 and <=Crucibles.LastTier && (uint)pose.Slot < CelestiumMotion.ForTier(pose.Tier).Length) next[new(pose.Id)] = pose;
-        Volatile.Write(ref _poses, next);
+        if (Client.ClientWorldSession!=world ||
+            (peer==null ? !OwnsOrreryWorld() : !ReferenceEquals(peer,Network.Server) ||
+                !ReferenceEquals(sync,_remoteAtlas))) return;
+        if (sync!=null)
+        {
+            if (sync.Revision<0)
+                Log.Info($"Crucible received initial atlas for world {world} after {sync.Attempts} request(s).");
+            sync.Revision=atlas.Revision;
+        }
+        Volatile.Write(ref _clientAtlas,new(world,peer,next));
         Log.Info($"Crucible mapped {next.Count} visual models");
     }
 
-    private void BindOrrery(in TickInfo tick)
+    private ClientAtlas? CurrentAtlas()
     {
-        long now = Environment.TickCount64;
-        if (Volatile.Read(ref _poses).Count == 0) return;
-        if (now >= _poseLogAt)
-        {
-            _poseLogAt = now + 30000;
-            Log.Debug($"Crucible transform updates={Interlocked.Exchange(ref _samples,0)} mapped={_poses.Count}");
-        }
-        if (!Client.IsHosting) TryBindOrrery(now);
+        var atlas=Volatile.Read(ref _clientAtlas);
+        return atlas!=null && atlas.World==Client.ClientWorldSession && Client.InGame &&
+            (atlas.Peer==null ? Client.IsHosting : ReferenceEquals(atlas.Peer,Network.Server)) ? atlas : null;
     }
 
     private void TryBindOrrery(long now)
     {
-        if (Volatile.Read(ref _poses).Count == 0) return;
+        if (CurrentAtlas() is not { Poses.Count:>0 } atlas) return;
+        if (_bindWorld!=atlas.World)
+        {
+            _bindWorld=atlas.World;
+            _bindFirstStep=Client.ClientWorldSteps;
+            _bindAt=_poseLogAt=0;
+            _reportedTransforms=false;
+            Interlocked.Exchange(ref _samples,0);
+        }
+        if (Client.ClientWorldSteps<=_bindFirstStep) return;
+        if (!_reportedTransforms && Interlocked.Read(ref _samples)>0)
+        {
+            _reportedTransforms=true;
+            Log.Info($"Crucible transforms active in client world {atlas.World}, mapped={atlas.Poses.Count}.");
+        }
+        if (_reportedTransforms && now>=_poseLogAt)
+        {
+            _poseLogAt=now+30000;
+            Log.Debug($"Crucible transform updates={Interlocked.Exchange(ref _samples,0)} mapped={atlas.Poses.Count}");
+        }
         if (now < _bindAt || (_renderTransform is not null && _teleportTransform is not null)) return;
         _bindAt = now + 5000;
         if (!Capabilities.Is("systems.wraps") || !Capabilities.Is("systems.wraps.client")) return;
@@ -319,7 +473,14 @@ public sealed partial class EmbervaleReforgedMod
                 return null;
             }
             result.Wrap.Disabled += e => Log.Warn($"Celestium {program} disabled. {e.Reason}");
-            return result.Wrap.AfterEach(AnimateOrrery);
+            var wrap=result.Wrap.AfterEach(AnimateOrrery);
+            if (wrap.State!=WrapState.Refused)
+            {
+                Log.Debug($"Crucible registered {program} for client world {_bindWorld}.");
+                return wrap;
+            }
+            wrap.Dispose();
+            return null;
         }
         catch (KilnUnavailableException error)
         {
@@ -330,7 +491,9 @@ public sealed partial class EmbervaleReforgedMod
 
     private void AnimateOrrery(ref EntityView entity)
     {
-        if (!Volatile.Read(ref _poses).TryGetValue(entity.Entity, out var pose) ||
+        var atlas=Volatile.Read(ref _clientAtlas);
+        if (atlas==null || !atlas.Poses.TryGetValue(entity.Entity,out var pose) ||
+            !ReferenceEquals(atlas,CurrentAtlas()) ||
             !entity.Has(Ecs.RenderTransform.Name)) return;
         ref var render = ref entity.WriteUnmarked<Ecs.RenderTransform>(Ecs.RenderTransform.Name);
         const double Units = 4294967296d;

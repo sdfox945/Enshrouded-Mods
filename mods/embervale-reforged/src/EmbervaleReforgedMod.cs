@@ -40,9 +40,9 @@ public sealed partial class EmbervaleReforgedMod : Mod
         _forgeDispatchActive = true;
         _channel = Network.Channel(ModId + ":forge", "8", maxMessageBytes: 512 * 1024)
             .RegisterJson<ForgeRequest>(ReceiveForgeRequest, NetDirection.ToServer)
-            .RegisterJson<ForgeView>((view, _) => ReceiveForgeView(view), NetDirection.ToClient)
-            .RegisterJson<GemOrderProgress>((progress, _) => _incomingProgress.Enqueue(progress), NetDirection.ToClient)
-            .RegisterJson<ForgeRefreshing>((phase, _) => _incomingRefreshing.Enqueue(phase), NetDirection.ToClient);
+            .RegisterJson<ForgeView>((view, context) => ReceiveForgeView(view,context.Sender), NetDirection.ToClient)
+            .RegisterJson<GemOrderProgress>((progress, context) => ReceiveBench(_incomingProgress,progress,context.Sender), NetDirection.ToClient)
+            .RegisterJson<ForgeRefreshing>((phase, context) => ReceiveBench(_incomingRefreshing,phase,context.Sender), NetDirection.ToClient);
         if (Client.Available && Client.IsClient && Ui.Available)
             RegisterForgeWindow();
     }
@@ -51,8 +51,7 @@ public sealed partial class EmbervaleReforgedMod : Mod
     {
         _forgeDispatchActive = false;
         Interlocked.Increment(ref _forgeWorld);
-        _forgeInputGuard?.Dispose();
-        StopGemServices();
+        StopGemServices(reap:true);
         StopOrrery();
         _localCrucibleMenu?.Dispose();
         _crucibleSettingsWindow?.Dispose();
@@ -141,6 +140,8 @@ public sealed partial class EmbervaleReforgedMod : Mod
     private void EndForgeWorld(ServerStoppingEvent _)
     {
         Interlocked.Increment(ref _forgeWorld);
+        EndOrreryWorld();
+        StopGemServices();
         _sessions.Clear();
         _busy.Clear();
         _priceDiagnostics.Clear();
@@ -149,10 +150,8 @@ public sealed partial class EmbervaleReforgedMod : Mod
         _reportedSalvage=null;
         ReleaseGuards();
         _upgrading.Clear();
-        StopGemServices();
         InvalidateLocalCruciblePage();
         _hostSettingsLoaded = false;
-        ResetOrreryWorld();
         _lastChecked=null;
         _validSchedule=new();
         _crucibleConfig.MaterialExists=null;
@@ -506,7 +505,7 @@ public sealed partial class EmbervaleReforgedMod : Mod
     private void SendGemProgress(EntityId player,GemOrderProgress progress)
     {
         if (Client.Available && Client.IsClient && Client.IsHosting && Client.LocalPlayer==player)
-            _incomingProgress.Enqueue(progress);
+            ReceiveBench(_incomingProgress,progress,null);
         else
             _channel?.SendTo(player,progress);
     }

@@ -131,6 +131,29 @@
       ]
     },
     {
+      "slug": "embervale-rising-threat",
+      "name": "Embervale Rising Threat (Kiln)",
+      "identity_prepared": "2026-12-30",
+      "status": "published listing verified",
+      "public_id": "598",
+      "mod_id": "24958054957654",
+      "displayed_version": "1.0.0",
+      "main_file_game_id": "4721",
+      "main_file_version_id": "24958054961777",
+      "main_update_chain_id": "8758224",
+      "url": "https://www.nexusmods.com/enshrouded/mods/598",
+      "active_files": [
+        {
+          "name": "Embervale Rising Threat 1.0.0",
+          "version": "1.0.0",
+          "category": "main",
+          "update_chain_id": "8758224",
+          "public_file_id": "4721",
+          "global_version_id": "24958054961777"
+        }
+      ]
+    },
+    {
       "slug": "embervale-provisions",
       "name": "Embervale Provisions (Kiln)",
       "status": "published listing verified",

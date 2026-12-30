@@ -1,0 +1,19 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.33.42">
+  <PropertyGroup>
+    <KilnModId>embervale-rising-threat</KilnModId>
+    <KilnModName>Embervale Rising Threat</KilnModName>
+    <Version>1.0.0</Version>
+    <Authors>Kelaren</Authors>
+    <Description>Scale supported hostile enemies, elites, and bosses by shared Flame Strength.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <KilnSide>server</KilnSide>
+    <KilnClients>none</KilnClients>
+    <KilnApiVersion>0.2.81</KilnApiVersion>
+    <KilnServices>Blocks;Combat;Creatures;Gameplay;Items;Permissions;Players;Quests;Spawn;Taming</KilnServices>
+    <PathMap>$(MSBuildProjectDirectory)=/_/src</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <KilnDependency Include="kiln" Version=">=0.2.0-dev.33.40" />
+    <EmbeddedResource Include="HostileCatalog.tsv" LogicalName="HostileCatalog.tsv" />
+  </ItemGroup>
+</Project>

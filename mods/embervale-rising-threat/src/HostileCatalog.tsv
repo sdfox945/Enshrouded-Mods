@@ -1,0 +1,1961 @@
+# Hotfix #9 KFC data 1326332. GUID, native faction, rank, dungeon, phase component.
+# G: guard controller. O: hostile owner. P: stock spawn pair. S: reviewed encounter pair. X: exclusion.
+00111af9-8eaf-4baf-91fa-2b764c17ca3c	Fogger	Ordinary	0	0
+00f4a5eb-8e39-4f93-afab-48ec73413427	WildBeast	Ordinary	0	0
+016c2e66-30a1-494b-9682-35564756f011	Scavenger	Ordinary	0	0
+01a0cbe7-2aac-4398-8c6f-1dedb7da705b	Fogger	Ordinary	0	0
+020a36b3-9e86-44af-a79e-e831be70cd6e	Skeleton	Ordinary	0	0
+02890f3d-3536-4f38-91a8-9524cfeeac5b	Fogger	Boss	0	0
+03aa687a-6cb9-4da9-8c68-0376f00c4c87	WildBeast	Ordinary	0	0
+04e5439f-2fd5-4626-bbf0-deb8f1a39e1f	Scavenger	Ordinary	0	1
+0637865b-52c5-44b9-9ef9-607324aecc7a	Skeleton	Ordinary	1	0
+066e6978-d1d0-4ef9-a987-6b553b0b70be	WildBeast	Ordinary	0	0
+066f6f5c-5530-427e-8fa4-cfbfd2ebef35	Scavenger	Ordinary	0	0
+088f8b10-d338-414b-a1f8-8826584fcf45	WildBeast	Ordinary	0	0
+08b01e7f-65a5-4c04-977e-996997f5dcbb	Skeleton	Elite	1	1
+09c15c5f-7a06-4141-b98c-2311d9ede856	Skeleton	Elite	0	1
+0a788311-6f39-444b-9bc3-0034fceddfc8	Fogger	Ordinary	0	0
+0afd46f1-bc14-4658-8faa-7ce311cff2f3	Skeleton	Ordinary	0	1
+0bd0db6b-135e-45d3-aa31-6cc509be1954	Vukah	Boss	0	0
+0d3d7268-406b-42cd-b464-c1e7a3a9ee57	Skeleton	Ordinary	0	0
+0d4998f9-b899-4d02-b774-82888ebc2e12	Fogger	Boss	0	0
+0d664e6e-6490-4792-8c4f-3f16bc6cba10	Fogger	Ordinary	0	0
+0d67e0a6-bb7e-4ba4-85f1-a2324ce5af9e	Drak	Ordinary	0	1
+0dc16239-3f17-401d-a906-170bdf1eee15	Fogger	Ordinary	0	0
+0dd19556-32a8-4ef7-909d-b548737f7c89	Scavenger	Ordinary	0	0
+0f6ffa86-15bd-417d-b1e0-4bb5c7b48a6b	Scavenger	Elite	0	1
+1130183c-961a-448f-9611-7069fdc52663	Ancients	Boss	0	0
+134ab051-4b9a-4520-920d-c0ccb242b471	Ancients	Ordinary	0	1
+135094d4-dbab-4a93-b9d4-4b279aed8dc7	Ancients	Ordinary	0	1
+138a32a1-adbe-476c-be0b-54478b134ab6	Fogger	Ordinary	0	0
+13ac3e5a-3204-4a70-bf39-a95a122a3d16	WildBeast	Ordinary	0	0
+14172939-c062-4409-b728-700455710a21	Scavenger	Ordinary	0	0
+14795b98-3b64-457c-87d9-919a50493a9f	Scavenger	Ordinary	0	0
+14ab612a-09d4-46da-beb0-cee8f3e4f742	Fogger	Ordinary	0	0
+153ef674-1470-4acc-b299-063899d8e7e8	Vukah	Elite	0	0
+160c28c5-9aef-4408-a58b-efe01657f8b7	Scavenger	Boss	0	1
+166c94c6-e4ee-4534-a540-04848e2bc4a9	Vukah	Ordinary	0	0
+168f1d49-14ef-4cdd-a060-a87b08fd5934	Ancients	Ordinary	0	0
+17f84f36-2b25-4ee5-919a-78c4ddb5fca0	WildBeast	Ordinary	0	0
+183acc40-dfed-4579-bf49-b918230a58c0	Fogger	Ordinary	0	0
+18eefd30-da1d-49f5-a6d8-7da8f2d01f43	Skeleton	Ordinary	0	0
+19023f07-becf-48c6-88dd-8c2060ed9a6c	Scavenger	Ordinary	0	1
+1ac54692-8e46-477a-8037-7c74e3168748	Skeleton	Ordinary	0	0
+1ae0f2bf-1201-42ae-aa69-ab9bd516c029	Scavenger	Ordinary	0	0
+1b2933a6-b546-47e2-980e-b6c64529706e	Fogger	Ordinary	0	0
+1d1adfad-1192-4f65-94d1-9f8ec88ce14f	Fogger	Ordinary	0	1
+1d3b6264-14c9-401a-8954-24fd605b8c80	WildBeast	Ordinary	0	0
+1d8b33df-1f90-4b3f-8309-00e4d18069ed	Drak	Ordinary	0	1
+1e8e78cb-224b-4f56-9420-0bb9a23558ed	Scavenger	Ordinary	0	0
+1f1f99d4-fea0-43d1-9b06-5ebc30cfc267	Skeleton	Ordinary	1	1
+1f2e02c2-15d3-41eb-b124-53c04c6473a4	Scavenger	Ordinary	0	0
+1fd89118-9c6c-4e7a-9b19-c42375fe5b03	Skeleton	Ordinary	0	0
+201f2005-acbc-4184-a2d8-336bb0f466fe	WildBeast	Ordinary	0	0
+21d5e098-25e4-4658-80df-d431dd75f350	Ancients	Ordinary	0	1
+21d904eb-70c7-4694-b8ee-01b6e90aea0f	Skeleton	Ordinary	1	0
+21f76c78-4802-4d88-94d1-df007a03de88	Skeleton	Boss	1	1
+2211440f-3632-4cbd-a09d-ca0208303c9e	Vukah	Boss	0	0
+22b63bb3-41ee-4333-82e7-8f2b077a5078	Skeleton	Ordinary	0	0
+23259da0-953a-40e6-bfaf-a42085610afc	Scavenger	Ordinary	0	0
+23c58d56-d967-443b-8e61-6683f15f0a01	Scavenger	Ordinary	0	1
+246c430f-9d81-4334-9b99-f45da80e5aa6	Ancients	Ordinary	0	1
+255fd8d9-4447-445d-8ffc-4d9dc0afdd16	WildBeast	Ordinary	0	0
+258de813-e944-4a8a-9fc0-21ca1805c89f	Fogger	Ordinary	0	0
+26454ff9-6dd9-4599-8956-969b414d8c19	Ancients	Ordinary	0	0
+28c39d28-4262-49d7-a183-3aa92e4f923f	WildBeast	Ordinary	0	0
+2a24f118-e4c0-42ff-8968-5b384726f74b	Ancients	Ordinary	0	1
+2a96cb70-4c58-42d9-82b1-2b3163ca0502	Fogger	Boss	0	1
+2aac8c47-2439-4fc2-be51-2d2932794d99	WildBeast	Ordinary	0	0
+2ab7287b-994e-4cb4-8ebe-19c33765a7b3	Fogger	Ordinary	0	0
+2b0b7a28-cec9-47b5-88e8-05bb2664a955	Scavenger	Ordinary	0	0
+2b4a57db-80a2-4012-b6b5-f2b748f93029	Skeleton	Ordinary	1	0
+2b9050e4-2a6a-4fcb-a576-d3c0b2f842fb	WildBeast	Ordinary	0	0
+2bb1cfb2-da5a-4769-b8ff-88c3b9083b28	Scavenger	Boss	0	1
+2c0d01c2-37ba-4176-9fec-ba416227c5ef	Scavenger	Ordinary	0	1
+2d2d4c89-36e7-46eb-b2aa-a917b6387b73	WildBeast	Ordinary	0	0
+2e45323d-649f-41e2-8e1f-4d70e2f07391	WildBeast	Ordinary	0	0
+2e61f4a0-75d8-41e3-a999-01990f3603f6	WildBeast	Ordinary	0	0
+2e85e637-ecca-4720-a752-f1d3a1d0c1c4	WildBeast	Ordinary	0	0
+2f984391-d157-4829-95d0-5ece777040b8	Drak	Ordinary	0	0
+2ff5b857-a1d6-4a12-be3d-706bf606145b	WildBeast	Ordinary	0	0
+30fd5a51-1d59-4394-858b-8d2a38299eaa	Fogger	Ordinary	0	1
+3128c157-c871-48f1-a98d-e617178ed1dc	Skeleton	Ordinary	1	0
+31a3efa5-cb6f-4b19-a9e1-7ff937424020	Scavenger	Ordinary	0	0
+320c5582-6782-4278-a50f-5a58056484e0	Ancients	Ordinary	0	0
+320ce6f3-e1ed-43bd-91a5-e3a76e530a2c	Fogger	Boss	0	0
+326e043e-fb7b-41a5-a99b-47ba44aaf5af	Fogger	Ordinary	0	0
+333ea93f-04f6-4bd2-b003-1582429dfb66	WildBeast	Ordinary	0	0
+33b67b59-5289-44ce-9bd4-6877d7d5cb9d	WildBeast	Ordinary	0	0
+33c816a5-33c1-427e-85e3-17599bbe47e0	Skeleton	Ordinary	1	0
+33d92b49-6078-464c-b3b1-e0ea38f04d3d	Fogger	Ordinary	0	0
+342d4470-68f0-4f9c-8454-6875ff72f261	Scavenger	Ordinary	0	0
+344670cd-c4dc-4c01-a649-f72ad30fd3f9	Scavenger	Ordinary	0	1
+3510400b-497f-4293-9a95-6b6642982bff	Scavenger	Ordinary	0	1
+355eba13-5c44-4f05-aaac-1bc75b8c2fcc	Fogger	Ordinary	0	0
+36054682-8594-4f96-9576-cb8d7733d58a	Scavenger	Ordinary	0	0
+36753555-87e0-4420-a301-68aed30df077	Ancients	Ordinary	0	0
+381cbf39-0358-4396-a9d5-706590cc327b	Fogger	Boss	0	1
+3852211a-760b-427f-8dbe-16250b4f3853	Fogger	Ordinary	0	0
+38ddf0b7-c427-47d0-877f-9cee0fc37dff	Ancients	Ordinary	0	1
+391f8a95-1100-4395-845d-066d6f2511ba	Skeleton	Ordinary	0	0
+39d8c49a-7917-4b49-9ab0-a910c05794e4	Cyclops	Boss	0	1
+39ec10e1-98a9-47a8-9c3f-3877d6d29a90	Vukah	Boss	0	0
+3ae95019-62d7-46e1-b4f2-ce5f4e578f49	WildBeast	Ordinary	0	0
+3af979ff-c83d-41ce-a368-ea2df41ee6e4	Drak	Elite	0	0
+3b4df29d-9351-4e65-8792-1e584d7e9024	Fogger	Ordinary	0	0
+3d84c9db-5c7e-4ff0-8fb8-b63818d38a45	Scavenger	Ordinary	0	1
+3df444ab-ad83-4ad0-8910-9a3325164873	Fogger	Ordinary	0	0
+3e56df5f-6d99-43e4-86f7-bc9777f61e8f	Fogger	Boss	0	0
+3f44d380-41f6-4be3-99b0-11dbfd0e496f	Scavenger	Ordinary	0	1
+40bd6a6a-d549-4e9b-b421-741f3b0777d5	Scavenger	Ordinary	0	1
+4273f8b1-3e49-4ca0-968f-f0956ddec3ae	Skeleton	Elite	1	1
+42e20dc1-8742-4019-ac2e-dd913131fa3d	Fogger	Ordinary	0	0
+438a5b69-bb86-48f1-82a1-2051ab0e4313	Scavenger	Ordinary	0	0
+4646e1ee-6f69-4be8-8d42-f44c9bf8d980	Fogger	Ordinary	0	0
+46723568-37fb-4695-9915-abd896816af7	Scavenger	Ordinary	0	1
+478381c5-585f-4264-b373-dbb1ea596eca	WildBeast	Ordinary	0	0
+4807d2e1-afd3-4a06-85ec-063eb4470ff1	WildBeast	Ordinary	0	0
+4903a667-b2c7-407d-bdb6-2c31709c75f4	Scavenger	Elite	0	0
+4932e495-d4b3-4aae-8266-bc395c8a2b78	HitOthers	Ordinary	0	0
+49c66709-ae7d-4842-a4a0-aa345914b95f	Scavenger	Ordinary	0	0
+49ec0d51-a54f-4989-8699-30135804e83d	Fogger	Ordinary	0	0
+49f59500-4643-49d8-afb9-e01305763e97	Skeleton	Ordinary	0	1
+4ad84c63-6323-4791-a0af-9bf91c97e1f3	Vukah	Ordinary	0	0
+4c243778-aff1-4815-a159-b8b6ac0d30ce	WildBeast	Ordinary	0	0
+4c9c72a8-bab7-49e1-8296-d033f21e1835	Skeleton	Ordinary	1	1
+4d3d4db8-1953-46e2-bc4c-015c64b55f60	Ancients	Ordinary	0	0
+4d5bb54a-8303-41fd-916a-a3b9c7d6c7cf	Fogger	Ordinary	0	0
+506754f2-5ab5-4eb2-9cb8-552059edece8	Scavenger	Ordinary	0	0
+50b96064-3ffc-47a2-8c7d-1d592a3c459c	WildBeast	Ordinary	0	0
+50bcc270-cf53-4d6e-ac15-8097928b3c10	Fogger	Ordinary	0	0
+50f25eac-0316-4b00-9cdc-14043b827ac8	Skeleton	Ordinary	0	1
+51cb672a-3db0-4ee5-8644-a7fa79b9ff72	Scavenger	Ordinary	0	1
+53ac8e28-15fd-4af4-ac24-82dacd61a12d	Skeleton	Boss	1	1
+53bf33ac-f81a-4874-9f0c-7c23daf4e24e	Scavenger	Ordinary	0	0
+54c99a9f-d6d1-4cd9-84bb-dd001915ca98	WildBeast	Ordinary	0	0
+55f41877-23e4-464b-a9c6-8aee3c7b4a3c	Scavenger	Boss	0	0
+563ebcb7-12b1-43b8-af1b-f5729d655e2e	Skeleton	Ordinary	0	1
+56c5710b-68c8-477e-b518-54f233533367	Skeleton	Ordinary	1	1
+56f844b8-ae0b-4c27-bb7d-fbc76a77344f	Skeleton	Boss	0	1
+57739517-ccc3-4f44-8796-6819a0a028f4	Scavenger	Ordinary	0	0
+58cb9e92-3843-4f1a-91ce-98002f79a5b9	Ancients	Boss	0	0
+593f8a2f-5eec-415f-9020-035a87cf3d21	Scavenger	Ordinary	0	0
+596fa20c-d729-4566-9dcc-48f670ee5454	Skeleton	Ordinary	1	1
+59811b72-4e30-49b5-98f9-ccbca2050712	Fogger	Ordinary	0	0
+59a86aa1-278c-432b-b971-8bc4cf0d783e	Scavenger	Elite	0	0
+5a0ff4d0-5f5b-49fb-887a-a5fb42a9aca4	Fogger	Ordinary	0	0
+5a2d3ccf-3f87-4935-ba90-076447ed0443	Scavenger	Ordinary	0	0
+5a916879-c9cc-47d8-bd30-9217d25b77e8	Scavenger	Ordinary	0	0
+5ab0c6e6-6a36-4b7b-a7e7-06ca15dea42b	Ancients	Ordinary	0	0
+5ac3ffb4-646c-4c96-bae4-aa76445126f6	Ancients	Ordinary	0	0
+5bcbc509-3cb7-40d7-8a80-4a7511378b7f	WildBeast	Ordinary	0	0
+5d4b82ca-239c-44aa-991b-d7a33528e301	Fogger	Boss	0	0
+5e309ad7-973f-494d-9c34-b7595d8ebc15	Skeleton	Elite	1	0
+5ea081b5-1a34-418d-9fe6-10e2564fc0be	Fogger	Ordinary	0	0
+5fef27db-4e4c-4991-880e-731a58171227	Fogger	Ordinary	0	0
+60b09960-d2c7-43ea-875c-2eb4547bed50	Scavenger	Ordinary	0	0
+612721d0-e590-40a7-9618-3099c2fbbecb	Fogger	Ordinary	0	0
+624b46b8-cc58-4fbe-ba66-fb6decb76ec3	WildBeast	Ordinary	0	0
+624b9acf-d5ba-40aa-b804-708e099419cd	Scavenger	Ordinary	0	1
+6273354d-b3ee-445f-b173-2c70fa0668fc	Fogger	Ordinary	0	0
+6291f50e-44c7-44de-9544-c135374dc9c1	Vukah	Elite	0	0
+62a93181-8904-484b-8e2f-f8a964a17d68	Ancients	Ordinary	0	1
+63a7bd90-90c8-4cbd-8860-598a9234c481	Scavenger	Ordinary	0	1
+63bc6366-836f-4313-b94e-5b6b703b96ac	Fogger	Boss	0	1
+63d68bec-b68f-42b8-9a42-dafb9b560f71	Skeleton	Elite	1	1
+642098d4-fc09-48e2-811e-782d438bf551	Drak	Ordinary	0	0
+645ea653-687d-4fd9-a0cd-73b5a0e1c9f7	Fogger	Ordinary	0	0
+64616bcd-cff5-433b-b2c1-8066c4e9e053	Skeleton	Ordinary	0	0
+6493f0a9-1c90-4b37-b8b9-c3e3b74a6295	Fogger	Ordinary	0	1
+64b9ddc6-bfd3-4a08-8ecc-a161f58b4950	WildBeast	Ordinary	0	0
+65a65687-c394-4260-b0fc-cec3d89c7deb	Fogger	Ordinary	0	0
+65d3c49c-7afa-4623-b017-e0c86a494c27	Fogger	Ordinary	0	0
+6699482d-9313-4e8b-a1ea-c949aeb87552	Skeleton	Ordinary	0	1
+67a47b1c-d594-427d-80c7-7369d2dbbf3b	Skeleton	Boss	1	1
+67ab27e1-c74c-43ea-b0ab-cf6b11569cbd	Skeleton	Ordinary	1	0
+67f08ffb-f818-4931-a5c6-a17108c028cb	Scavenger	Ordinary	0	1
+680bbbc1-4661-4986-929d-0eb32b85c5a0	Fogger	Ordinary	0	0
+68896cf6-c23c-4cf0-ba8f-886c60fbf9ae	Fogger	Boss	0	1
+68dfa7bd-65cf-4c4e-862f-77b73e8c9c3d	Fogger	Ordinary	0	0
+68e89aee-9560-4246-8bd8-3fc9a6a5fbe0	Scavenger	Ordinary	0	1
+690ff94a-91a4-4a33-b1ce-498dde5dbb8c	Skeleton	Ordinary	0	1
+6a8d56f9-51b5-4cdc-b19a-32f1855b7b16	Skeleton	Boss	1	1
+6a9cc4ce-177c-4c79-a179-ff056ecba165	Scavenger	Ordinary	0	0
+6ac8d0d1-40dc-4988-b747-296b9fa71d36	Skeleton	Ordinary	0	1
+6b71e703-ec29-428c-aa0e-0f050fe187f1	Vukah	Ordinary	0	1
+6c0c2f81-6da9-4687-8b8f-8d385ec4531f	Skeleton	Elite	1	0
+6c6ef3fd-5eb5-49f7-b818-4e699f6edc17	Ancients	Ordinary	0	1
+6d334a37-4df3-461b-9a14-d7b8093d1c94	Skeleton	Boss	1	1
+6e028775-ba79-45bf-adca-e0c7dfd81653	Fogger	Ordinary	0	1
+6e1a0085-9b2b-4f3a-a24a-ff60b49803f6	Fogger	Ordinary	0	0
+6f08e740-9344-4af8-a18d-5f4c575cfe00	WildBeast	Ordinary	0	0
+6f8e2c0b-ef42-44db-9116-0c32eef85d61	Scavenger	Ordinary	0	0
+6fa9eff1-3fb0-43e3-961f-99df516bcfd7	Ancients	Ordinary	0	0
+707304d0-1e10-415c-a1ea-447c8fc60d97	WildBeast	Ordinary	0	0
+70757d66-585a-4e4a-9d22-1e4a07ea50a6	Scavenger	Ordinary	0	0
+718c5e61-70f8-4885-990c-e6373552a06a	Drak	Ordinary	0	0
+71e036eb-76cd-46d6-90e2-41458202d020	WildBeast	Ordinary	0	0
+72a1d8dc-325d-4464-9705-2498afe47526	Fogger	Boss	0	0
+72cf32a1-2ab6-49e4-8360-ccf93233e69d	Scavenger	Ordinary	0	0
+73941b4c-5d7a-4525-85fc-0da71a4fc74e	Scavenger	Ordinary	0	1
+73a95bba-1c28-4046-b9cb-3b01c6fb243a	Scavenger	Ordinary	0	1
+73b28527-f732-4d88-89ac-ac69d7a4c2c4	Fogger	Ordinary	0	0
+73d51655-239d-4704-99b5-974b870c5f23	Fogger	Ordinary	0	0
+73ed9358-91cd-4d29-beb2-d064f6cba83f	Fogger	Ordinary	0	0
+74408e53-146b-4934-92e8-18aa6de35b2f	Fogger	Ordinary	0	0
+75211c2f-6907-4540-b6b7-03085f301d01	Vukah	Ordinary	0	0
+76b5ee86-553b-48af-bc75-fc28e1ec44c6	Ancients	Ordinary	0	0
+7782b953-ba12-4254-9eea-042a1c9c65cf	Scavenger	Ordinary	0	0
+77866ca5-073d-4bf6-911f-33f823005224	WildBeast	Ordinary	0	0
+7793bd87-3e67-4745-893d-18008ceb1078	Skeleton	Elite	0	1
+78060b4c-8395-4d3b-a814-f350092affb2	Scavenger	Ordinary	0	1
+7811ecde-c1c7-4935-a1d7-581c165405e4	WildBeast	Ordinary	0	0
+79d255ac-b7a5-4d44-bd48-33105409960d	Scavenger	Ordinary	0	1
+7a181c99-a877-4bbe-a9bb-dd8de96568c6	Ancients	Ordinary	0	0
+7a8a826d-c50d-4e8c-9643-ae04268c8e6c	HitOthers	Ordinary	0	0
+7b69057f-272c-4a22-adcb-5ff4b2244ac1	HitOthers	Ordinary	0	0
+7b7b98eb-30cd-4c27-8d45-a04f7ab6a27e	Scavenger	Elite	0	1
+7c3635d3-73bf-4955-a207-1d8b4edda664	Scavenger	Ordinary	0	0
+7c4edbc8-6107-4b31-9cbe-8ad8049b6216	Vukah	Ordinary	0	0
+7d8738ec-85c8-4873-9c4e-d53d77051b8b	Skeleton	Ordinary	0	1
+7e47ea9c-9bd5-4574-b138-757186526f38	Ancients	Ordinary	0	0
+7efa2efb-1978-46bf-b5f1-85b3a8c425cb	Ancients	Boss	0	0
+7f6e6b58-a2eb-46d2-b73b-86e5e17328f6	Fogger	Elite	0	0
+7feffd80-bdc4-4a75-87e7-0709f578ad57	Scavenger	Ordinary	0	0
+802b6cce-047f-405d-89ed-a66bff0b35f8	Ancients	Ordinary	0	0
+80485e50-4bc2-4787-bf78-c6abbab68b97	Fogger	Ordinary	0	0
+805cc5ab-3510-4668-b6d1-2946effdfc1b	Scavenger	Ordinary	0	1
+805dfaa1-e750-4ffc-a804-122024409ae7	Drak	Boss	0	0
+812221cc-77ee-4075-a990-1e20388fff26	Vukah	Ordinary	0	0
+82a92cb1-b71f-4a45-a038-b35a563e936b	Fogger	Elite	0	0
+8346b340-af83-44ba-928d-92bf6b9ec540	Scavenger	Ordinary	0	0
+83f729dd-a93d-4dda-b70d-60cc912511a5	Fogger	Ordinary	0	0
+8448d786-62d8-4e76-978c-aca26d35723f	Fogger	Elite	0	0
+84614015-22cf-4b5b-bd98-c3a785bef326	WildBeast	Ordinary	0	0
+849d8a3e-3fa8-4e80-af11-aeb3317487de	Scavenger	Boss	0	0
+857cf371-5d40-4fea-8506-d574440a5b63	Fogger	Ordinary	0	0
+8608301c-641a-4d32-a832-c910ef8fc301	Skeleton	Ordinary	1	1
+86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	Fogger	Ordinary	0	0
+8724b3dd-2e70-4eb8-8367-cf9289e90901	Fogger	Ordinary	0	0
+87575915-bc75-4611-ab71-0cd4e79535b1	Scavenger	Ordinary	0	0
+8808eafa-a109-48e4-b256-79886f03fcc0	Scavenger	Boss	0	0
+885b22d6-ce0b-4955-a92f-72303b6b423c	WildBeast	Ordinary	0	0
+88df80b2-c154-46f7-a709-bd648bcd562c	Fogger	Boss	0	0
+8c142c41-2e93-4725-ae2a-65f8b4d4da8d	Scavenger	Boss	0	1
+8c48b508-5e7b-4934-858b-873cb1c9b0e0	Skeleton	Ordinary	0	0
+8f088fd0-89fb-49d9-8bbe-d74b8fd77e31	Ancients	Ordinary	0	0
+8f29402e-d94a-4503-a08c-0bc1f15248d0	Fogger	Boss	0	1
+8fcc530c-0715-4798-aba0-2d8dc60c5e9c	Fogger	Ordinary	0	0
+90073757-2ca9-4e49-bf32-d457492c080b	WildBeast	Ordinary	0	0
+90c868d5-490d-429a-9d21-77fd1f483be0	Fogger	Ordinary	0	0
+910daeb8-36f6-48c5-89eb-6c90408a14d8	Fogger	Ordinary	0	0
+917bdcc7-4546-424e-b94f-0fa0ad15a6c3	Skeleton	Ordinary	0	0
+91fc981e-587a-406b-870c-22b2d400f20f	Scavenger	Ordinary	0	1
+921f7d17-dc9a-4b12-9554-90a2ff414933	Fogger	Ordinary	0	0
+927e63d6-a53e-4eda-af44-c7a229ac22a1	WildBeast	Ordinary	0	0
+9584852c-0561-4761-bbf6-187a9f5a26a9	Fogger	Ordinary	0	0
+959debf0-f25b-46f6-ab01-b9c64949c067	Fogger	Ordinary	0	0
+95b607b9-f9ee-42a8-a9c2-1782266a2cf2	Scavenger	Ordinary	0	0
+96086fda-8879-4034-b624-368b296564c4	Vukah	Ordinary	0	0
+97c81c7a-2cdb-4d87-9545-96c623824488	Scavenger	Ordinary	0	0
+97e0771b-fce6-4150-9799-e14ba3c74e4e	Fogger	Ordinary	0	0
+97e48aa0-fc43-43fa-9b96-f3b01c6dfb0f	WildBeast	Ordinary	0	0
+99459aa9-3d97-4de5-88f8-f9159bfc1574	Fogger	Elite	0	0
+99cf687a-273f-4090-82fd-96b9afb7ef0a	Scavenger	Ordinary	0	0
+9a11d963-4578-469b-9b06-4a821c99a7db	Skeleton	Ordinary	0	1
+9ac37d79-ada8-434f-b43a-982f4852e13d	Skeleton	Ordinary	1	0
+9c8e2008-7259-4114-b6fc-615f0f181c04	Vukah	Boss	0	0
+9c9a2775-4478-4066-86a5-012d03620c3e	Fogger	Ordinary	0	0
+9c9db68b-da3c-4f51-b851-582539b0b4d1	Scavenger	Ordinary	0	0
+9d0f0198-c920-4688-acaa-f14ad1702496	Scavenger	Ordinary	0	0
+9d14dfb7-dfcf-4233-95ee-023e17cae6a4	Fogger	Ordinary	0	0
+9d2e775d-6025-4e11-a28c-d123beeb2ece	Fogger	Ordinary	0	0
+9da12de0-1762-4b47-9750-9c4ac90b743b	Fogger	Ordinary	0	0
+9dd4e93b-2db7-4d18-9e22-11cdfc654a7c	Scavenger	Ordinary	0	0
+9df14900-d766-491f-bdbe-96263936218e	Skeleton	Boss	1	1
+9edc8816-009b-4bec-9bf8-19500e10d9e2	WildBeast	Ordinary	0	0
+a11b4501-6643-4166-96f8-a44cfda7457d	Fogger	Ordinary	0	0
+a232ff23-f4cf-47b4-8600-195fc01865cd	Skeleton	Elite	0	0
+a2338abb-d69b-42a0-a6a5-785c270c8854	Skeleton	Ordinary	1	0
+a26470fd-d1d3-4081-8241-73ea0a95d525	Fogger	Boss	0	0
+a2848d43-ae29-4e8c-ad5f-c188dae79bed	Fogger	Ordinary	0	0
+a2f84781-f407-4c98-884a-77990b804c32	WildBeast	Ordinary	0	0
+a325ef83-5da0-44e7-bb3c-fdfec9e6e365	Scavenger	Ordinary	0	0
+a3a38cb3-1223-46c9-8159-9253067c6e86	Fogger	Boss	0	1
+a4660930-bc04-48a9-8b72-b860f6b715e5	Vukah	Elite	0	1
+a4e4f815-a496-4e92-8e59-6c6e4b55e4e9	WildBeast	Ordinary	0	0
+a58c30df-bf82-4870-9dec-38042c29de26	Ancients	Ordinary	0	0
+a5ccc695-2382-451d-baad-fa62f23e7d48	Fogger	Ordinary	0	0
+a68e50b4-087d-4843-a1ea-d3d785ec2b1b	Skeleton	Ordinary	1	1
+a6de6471-8097-413c-8acf-a7a337c0d2eb	Fogger	Ordinary	0	0
+a71eacab-d1ba-4fd6-ba0f-1fa945ee87b5	Ancients	Ordinary	0	1
+a745add8-c231-42af-8bf4-f0d414b2d48d	Fogger	Ordinary	0	0
+a75e62f9-31e1-4c4c-bb5b-cc71c505bbf2	Ancients	Ordinary	0	0
+a842879d-97bb-4cd2-bde1-87884a8aeefc	Skeleton	Elite	0	0
+a95f9551-8696-47d9-b8ae-abb021707d9f	Vukah	Elite	0	0
+ab3a26f4-5298-414b-8cd1-371650c9b356	Fogger	Ordinary	0	0
+ab5523ea-62d4-4cf5-9cc6-08a73928ef41	Ancients	Ordinary	0	1
+ab565d00-6db8-46ee-8f94-fc7713492722	Scavenger	Ordinary	0	1
+ab5d89ef-7876-46b9-8990-f31bd0811a10	Scavenger	Ordinary	0	0
+ac9debf1-d608-4805-9e10-e5bc04de5ff8	Scavenger	Elite	0	0
+acc12e54-0409-4986-87c4-02469dbc8524	WildBeast	Ordinary	0	0
+adb0d44f-1487-423b-b6b1-734fc7e37dee	Fogger	Ordinary	0	0
+adc53b49-4db9-45c3-8c03-2f9b7355e57d	Skeleton	Ordinary	0	1
+ae531b9d-72b3-423e-862f-392bb452e5b4	Fogger	Ordinary	0	0
+ae638eeb-66af-4b26-a6e5-93a3a3d4c281	WildBeast	Ordinary	0	0
+af3f30ba-ab86-4060-abd1-178b6a98ecdf	Drak	Boss	0	0
+b01dbfcb-9d24-4c01-af34-9c301c131d06	Scavenger	Ordinary	0	0
+b05ee799-fe97-4206-abd8-3cd0a3d509b1	Skeleton	Elite	1	1
+b064520e-86ff-4a39-b947-e1592d1a4be3	Skeleton	Elite	0	1
+b2175182-ffaf-4717-8a33-8d38db3e043f	Fogger	Ordinary	0	0
+b259ef42-244b-42dd-858c-e592ef3af5dd	Scavenger	Ordinary	0	1
+b3be24d1-96ac-492a-8ff3-9a77295580ae	Fogger	Boss	0	0
+b3e66f3b-7b13-4fa0-a68c-d2a41d8c84d9	Skeleton	Ordinary	0	1
+b4d6d6c6-8331-4679-af47-1175b4b3f4cc	WildBeast	Ordinary	0	0
+b524bfc1-5c65-4e31-8402-fb99f22880e7	Scavenger	Ordinary	0	1
+b5c85d3f-79c9-4bc5-979c-1198d3aeccc7	Fogger	Ordinary	0	1
+b5f02f01-513e-4543-a6f1-d82c64d3194b	Scavenger	Ordinary	0	1
+b8050911-0ff7-4254-9166-052ceaf5af73	Fogger	Ordinary	0	0
+b860277b-87b2-492f-9085-6e5761239eec	Drak	Ordinary	0	0
+b87b66c0-7bf3-4f7c-b744-53bb7e2eb2ce	Scavenger	Ordinary	0	1
+b885cef3-576d-4f17-9886-f82311fe7212	Fogger	Boss	0	0
+ba259d2d-b3e1-489c-85a7-b69156cc8aac	Skeleton	Ordinary	0	0
+baaa3547-44c0-4270-a4d5-07e5df95fbb2	Cyclops	Boss	0	1
+bba1038b-45fe-49bc-9597-30b3b2193ec9	Fogger	Ordinary	0	0
+bba4d39f-7847-49e0-9508-19f3d0016cf2	Fogger	Ordinary	0	0
+bc3bad2c-7d66-45e1-a528-cfb257d08ce2	Ancients	Ordinary	0	0
+bd19d4e3-d914-4c64-b653-42f777619a0c	Fogger	Boss	0	0
+bd83ab18-379e-44aa-8474-d2e83a401859	Skeleton	Ordinary	1	0
+bd8548d8-4c7d-4133-8db8-3f24dc377340	Scavenger	Ordinary	0	0
+bdae238c-9522-460a-b405-e53d6aae2a8d	Fogger	Ordinary	0	0
+be4bcc20-7808-4f29-a691-6dccf303fc8a	Drak	Elite	0	0
+bec0fe98-bb43-42fe-9a01-9098a2cb2d7c	Scavenger	Ordinary	0	1
+bf9eec49-87ed-4f9b-bb8d-f1cd9d107229	Ancients	Ordinary	0	0
+bfe08f62-792e-4ab0-ba08-f761fb6cb7b4	Scavenger	Ordinary	0	0
+bfeb722b-c6b8-4fdd-9141-dfb363ab7ff0	Scavenger	Ordinary	0	0
+c0578b39-e2fd-4c1a-8067-3f7ac30d615a	Vukah	Elite	0	0
+c07ec0e0-2594-4ca2-bfae-ac4f0037c356	Fogger	Ordinary	0	0
+c0caafdc-467a-4356-b8b4-a7bd0c39dc0d	Skeleton	Elite	1	1
+c0f7fdf8-026b-44a8-9902-9baaa02c50d9	Fogger	Ordinary	0	0
+c1055630-38ee-46c1-bda7-717f23132f95	Ancients	Ordinary	0	0
+c1648819-d250-4ace-ba8b-0aec93d14031	Fogger	Elite	0	0
+c1c781b9-7950-4e12-896d-91eb7f3a9f4c	Scavenger	Boss	0	1
+c1fbfabf-1087-459f-86f0-d361e342f98e	Scavenger	Ordinary	0	0
+c225b7fc-247e-4339-9ec1-b3dcc28160e5	Fogger	Ordinary	0	0
+c3bcf176-971c-49d4-9b16-ad07844e9c9e	Scavenger	Ordinary	0	0
+c3da8045-20b5-4eff-aed1-d4188e9f31d2	Fogger	Ordinary	0	0
+c44c0426-329b-43a8-b8f8-71ba925d038e	Drak	Ordinary	0	0
+c599737b-d054-470a-ab73-4e276de1f2b0	Fogger	Ordinary	0	0
+c76e463c-61f9-4fbe-99af-f05fc6e0752e	Vukah	Ordinary	0	0
+c8bd0afa-c55d-4b22-8b71-cd90377a1a52	Fogger	Ordinary	0	0
+c8f1f1c9-1ea1-47f3-80b4-1bcb66ec72ed	Fogger	Boss	0	1
+ca98115b-71a2-4de2-9418-cf8d34b75ce3	WildBeast	Boss	0	1
+caeb7acf-8d13-4de7-885f-1246bd017be7	Scavenger	Boss	0	0
+cb2845ce-e888-4c09-a0e9-808b3acc57f2	Skeleton	Ordinary	0	0
+cb9938d0-299d-43ef-9918-9a626fee9c86	Fogger	Ordinary	0	1
+cbcc8fbc-030f-4d89-86e3-c1debdfa5daa	Fogger	Elite	0	0
+cd78121d-8756-4871-8640-cf84b49cb838	WildBeast	Ordinary	0	0
+cd8d28ed-0d6d-46ac-991e-a0480bf2d352	Skeleton	Ordinary	1	0
+cd9e49a1-64b5-49d1-99e7-d9d86f135ee4	Fogger	Boss	0	0
+ce3ce975-d39c-4f55-b288-9ceb4143df5c	Fogger	Boss	0	0
+ce918b39-e6c8-4bab-9c65-776835752e09	Scavenger	Ordinary	0	0
+cf344021-7c64-40e2-9b43-b33914e98d3c	Fogger	Ordinary	0	0
+cf3ad678-fed3-40c8-914d-2bc1633572e3	Fogger	Ordinary	0	0
+cf51eaa1-bfef-4671-8345-b4674c440255	Fogger	Ordinary	0	0
+cfeec9d5-b3d3-42c7-9259-c6f46ee1b1e7	Scavenger	Ordinary	0	0
+d037012a-5756-4d49-8531-19cf4dfef65a	Fogger	Ordinary	0	0
+d0e370da-c05f-4707-a294-7517bfeec645	Fogger	Boss	0	1
+d2fad3b8-fd68-4629-9902-073ea121100e	WildBeast	Ordinary	0	0
+d5d05217-52dc-467a-9192-26b4f661d8d9	Vukah	Ordinary	0	0
+d64bd371-3ac5-4731-948f-6039bdf81715	Fogger	Boss	0	0
+d72386fa-e419-4d2c-ad21-9a33822eaad6	Fogger	Ordinary	0	1
+d789c653-daa7-4835-80af-d45ad84f606f	Skeleton	Elite	0	1
+d7bb4ea6-b8bd-41f0-93e7-35a03ae570b3	Skeleton	Ordinary	1	0
+d7ccfb05-a052-4a59-9149-b61d066fa992	Fogger	Ordinary	0	1
+d90cea61-9d7a-4681-8411-cfa89a064ce3	Skeleton	Elite	1	1
+da4c5a67-b24e-4314-8029-a5fd1e9973fb	Ancients	Ordinary	0	0
+da70c435-ee69-4e75-af6f-b671a2fa04bd	WildBeast	Ordinary	0	0
+dac13d4b-4e3b-4e66-97b6-748d891ad16b	Fogger	Ordinary	0	0
+daeccc6c-50cd-4bb0-a241-a627c83aa96b	Ancients	Ordinary	0	1
+db4fa159-bdcb-4a18-81a6-8600f1856c4a	Scavenger	Ordinary	0	1
+db5f0eb2-0991-443c-9d9a-1e95ecbdf10d	Fogger	Ordinary	0	0
+dbfd6257-e0aa-41c5-909c-d2c85dc757b2	Fogger	Ordinary	0	0
+dc24f165-bd7f-4c81-bf8e-35341b266afc	Ancients	Ordinary	0	0
+dc28f6ae-f0f3-447f-9c93-c996e81786d0	Fogger	Boss	0	1
+dc583fed-f308-418a-bfde-a12d87f5749e	Fogger	Ordinary	0	0
+dd79ae63-a9fa-42d6-b178-70114bdc0863	Fogger	Ordinary	0	0
+de436fdd-8671-460f-a352-9516828bbfc9	Drak	Ordinary	0	0
+dfce4e4f-eeaf-4ac7-b720-fc6d9ea14d57	WildBeast	Ordinary	0	0
+e076f80d-98a1-4808-88ee-4e93833a3393	Fogger	Ordinary	0	0
+e092e507-3bc0-4538-8fdc-a73f96de95e6	Skeleton	Ordinary	1	0
+e0db7df4-ec4c-4aa4-9f0f-60c0e0194ff4	Skeleton	Ordinary	0	0
+e1df811e-5dc3-4e85-b417-4230c0c29bc7	Skeleton	Boss	0	1
+e2518ccd-dbbd-4fed-b65b-02859dd14796	Fogger	Ordinary	0	1
+e2f3c34d-48ec-49a2-b257-4bbd74acbc1e	Fogger	Ordinary	0	1
+e3dbee18-8ffc-408a-a032-51d646a0ca47	Fogger	Boss	0	0
+e4c05a99-ee3f-42f9-b3fe-32dd56f0e384	WildBeast	Ordinary	0	0
+e4df98a4-0fac-4e73-9783-047e0fab6ba8	Scavenger	Ordinary	0	0
+e7236eab-7bed-47e0-b9d7-ada7e983d9ce	Fogger	Ordinary	0	0
+e744eb9b-6136-43a7-9687-f5085424abaa	Fogger	Ordinary	0	0
+e79aa21c-79cb-45f8-b1b9-3b4f319cd76d	Scavenger	Ordinary	0	0
+e968b11b-f426-4f37-933d-19fd1ead5cb1	Fogger	Ordinary	0	0
+eb35d1ff-3c0c-47b7-8aec-bc7826525362	Scavenger	Ordinary	0	0
+eb840841-dfac-4e22-86b9-7eb74820bba7	Skeleton	Ordinary	1	1
+ebe49502-4f15-4836-8e09-b5806eb82876	Fogger	Ordinary	0	1
+ec6cc309-5a66-4e10-92b4-85cce6051d03	Fogger	Ordinary	0	0
+ed472c01-ba6e-42b1-9e2f-70f42091a84d	WildBeast	Ordinary	0	0
+ee1812a7-e118-4f85-bc6e-9504e39feeb1	Fogger	Ordinary	0	0
+ee18dc92-dfc1-423a-923d-c05d598ef1cc	Fogger	Boss	0	0
+ef223dbd-9f63-4c57-8d36-47c86eda98a3	Fogger	Ordinary	0	0
+efa88217-a5f2-4b01-ad43-26590d17d0e6	Fogger	Ordinary	0	0
+f0a6e7bf-ae40-4f4b-aace-494fff71d641	Scavenger	Elite	0	0
+f13f864d-864f-4ae2-9521-ff9f2a922e58	Fogger	Ordinary	0	1
+f17ad6ee-4e09-41a3-a341-607d3e316557	Fogger	Ordinary	0	0
+f1d88c35-3a48-4943-8c0f-b279fa9bf45e	Vukah	Ordinary	0	0
+f24fc614-a863-4e80-b857-e3ec4a54eb65	Skeleton	Ordinary	1	1
+f2dc7f1e-0924-4be8-ba84-cb6ff27f8fb9	Fogger	Ordinary	0	0
+f3072047-aee3-44b7-aa12-95b62dc9e2d3	Fogger	Ordinary	0	0
+f3bc2f8a-3d50-4004-a945-e37981c6cdda	WildBeast	Ordinary	0	0
+f3f41609-a60e-486a-999a-e6b612d4fc36	Scavenger	Ordinary	0	0
+f4251f20-9db4-4110-a8f9-de1ed6e7b986	Fogger	Ordinary	0	0
+f53503e7-ff10-4703-8635-55e4c406252f	Scavenger	Ordinary	0	0
+f61e176a-f20d-4aa8-88a9-49cb2e7b0da8	Scavenger	Boss	0	0
+f6a96b72-6da4-4e04-ab62-40e8d0feeac7	WildBeast	Ordinary	0	1
+f7a039d5-304b-40f8-98ed-cd738186e428	Scavenger	Ordinary	0	1
+f880e9a4-4b6c-4f45-9778-446b3aaee135	Fogger	Ordinary	0	0
+f8eebf5b-79f9-434d-96c9-8624156b3eb2	Scavenger	Ordinary	0	0
+f925253e-c6f7-4923-80cd-223321e797dd	Vukah	Ordinary	0	0
+f9575be0-8ddb-4898-a0a1-c48a74d032d6	Fogger	Ordinary	0	0
+f98709eb-db78-4d2a-ba3d-35d5e7346ec0	Fogger	Ordinary	0	0
+f9ba42ae-d1b3-498c-af34-81d8da510423	Scavenger	Boss	0	0
+fa439f2e-88db-4b70-8e69-98c10ae881f0	Skeleton	Elite	1	0
+fad35ba7-b322-4fc1-91aa-b5f0adbfebf0	WildBeast	Ordinary	0	0
+fb0c78da-e79b-41bd-878c-9e8d1a9147c6	Fogger	Ordinary	0	0
+fb29a107-191f-4e86-b7d2-03d6bf60f81e	Fogger	Ordinary	0	0
+fb4b8bd3-d9e4-4e37-b1a7-56ccdfe39399	Fogger	Ordinary	0	0
+fb6c582a-cb1e-43ae-a86a-de014ff68617	Skeleton	Elite	0	0
+fc330565-068a-4956-b6e4-b3c87ee3e1d5	Ancients	Ordinary	0	0
+fda2c55a-19ea-44a5-ac43-2203d246d130	WildBeast	Ordinary	0	0
+fe18a0f4-ffde-4f4f-867e-79c087d2f9d0	Fogger	Ordinary	0	0
+ff5196ac-de77-490c-8ccd-46d8eda22031	Scavenger	Ordinary	0	0
+ffae97c0-2c1e-4c50-bb06-d9aa77500a9e	Fogger	Ordinary	0	0
+G	10ae79dc-a6ed-4524-a40c-6e177b24928c
+G	116a1193-a79a-4b83-93a8-33776e83bbb8
+G	122dd219-81ad-4a9d-b1f2-7121bb4a81a9
+G	1959d63a-67ed-4192-8b06-ca16519ffb76
+G	1d0f3307-39e1-49d1-b40c-cc5fd81b4552
+G	27982f0a-c823-448b-b279-702d118a4909
+G	415a035c-94e8-4645-8e0b-e166cbbc6807
+G	4283515e-c026-4ee0-afd7-234eb7a371fe
+G	45096e0d-78c1-4471-94c3-e44701550fee
+G	54261a2e-bdca-4131-b3cd-7574ca2cbb82
+G	6af17047-5071-478a-bf65-21e09cc23eff
+G	718f228a-5952-4078-b6bb-68a7c9ecdbc6
+G	7fd2c19f-d4ea-4f46-bb64-7ff97e2dfdd8
+G	851428c7-fd80-4790-8f37-d94681a2b43a
+G	8e7bbe82-73fc-4db3-8366-78cd79f3ce6a
+G	9405ac23-0c86-47d7-845c-44eba6d7ec3a
+G	96cb65f3-3073-4acb-bb4c-b81cbe7ece29
+G	979c5024-d980-46ee-92c9-5c2645eb74ce
+G	9f819abb-b872-4e8f-a7da-1b52cd45cd4b
+G	a8123feb-bcb4-42a3-9869-0bdee2ad5d29
+G	ac35fc70-582f-4154-bfea-63de681b9c2f
+G	aeff20d3-20da-436c-9140-5e26751171a4
+G	b5aa8c9d-5365-42bb-bb8e-beda72c2a354
+G	b7689562-0ce4-4f53-8770-e9b47181ec7a
+G	b79afb0d-c607-4908-a952-041672c39e0f
+G	b7e8662e-9e66-4eab-aec0-a839a8eef1d2
+G	c1c67eb7-fe30-45eb-af8e-69c3d17744ec
+G	c375d96f-4d9c-4943-a806-8c4aeb46583f
+G	c977743e-f1d3-4ab9-ae60-53fced32428d
+G	ccf0af29-a097-4d62-aab3-6cbbff47779a
+G	d04d67ad-76f1-4b2c-9181-fcfa03f51857
+G	e2f6fb68-3984-4385-a4c9-2fc61b8b7c08
+G	e6431637-8100-451e-abe7-12cc3ee384fd
+G	ee1e86ab-844f-4a99-a9e8-e9dc4931cb83
+G	eeb37347-d646-444b-b164-93b407a16990
+G	fcf5d67d-d674-4f2d-b25a-25822b3a8f13
+H	166c94c6-e4ee-4534-a540-04848e2bc4a9
+H	6e1a0085-9b2b-4f3a-a24a-ff60b49803f6
+H	7c4edbc8-6107-4b31-9cbe-8ad8049b6216
+H	812221cc-77ee-4075-a990-1e20388fff26
+H	857cf371-5d40-4fea-8506-d574440a5b63
+H	96086fda-8879-4034-b624-368b296564c4
+H	a2338abb-d69b-42a0-a6a5-785c270c8854
+H	ba259d2d-b3e1-489c-85a7-b69156cc8aac
+H	e744eb9b-6136-43a7-9687-f5085424abaa
+H	f925253e-c6f7-4923-80cd-223321e797dd
+H	f9575be0-8ddb-4898-a0a1-c48a74d032d6
+O	166c94c6-e4ee-4534-a540-04848e2bc4a9	6291f50e-44c7-44de-9544-c135374dc9c1
+O	2e85e637-ecca-4720-a752-f1d3a1d0c1c4	00f4a5eb-8e39-4f93-afab-48ec73413427
+O	2e85e637-ecca-4720-a752-f1d3a1d0c1c4	066e6978-d1d0-4ef9-a987-6b553b0b70be
+O	2e85e637-ecca-4720-a752-f1d3a1d0c1c4	201f2005-acbc-4184-a2d8-336bb0f466fe
+O	2e85e637-ecca-4720-a752-f1d3a1d0c1c4	28c39d28-4262-49d7-a183-3aa92e4f923f
+O	2e85e637-ecca-4720-a752-f1d3a1d0c1c4	71e036eb-76cd-46d6-90e2-41458202d020
+O	2e85e637-ecca-4720-a752-f1d3a1d0c1c4	90073757-2ca9-4e49-bf32-d457492c080b
+O	2e85e637-ecca-4720-a752-f1d3a1d0c1c4	b4d6d6c6-8331-4679-af47-1175b4b3f4cc
+O	4d5bb54a-8303-41fd-916a-a3b9c7d6c7cf	f13f864d-864f-4ae2-9521-ff9f2a922e58
+O	50f25eac-0316-4b00-9cdc-14043b827ac8	5e309ad7-973f-494d-9c34-b7595d8ebc15
+O	50f25eac-0316-4b00-9cdc-14043b827ac8	6c0c2f81-6da9-4687-8b8f-8d385ec4531f
+O	50f25eac-0316-4b00-9cdc-14043b827ac8	a232ff23-f4cf-47b4-8600-195fc01865cd
+O	50f25eac-0316-4b00-9cdc-14043b827ac8	a842879d-97bb-4cd2-bde1-87884a8aeefc
+O	50f25eac-0316-4b00-9cdc-14043b827ac8	fa439f2e-88db-4b70-8e69-98c10ae881f0
+O	50f25eac-0316-4b00-9cdc-14043b827ac8	fb6c582a-cb1e-43ae-a86a-de014ff68617
+O	6c0c2f81-6da9-4687-8b8f-8d385ec4531f	a2338abb-d69b-42a0-a6a5-785c270c8854
+O	6c0c2f81-6da9-4687-8b8f-8d385ec4531f	ba259d2d-b3e1-489c-85a7-b69156cc8aac
+O	71e036eb-76cd-46d6-90e2-41458202d020	00f4a5eb-8e39-4f93-afab-48ec73413427
+O	71e036eb-76cd-46d6-90e2-41458202d020	066e6978-d1d0-4ef9-a987-6b553b0b70be
+O	71e036eb-76cd-46d6-90e2-41458202d020	201f2005-acbc-4184-a2d8-336bb0f466fe
+O	71e036eb-76cd-46d6-90e2-41458202d020	28c39d28-4262-49d7-a183-3aa92e4f923f
+O	71e036eb-76cd-46d6-90e2-41458202d020	2e85e637-ecca-4720-a752-f1d3a1d0c1c4
+O	71e036eb-76cd-46d6-90e2-41458202d020	90073757-2ca9-4e49-bf32-d457492c080b
+O	71e036eb-76cd-46d6-90e2-41458202d020	b4d6d6c6-8331-4679-af47-1175b4b3f4cc
+O	7c4edbc8-6107-4b31-9cbe-8ad8049b6216	6291f50e-44c7-44de-9544-c135374dc9c1
+O	812221cc-77ee-4075-a990-1e20388fff26	6291f50e-44c7-44de-9544-c135374dc9c1
+O	96086fda-8879-4034-b624-368b296564c4	6291f50e-44c7-44de-9544-c135374dc9c1
+O	9edc8816-009b-4bec-9bf8-19500e10d9e2	00f4a5eb-8e39-4f93-afab-48ec73413427
+O	9edc8816-009b-4bec-9bf8-19500e10d9e2	066e6978-d1d0-4ef9-a987-6b553b0b70be
+O	9edc8816-009b-4bec-9bf8-19500e10d9e2	201f2005-acbc-4184-a2d8-336bb0f466fe
+O	9edc8816-009b-4bec-9bf8-19500e10d9e2	28c39d28-4262-49d7-a183-3aa92e4f923f
+O	9edc8816-009b-4bec-9bf8-19500e10d9e2	2e85e637-ecca-4720-a752-f1d3a1d0c1c4
+O	9edc8816-009b-4bec-9bf8-19500e10d9e2	71e036eb-76cd-46d6-90e2-41458202d020
+O	9edc8816-009b-4bec-9bf8-19500e10d9e2	90073757-2ca9-4e49-bf32-d457492c080b
+O	9edc8816-009b-4bec-9bf8-19500e10d9e2	b4d6d6c6-8331-4679-af47-1175b4b3f4cc
+O	a232ff23-f4cf-47b4-8600-195fc01865cd	a2338abb-d69b-42a0-a6a5-785c270c8854
+O	a232ff23-f4cf-47b4-8600-195fc01865cd	ba259d2d-b3e1-489c-85a7-b69156cc8aac
+O	ae638eeb-66af-4b26-a6e5-93a3a3d4c281	00f4a5eb-8e39-4f93-afab-48ec73413427
+O	ae638eeb-66af-4b26-a6e5-93a3a3d4c281	066e6978-d1d0-4ef9-a987-6b553b0b70be
+O	ae638eeb-66af-4b26-a6e5-93a3a3d4c281	201f2005-acbc-4184-a2d8-336bb0f466fe
+O	ae638eeb-66af-4b26-a6e5-93a3a3d4c281	28c39d28-4262-49d7-a183-3aa92e4f923f
+O	ae638eeb-66af-4b26-a6e5-93a3a3d4c281	2e85e637-ecca-4720-a752-f1d3a1d0c1c4
+O	ae638eeb-66af-4b26-a6e5-93a3a3d4c281	71e036eb-76cd-46d6-90e2-41458202d020
+O	ae638eeb-66af-4b26-a6e5-93a3a3d4c281	90073757-2ca9-4e49-bf32-d457492c080b
+O	ae638eeb-66af-4b26-a6e5-93a3a3d4c281	b4d6d6c6-8331-4679-af47-1175b4b3f4cc
+O	dac13d4b-4e3b-4e66-97b6-748d891ad16b	355eba13-5c44-4f05-aaac-1bc75b8c2fcc
+O	dac13d4b-4e3b-4e66-97b6-748d891ad16b	db5f0eb2-0991-443c-9d9a-1e95ecbdf10d
+O	e744eb9b-6136-43a7-9687-f5085424abaa	f13f864d-864f-4ae2-9521-ff9f2a922e58
+O	f925253e-c6f7-4923-80cd-223321e797dd	6291f50e-44c7-44de-9544-c135374dc9c1
+P	0007a3ea-16b1-4f1b-b1b4-fab89383043c	6273354d-b3ee-445f-b173-2c70fa0668fc	0
+P	0007a3ea-16b1-4f1b-b1b4-fab89383043c	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	0007a3ea-16b1-4f1b-b1b4-fab89383043c	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	00ef823c-2396-4d5a-9b77-9aedf659e3af	8c142c41-2e93-4725-ae2a-65f8b4d4da8d	0
+P	012043a2-0631-4b36-95c1-ec41d37f431b	cd78121d-8756-4871-8640-cf84b49cb838	0
+P	0190f2f1-6e65-473b-8270-765415be2df5	26454ff9-6dd9-4599-8956-969b414d8c19	0
+P	048ca190-052a-4c21-b27c-1f9b77a0e101	cd78121d-8756-4871-8640-cf84b49cb838	0
+P	05e4e6ee-e1be-48d2-abd7-1129c8143c29	624b9acf-d5ba-40aa-b804-708e099419cd	0
+P	06641589-5ff4-444a-9e34-bae38d03d15c	cf3ad678-fed3-40c8-914d-2bc1633572e3	0
+P	08186b9a-08d1-4b49-aa6c-9098fd72327c	46723568-37fb-4695-9915-abd896816af7	0
+P	08ec8f0b-e022-427f-94f6-64a090724cfb	39d8c49a-7917-4b49-9ab0-a910c05794e4	0
+P	09b26df7-8e1f-4eea-aa36-2b6baa815989	21d5e098-25e4-4658-80df-d431dd75f350	0
+P	09b473ed-e825-4f36-8230-afaf54bfe705	8f088fd0-89fb-49d9-8bbe-d74b8fd77e31	0
+P	09cd847f-0be2-4bea-8346-5303b6daffd3	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	09cd847f-0be2-4bea-8346-5303b6daffd3	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	09cd847f-0be2-4bea-8346-5303b6daffd3	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	09cd847f-0be2-4bea-8346-5303b6daffd3	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	09e090a9-a0b2-4b05-aafd-0c26d9169950	dc24f165-bd7f-4c81-bf8e-35341b266afc	0
+P	0a52acab-a958-47b0-808b-0d8d06b681fb	b05ee799-fe97-4206-abd8-3cd0a3d509b1	1
+P	0a7a5fde-38f2-4036-a5a2-ffdace0272cc	5a2d3ccf-3f87-4935-ba90-076447ed0443	0
+P	0ae41733-ccb9-4e61-a362-763c289b102f	ab565d00-6db8-46ee-8f94-fc7713492722	0
+P	0c11cbc1-6d0c-46d6-8c5f-263bba6a4338	138a32a1-adbe-476c-be0b-54478b134ab6	0
+P	0d242b9d-39f6-4f52-8e05-2eb7d920c87d	67a47b1c-d594-427d-80c7-7369d2dbbf3b	1
+P	0dab5155-9cc7-4021-b5b0-0365b225ff84	183acc40-dfed-4579-bf49-b918230a58c0	0
+P	0e950b69-71a3-4126-8cf8-291cb5da917d	46723568-37fb-4695-9915-abd896816af7	0
+P	107fae88-7420-4dd3-b10c-98d3ff289bb7	00111af9-8eaf-4baf-91fa-2b764c17ca3c	0
+P	107fae88-7420-4dd3-b10c-98d3ff289bb7	14ab612a-09d4-46da-beb0-cee8f3e4f742	0
+P	107fae88-7420-4dd3-b10c-98d3ff289bb7	73b28527-f732-4d88-89ac-ac69d7a4c2c4	0
+P	1094df92-9343-4ac3-ac24-eda027380a37	50bcc270-cf53-4d6e-ac15-8097928b3c10	0
+P	1094df92-9343-4ac3-ac24-eda027380a37	59811b72-4e30-49b5-98f9-ccbca2050712	0
+P	1094df92-9343-4ac3-ac24-eda027380a37	9584852c-0561-4761-bbf6-187a9f5a26a9	0
+P	1094df92-9343-4ac3-ac24-eda027380a37	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	1094df92-9343-4ac3-ac24-eda027380a37	c0f7fdf8-026b-44a8-9902-9baaa02c50d9	0
+P	116a1193-a79a-4b83-93a8-33776e83bbb8	0d67e0a6-bb7e-4ba4-85f1-a2324ce5af9e	0
+P	116a1193-a79a-4b83-93a8-33776e83bbb8	2f984391-d157-4829-95d0-5ece777040b8	0
+P	116a1193-a79a-4b83-93a8-33776e83bbb8	3af979ff-c83d-41ce-a368-ea2df41ee6e4	0
+P	116a1193-a79a-4b83-93a8-33776e83bbb8	718c5e61-70f8-4885-990c-e6373552a06a	0
+P	116a1193-a79a-4b83-93a8-33776e83bbb8	b860277b-87b2-492f-9085-6e5761239eec	0
+P	116db716-9bc6-47ee-b7d2-e7c1aab1b3ba	bdae238c-9522-460a-b405-e53d6aae2a8d	0
+P	122dd219-81ad-4a9d-b1f2-7121bb4a81a9	e4c05a99-ee3f-42f9-b3fe-32dd56f0e384	0
+P	12a7f20b-4af6-43d1-83c8-fc4e6f23c158	59811b72-4e30-49b5-98f9-ccbca2050712	0
+P	12a7f20b-4af6-43d1-83c8-fc4e6f23c158	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	1320b7aa-b7bb-4378-85a9-5978ae575f75	de436fdd-8671-460f-a352-9516828bbfc9	0
+P	14a7d7d7-029f-4f73-aaac-a91dc44a6983	50bcc270-cf53-4d6e-ac15-8097928b3c10	0
+P	14a7d7d7-029f-4f73-aaac-a91dc44a6983	9584852c-0561-4761-bbf6-187a9f5a26a9	0
+P	14ba67b7-fa8f-4e1d-9cb5-586f848d3f52	26454ff9-6dd9-4599-8956-969b414d8c19	0
+P	14ca7e70-1af9-4648-a451-69449d4feb7a	2ff5b857-a1d6-4a12-be3d-706bf606145b	0
+P	156a9be2-74d0-4098-86c2-0d3422370a74	c1c781b9-7950-4e12-896d-91eb7f3a9f4c	0
+P	16393dce-8157-42cf-b328-509172b49367	a745add8-c231-42af-8bf4-f0d414b2d48d	0
+P	16393dce-8157-42cf-b328-509172b49367	ae531b9d-72b3-423e-862f-392bb452e5b4	0
+P	16393dce-8157-42cf-b328-509172b49367	b8050911-0ff7-4254-9166-052ceaf5af73	0
+P	16393dce-8157-42cf-b328-509172b49367	c0f7fdf8-026b-44a8-9902-9baaa02c50d9	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	680bbbc1-4661-4986-929d-0eb32b85c5a0	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	73d51655-239d-4704-99b5-974b870c5f23	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	83f729dd-a93d-4dda-b70d-60cc912511a5	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	8fcc530c-0715-4798-aba0-2d8dc60c5e9c	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	c599737b-d054-470a-ab73-4e276de1f2b0	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	dbfd6257-e0aa-41c5-909c-d2c85dc757b2	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	e076f80d-98a1-4808-88ee-4e93833a3393	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	16528af3-ae42-49cf-b846-5b6c984ca385	f880e9a4-4b6c-4f45-9778-446b3aaee135	0
+P	16a7f07a-7d0f-4d67-aef2-ec1bb796bc37	6c6ef3fd-5eb5-49f7-b818-4e699f6edc17	0
+P	1712bc6e-0e28-4f5f-94ac-cb148daad18b	38ddf0b7-c427-47d0-877f-9cee0fc37dff	0
+P	178effbe-9d74-45da-a700-65c51a38f67c	bc3bad2c-7d66-45e1-a528-cfb257d08ce2	0
+P	17b2f4a9-468a-40b9-a7be-0f38d1b19f9a	7811ecde-c1c7-4935-a1d7-581c165405e4	0
+P	180ab3aa-5dea-4831-89e9-e7ddf59b0a93	a4e4f815-a496-4e92-8e59-6c6e4b55e4e9	0
+P	18d64bcf-3af6-492a-a018-2521ffb9ce5c	201f2005-acbc-4184-a2d8-336bb0f466fe	0
+P	190daf86-2428-4797-98c9-7ceed2dbdbd7	bd19d4e3-d914-4c64-b653-42f777619a0c	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	23c58d56-d967-443b-8e61-6683f15f0a01	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	2c0d01c2-37ba-4176-9fec-ba416227c5ef	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	3510400b-497f-4293-9a95-6b6642982bff	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	36054682-8594-4f96-9576-cb8d7733d58a	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	3d84c9db-5c7e-4ff0-8fb8-b63818d38a45	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	51cb672a-3db0-4ee5-8644-a7fa79b9ff72	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	63a7bd90-90c8-4cbd-8860-598a9234c481	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	73a95bba-1c28-4046-b9cb-3b01c6fb243a	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	805cc5ab-3510-4668-b6d1-2946effdfc1b	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	b259ef42-244b-42dd-858c-e592ef3af5dd	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	b524bfc1-5c65-4e31-8402-fb99f22880e7	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	b87b66c0-7bf3-4f7c-b744-53bb7e2eb2ce	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	bec0fe98-bb43-42fe-9a01-9098a2cb2d7c	0
+P	1959d63a-67ed-4192-8b06-ca16519ffb76	c3bcf176-971c-49d4-9b16-ad07844e9c9e	0
+P	19640703-c5ac-46a5-bfa0-5274445ad0e4	de436fdd-8671-460f-a352-9516828bbfc9	0
+P	1985e021-a706-4fa9-ad2e-eb0be9d0676a	30fd5a51-1d59-4394-858b-8d2a38299eaa	0
+P	19e8a038-bee3-4daf-a181-ab3fca760442	cd9e49a1-64b5-49d1-99e7-d9d86f135ee4	0
+P	1aa1430e-1e7f-4729-83aa-33d8f25ad2d2	cb9938d0-299d-43ef-9918-9a626fee9c86	0
+P	1ab451d8-fc7f-4881-941b-26c303a3b731	183acc40-dfed-4579-bf49-b918230a58c0	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	59811b72-4e30-49b5-98f9-ccbca2050712	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	680bbbc1-4661-4986-929d-0eb32b85c5a0	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	73d51655-239d-4704-99b5-974b870c5f23	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	83f729dd-a93d-4dda-b70d-60cc912511a5	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	8fcc530c-0715-4798-aba0-2d8dc60c5e9c	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	a745add8-c231-42af-8bf4-f0d414b2d48d	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	b8050911-0ff7-4254-9166-052ceaf5af73	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	c599737b-d054-470a-ab73-4e276de1f2b0	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	dbfd6257-e0aa-41c5-909c-d2c85dc757b2	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	e076f80d-98a1-4808-88ee-4e93833a3393	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	f2dc7f1e-0924-4be8-ba84-cb6ff27f8fb9	0
+P	1ad646fa-7cd8-405d-b112-689cb95e5946	f880e9a4-4b6c-4f45-9778-446b3aaee135	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	59811b72-4e30-49b5-98f9-ccbca2050712	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	680bbbc1-4661-4986-929d-0eb32b85c5a0	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	73d51655-239d-4704-99b5-974b870c5f23	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	83f729dd-a93d-4dda-b70d-60cc912511a5	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	8fcc530c-0715-4798-aba0-2d8dc60c5e9c	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	a745add8-c231-42af-8bf4-f0d414b2d48d	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	b8050911-0ff7-4254-9166-052ceaf5af73	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	c599737b-d054-470a-ab73-4e276de1f2b0	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	cb9938d0-299d-43ef-9918-9a626fee9c86	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	dbfd6257-e0aa-41c5-909c-d2c85dc757b2	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	e076f80d-98a1-4808-88ee-4e93833a3393	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	f2dc7f1e-0924-4be8-ba84-cb6ff27f8fb9	0
+P	1b71f2d6-2c32-46de-b38c-754fd6e65c12	f880e9a4-4b6c-4f45-9778-446b3aaee135	0
+P	1b7f1c96-ad66-4a3a-b8f7-4365f132d762	9c8e2008-7259-4114-b6fc-615f0f181c04	0
+P	1b9209c3-0a04-454f-9e6f-3a631be73cbd	30fd5a51-1d59-4394-858b-8d2a38299eaa	0
+P	1b92bf45-c2e9-4189-b925-38fbb349ca39	d64bd371-3ac5-4731-948f-6039bdf81715	0
+P	1c1da633-e363-4d22-8fb9-127beeb67c01	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	1ce35d3e-7b4d-4820-ae8a-71b2297243c1	82a92cb1-b71f-4a45-a038-b35a563e936b	0
+P	1d094cc8-37e3-498a-93db-2038b522b3c5	55f41877-23e4-464b-a9c6-8aee3c7b4a3c	0
+P	1d0f3307-39e1-49d1-b40c-cc5fd81b4552	2ff5b857-a1d6-4a12-be3d-706bf606145b	0
+P	1dc49ed8-45db-4cfc-8f6f-5a8c182110ea	bc3bad2c-7d66-45e1-a528-cfb257d08ce2	0
+P	1dcdc850-0fdd-44b7-a26d-87de3773feb4	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	1dcdc850-0fdd-44b7-a26d-87de3773feb4	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	1e0b74fd-9ea3-42ec-b495-8e72e94f6667	478381c5-585f-4264-b373-dbb1ea596eca	0
+P	1e9f50a3-649a-470a-bb00-ebc6c7d4a0d9	a58c30df-bf82-4870-9dec-38042c29de26	0
+P	1ef50065-9219-4e08-ab58-62bf78244583	02890f3d-3536-4f38-91a8-9524cfeeac5b	0
+P	20c6de89-9c3a-44b5-880d-d806e7dffe5a	1f1f99d4-fea0-43d1-9b06-5ebc30cfc267	1
+P	211bfcf0-8082-4b69-a5ac-e984157caedc	7c3635d3-73bf-4955-a207-1d8b4edda664	0
+P	230c5699-d961-4fc2-bb3f-36a789e83c1b	333ea93f-04f6-4bd2-b003-1582429dfb66	0
+P	2398a1eb-5bcd-438c-8ef6-ad787a177cec	7811ecde-c1c7-4935-a1d7-581c165405e4	0
+P	23bd7f5e-5bd0-46a8-bc79-cf8e693c10be	c44c0426-329b-43a8-b8f8-71ba925d038e	0
+P	23fc1cc6-d973-4f1a-bf82-621ad32b7271	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	24b9f023-acc5-44ce-85e0-256dc2f7535e	255fd8d9-4447-445d-8ffc-4d9dc0afdd16	0
+P	24bae8a8-512d-461c-8330-742ae7f19eb2	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	24c907bb-fd2e-4b35-ae08-acb989da4878	959debf0-f25b-46f6-ab01-b9c64949c067	0
+P	24f26654-1f15-4d60-9fcf-85f38784c96e	9a11d963-4578-469b-9b06-4a821c99a7db	0
+P	25751a27-b686-4545-8424-187c96faaae7	70757d66-585a-4e4a-9d22-1e4a07ea50a6	0
+P	2602fdef-9c77-4839-8f4a-63973535400d	344670cd-c4dc-4c01-a649-f72ad30fd3f9	0
+P	26068d18-cdd7-4dec-82fe-5946b5dd689d	50b96064-3ffc-47a2-8c7d-1d592a3c459c	0
+P	2606dc90-c43c-45a7-9486-986a39b8e7fa	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	27982f0a-c823-448b-b279-702d118a4909	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	27982f0a-c823-448b-b279-702d118a4909	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	27982f0a-c823-448b-b279-702d118a4909	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	27982f0a-c823-448b-b279-702d118a4909	cb9938d0-299d-43ef-9918-9a626fee9c86	0
+P	27982f0a-c823-448b-b279-702d118a4909	d7ccfb05-a052-4a59-9149-b61d066fa992	0
+P	27982f0a-c823-448b-b279-702d118a4909	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	27982f0a-c823-448b-b279-702d118a4909	f2dc7f1e-0924-4be8-ba84-cb6ff27f8fb9	0
+P	2a97985d-caee-4a73-899b-4573a3ef59c6	f61e176a-f20d-4aa8-88a9-49cb2e7b0da8	0
+P	2ad4a3f2-505a-4793-95cc-1e1da0e73f7b	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	2ad4a3f2-505a-4793-95cc-1e1da0e73f7b	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	2ad4a3f2-505a-4793-95cc-1e1da0e73f7b	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	2b1068e0-567f-4d19-9614-457493ddaace	4932e495-d4b3-4aae-8266-bc395c8a2b78	0
+P	2b1068e0-567f-4d19-9614-457493ddaace	7a8a826d-c50d-4e8c-9643-ae04268c8e6c	0
+P	2b1068e0-567f-4d19-9614-457493ddaace	7b69057f-272c-4a22-adcb-5ff4b2244ac1	0
+P	2b6c9a16-c058-49a1-af6d-cc90dbf340ba	016c2e66-30a1-494b-9682-35564756f011	0
+P	2b6c9a16-c058-49a1-af6d-cc90dbf340ba	1ae0f2bf-1201-42ae-aa69-ab9bd516c029	0
+P	2b6c9a16-c058-49a1-af6d-cc90dbf340ba	342d4470-68f0-4f9c-8454-6875ff72f261	0
+P	2b6c9a16-c058-49a1-af6d-cc90dbf340ba	53bf33ac-f81a-4874-9f0c-7c23daf4e24e	0
+P	2b6c9a16-c058-49a1-af6d-cc90dbf340ba	7782b953-ba12-4254-9eea-042a1c9c65cf	0
+P	2b6c9a16-c058-49a1-af6d-cc90dbf340ba	bd8548d8-4c7d-4133-8db8-3f24dc377340	0
+P	2b6c9a16-c058-49a1-af6d-cc90dbf340ba	bfeb722b-c6b8-4fdd-9141-dfb363ab7ff0	0
+P	2b6c9a16-c058-49a1-af6d-cc90dbf340ba	eb35d1ff-3c0c-47b7-8aec-bc7826525362	0
+P	2ddb5792-af39-4450-b74b-215dabdeeaba	1d3b6264-14c9-401a-8954-24fd605b8c80	0
+P	2e738a75-4f7f-40c7-afc6-e7b092b582fb	917bdcc7-4546-424e-b94f-0fa0ad15a6c3	0
+P	2e7e1c14-c247-4f19-bbff-590b0f8aef5b	39d8c49a-7917-4b49-9ab0-a910c05794e4	0
+P	2ea77189-6c72-4719-b1fb-56023c2f9c54	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	2eca7009-0fd7-4ae5-8f93-f34be8e91422	49ec0d51-a54f-4989-8699-30135804e83d	0
+P	2eca7009-0fd7-4ae5-8f93-f34be8e91422	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	2fe3814a-c308-4c7f-950d-a7fd5471add6	8c142c41-2e93-4725-ae2a-65f8b4d4da8d	0
+P	2ff4ed15-0517-466e-ba1a-072d86e1ba60	4646e1ee-6f69-4be8-8d42-f44c9bf8d980	0
+P	30a7f147-6dbe-4ddc-bb44-2afd14b278ab	72a1d8dc-325d-4464-9705-2498afe47526	0
+P	31832f23-5021-4157-88f6-b638fbe5b153	c1055630-38ee-46c1-bda7-717f23132f95	0
+P	32a4830f-b674-403b-99eb-2cc9ffd2c37d	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	34170c2f-4319-4986-b593-eb68348e2269	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	34170c2f-4319-4986-b593-eb68348e2269	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	34170c2f-4319-4986-b593-eb68348e2269	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	3546fe3f-0364-4a23-b844-1a9a8ea523fc	ac9debf1-d608-4805-9e10-e5bc04de5ff8	0
+P	36bcbf16-bf9f-4c51-89bd-5ec24ef9e28f	016c2e66-30a1-494b-9682-35564756f011	0
+P	36bcbf16-bf9f-4c51-89bd-5ec24ef9e28f	1ae0f2bf-1201-42ae-aa69-ab9bd516c029	0
+P	36bcbf16-bf9f-4c51-89bd-5ec24ef9e28f	342d4470-68f0-4f9c-8454-6875ff72f261	0
+P	36bcbf16-bf9f-4c51-89bd-5ec24ef9e28f	53bf33ac-f81a-4874-9f0c-7c23daf4e24e	0
+P	36bcbf16-bf9f-4c51-89bd-5ec24ef9e28f	7782b953-ba12-4254-9eea-042a1c9c65cf	0
+P	36bcbf16-bf9f-4c51-89bd-5ec24ef9e28f	bd8548d8-4c7d-4133-8db8-3f24dc377340	0
+P	36bcbf16-bf9f-4c51-89bd-5ec24ef9e28f	bfeb722b-c6b8-4fdd-9141-dfb363ab7ff0	0
+P	36bcbf16-bf9f-4c51-89bd-5ec24ef9e28f	eb35d1ff-3c0c-47b7-8aec-bc7826525362	0
+P	37642a1d-fd01-4134-ae35-c32a53649730	21d5e098-25e4-4658-80df-d431dd75f350	0
+P	399a693d-3273-486a-bac6-f82a259b7332	50bcc270-cf53-4d6e-ac15-8097928b3c10	0
+P	3c4ba023-9f77-4ddd-8269-3fe200cd5bfb	ffae97c0-2c1e-4c50-bb06-d9aa77500a9e	0
+P	3c64cb6c-dac7-4570-8e4f-32343d8ce2e1	daeccc6c-50cd-4bb0-a241-a627c83aa96b	0
+P	3ce08b8b-6066-4cbc-b490-395d59589274	a95f9551-8696-47d9-b8ae-abb021707d9f	0
+P	3d15b2ae-26a5-4c78-9dcc-4ce270cfdcb7	153ef674-1470-4acc-b299-063899d8e7e8	0
+P	3e4c801d-146f-4db0-8991-631c8249bf75	59811b72-4e30-49b5-98f9-ccbca2050712	0
+P	3e4c801d-146f-4db0-8991-631c8249bf75	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	4138084a-892a-40c9-abe6-8f0870321b9d	a58c30df-bf82-4870-9dec-38042c29de26	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	066f6f5c-5530-427e-8fa4-cfbfd2ebef35	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	14172939-c062-4409-b728-700455710a21	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	1f2e02c2-15d3-41eb-b124-53c04c6473a4	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	2b0b7a28-cec9-47b5-88e8-05bb2664a955	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	31a3efa5-cb6f-4b19-a9e1-7ff937424020	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	36054682-8594-4f96-9576-cb8d7733d58a	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	57739517-ccc3-4f44-8796-6819a0a028f4	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	6a9cc4ce-177c-4c79-a179-ff056ecba165	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	6f8e2c0b-ef42-44db-9116-0c32eef85d61	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	7feffd80-bdc4-4a75-87e7-0709f578ad57	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	8346b340-af83-44ba-928d-92bf6b9ec540	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	95b607b9-f9ee-42a8-a9c2-1782266a2cf2	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	97c81c7a-2cdb-4d87-9545-96c623824488	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	99cf687a-273f-4090-82fd-96b9afb7ef0a	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	9dd4e93b-2db7-4d18-9e22-11cdfc654a7c	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	a325ef83-5da0-44e7-bb3c-fdfec9e6e365	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	bfe08f62-792e-4ab0-ba08-f761fb6cb7b4	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	c3bcf176-971c-49d4-9b16-ad07844e9c9e	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	ce918b39-e6c8-4bab-9c65-776835752e09	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	cfeec9d5-b3d3-42c7-9259-c6f46ee1b1e7	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	f3f41609-a60e-486a-999a-e6b612d4fc36	0
+P	415a035c-94e8-4645-8e0b-e166cbbc6807	ff5196ac-de77-490c-8ccd-46d8eda22031	0
+P	41bdf252-191d-4c7e-bd98-b1cceadf11cc	0bd0db6b-135e-45d3-aa31-6cc509be1954	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	23c58d56-d967-443b-8e61-6683f15f0a01	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	2c0d01c2-37ba-4176-9fec-ba416227c5ef	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	3510400b-497f-4293-9a95-6b6642982bff	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	36054682-8594-4f96-9576-cb8d7733d58a	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	3d84c9db-5c7e-4ff0-8fb8-b63818d38a45	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	3f44d380-41f6-4be3-99b0-11dbfd0e496f	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	51cb672a-3db0-4ee5-8644-a7fa79b9ff72	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	63a7bd90-90c8-4cbd-8860-598a9234c481	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	73a95bba-1c28-4046-b9cb-3b01c6fb243a	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	805cc5ab-3510-4668-b6d1-2946effdfc1b	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	b259ef42-244b-42dd-858c-e592ef3af5dd	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	b524bfc1-5c65-4e31-8402-fb99f22880e7	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	b87b66c0-7bf3-4f7c-b744-53bb7e2eb2ce	0
+P	4283515e-c026-4ee0-afd7-234eb7a371fe	bec0fe98-bb43-42fe-9a01-9098a2cb2d7c	0
+P	42c8d587-cea3-4d18-8be8-09f51dabbbd2	f13f864d-864f-4ae2-9521-ff9f2a922e58	0
+P	42ed7c85-0265-4a75-8a6a-779be087bda2	7c3635d3-73bf-4955-a207-1d8b4edda664	0
+P	433726da-f798-476e-af1e-5b7227acb75f	f0a6e7bf-ae40-4f4b-aace-494fff71d641	0
+P	445ec472-8b03-4600-aa4a-d93333869da2	5ab0c6e6-6a36-4b7b-a7e7-06ca15dea42b	0
+P	45096e0d-78c1-4471-94c3-e44701550fee	478381c5-585f-4264-b373-dbb1ea596eca	0
+P	452e3905-5429-40f2-90c1-ae0c9f42a48d	f98709eb-db78-4d2a-ba3d-35d5e7346ec0	0
+P	4539f7f6-a5f5-4958-916b-85ac2f470b73	a745add8-c231-42af-8bf4-f0d414b2d48d	0
+P	4539f7f6-a5f5-4958-916b-85ac2f470b73	b8050911-0ff7-4254-9166-052ceaf5af73	0
+P	455d09a8-f269-402c-a78c-f7484f81dbba	ab5523ea-62d4-4cf5-9cc6-08a73928ef41	0
+P	45c02363-6ad5-4c21-af44-bec4b085dddf	08b01e7f-65a5-4c04-977e-996997f5dcbb	1
+P	45d9a574-3641-43ca-9884-994bf9b89a0f	08b01e7f-65a5-4c04-977e-996997f5dcbb	1
+P	461fdb3d-8d37-4c76-8bca-c07aac7c46ce	7b7b98eb-30cd-4c27-8d45-a04f7ab6a27e	0
+P	4808ce67-df66-4f6a-8f04-956655ac94ab	a26470fd-d1d3-4081-8241-73ea0a95d525	0
+P	4808ce67-df66-4f6a-8f04-956655ac94ab	e076f80d-98a1-4808-88ee-4e93833a3393	0
+P	4808ce67-df66-4f6a-8f04-956655ac94ab	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	4a11bd70-ea8a-4364-8153-63fa7fae42fb	54c99a9f-d6d1-4cd9-84bb-dd001915ca98	0
+P	4a55accf-6350-42e0-8328-386255cac8c4	1d3b6264-14c9-401a-8954-24fd605b8c80	0
+P	4bdac088-1e1f-4896-a2fc-44d764825ced	5a916879-c9cc-47d8-bd30-9217d25b77e8	0
+P	4bdac088-1e1f-4896-a2fc-44d764825ced	72cf32a1-2ab6-49e4-8360-ccf93233e69d	0
+P	4bdac088-1e1f-4896-a2fc-44d764825ced	9d0f0198-c920-4688-acaa-f14ad1702496	0
+P	4bdac088-1e1f-4896-a2fc-44d764825ced	e4df98a4-0fac-4e73-9783-047e0fab6ba8	0
+P	4cc2c505-795c-45bb-a5cf-28846aa62e82	2b9050e4-2a6a-4fcb-a576-d3c0b2f842fb	0
+P	4d19bd58-b89c-413e-b1c9-638681f6265d	6c6ef3fd-5eb5-49f7-b818-4e699f6edc17	0
+P	4d3f122b-4f02-4516-aef5-0e394cf0cd62	4c9c72a8-bab7-49e1-8296-d033f21e1835	1
+P	4d3f122b-4f02-4516-aef5-0e394cf0cd62	56c5710b-68c8-477e-b518-54f233533367	1
+P	4d6f3b16-fcc6-4b9d-ad1d-adda4134920e	ae531b9d-72b3-423e-862f-392bb452e5b4	0
+P	4d791ed8-dfcb-4600-b009-ddd600464851	fc330565-068a-4956-b6e4-b3c87ee3e1d5	0
+P	4dbdac42-beda-461c-94bb-f54452caac9d	3128c157-c871-48f1-a98d-e617178ed1dc	1
+P	4dd3d870-3ebd-4e02-b342-12ab10500ba9	1d8b33df-1f90-4b3f-8309-00e4d18069ed	0
+P	508dff5b-7b51-4ee5-927f-548c9020855c	333ea93f-04f6-4bd2-b003-1582429dfb66	0
+P	50ac9f21-1ef5-42db-a482-f1bad6ee44df	a232ff23-f4cf-47b4-8600-195fc01865cd	0
+P	513c5383-34e1-4d44-8df7-e21d0efa032f	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	5289e5f7-7fba-4fbe-88ac-e39626b8335f	6c0c2f81-6da9-4687-8b8f-8d385ec4531f	1
+P	52faf779-8e32-4ef4-ab4a-62d3de6e6dfe	0dc16239-3f17-401d-a906-170bdf1eee15	0
+P	53d8d809-4288-4ba8-8cfc-76a2b1b30885	c8bd0afa-c55d-4b22-8b71-cd90377a1a52	0
+P	54261a2e-bdca-4131-b3cd-7574ca2cbb82	707304d0-1e10-415c-a1ea-447c8fc60d97	0
+P	55056e0a-34d9-4600-8418-86c8e19f45d2	a26470fd-d1d3-4081-8241-73ea0a95d525	0
+P	5580399f-a80b-4900-9d24-b65abcb4f283	0a788311-6f39-444b-9bc3-0034fceddfc8	0
+P	5580399f-a80b-4900-9d24-b65abcb4f283	1b2933a6-b546-47e2-980e-b6c64529706e	0
+P	5580399f-a80b-4900-9d24-b65abcb4f283	258de813-e944-4a8a-9fc0-21ca1805c89f	0
+P	5580399f-a80b-4900-9d24-b65abcb4f283	2ab7287b-994e-4cb4-8ebe-19c33765a7b3	0
+P	5580399f-a80b-4900-9d24-b65abcb4f283	33d92b49-6078-464c-b3b1-e0ea38f04d3d	0
+P	5580399f-a80b-4900-9d24-b65abcb4f283	645ea653-687d-4fd9-a0cd-73b5a0e1c9f7	0
+P	5580399f-a80b-4900-9d24-b65abcb4f283	68dfa7bd-65cf-4c4e-862f-77b73e8c9c3d	0
+P	5580399f-a80b-4900-9d24-b65abcb4f283	bba4d39f-7847-49e0-9508-19f3d0016cf2	0
+P	5580399f-a80b-4900-9d24-b65abcb4f283	fb29a107-191f-4e86-b7d2-03d6bf60f81e	0
+P	55869b17-8dcc-4f62-a5a6-5cbb65cd5dbe	d037012a-5756-4d49-8531-19cf4dfef65a	0
+P	57663154-bfd4-4083-947a-c9505d99997e	00f4a5eb-8e39-4f93-afab-48ec73413427	0
+P	581ce676-118c-4584-96d8-6d1e075b9925	246c430f-9d81-4334-9b99-f45da80e5aa6	0
+P	586a9a95-a357-4cac-a4b6-ad06c2e20320	246c430f-9d81-4334-9b99-f45da80e5aa6	0
+P	58c2b672-0196-42a8-8974-bc25d48d9b28	64616bcd-cff5-433b-b2c1-8066c4e9e053	0
+P	5913c641-3949-44f3-807e-6841e4f963dd	6273354d-b3ee-445f-b173-2c70fa0668fc	0
+P	591990e0-a001-4fc7-9bbc-ccb256046292	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	591990e0-a001-4fc7-9bbc-ccb256046292	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	591990e0-a001-4fc7-9bbc-ccb256046292	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	599993d0-c10c-4bec-8954-194dab4e15c6	2aac8c47-2439-4fc2-be51-2d2932794d99	0
+P	59dde89a-d10c-46f2-99be-67742770e2f4	f7a039d5-304b-40f8-98ed-cd738186e428	0
+P	5c219baf-344c-4326-97c9-2047e0db5b55	70757d66-585a-4e4a-9d22-1e4a07ea50a6	0
+P	5db7fd80-e3de-4df2-b06e-0e82486de4df	1f1f99d4-fea0-43d1-9b06-5ebc30cfc267	1
+P	5e153165-3579-4831-aa9c-34667bc7fbc5	1f1f99d4-fea0-43d1-9b06-5ebc30cfc267	1
+P	5e202c4e-829d-47d3-9f3c-c07733cadacd	1d1adfad-1192-4f65-94d1-9f8ec88ce14f	0
+P	5e79b805-f03b-41bf-bdd4-566fb66d2259	0d664e6e-6490-4792-8c4f-3f16bc6cba10	0
+P	5e79b805-f03b-41bf-bdd4-566fb66d2259	49ec0d51-a54f-4989-8699-30135804e83d	0
+P	6053b24a-415b-46bc-b7fe-9834a5642a05	612721d0-e590-40a7-9618-3099c2fbbecb	0
+P	6147ef37-5c3a-4a98-8cbe-c6d33229745f	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	6147ef37-5c3a-4a98-8cbe-c6d33229745f	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	64386817-d40f-42e8-9e6d-574bc1044f3f	cd8d28ed-0d6d-46ac-991e-a0480bf2d352	1
+P	654310ae-a2c5-4ebf-bc5e-e1766324f58e	bd19d4e3-d914-4c64-b653-42f777619a0c	0
+P	6562a67f-f595-46fc-afaf-c24060d67fcd	be4bcc20-7808-4f29-a691-6dccf303fc8a	0
+P	65c0deeb-a5dd-43ad-a5e1-0bc3caac653d	76b5ee86-553b-48af-bc75-fc28e1ec44c6	0
+P	6631612e-fcee-4fa2-87bf-c03dc5b3a992	8808eafa-a109-48e4-b256-79886f03fcc0	0
+P	66d07e34-bedb-404c-8b51-7538c3d12aea	f1d88c35-3a48-4943-8c0f-b279fa9bf45e	0
+P	6a5093df-9a03-4bb9-b524-eb633964d299	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	6b938628-5a39-48d0-8014-f62577276ef7	1d3b6264-14c9-401a-8954-24fd605b8c80	0
+P	6c5c801e-e8c9-4dc0-9c37-e234826a9ab7	6c0c2f81-6da9-4687-8b8f-8d385ec4531f	1
+P	6ca87aea-6955-41b7-8d3a-ea1f62253ad8	160c28c5-9aef-4408-a58b-efe01657f8b7	0
+P	6d9a1283-2eee-4a7d-8549-b96789922234	caeb7acf-8d13-4de7-885f-1246bd017be7	0
+P	6ddc5826-2f84-4f10-a04e-0c2369c210c6	a745add8-c231-42af-8bf4-f0d414b2d48d	0
+P	6ddc5826-2f84-4f10-a04e-0c2369c210c6	b8050911-0ff7-4254-9166-052ceaf5af73	0
+P	6ed72a68-c224-4f3e-8f8e-06b78b826a7f	153ef674-1470-4acc-b299-063899d8e7e8	0
+P	6ee0c410-bcc1-4e54-84f0-e7a15509f5a4	f2dc7f1e-0924-4be8-ba84-cb6ff27f8fb9	0
+P	7043ceec-1a44-4039-b579-1c42de88c064	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	70636e40-cc95-4203-9d5c-10fb219ec4c9	5a916879-c9cc-47d8-bd30-9217d25b77e8	0
+P	70636e40-cc95-4203-9d5c-10fb219ec4c9	72cf32a1-2ab6-49e4-8360-ccf93233e69d	0
+P	70636e40-cc95-4203-9d5c-10fb219ec4c9	9d0f0198-c920-4688-acaa-f14ad1702496	0
+P	70636e40-cc95-4203-9d5c-10fb219ec4c9	e4df98a4-0fac-4e73-9783-047e0fab6ba8	0
+P	7065c0db-7aa7-4911-85e4-c86b84c35682	e4c05a99-ee3f-42f9-b3fe-32dd56f0e384	0
+P	70bb22a3-1553-4170-9374-0c04f596330c	a2f84781-f407-4c98-884a-77990b804c32	0
+P	718f228a-5952-4078-b6bb-68a7c9ecdbc6	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	718f228a-5952-4078-b6bb-68a7c9ecdbc6	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	718f228a-5952-4078-b6bb-68a7c9ecdbc6	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	718f228a-5952-4078-b6bb-68a7c9ecdbc6	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	71d69146-5ca8-499f-9db0-d60a1154d2a8	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	71d69146-5ca8-499f-9db0-d60a1154d2a8	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	723a2e17-e342-45a1-8c4b-6eee02e4763d	802b6cce-047f-405d-89ed-a66bff0b35f8	0
+P	7297934a-4d1b-4919-a04b-65939c510169	c1fbfabf-1087-459f-86f0-d361e342f98e	0
+P	72f8bdf7-412f-4512-986b-b9f10ca27f77	0dd19556-32a8-4ef7-909d-b548737f7c89	0
+P	72f8bdf7-412f-4512-986b-b9f10ca27f77	438a5b69-bb86-48f1-82a1-2051ab0e4313	0
+P	72f8bdf7-412f-4512-986b-b9f10ca27f77	b01dbfcb-9d24-4c01-af34-9c301c131d06	0
+P	72f8bdf7-412f-4512-986b-b9f10ca27f77	f53503e7-ff10-4703-8635-55e4c406252f	0
+P	736326a2-64e2-489a-bad8-c16489a7148a	624b9acf-d5ba-40aa-b804-708e099419cd	0
+P	738efb06-d415-4dcc-81df-411823dcce44	58cb9e92-3843-4f1a-91ce-98002f79a5b9	0
+P	7427c48f-dc75-4220-aeb8-40508d1e46e1	5a2d3ccf-3f87-4935-ba90-076447ed0443	0
+P	749c6856-f072-4f3e-827b-f7eecf396db6	7793bd87-3e67-4745-893d-18008ceb1078	0
+P	74bbe6a2-6e46-46d5-a419-6ce948ebfb7f	612721d0-e590-40a7-9618-3099c2fbbecb	0
+P	74e0e419-29c6-4590-8a44-ede4a84ae250	0d664e6e-6490-4792-8c4f-3f16bc6cba10	0
+P	74e0e419-29c6-4590-8a44-ede4a84ae250	49ec0d51-a54f-4989-8699-30135804e83d	0
+P	752cc4df-b194-4add-9cdd-b802f7749631	c44c0426-329b-43a8-b8f8-71ba925d038e	0
+P	7538f814-8d2e-4eb8-8489-a251a6825a81	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	759f6c36-7e0c-4ab4-9731-0f4a288846a8	255fd8d9-4447-445d-8ffc-4d9dc0afdd16	0
+P	7635ae9a-9d3e-4298-b21c-d2f632bcc483	6b71e703-ec29-428c-aa0e-0f050fe187f1	0
+P	76756ce4-69e2-4d85-bc1c-04475e1deb8d	59811b72-4e30-49b5-98f9-ccbca2050712	0
+P	76756ce4-69e2-4d85-bc1c-04475e1deb8d	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	7730b990-d75f-4f20-8376-091276f7113a	53ac8e28-15fd-4af4-ac24-82dacd61a12d	1
+P	77560cdf-f743-4ca1-b03a-ef549e326ac4	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	77560cdf-f743-4ca1-b03a-ef549e326ac4	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	77560cdf-f743-4ca1-b03a-ef549e326ac4	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	7784ab55-a2db-420e-ba70-79f38e75f80d	03aa687a-6cb9-4da9-8c68-0376f00c4c87	0
+P	77982794-9d2d-48b3-89c5-aa8479c75911	a745add8-c231-42af-8bf4-f0d414b2d48d	0
+P	77982794-9d2d-48b3-89c5-aa8479c75911	b8050911-0ff7-4254-9166-052ceaf5af73	0
+P	77c89ffd-c8f8-4b5e-86f1-315ab4820235	6699482d-9313-4e8b-a1ea-c949aeb87552	0
+P	77c89ffd-c8f8-4b5e-86f1-315ab4820235	b3e66f3b-7b13-4fa0-a68c-d2a41d8c84d9	0
+P	78ee06bc-edbe-497b-8c71-24471a89a810	99459aa9-3d97-4de5-88f8-f9159bfc1574	0
+P	794dedb9-720c-4c9b-a7f0-499926876613	c1fbfabf-1087-459f-86f0-d361e342f98e	0
+P	7a04871b-e1cb-4466-a5e8-22f034bb808a	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	7a04871b-e1cb-4466-a5e8-22f034bb808a	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	7a04871b-e1cb-4466-a5e8-22f034bb808a	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	7a04871b-e1cb-4466-a5e8-22f034bb808a	cb9938d0-299d-43ef-9918-9a626fee9c86	0
+P	7a04871b-e1cb-4466-a5e8-22f034bb808a	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	7a709a02-5a47-40b8-85b3-13efb056fc47	4646e1ee-6f69-4be8-8d42-f44c9bf8d980	0
+P	7a709a02-5a47-40b8-85b3-13efb056fc47	59811b72-4e30-49b5-98f9-ccbca2050712	0
+P	7a709a02-5a47-40b8-85b3-13efb056fc47	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	7a709a02-5a47-40b8-85b3-13efb056fc47	a745add8-c231-42af-8bf4-f0d414b2d48d	0
+P	7a709a02-5a47-40b8-85b3-13efb056fc47	ae531b9d-72b3-423e-862f-392bb452e5b4	0
+P	7a709a02-5a47-40b8-85b3-13efb056fc47	b8050911-0ff7-4254-9166-052ceaf5af73	0
+P	7bcb71f9-e615-43c5-a491-b7d73cfdf86a	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	7bcb71f9-e615-43c5-a491-b7d73cfdf86a	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	7ce57d7b-7b38-42f8-b96b-a6b349529b86	59811b72-4e30-49b5-98f9-ccbca2050712	0
+P	7ce57d7b-7b38-42f8-b96b-a6b349529b86	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	7df2bbfc-e2c5-4287-a13d-d2439c7d34d5	326e043e-fb7b-41a5-a99b-47ba44aaf5af	0
+P	7e00e527-dff3-4594-bf5e-0ee87578913d	9ac37d79-ada8-434f-b43a-982f4852e13d	1
+P	7e29d880-7c96-444a-828c-117b27ba6d74	49ec0d51-a54f-4989-8699-30135804e83d	0
+P	7e29d880-7c96-444a-828c-117b27ba6d74	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	7f7af43b-d7a5-4d05-be61-e44536b1de55	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	7f7af43b-d7a5-4d05-be61-e44536b1de55	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	7f7af43b-d7a5-4d05-be61-e44536b1de55	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	7f7af43b-d7a5-4d05-be61-e44536b1de55	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	7fd2c19f-d4ea-4f46-bb64-7ff97e2dfdd8	9d14dfb7-dfcf-4233-95ee-023e17cae6a4	0
+P	7fdbd701-1727-418b-827d-d1c418d5f30e	0a788311-6f39-444b-9bc3-0034fceddfc8	0
+P	7fdbd701-1727-418b-827d-d1c418d5f30e	1b2933a6-b546-47e2-980e-b6c64529706e	0
+P	7fdbd701-1727-418b-827d-d1c418d5f30e	258de813-e944-4a8a-9fc0-21ca1805c89f	0
+P	7fdbd701-1727-418b-827d-d1c418d5f30e	2ab7287b-994e-4cb4-8ebe-19c33765a7b3	0
+P	7fdbd701-1727-418b-827d-d1c418d5f30e	33d92b49-6078-464c-b3b1-e0ea38f04d3d	0
+P	7fdbd701-1727-418b-827d-d1c418d5f30e	645ea653-687d-4fd9-a0cd-73b5a0e1c9f7	0
+P	7fdbd701-1727-418b-827d-d1c418d5f30e	68dfa7bd-65cf-4c4e-862f-77b73e8c9c3d	0
+P	7fdbd701-1727-418b-827d-d1c418d5f30e	bba4d39f-7847-49e0-9508-19f3d0016cf2	0
+P	7fdbd701-1727-418b-827d-d1c418d5f30e	fb29a107-191f-4e86-b7d2-03d6bf60f81e	0
+P	800bf877-8939-4363-b1fd-c39a47665427	acc12e54-0409-4986-87c4-02469dbc8524	0
+P	804d312a-1b48-4ed0-97a2-6294a82f87b2	f3bc2f8a-3d50-4004-a945-e37981c6cdda	0
+P	8072d572-9241-4e46-a0ef-08dec457e87e	a745add8-c231-42af-8bf4-f0d414b2d48d	0
+P	8072d572-9241-4e46-a0ef-08dec457e87e	b8050911-0ff7-4254-9166-052ceaf5af73	0
+P	80bdd3a9-a9a8-4096-8fb9-68e51292b252	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	827681a4-cf45-43e0-b33e-164139ee1149	0d4998f9-b899-4d02-b774-82888ebc2e12	0
+P	82bc645e-f622-4c4b-8c93-f72d1b0292cf	77866ca5-073d-4bf6-911f-33f823005224	0
+P	8307f34f-0627-4634-9eea-8bf8795a5e42	326e043e-fb7b-41a5-a99b-47ba44aaf5af	0
+P	8428df4b-417c-4900-80b8-c837bd0927af	7c3635d3-73bf-4955-a207-1d8b4edda664	0
+P	8430dfab-01c4-4910-bc47-2caccf345b49	f3bc2f8a-3d50-4004-a945-e37981c6cdda	0
+P	8459a579-396e-49e1-ae90-bfab6347af38	fc330565-068a-4956-b6e4-b3c87ee3e1d5	0
+P	847b36ec-9885-4e24-8249-ab10234a6add	91fc981e-587a-406b-870c-22b2d400f20f	0
+P	84a7c3c4-3d8d-45cb-a6be-f488aaa88249	18eefd30-da1d-49f5-a6d8-7da8f2d01f43	0
+P	851428c7-fd80-4790-8f37-d94681a2b43a	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	851428c7-fd80-4790-8f37-d94681a2b43a	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	851428c7-fd80-4790-8f37-d94681a2b43a	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	851428c7-fd80-4790-8f37-d94681a2b43a	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	851428c7-fd80-4790-8f37-d94681a2b43a	f2dc7f1e-0924-4be8-ba84-cb6ff27f8fb9	0
+P	861df44f-9009-41f5-944c-ba488360997f	87575915-bc75-4611-ab71-0cd4e79535b1	0
+P	86210229-2cf1-44ab-81f9-b5178db0f802	4646e1ee-6f69-4be8-8d42-f44c9bf8d980	0
+P	866ae86a-78d0-419b-9d6c-3c1fc2de3980	58cb9e92-3843-4f1a-91ce-98002f79a5b9	0
+P	8748afba-c0bf-40e0-9926-a21d36a32c46	910daeb8-36f6-48c5-89eb-6c90408a14d8	0
+P	874d881e-61d7-4e58-b02a-0c14c2810f51	2bb1cfb2-da5a-4769-b8ff-88c3b9083b28	0
+P	87c4531b-b5d7-47e9-8ddc-1475aac966e4	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	87c4531b-b5d7-47e9-8ddc-1475aac966e4	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	87c4531b-b5d7-47e9-8ddc-1475aac966e4	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	88bcc481-8fb7-4805-9ec7-a6cd7c106762	183acc40-dfed-4579-bf49-b918230a58c0	0
+P	892286d1-3862-45f2-beb9-4f793b54a821	21f76c78-4802-4d88-94d1-df007a03de88	1
+P	89bfe628-aeb1-466d-953a-29f34be43a96	02890f3d-3536-4f38-91a8-9524cfeeac5b	0
+P	89fd9a83-8aff-4d3c-a7ca-508cafa6fa9d	680bbbc1-4661-4986-929d-0eb32b85c5a0	0
+P	89fd9a83-8aff-4d3c-a7ca-508cafa6fa9d	73d51655-239d-4704-99b5-974b870c5f23	0
+P	89fd9a83-8aff-4d3c-a7ca-508cafa6fa9d	83f729dd-a93d-4dda-b70d-60cc912511a5	0
+P	89fd9a83-8aff-4d3c-a7ca-508cafa6fa9d	86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	0
+P	89fd9a83-8aff-4d3c-a7ca-508cafa6fa9d	8fcc530c-0715-4798-aba0-2d8dc60c5e9c	0
+P	89fd9a83-8aff-4d3c-a7ca-508cafa6fa9d	c599737b-d054-470a-ab73-4e276de1f2b0	0
+P	89fd9a83-8aff-4d3c-a7ca-508cafa6fa9d	dbfd6257-e0aa-41c5-909c-d2c85dc757b2	0
+P	89fd9a83-8aff-4d3c-a7ca-508cafa6fa9d	e076f80d-98a1-4808-88ee-4e93833a3393	0
+P	89fd9a83-8aff-4d3c-a7ca-508cafa6fa9d	f880e9a4-4b6c-4f45-9778-446b3aaee135	0
+P	8a06c6d6-e542-4b9f-8cf4-440da4ed2b89	26454ff9-6dd9-4599-8956-969b414d8c19	0
+P	8b059700-7f3f-4001-8316-f8d106740c0e	6273354d-b3ee-445f-b173-2c70fa0668fc	0
+P	8be8a1e8-146e-493f-b47a-7f35f4993e10	3ae95019-62d7-46e1-b4f2-ce5f4e578f49	0
+P	8cc2ced8-9bbd-4326-bfb2-d8671242938d	67a47b1c-d594-427d-80c7-7369d2dbbf3b	1
+P	8d33639d-ac42-4f12-90d3-169f92bc3310	a75e62f9-31e1-4c4c-bb5b-cc71c505bbf2	0
+P	8db3961b-eb57-44c3-840e-92a9f9cbb37e	3ae95019-62d7-46e1-b4f2-ce5f4e578f49	0
+P	8e4249d1-20e2-4ad5-85ca-4b421a7c6bd9	7793bd87-3e67-4745-893d-18008ceb1078	0
+P	8e7bbe82-73fc-4db3-8366-78cd79f3ce6a	088f8b10-d338-414b-a1f8-8826584fcf45	0
+P	8eedc2eb-86fa-43ce-b0d2-e86a1f2bec0d	daeccc6c-50cd-4bb0-a241-a627c83aa96b	0
+P	8f970a21-0582-4405-a8a3-a717b3b707d7	680bbbc1-4661-4986-929d-0eb32b85c5a0	0
+P	8f970a21-0582-4405-a8a3-a717b3b707d7	73d51655-239d-4704-99b5-974b870c5f23	0
+P	8f970a21-0582-4405-a8a3-a717b3b707d7	83f729dd-a93d-4dda-b70d-60cc912511a5	0
+P	8f970a21-0582-4405-a8a3-a717b3b707d7	86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	0
+P	8f970a21-0582-4405-a8a3-a717b3b707d7	8fcc530c-0715-4798-aba0-2d8dc60c5e9c	0
+P	8f970a21-0582-4405-a8a3-a717b3b707d7	c599737b-d054-470a-ab73-4e276de1f2b0	0
+P	8f970a21-0582-4405-a8a3-a717b3b707d7	dbfd6257-e0aa-41c5-909c-d2c85dc757b2	0
+P	8f970a21-0582-4405-a8a3-a717b3b707d7	e076f80d-98a1-4808-88ee-4e93833a3393	0
+P	8f970a21-0582-4405-a8a3-a717b3b707d7	f880e9a4-4b6c-4f45-9778-446b3aaee135	0
+P	900002f9-a861-41d1-be3f-d06a49951f70	39ec10e1-98a9-47a8-9c3f-3877d6d29a90	0
+P	9004c5ba-2606-4ba7-b1bd-66df71049ab0	134ab051-4b9a-4520-920d-c0ccb242b471	0
+P	900ae52b-20c6-4abb-a6f3-1ca3ce4bc4c0	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	90589c01-ba7b-4d4c-b44d-edb845190372	59811b72-4e30-49b5-98f9-ccbca2050712	0
+P	90589c01-ba7b-4d4c-b44d-edb845190372	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	9083250f-2be5-424b-a0ce-c5e6c4de894d	134ab051-4b9a-4520-920d-c0ccb242b471	0
+P	90bb0025-bc6b-49f5-b143-54cccffb30de	99459aa9-3d97-4de5-88f8-f9159bfc1574	0
+P	9125abf6-de06-4b09-9bcb-98d816a137b4	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	9125abf6-de06-4b09-9bcb-98d816a137b4	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	9125abf6-de06-4b09-9bcb-98d816a137b4	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	92d842b1-2563-4adb-8f33-c95fe13f6676	00111af9-8eaf-4baf-91fa-2b764c17ca3c	0
+P	92d842b1-2563-4adb-8f33-c95fe13f6676	14ab612a-09d4-46da-beb0-cee8f3e4f742	0
+P	92d842b1-2563-4adb-8f33-c95fe13f6676	73b28527-f732-4d88-89ac-ac69d7a4c2c4	0
+P	9405ac23-0c86-47d7-845c-44eba6d7ec3a	6f08e740-9344-4af8-a18d-5f4c575cfe00	0
+P	9405ac23-0c86-47d7-845c-44eba6d7ec3a	a2f84781-f407-4c98-884a-77990b804c32	0
+P	94d9db9c-8e32-4c10-a41c-7d826d998f3e	53ac8e28-15fd-4af4-ac24-82dacd61a12d	0
+P	959bd4de-d7d8-4221-8ff2-038cdeab8386	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	959bd4de-d7d8-4221-8ff2-038cdeab8386	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	95b70e0f-e4f9-4668-96e7-3dc9335f2fa1	e092e507-3bc0-4538-8fdc-a73f96de95e6	1
+P	963c2ec3-bb4b-4c74-8782-d13bdcbd8443	6d334a37-4df3-461b-9a14-d7b8093d1c94	1
+P	964e90d2-57da-4b78-bfae-e0bbf564539d	17f84f36-2b25-4ee5-919a-78c4ddb5fca0	0
+P	96cb65f3-3073-4acb-bb4c-b81cbe7ece29	6e028775-ba79-45bf-adca-e0c7dfd81653	0
+P	97345d8f-f1ae-4d7f-b430-c92b08753ea5	a75e62f9-31e1-4c4c-bb5b-cc71c505bbf2	0
+P	979c5024-d980-46ee-92c9-5c2645eb74ce	8f088fd0-89fb-49d9-8bbe-d74b8fd77e31	0
+P	99b6bb64-7edd-4046-937f-69c50f6a66c3	04e5439f-2fd5-4626-bbf0-deb8f1a39e1f	0
+P	99b6bb64-7edd-4046-937f-69c50f6a66c3	19023f07-becf-48c6-88dd-8c2060ed9a6c	0
+P	99b6bb64-7edd-4046-937f-69c50f6a66c3	40bd6a6a-d549-4e9b-b421-741f3b0777d5	0
+P	99b6bb64-7edd-4046-937f-69c50f6a66c3	68e89aee-9560-4246-8bd8-3fc9a6a5fbe0	0
+P	99b6bb64-7edd-4046-937f-69c50f6a66c3	73941b4c-5d7a-4525-85fc-0da71a4fc74e	0
+P	99b6bb64-7edd-4046-937f-69c50f6a66c3	78060b4c-8395-4d3b-a814-f350092affb2	0
+P	99b6bb64-7edd-4046-937f-69c50f6a66c3	b5f02f01-513e-4543-a6f1-d82c64d3194b	0
+P	9a8841ea-0750-49f0-93a0-cf4b18d1a161	9584852c-0561-4761-bbf6-187a9f5a26a9	0
+P	9a8841ea-0750-49f0-93a0-cf4b18d1a161	c0f7fdf8-026b-44a8-9902-9baaa02c50d9	0
+P	9ad39008-571a-48fd-bc6e-b1af7a8906b7	3128c157-c871-48f1-a98d-e617178ed1dc	0
+P	9ad39008-571a-48fd-bc6e-b1af7a8906b7	cd8d28ed-0d6d-46ac-991e-a0480bf2d352	0
+P	9b37f6e0-7975-414a-b221-0e8bce4cd514	849d8a3e-3fa8-4e80-af11-aeb3317487de	0
+P	9b482e0b-70fb-4fb9-b062-7fce3384969f	50bcc270-cf53-4d6e-ac15-8097928b3c10	0
+P	9e9be528-8336-4cfd-8576-e05757779387	d0e370da-c05f-4707-a294-7517bfeec645	0
+P	9ecebcae-bbba-44a2-8d31-168c32474faa	8f088fd0-89fb-49d9-8bbe-d74b8fd77e31	0
+P	9eced28d-b88e-4ced-97c1-f92917100004	a2f84781-f407-4c98-884a-77990b804c32	0
+P	9ed82728-89ba-4bd1-970c-0eda65214b6c	b3be24d1-96ac-492a-8ff3-9a77295580ae	0
+P	9ef034d2-3ca7-425e-ad5d-15519e464792	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	9f011af5-8b21-4070-bb00-a1a33e6a81be	3e56df5f-6d99-43e4-86f7-bc9777f61e8f	0
+P	9f222e7d-3992-49e6-a271-717dbc74cb5b	478381c5-585f-4264-b373-dbb1ea596eca	0
+P	9f819abb-b872-4e8f-a7da-1b52cd45cd4b	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	9f819abb-b872-4e8f-a7da-1b52cd45cd4b	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	9f819abb-b872-4e8f-a7da-1b52cd45cd4b	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	9f819abb-b872-4e8f-a7da-1b52cd45cd4b	cb9938d0-299d-43ef-9918-9a626fee9c86	0
+P	9f819abb-b872-4e8f-a7da-1b52cd45cd4b	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	9f819abb-b872-4e8f-a7da-1b52cd45cd4b	f2dc7f1e-0924-4be8-ba84-cb6ff27f8fb9	0
+P	a0d16065-5c93-4d75-b0fb-20a5ca6923fa	f7a039d5-304b-40f8-98ed-cd738186e428	0
+P	a1d44398-433c-4dec-bc00-65ccfa228f84	885b22d6-ce0b-4955-a92f-72303b6b423c	0
+P	a208c80c-a3e1-434b-be0e-e817f65aaaf5	b3be24d1-96ac-492a-8ff3-9a77295580ae	0
+P	a290ca5d-731f-4705-bda3-0fe8abaa34ea	5a916879-c9cc-47d8-bd30-9217d25b77e8	0
+P	a290ca5d-731f-4705-bda3-0fe8abaa34ea	9d0f0198-c920-4688-acaa-f14ad1702496	0
+P	a290ca5d-731f-4705-bda3-0fe8abaa34ea	db4fa159-bdcb-4a18-81a6-8600f1856c4a	0
+P	a290ca5d-731f-4705-bda3-0fe8abaa34ea	e4df98a4-0fac-4e73-9783-047e0fab6ba8	0
+P	a364ee36-c510-4e4a-9996-483622322680	6273354d-b3ee-445f-b173-2c70fa0668fc	0
+P	a364ee36-c510-4e4a-9996-483622322680	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	a364ee36-c510-4e4a-9996-483622322680	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	a372a711-73ab-49ac-8a77-2227aeb00edf	642098d4-fc09-48e2-811e-782d438bf551	0
+P	a3e0535d-e6a6-43aa-bedf-2b12db7bfb1c	cbcc8fbc-030f-4d89-86e3-c1debdfa5daa	0
+P	a43e3d63-6421-42b3-bfba-17aed093178a	6273354d-b3ee-445f-b173-2c70fa0668fc	0
+P	a43e3d63-6421-42b3-bfba-17aed093178a	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	a43e3d63-6421-42b3-bfba-17aed093178a	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	a47748f7-4224-433b-860d-4756ad5e417b	680bbbc1-4661-4986-929d-0eb32b85c5a0	0
+P	a47748f7-4224-433b-860d-4756ad5e417b	73d51655-239d-4704-99b5-974b870c5f23	0
+P	a47748f7-4224-433b-860d-4756ad5e417b	83f729dd-a93d-4dda-b70d-60cc912511a5	0
+P	a47748f7-4224-433b-860d-4756ad5e417b	86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	0
+P	a47748f7-4224-433b-860d-4756ad5e417b	c599737b-d054-470a-ab73-4e276de1f2b0	0
+P	a47748f7-4224-433b-860d-4756ad5e417b	dbfd6257-e0aa-41c5-909c-d2c85dc757b2	0
+P	a47748f7-4224-433b-860d-4756ad5e417b	e076f80d-98a1-4808-88ee-4e93833a3393	0
+P	a47748f7-4224-433b-860d-4756ad5e417b	f880e9a4-4b6c-4f45-9778-446b3aaee135	0
+P	a4f83372-3924-481c-9802-ec7441771a02	a26470fd-d1d3-4081-8241-73ea0a95d525	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	59811b72-4e30-49b5-98f9-ccbca2050712	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	680bbbc1-4661-4986-929d-0eb32b85c5a0	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	73d51655-239d-4704-99b5-974b870c5f23	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	83f729dd-a93d-4dda-b70d-60cc912511a5	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	8fcc530c-0715-4798-aba0-2d8dc60c5e9c	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	97e0771b-fce6-4150-9799-e14ba3c74e4e	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	a745add8-c231-42af-8bf4-f0d414b2d48d	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	b8050911-0ff7-4254-9166-052ceaf5af73	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	c599737b-d054-470a-ab73-4e276de1f2b0	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	cb9938d0-299d-43ef-9918-9a626fee9c86	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	d7ccfb05-a052-4a59-9149-b61d066fa992	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	dbfd6257-e0aa-41c5-909c-d2c85dc757b2	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	e076f80d-98a1-4808-88ee-4e93833a3393	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	f2dc7f1e-0924-4be8-ba84-cb6ff27f8fb9	0
+P	a525e80a-cf6b-4a20-9479-3488232b97c7	f880e9a4-4b6c-4f45-9778-446b3aaee135	0
+P	a6ca55e5-30a6-408c-bda8-b43b886995d2	04e5439f-2fd5-4626-bbf0-deb8f1a39e1f	0
+P	a6ca55e5-30a6-408c-bda8-b43b886995d2	19023f07-becf-48c6-88dd-8c2060ed9a6c	0
+P	a6ca55e5-30a6-408c-bda8-b43b886995d2	40bd6a6a-d549-4e9b-b421-741f3b0777d5	0
+P	a6ca55e5-30a6-408c-bda8-b43b886995d2	68e89aee-9560-4246-8bd8-3fc9a6a5fbe0	0
+P	a6ca55e5-30a6-408c-bda8-b43b886995d2	73941b4c-5d7a-4525-85fc-0da71a4fc74e	0
+P	a6ca55e5-30a6-408c-bda8-b43b886995d2	78060b4c-8395-4d3b-a814-f350092affb2	0
+P	a6ca55e5-30a6-408c-bda8-b43b886995d2	b5f02f01-513e-4543-a6f1-d82c64d3194b	0
+P	a8123feb-bcb4-42a3-9869-0bdee2ad5d29	f13f864d-864f-4ae2-9521-ff9f2a922e58	0
+P	a81bc485-dad0-46f0-a21f-02f893247367	9a11d963-4578-469b-9b06-4a821c99a7db	0
+P	a84665e8-3a70-4aea-9202-3554c581a558	c1648819-d250-4ace-ba8b-0aec93d14031	0
+P	a8d4cbb2-1500-4006-b4f9-eec55fbc4134	cb9938d0-299d-43ef-9918-9a626fee9c86	0
+P	a91f4277-488d-480e-91f6-8f3bf1629dd8	88df80b2-c154-46f7-a709-bd648bcd562c	0
+P	a9ec35dd-6bc0-4227-98fd-02a6b4626752	e092e507-3bc0-4538-8fdc-a73f96de95e6	1
+P	aaced93f-a25a-4a58-9903-c92eea735156	87575915-bc75-4611-ab71-0cd4e79535b1	0
+P	aafc097f-9ca7-478d-bbcc-9523733f4d20	2bb1cfb2-da5a-4769-b8ff-88c3b9083b28	0
+P	ab0dd773-ee6a-4f3d-89b7-4af817f9dcd7	088f8b10-d338-414b-a1f8-8826584fcf45	0
+P	ab6cd9aa-d374-402e-8c12-24fe5665948d	ab5523ea-62d4-4cf5-9cc6-08a73928ef41	0
+P	ac022b91-140a-4542-b123-16e1e8a9c769	f9ba42ae-d1b3-498c-af34-81d8da510423	0
+P	ac35fc70-582f-4154-bfea-63de681b9c2f	54c99a9f-d6d1-4cd9-84bb-dd001915ca98	0
+P	ac469ef8-2ee8-483b-9aed-49f0c8b15e1d	2aac8c47-2439-4fc2-be51-2d2932794d99	0
+P	ac60ec56-4621-4871-9443-90163fd0e892	6f08e740-9344-4af8-a18d-5f4c575cfe00	0
+P	ae4e619f-ee3a-47ac-bb06-646155bd5dc3	4903a667-b2c7-407d-bdb6-2c31709c75f4	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	066f6f5c-5530-427e-8fa4-cfbfd2ebef35	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	14172939-c062-4409-b728-700455710a21	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	1f2e02c2-15d3-41eb-b124-53c04c6473a4	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	2b0b7a28-cec9-47b5-88e8-05bb2664a955	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	31a3efa5-cb6f-4b19-a9e1-7ff937424020	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	36054682-8594-4f96-9576-cb8d7733d58a	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	57739517-ccc3-4f44-8796-6819a0a028f4	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	6a9cc4ce-177c-4c79-a179-ff056ecba165	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	8346b340-af83-44ba-928d-92bf6b9ec540	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	95b607b9-f9ee-42a8-a9c2-1782266a2cf2	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	97c81c7a-2cdb-4d87-9545-96c623824488	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	a325ef83-5da0-44e7-bb3c-fdfec9e6e365	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	c3bcf176-971c-49d4-9b16-ad07844e9c9e	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	cfeec9d5-b3d3-42c7-9259-c6f46ee1b1e7	0
+P	aeff20d3-20da-436c-9140-5e26751171a4	ff5196ac-de77-490c-8ccd-46d8eda22031	0
+P	af09a03a-2ff5-4129-92aa-4ad490c338dc	707304d0-1e10-415c-a1ea-447c8fc60d97	0
+P	af915660-6009-4556-854a-27cd998c0337	5bcbc509-3cb7-40d7-8a80-4a7511378b7f	0
+P	afc26953-ad9f-472b-9e33-423ad450c407	4c9c72a8-bab7-49e1-8296-d033f21e1835	1
+P	afc26953-ad9f-472b-9e33-423ad450c407	56c5710b-68c8-477e-b518-54f233533367	1
+P	b05f1614-00fd-41e5-a533-9f7165553a84	0a788311-6f39-444b-9bc3-0034fceddfc8	0
+P	b05f1614-00fd-41e5-a533-9f7165553a84	1b2933a6-b546-47e2-980e-b6c64529706e	0
+P	b05f1614-00fd-41e5-a533-9f7165553a84	258de813-e944-4a8a-9fc0-21ca1805c89f	0
+P	b05f1614-00fd-41e5-a533-9f7165553a84	2ab7287b-994e-4cb4-8ebe-19c33765a7b3	0
+P	b05f1614-00fd-41e5-a533-9f7165553a84	33d92b49-6078-464c-b3b1-e0ea38f04d3d	0
+P	b05f1614-00fd-41e5-a533-9f7165553a84	645ea653-687d-4fd9-a0cd-73b5a0e1c9f7	0
+P	b05f1614-00fd-41e5-a533-9f7165553a84	68dfa7bd-65cf-4c4e-862f-77b73e8c9c3d	0
+P	b05f1614-00fd-41e5-a533-9f7165553a84	bba4d39f-7847-49e0-9508-19f3d0016cf2	0
+P	b05f1614-00fd-41e5-a533-9f7165553a84	fb29a107-191f-4e86-b7d2-03d6bf60f81e	0
+P	b076835d-9209-4e8e-a71a-ed5f015b2ec4	a11b4501-6643-4166-96f8-a44cfda7457d	0
+P	b1dd55d4-7df6-4967-b5e0-e3a142b0cf94	1ac54692-8e46-477a-8037-7c74e3168748	0
+P	b22d14bd-5a89-4fc3-b664-5b1fdb88d7d2	6273354d-b3ee-445f-b173-2c70fa0668fc	0
+P	b22d14bd-5a89-4fc3-b664-5b1fdb88d7d2	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	b22d14bd-5a89-4fc3-b664-5b1fdb88d7d2	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	b22f7323-fff9-44d3-bc75-4a811e0cc5ad	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	b22f7323-fff9-44d3-bc75-4a811e0cc5ad	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	b22f7323-fff9-44d3-bc75-4a811e0cc5ad	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	b22f7323-fff9-44d3-bc75-4a811e0cc5ad	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	b2eab228-7d29-4ee3-bcbb-28002c203175	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	b2eab228-7d29-4ee3-bcbb-28002c203175	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	b2eab228-7d29-4ee3-bcbb-28002c203175	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	b4651172-fa99-42b8-a010-a37d7125398f	f61e176a-f20d-4aa8-88a9-49cb2e7b0da8	0
+P	b5aa8c9d-5365-42bb-bb8e-beda72c2a354	885b22d6-ce0b-4955-a92f-72303b6b423c	0
+P	b5f1a857-6135-4f9a-8ee9-dbeb14210872	1ae0f2bf-1201-42ae-aa69-ab9bd516c029	0
+P	b5f1a857-6135-4f9a-8ee9-dbeb14210872	53bf33ac-f81a-4874-9f0c-7c23daf4e24e	0
+P	b5f1a857-6135-4f9a-8ee9-dbeb14210872	72cf32a1-2ab6-49e4-8360-ccf93233e69d	0
+P	b5f1a857-6135-4f9a-8ee9-dbeb14210872	7782b953-ba12-4254-9eea-042a1c9c65cf	0
+P	b5f1a857-6135-4f9a-8ee9-dbeb14210872	9d0f0198-c920-4688-acaa-f14ad1702496	0
+P	b5f1a857-6135-4f9a-8ee9-dbeb14210872	bd8548d8-4c7d-4133-8db8-3f24dc377340	0
+P	b5f1a857-6135-4f9a-8ee9-dbeb14210872	bfeb722b-c6b8-4fdd-9141-dfb363ab7ff0	0
+P	b5f1a857-6135-4f9a-8ee9-dbeb14210872	e4df98a4-0fac-4e73-9783-047e0fab6ba8	0
+P	b62ff963-a443-43a6-b5a3-280eb36c445a	82a92cb1-b71f-4a45-a038-b35a563e936b	0
+P	b7689562-0ce4-4f53-8770-e9b47181ec7a	1d1adfad-1192-4f65-94d1-9f8ec88ce14f	0
+P	b773d073-3cfa-4835-9413-b8eeadebdb1e	f1d88c35-3a48-4943-8c0f-b279fa9bf45e	0
+P	b79afb0d-c607-4908-a952-041672c39e0f	54c99a9f-d6d1-4cd9-84bb-dd001915ca98	0
+P	b7b16327-a0fc-418c-ae9e-776349b184ee	50b96064-3ffc-47a2-8c7d-1d592a3c459c	0
+P	b7e8662e-9e66-4eab-aec0-a839a8eef1d2	326e043e-fb7b-41a5-a99b-47ba44aaf5af	0
+P	b8b3b365-44e9-4fca-b4fe-b9f441eac0d9	344670cd-c4dc-4c01-a649-f72ad30fd3f9	0
+P	b94105eb-a1d9-43ff-b2da-e199e9f4aadf	e1df811e-5dc3-4e85-b417-4230c0c29bc7	0
+P	b9881a86-7a24-4cbb-baaf-b6e1aa64a953	680bbbc1-4661-4986-929d-0eb32b85c5a0	0
+P	b9881a86-7a24-4cbb-baaf-b6e1aa64a953	73d51655-239d-4704-99b5-974b870c5f23	0
+P	b9881a86-7a24-4cbb-baaf-b6e1aa64a953	83f729dd-a93d-4dda-b70d-60cc912511a5	0
+P	b9881a86-7a24-4cbb-baaf-b6e1aa64a953	86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	0
+P	b9881a86-7a24-4cbb-baaf-b6e1aa64a953	c599737b-d054-470a-ab73-4e276de1f2b0	0
+P	b9881a86-7a24-4cbb-baaf-b6e1aa64a953	dbfd6257-e0aa-41c5-909c-d2c85dc757b2	0
+P	b9881a86-7a24-4cbb-baaf-b6e1aa64a953	e076f80d-98a1-4808-88ee-4e93833a3393	0
+P	b9881a86-7a24-4cbb-baaf-b6e1aa64a953	f880e9a4-4b6c-4f45-9778-446b3aaee135	0
+P	b9cf39ad-e07d-47be-aa0f-cb72f28f386d	be4bcc20-7808-4f29-a691-6dccf303fc8a	0
+P	ba492398-be2e-4831-807d-844f583661be	d5d05217-52dc-467a-9192-26b4f661d8d9	0
+P	bb1a8808-6162-405d-9f82-6d847e2598e1	a58c30df-bf82-4870-9dec-38042c29de26	0
+P	bb1fcd92-e040-41e6-acfe-a2421e97f761	7811ecde-c1c7-4935-a1d7-581c165405e4	0
+P	bc19ba71-89c7-4309-b6d6-32543530bf39	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	bc5a9c5e-fb43-4732-9231-885d117fd663	e7236eab-7bed-47e0-b9d7-ada7e983d9ce	0
+P	bce3754c-ff62-4521-a755-776a32cdcec5	8808eafa-a109-48e4-b256-79886f03fcc0	0
+P	bd836e04-61b7-4e87-8ffa-aabe61ad317e	6f08e740-9344-4af8-a18d-5f4c575cfe00	0
+P	beac1a7b-6924-4da5-85b5-70374cc17ddd	a95f9551-8696-47d9-b8ae-abb021707d9f	0
+P	bf4ae22e-9f66-43da-bd75-9f1c3da3b69e	54c99a9f-d6d1-4cd9-84bb-dd001915ca98	0
+P	c05a5370-99ce-413f-8d9b-c4f213022a12	0d664e6e-6490-4792-8c4f-3f16bc6cba10	0
+P	c05a5370-99ce-413f-8d9b-c4f213022a12	49ec0d51-a54f-4989-8699-30135804e83d	0
+P	c1c67eb7-fe30-45eb-af8e-69c3d17744ec	088f8b10-d338-414b-a1f8-8826584fcf45	0
+P	c272b032-9fae-4e4b-971e-7587c0d565a5	642098d4-fc09-48e2-811e-782d438bf551	0
+P	c2ccb01e-4051-45d6-8ee0-0498486019a3	f6a96b72-6da4-4e04-ab62-40e8d0feeac7	0
+P	c2e9fa1e-9016-47c4-939c-794c2429cae7	76b5ee86-553b-48af-bc75-fc28e1ec44c6	0
+P	c30794de-17c6-48d7-964e-1b8b10f0ed39	707304d0-1e10-415c-a1ea-447c8fc60d97	0
+P	c34ac9c2-4127-4967-ad7c-6d69814f163f	cbcc8fbc-030f-4d89-86e3-c1debdfa5daa	0
+P	c375d96f-4d9c-4943-a806-8c4aeb46583f	e7236eab-7bed-47e0-b9d7-ada7e983d9ce	0
+P	c5b2f033-5d0b-46e3-bed6-62b0e3305784	64b9ddc6-bfd3-4a08-8ecc-a161f58b4950	0
+P	c6af6c99-4652-4d35-8d62-77796ffba233	d0e370da-c05f-4707-a294-7517bfeec645	0
+P	c6c1af90-40de-464e-a4e3-bd2d51416aaa	e3dbee18-8ffc-408a-a032-51d646a0ca47	0
+P	c8a2bf99-5b1f-44ce-8277-e1e9fd50e622	76b5ee86-553b-48af-bc75-fc28e1ec44c6	0
+P	c8a97af1-77fc-48d0-aa8a-3fde752dc1f3	927e63d6-a53e-4eda-af44-c7a229ac22a1	0
+P	c977743e-f1d3-4ab9-ae60-53fced32428d	50b96064-3ffc-47a2-8c7d-1d592a3c459c	0
+P	c98d04f0-0f6e-4e8e-9a10-a5b50fddf04f	0a788311-6f39-444b-9bc3-0034fceddfc8	0
+P	c98d04f0-0f6e-4e8e-9a10-a5b50fddf04f	1b2933a6-b546-47e2-980e-b6c64529706e	0
+P	c98d04f0-0f6e-4e8e-9a10-a5b50fddf04f	258de813-e944-4a8a-9fc0-21ca1805c89f	0
+P	c98d04f0-0f6e-4e8e-9a10-a5b50fddf04f	2ab7287b-994e-4cb4-8ebe-19c33765a7b3	0
+P	c98d04f0-0f6e-4e8e-9a10-a5b50fddf04f	33d92b49-6078-464c-b3b1-e0ea38f04d3d	0
+P	c98d04f0-0f6e-4e8e-9a10-a5b50fddf04f	645ea653-687d-4fd9-a0cd-73b5a0e1c9f7	0
+P	c98d04f0-0f6e-4e8e-9a10-a5b50fddf04f	68dfa7bd-65cf-4c4e-862f-77b73e8c9c3d	0
+P	c98d04f0-0f6e-4e8e-9a10-a5b50fddf04f	bba4d39f-7847-49e0-9508-19f3d0016cf2	0
+P	c98d04f0-0f6e-4e8e-9a10-a5b50fddf04f	fb29a107-191f-4e86-b7d2-03d6bf60f81e	0
+P	c9b1278b-fce4-4f20-977d-1b1eace1a414	d5d05217-52dc-467a-9192-26b4f661d8d9	0
+P	ca2f8d20-da27-4380-995a-b6678488adfa	ca98115b-71a2-4de2-9418-cf8d34b75ce3	0
+P	cb4e38e7-76c5-45b7-9655-e0c37fb83bf7	168f1d49-14ef-4cdd-a060-a87b08fd5934	0
+P	cb71e8ff-26bd-4a7f-8846-7fa8b74af3da	50bcc270-cf53-4d6e-ac15-8097928b3c10	0
+P	cb8e4a9a-c38f-457d-ae6f-c90f26601138	c8f1f1c9-1ea1-47f3-80b4-1bcb66ec72ed	0
+P	cc508e0f-1b6f-4a0d-9d55-98244bd081bc	21f76c78-4802-4d88-94d1-df007a03de88	1
+P	cceb223e-b0c3-4e9f-bef2-27b787a69004	cd8d28ed-0d6d-46ac-991e-a0480bf2d352	1
+P	ccf0af29-a097-4d62-aab3-6cbbff47779a	db5f0eb2-0991-443c-9d9a-1e95ecbdf10d	0
+P	cd17f18d-b09f-4b53-9d67-6d8f5b7d3555	a4660930-bc04-48a9-8b72-b860f6b715e5	0
+P	cd3443fd-c2a2-4bce-9966-02f00168eb74	6273354d-b3ee-445f-b173-2c70fa0668fc	0
+P	cd3443fd-c2a2-4bce-9966-02f00168eb74	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	cd3443fd-c2a2-4bce-9966-02f00168eb74	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	cd378832-c5b1-47aa-b138-4c108db2a583	3128c157-c871-48f1-a98d-e617178ed1dc	0
+P	cd378832-c5b1-47aa-b138-4c108db2a583	cd8d28ed-0d6d-46ac-991e-a0480bf2d352	0
+P	cd4bdffd-a4a0-4dd7-8d38-4bcc084c61a6	802b6cce-047f-405d-89ed-a66bff0b35f8	0
+P	cd4c906b-6b83-497f-a372-407beee4f58b	168f1d49-14ef-4cdd-a060-a87b08fd5934	0
+P	cd9eb0ee-5e39-4eb8-ba76-647fdd975ebc	f0a6e7bf-ae40-4f4b-aace-494fff71d641	0
+P	cefb9a30-0af2-40ec-bfb7-4b326e2a5b50	65d3c49c-7afa-4623-b017-e0c86a494c27	0
+P	cefb9a30-0af2-40ec-bfb7-4b326e2a5b50	cf344021-7c64-40e2-9b43-b33914e98d3c	0
+P	cefb9a30-0af2-40ec-bfb7-4b326e2a5b50	dd79ae63-a9fa-42d6-b178-70114bdc0863	0
+P	d0096a1f-63dd-4430-80b0-4ed86fd89123	6291f50e-44c7-44de-9544-c135374dc9c1	0
+P	d04d67ad-76f1-4b2c-9181-fcfa03f51857	255fd8d9-4447-445d-8ffc-4d9dc0afdd16	0
+P	d12307cd-a3e8-4d2c-aff3-7456afb25162	6b71e703-ec29-428c-aa0e-0f050fe187f1	0
+P	d17c68e1-fccd-449f-b251-f5e774244339	9584852c-0561-4761-bbf6-187a9f5a26a9	0
+P	d17c68e1-fccd-449f-b251-f5e774244339	c0f7fdf8-026b-44a8-9902-9baaa02c50d9	0
+P	d2417ad3-778f-4b89-8b8a-ace2b39c3a82	a4e4f815-a496-4e92-8e59-6c6e4b55e4e9	0
+P	d2c8c369-9dc8-4fb3-8a2d-1849d824a070	6291f50e-44c7-44de-9544-c135374dc9c1	0
+P	d2f12bcd-0f92-46ed-9953-cb7a3cd43213	9ac37d79-ada8-434f-b43a-982f4852e13d	1
+P	d3363d0c-345e-4366-9181-fbdfe3bda929	805dfaa1-e750-4ffc-a804-122024409ae7	0
+P	d4ed5f85-8b88-4bfa-a836-44bd0113e46e	7b7b98eb-30cd-4c27-8d45-a04f7ab6a27e	0
+P	d5bbd244-eea0-494d-b61c-c53ddc064c3d	4646e1ee-6f69-4be8-8d42-f44c9bf8d980	0
+P	d5bbd244-eea0-494d-b61c-c53ddc064c3d	73d51655-239d-4704-99b5-974b870c5f23	0
+P	d6ce448b-f72f-4fec-aeec-a042d11e8d18	381cbf39-0358-4396-a9d5-706590cc327b	0
+P	d6fc1df7-0a75-4c42-a6e1-3d2c2280532a	6273354d-b3ee-445f-b173-2c70fa0668fc	0
+P	d6fc1df7-0a75-4c42-a6e1-3d2c2280532a	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	d6fc1df7-0a75-4c42-a6e1-3d2c2280532a	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	d70b4f03-55d4-425d-a816-3c447af11468	4903a667-b2c7-407d-bdb6-2c31709c75f4	0
+P	d745421a-083a-43fa-b056-16f0bcd86fee	f3bc2f8a-3d50-4004-a945-e37981c6cdda	0
+P	d77308af-129d-40d9-9a10-407161f977c8	2b9050e4-2a6a-4fcb-a576-d3c0b2f842fb	0
+P	d9f72e67-9c23-4025-b908-31d351ca489f	50bcc270-cf53-4d6e-ac15-8097928b3c10	0
+P	d9fa41ad-debf-4b58-81fa-d91d355ec356	99459aa9-3d97-4de5-88f8-f9159bfc1574	0
+P	da5d87d1-b313-405d-9b41-f1582ec31d03	a232ff23-f4cf-47b4-8600-195fc01865cd	0
+P	daa20f94-3ecf-41d1-a540-41814f72aa78	58cb9e92-3843-4f1a-91ce-98002f79a5b9	0
+P	dad55a93-f4a3-41f6-966a-1d00fbf5a4db	ac9debf1-d608-4805-9e10-e5bc04de5ff8	0
+P	db45b254-d176-43fb-b258-ca995b61390c	ca98115b-71a2-4de2-9418-cf8d34b75ce3	0
+P	dbc84994-c2a2-4d36-b07b-b74c34c0c3e7	1d8b33df-1f90-4b3f-8309-00e4d18069ed	0
+P	dc4c9bdd-4dfd-410a-8c21-f5f16c52e47d	326e043e-fb7b-41a5-a99b-47ba44aaf5af	0
+P	dcb938df-3933-4c15-874e-ff86c23ba3bf	6273354d-b3ee-445f-b173-2c70fa0668fc	0
+P	dee10c9a-cd95-411c-acbf-af6c92e36fc5	6e028775-ba79-45bf-adca-e0c7dfd81653	0
+P	df7d7c91-dc85-4721-ade9-1b5cb9e98387	6699482d-9313-4e8b-a1ea-c949aeb87552	0
+P	df7d7c91-dc85-4721-ade9-1b5cb9e98387	b3e66f3b-7b13-4fa0-a68c-d2a41d8c84d9	0
+P	dfaf942c-3640-4d92-9337-28088829ac3b	76b5ee86-553b-48af-bc75-fc28e1ec44c6	0
+P	dfc420e3-a14c-4d96-86f0-951cab4140f5	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	dfc420e3-a14c-4d96-86f0-951cab4140f5	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	e0462a70-2119-40fd-8d62-97cf2ee6c681	5ab0c6e6-6a36-4b7b-a7e7-06ca15dea42b	0
+P	e054b5bc-b455-4648-9c6d-8085047d55f8	680bbbc1-4661-4986-929d-0eb32b85c5a0	0
+P	e054b5bc-b455-4648-9c6d-8085047d55f8	73d51655-239d-4704-99b5-974b870c5f23	0
+P	e054b5bc-b455-4648-9c6d-8085047d55f8	83f729dd-a93d-4dda-b70d-60cc912511a5	0
+P	e054b5bc-b455-4648-9c6d-8085047d55f8	86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	0
+P	e054b5bc-b455-4648-9c6d-8085047d55f8	8fcc530c-0715-4798-aba0-2d8dc60c5e9c	0
+P	e054b5bc-b455-4648-9c6d-8085047d55f8	c599737b-d054-470a-ab73-4e276de1f2b0	0
+P	e054b5bc-b455-4648-9c6d-8085047d55f8	dbfd6257-e0aa-41c5-909c-d2c85dc757b2	0
+P	e054b5bc-b455-4648-9c6d-8085047d55f8	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	e054b5bc-b455-4648-9c6d-8085047d55f8	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	e054b5bc-b455-4648-9c6d-8085047d55f8	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	e054b5bc-b455-4648-9c6d-8085047d55f8	f880e9a4-4b6c-4f45-9778-446b3aaee135	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	01a0cbe7-2aac-4398-8c6f-1dedb7da705b	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	680bbbc1-4661-4986-929d-0eb32b85c5a0	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	73d51655-239d-4704-99b5-974b870c5f23	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	83f729dd-a93d-4dda-b70d-60cc912511a5	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	8fcc530c-0715-4798-aba0-2d8dc60c5e9c	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	90c868d5-490d-429a-9d21-77fd1f483be0	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	9da12de0-1762-4b47-9750-9c4ac90b743b	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	c599737b-d054-470a-ab73-4e276de1f2b0	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	dbfd6257-e0aa-41c5-909c-d2c85dc757b2	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	e076f80d-98a1-4808-88ee-4e93833a3393	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	f17ad6ee-4e09-41a3-a341-607d3e316557	0
+P	e095c0bc-2abc-4a18-907f-1bfb5e6e78a0	f880e9a4-4b6c-4f45-9778-446b3aaee135	0
+P	e1ae523a-4162-4c17-9874-596e8bf6d451	d2fad3b8-fd68-4629-9902-073ea121100e	0
+P	e21fbc5b-20e2-49d8-a13d-36863d783358	d2fad3b8-fd68-4629-9902-073ea121100e	0
+P	e24b356e-795b-4b0e-937b-4097c8fd66df	4807d2e1-afd3-4a06-85ec-063eb4470ff1	0
+P	e2f6fb68-3984-4385-a4c9-2fc61b8b7c08	77866ca5-073d-4bf6-911f-33f823005224	0
+P	e311c7f5-673c-43b8-9e51-f36378c28943	927e63d6-a53e-4eda-af44-c7a229ac22a1	0
+P	e3769856-1eec-4d44-9c42-aa8365cc85b8	18eefd30-da1d-49f5-a6d8-7da8f2d01f43	0
+P	e4ab3757-a54b-4a06-b46b-d4478bff47c4	1f1f99d4-fea0-43d1-9b06-5ebc30cfc267	1
+P	e535e4c9-d39c-4773-8905-3e7d223c89a4	dc24f165-bd7f-4c81-bf8e-35341b266afc	0
+P	e593653f-7e2a-4405-9f36-094c36e48d96	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	e593653f-7e2a-4405-9f36-094c36e48d96	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	e5994507-4dce-4c96-8a44-abf2b7fe47be	680bbbc1-4661-4986-929d-0eb32b85c5a0	0
+P	e5994507-4dce-4c96-8a44-abf2b7fe47be	73d51655-239d-4704-99b5-974b870c5f23	0
+P	e5994507-4dce-4c96-8a44-abf2b7fe47be	83f729dd-a93d-4dda-b70d-60cc912511a5	0
+P	e5994507-4dce-4c96-8a44-abf2b7fe47be	86cbcfc1-bd50-4b0e-abc3-3d5e62fc2091	0
+P	e5994507-4dce-4c96-8a44-abf2b7fe47be	8fcc530c-0715-4798-aba0-2d8dc60c5e9c	0
+P	e5994507-4dce-4c96-8a44-abf2b7fe47be	c599737b-d054-470a-ab73-4e276de1f2b0	0
+P	e5994507-4dce-4c96-8a44-abf2b7fe47be	dbfd6257-e0aa-41c5-909c-d2c85dc757b2	0
+P	e5994507-4dce-4c96-8a44-abf2b7fe47be	e076f80d-98a1-4808-88ee-4e93833a3393	0
+P	e5994507-4dce-4c96-8a44-abf2b7fe47be	f880e9a4-4b6c-4f45-9778-446b3aaee135	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	0a788311-6f39-444b-9bc3-0034fceddfc8	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	1b2933a6-b546-47e2-980e-b6c64529706e	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	258de813-e944-4a8a-9fc0-21ca1805c89f	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	2ab7287b-994e-4cb4-8ebe-19c33765a7b3	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	33d92b49-6078-464c-b3b1-e0ea38f04d3d	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	4646e1ee-6f69-4be8-8d42-f44c9bf8d980	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	645ea653-687d-4fd9-a0cd-73b5a0e1c9f7	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	68dfa7bd-65cf-4c4e-862f-77b73e8c9c3d	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	bba4d39f-7847-49e0-9508-19f3d0016cf2	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	e5c64000-e2df-4c7c-a0d6-303a0d016f44	fb29a107-191f-4e86-b7d2-03d6bf60f81e	0
+P	e5ec7f29-b310-4d2d-b36c-d80103f65b98	3128c157-c871-48f1-a98d-e617178ed1dc	1
+P	e6431637-8100-451e-abe7-12cc3ee384fd	30fd5a51-1d59-4394-858b-8d2a38299eaa	0
+P	e655d88f-db68-4dd1-9820-6fb510786e04	805dfaa1-e750-4ffc-a804-122024409ae7	0
+P	e7355e54-aeaa-489f-9721-ef46b5f958fd	a4e4f815-a496-4e92-8e59-6c6e4b55e4e9	0
+P	e7671fc3-1de4-4c66-a995-bc101bf892d2	cd9e49a1-64b5-49d1-99e7-d9d86f135ee4	0
+P	e81b3416-a1bf-4b36-82f4-01839e6ed459	38ddf0b7-c427-47d0-877f-9cee0fc37dff	0
+P	e81eeb6a-bbbd-40df-a8ee-ff6eb7c031b5	612721d0-e590-40a7-9618-3099c2fbbecb	0
+P	e8688c46-7dcc-4809-81de-eb498a32fdcd	4932e495-d4b3-4aae-8266-bc395c8a2b78	0
+P	e8688c46-7dcc-4809-81de-eb498a32fdcd	7a8a826d-c50d-4e8c-9643-ae04268c8e6c	0
+P	e8688c46-7dcc-4809-81de-eb498a32fdcd	7b69057f-272c-4a22-adcb-5ff4b2244ac1	0
+P	e9699c65-36ed-4ea5-8d6d-164f2e3ddefe	6273354d-b3ee-445f-b173-2c70fa0668fc	0
+P	e9699c65-36ed-4ea5-8d6d-164f2e3ddefe	921f7d17-dc9a-4b12-9554-90a2ff414933	0
+P	e9699c65-36ed-4ea5-8d6d-164f2e3ddefe	cf51eaa1-bfef-4671-8345-b4674c440255	0
+P	eb51d09a-f987-426c-85ba-265c239adfb4	a2848d43-ae29-4e8c-ad5f-c188dae79bed	0
+P	eb5cde15-b709-4dbe-b3ed-8baa5498a021	917bdcc7-4546-424e-b94f-0fa0ad15a6c3	0
+P	ec05b64d-91b3-40da-898e-46990bbb887e	a58c30df-bf82-4870-9dec-38042c29de26	0
+P	ec08051a-3276-4f49-a4c9-1a37c864ee1a	0a788311-6f39-444b-9bc3-0034fceddfc8	0
+P	ec08051a-3276-4f49-a4c9-1a37c864ee1a	1b2933a6-b546-47e2-980e-b6c64529706e	0
+P	ec08051a-3276-4f49-a4c9-1a37c864ee1a	258de813-e944-4a8a-9fc0-21ca1805c89f	0
+P	ec08051a-3276-4f49-a4c9-1a37c864ee1a	2ab7287b-994e-4cb4-8ebe-19c33765a7b3	0
+P	ec08051a-3276-4f49-a4c9-1a37c864ee1a	33d92b49-6078-464c-b3b1-e0ea38f04d3d	0
+P	ec08051a-3276-4f49-a4c9-1a37c864ee1a	645ea653-687d-4fd9-a0cd-73b5a0e1c9f7	0
+P	ec08051a-3276-4f49-a4c9-1a37c864ee1a	68dfa7bd-65cf-4c4e-862f-77b73e8c9c3d	0
+P	ec08051a-3276-4f49-a4c9-1a37c864ee1a	bba4d39f-7847-49e0-9508-19f3d0016cf2	0
+P	ec08051a-3276-4f49-a4c9-1a37c864ee1a	fb29a107-191f-4e86-b7d2-03d6bf60f81e	0
+P	ec7b670e-d39b-40e5-ad3e-ca67102a0321	624b46b8-cc58-4fbe-ba66-fb6decb76ec3	0
+P	eda7e761-2e4c-46e3-b07e-1efae0ec6670	d5d05217-52dc-467a-9192-26b4f661d8d9	0
+P	ee1e86ab-844f-4a99-a9e8-e9dc4931cb83	7811ecde-c1c7-4935-a1d7-581c165405e4	0
+P	ee7a683e-72a6-43d9-ad01-1c413474f679	cf3ad678-fed3-40c8-914d-2bc1633572e3	0
+P	eeb37347-d646-444b-b164-93b407a16990	77866ca5-073d-4bf6-911f-33f823005224	0
+P	ef046fe2-4f5a-43cb-8d1f-2f172544e092	caeb7acf-8d13-4de7-885f-1246bd017be7	0
+P	ef3d1ada-99f1-4c3f-8f5b-122581869509	0dd19556-32a8-4ef7-909d-b548737f7c89	0
+P	ef3d1ada-99f1-4c3f-8f5b-122581869509	438a5b69-bb86-48f1-82a1-2051ab0e4313	0
+P	ef3d1ada-99f1-4c3f-8f5b-122581869509	b01dbfcb-9d24-4c01-af34-9c301c131d06	0
+P	ef3d1ada-99f1-4c3f-8f5b-122581869509	f53503e7-ff10-4703-8635-55e4c406252f	0
+P	ef4189b0-15db-4fd1-8dd2-ec98ec81fdd2	39ec10e1-98a9-47a8-9c3f-3877d6d29a90	0
+P	effe7b61-e671-4eac-bb38-78abdffd9bd3	c1648819-d250-4ace-ba8b-0aec93d14031	0
+P	f096f982-9921-4806-a153-d8779e22b154	9d14dfb7-dfcf-4233-95ee-023e17cae6a4	0
+P	f0aadad2-fe73-4dac-8db6-48720d4e082f	6a8d56f9-51b5-4cdc-b19a-32f1855b7b16	1
+P	f12ba5b2-6041-47f3-ba1b-aeb7919ac2be	26454ff9-6dd9-4599-8956-969b414d8c19	0
+P	f17a835b-abb7-4fb7-8592-17c01d1dc1c6	a4660930-bc04-48a9-8b72-b860f6b715e5	0
+P	f19c7179-cb46-4bb1-b8ae-4b8e60ad2d87	af3f30ba-ab86-4060-abd1-178b6a98ecdf	0
+P	f1c36bd5-5b40-489a-bd27-0db8c6881a66	3128c157-c871-48f1-a98d-e617178ed1dc	1
+P	f1c36bd5-5b40-489a-bd27-0db8c6881a66	cd8d28ed-0d6d-46ac-991e-a0480bf2d352	1
+P	f1f7c13e-9380-4faa-a55c-ed419fef2e6e	1d8b33df-1f90-4b3f-8309-00e4d18069ed	0
+P	f1f7c13e-9380-4faa-a55c-ed419fef2e6e	642098d4-fc09-48e2-811e-782d438bf551	0
+P	f1f7c13e-9380-4faa-a55c-ed419fef2e6e	be4bcc20-7808-4f29-a691-6dccf303fc8a	0
+P	f1f7c13e-9380-4faa-a55c-ed419fef2e6e	c44c0426-329b-43a8-b8f8-71ba925d038e	0
+P	f1f7c13e-9380-4faa-a55c-ed419fef2e6e	de436fdd-8671-460f-a352-9516828bbfc9	0
+P	f2daf197-d9ee-4bc5-b859-ea8aa6416990	dc583fed-f308-418a-bfde-a12d87f5749e	0
+P	f2daf197-d9ee-4bc5-b859-ea8aa6416990	ec6cc309-5a66-4e10-92b4-85cce6051d03	0
+P	f2daf197-d9ee-4bc5-b859-ea8aa6416990	efa88217-a5f2-4b01-ad43-26590d17d0e6	0
+P	f4d0532d-4d8f-4cef-bfca-af6e4ef740dd	153ef674-1470-4acc-b299-063899d8e7e8	0
+P	f4d0532d-4d8f-4cef-bfca-af6e4ef740dd	6291f50e-44c7-44de-9544-c135374dc9c1	0
+P	f4d0532d-4d8f-4cef-bfca-af6e4ef740dd	6b71e703-ec29-428c-aa0e-0f050fe187f1	0
+P	f4d0532d-4d8f-4cef-bfca-af6e4ef740dd	a4660930-bc04-48a9-8b72-b860f6b715e5	0
+P	f4d0532d-4d8f-4cef-bfca-af6e4ef740dd	a95f9551-8696-47d9-b8ae-abb021707d9f	0
+P	f4d0532d-4d8f-4cef-bfca-af6e4ef740dd	d5d05217-52dc-467a-9192-26b4f661d8d9	0
+P	f4d0532d-4d8f-4cef-bfca-af6e4ef740dd	f1d88c35-3a48-4943-8c0f-b279fa9bf45e	0
+P	f51ec2cf-40a2-4943-8e41-0f050720339b	1ac54692-8e46-477a-8037-7c74e3168748	0
+P	f645b521-130c-4b8b-b544-352049a6ab48	d7ccfb05-a052-4a59-9149-b61d066fa992	0
+P	f7f3e836-54a8-435b-b881-9c660908fdb4	f6a96b72-6da4-4e04-ab62-40e8d0feeac7	0
+P	f859a0c3-e4d5-4dc8-b23c-cbf0046a2525	088f8b10-d338-414b-a1f8-8826584fcf45	0
+P	f8f806ef-e290-488b-93e5-1dc260b26d47	d0e370da-c05f-4707-a294-7517bfeec645	0
+P	f93a7c7f-d899-4c1c-8ae7-dd8b309412cb	64616bcd-cff5-433b-b2c1-8066c4e9e053	0
+P	fa621b3a-33c0-404d-9dd4-afab94af6156	ae531b9d-72b3-423e-862f-392bb452e5b4	0
+P	fa96cb01-81d3-423d-9b0e-a4cee313be25	8448d786-62d8-4e76-978c-aca26d35723f	0
+P	fcf5d67d-d674-4f2d-b25a-25822b3a8f13	ffae97c0-2c1e-4c50-bb06-d9aa77500a9e	0
+P	fe5a43c5-50f1-4ff7-81ed-7207516b4d7c	dc28f6ae-f0f3-447f-9c93-c996e81786d0	0
+S	016dfd29-913f-4800-9788-a3fa4abef8c0	a68e50b4-087d-4843-a1ea-d3d785ec2b1b	1
+S	016dfd29-913f-4800-9788-a3fa4abef8c0	eb840841-dfac-4e22-86b9-7eb74820bba7	1
+S	0d864489-a9de-46db-9cbd-651f5fdca358	14795b98-3b64-457c-87d9-919a50493a9f	0
+S	11a0a6a1-1866-481d-8dc5-bca738432b41	a68e50b4-087d-4843-a1ea-d3d785ec2b1b	1
+S	11a0a6a1-1866-481d-8dc5-bca738432b41	eb840841-dfac-4e22-86b9-7eb74820bba7	1
+S	1d750982-fd8a-4885-b2b5-69ff84e486d8	d90cea61-9d7a-4681-8411-cfa89a064ce3	1
+S	1e7cf893-9b93-47eb-bc07-18aa43a1be2d	020a36b3-9e86-44af-a79e-e831be70cd6e	0
+S	29cc2e72-3cde-41dd-8488-f8ee40636a40	67ab27e1-c74c-43ea-b0ab-cf6b11569cbd	0
+S	2ffefdfd-e2e9-4326-955d-36a645c1fdb4	21d904eb-70c7-4694-b8ee-01b6e90aea0f	1
+S	398335f4-4763-475e-aae7-b85ab7e03d79	a842879d-97bb-4cd2-bde1-87884a8aeefc	0
+S	41de6d62-5891-4028-ac2e-1ba1a857ba79	6fa9eff1-3fb0-43e3-961f-99df516bcfd7	0
+S	44c48b0e-8a25-4d85-8151-48f96d9df1c7	d7bb4ea6-b8bd-41f0-93e7-35a03ae570b3	1
+S	4f7cc591-7d16-4d4a-b8be-0da4c5df10f2	a68e50b4-087d-4843-a1ea-d3d785ec2b1b	1
+S	4f7cc591-7d16-4d4a-b8be-0da4c5df10f2	eb840841-dfac-4e22-86b9-7eb74820bba7	1
+S	6a0e9830-4ad2-4896-a965-3f5fc0113baa	09c15c5f-7a06-4141-b98c-2311d9ede856	0
+S	70f4f4ba-c67c-4117-9873-df251f0adcec	da4c5a67-b24e-4314-8029-a5fd1e9973fb	0
+S	73543ac5-44a4-43ac-b325-d4618f3fcf3d	020a36b3-9e86-44af-a79e-e831be70cd6e	0
+S	80190ece-511e-4811-84f8-312b2abb1007	d7bb4ea6-b8bd-41f0-93e7-35a03ae570b3	1
+S	807dcd49-bb0d-42f3-a3dd-be44e16a367b	ab5d89ef-7876-46b9-8990-f31bd0811a10	0
+S	82151578-0a38-4621-afc8-6aaf0b55c2eb	a842879d-97bb-4cd2-bde1-87884a8aeefc	0
+S	8b9d4c0c-fbdb-465d-b882-8ce3f0f09028	21d904eb-70c7-4694-b8ee-01b6e90aea0f	0
+S	9ad39008-571a-48fd-bc6e-b1af7a8906b7	21d904eb-70c7-4694-b8ee-01b6e90aea0f	0
+S	9ad39008-571a-48fd-bc6e-b1af7a8906b7	a68e50b4-087d-4843-a1ea-d3d785ec2b1b	0
+S	9ad39008-571a-48fd-bc6e-b1af7a8906b7	d7bb4ea6-b8bd-41f0-93e7-35a03ae570b3	0
+S	9ad39008-571a-48fd-bc6e-b1af7a8906b7	d90cea61-9d7a-4681-8411-cfa89a064ce3	0
+S	9ad39008-571a-48fd-bc6e-b1af7a8906b7	eb840841-dfac-4e22-86b9-7eb74820bba7	0
+S	9ad39008-571a-48fd-bc6e-b1af7a8906b7	fa439f2e-88db-4b70-8e69-98c10ae881f0	0
+S	9b2461d0-fe12-42a5-a770-c062e30c0681	bba1038b-45fe-49bc-9597-30b3b2193ec9	0
+S	9c995227-b811-41f3-908b-e850633fad55	d90cea61-9d7a-4681-8411-cfa89a064ce3	1
+S	9f3e9d49-82db-483a-a923-fb52761f6626	0afd46f1-bc14-4658-8faa-7ce311cff2f3	0
+S	9f3e9d49-82db-483a-a923-fb52761f6626	7d8738ec-85c8-4873-9c4e-d53d77051b8b	0
+S	a7c9a9bd-e3e8-4c22-b333-e753075120c6	21d904eb-70c7-4694-b8ee-01b6e90aea0f	1
+S	a9bd161d-ce66-4d54-a548-e097689bf4c4	fa439f2e-88db-4b70-8e69-98c10ae881f0	1
+S	afbab36a-3da0-4fc5-ad1b-8369162560dc	36753555-87e0-4420-a301-68aed30df077	0
+S	aff666e1-225b-4ad0-8290-5cd2948e0c3e	cb2845ce-e888-4c09-a0e9-808b3acc57f2	0
+S	b9f85ffc-b253-40b3-9437-e77b8727bb1d	4d3d4db8-1953-46e2-bc4c-015c64b55f60	0
+S	c1007e9a-000c-4c57-8691-a34526bc1cbf	320c5582-6782-4278-a50f-5a58056484e0	0
+S	cae332bd-98d0-4376-b28a-5079cc6a41a9	21d904eb-70c7-4694-b8ee-01b6e90aea0f	1
+S	cd378832-c5b1-47aa-b138-4c108db2a583	21d904eb-70c7-4694-b8ee-01b6e90aea0f	0
+S	cd378832-c5b1-47aa-b138-4c108db2a583	a68e50b4-087d-4843-a1ea-d3d785ec2b1b	0
+S	cd378832-c5b1-47aa-b138-4c108db2a583	d7bb4ea6-b8bd-41f0-93e7-35a03ae570b3	0
+S	cd378832-c5b1-47aa-b138-4c108db2a583	d90cea61-9d7a-4681-8411-cfa89a064ce3	0
+S	cd378832-c5b1-47aa-b138-4c108db2a583	eb840841-dfac-4e22-86b9-7eb74820bba7	0
+S	ce28837d-afda-4168-b47b-2ae3487f4bce	135094d4-dbab-4a93-b9d4-4b279aed8dc7	0
+S	ceb09e1a-0d5c-4d64-9201-f7124e28fd57	09c15c5f-7a06-4141-b98c-2311d9ede856	0
+S	d63df758-67c4-4f24-8fed-7d4492e4d1ae	a68e50b4-087d-4843-a1ea-d3d785ec2b1b	0
+S	d63df758-67c4-4f24-8fed-7d4492e4d1ae	eb840841-dfac-4e22-86b9-7eb74820bba7	0
+S	de15db06-05d7-4473-aebc-f9af307af19b	a71eacab-d1ba-4fd6-ba0f-1fa945ee87b5	0
+S	de1b6e35-c6ac-4374-9276-c6932fab0fba	62a93181-8904-484b-8e2f-f8a964a17d68	0
+S	e47e65cc-fb1b-41ec-a6e0-8a8e6b13909d	2a24f118-e4c0-42ff-8968-5b384726f74b	0
+S	e8a96311-0654-4386-acd3-c8f41ee32203	1130183c-961a-448f-9611-7069fdc52663	0
+S	ec28c430-3b64-46d8-b4d0-7940184fb5b0	cb2845ce-e888-4c09-a0e9-808b3acc57f2	0
+S	ec33e634-cbfc-40f4-9fbd-6d0e9315b2b7	5ac3ffb4-646c-4c96-bae4-aa76445126f6	0
+S	edc335f3-fd89-4be6-a6fb-b6e221336f20	fa439f2e-88db-4b70-8e69-98c10ae881f0	1
+S	f14196ea-8104-44dd-9c33-25b988a95bb8	0afd46f1-bc14-4658-8faa-7ce311cff2f3	0
+S	f14196ea-8104-44dd-9c33-25b988a95bb8	7d8738ec-85c8-4873-9c4e-d53d77051b8b	0
+S	f1c36bd5-5b40-489a-bd27-0db8c6881a66	21d904eb-70c7-4694-b8ee-01b6e90aea0f	1
+S	f1c36bd5-5b40-489a-bd27-0db8c6881a66	a68e50b4-087d-4843-a1ea-d3d785ec2b1b	1
+S	f1c36bd5-5b40-489a-bd27-0db8c6881a66	d7bb4ea6-b8bd-41f0-93e7-35a03ae570b3	1
+S	f1c36bd5-5b40-489a-bd27-0db8c6881a66	d90cea61-9d7a-4681-8411-cfa89a064ce3	1
+S	f1c36bd5-5b40-489a-bd27-0db8c6881a66	eb840841-dfac-4e22-86b9-7eb74820bba7	1
+S	f1c36bd5-5b40-489a-bd27-0db8c6881a66	fa439f2e-88db-4b70-8e69-98c10ae881f0	1
+T	23956aa5-aed2-4085-a97b-f8f505648a12	3852211a-760b-427f-8dbe-16250b4f3853
+T	74cc446a-e899-431f-bd82-2260a7e9508b	3852211a-760b-427f-8dbe-16250b4f3853
+T	792ea545-64cf-470d-b2c5-7cbf987c172e	f4251f20-9db4-4110-a8f9-de1ed6e7b986
+T	860aa35b-aa15-4f77-bc31-bf6675b922f9	f4251f20-9db4-4110-a8f9-de1ed6e7b986
+X	0014dcd5-7fec-4c9f-aafd-3469f2140472	Passive	native wildlife or domestic animal identity
+X	00acd47b-c953-454b-9915-5fe0bc96e76e	Passive	native wildlife or domestic animal identity
+X	00f7db58-0fc4-4d66-80ce-63c06dfc2bc8	Passive	native wildlife or domestic animal identity
+X	011841e8-ce06-433b-bf33-27f0c7ca572c	Friendly	player, allied or survivor identity
+X	01d116d5-cec5-47ec-aaf0-0ae9431b8289	Noncombat	no independent enemy AI
+X	01dd7e25-a317-494c-9d7b-0a90194b241c	Passive	native wildlife or domestic animal identity
+X	01e23db1-7ede-4352-aca0-998f4f5294d9	Noncombat	no independent enemy AI
+X	02619db1-965c-4fa3-97cb-17f7dda000d0	Noncombat	no independent enemy AI
+X	02b0dc7c-e6ce-4b4d-bfd9-48e0954985ec	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	02b4a53e-927c-4d2a-9d65-e27700370260	Noncombat	native Combat disabled or no executable attack arsenal
+X	03707fe1-845f-4a91-90d5-16e5016fc2a9	Friendly	player, allied or survivor identity
+X	03f8de4b-5707-4f7c-85b2-708537dce397	Passive	native wildlife or domestic animal identity
+X	042266d3-e887-4ff4-9d22-dc9338aa76be	Passive	native wildlife or domestic animal identity
+X	04d42ed2-beb4-4013-8f10-5d63efae2015	Friendly	player, allied or survivor identity
+X	058a0619-bc23-42a0-9066-db77b36ec5b6	Noncombat	no independent enemy AI
+X	058ae9b6-e573-4828-ac46-719f0ac64e3b	Noncombat	no independent enemy AI
+X	05a34d2a-839f-48f2-af92-69d3b614aa40	Noncombat	no independent enemy AI
+X	05a94ce9-2c87-4a56-8491-0d3f7c8f3291	Noncombat	no independent enemy AI
+X	072eed62-d51e-4fb6-a899-589aed709f84	Passive	native wildlife or domestic animal identity
+X	076ca27b-5ece-4238-bc5c-85ede54812a7	Noncombat	no independent enemy AI
+X	08365b0a-2205-45d7-8f02-fecabd5d32db	Passive	native wildlife or domestic animal identity
+X	08e632cc-60cc-42d3-8c4d-c06f66300f77	Noncombat	no independent enemy AI
+X	095bb39c-1428-411e-ac36-a784563b4256	Passive	native wildlife or domestic animal identity
+X	09782bbc-9f4c-4df0-b7b4-d3381ad53e44	Friendly	player, allied or survivor identity
+X	09842e4a-64e4-4942-bae0-0e1da4a176c9	Noncombat	no independent enemy AI
+X	0b1bb866-eab8-4800-aa17-c7260632c497	Noncombat	no independent enemy AI
+X	0c5a5d9c-f2d1-4999-940f-7bde54977669	Passive	native wildlife or domestic animal identity
+X	0cfd9127-9879-402d-b0d7-75a98ea56035	Noncombat	no independent enemy AI
+X	0d75b9a9-7e48-4f3a-bf2a-19bf6021f531	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	0db46e32-5f7d-4cc5-8bf9-94846f9e7347	Passive	native wildlife or domestic animal identity
+X	0eaf60f1-7ab9-4936-9cd0-17233fb339ea	Passive	native wildlife or domestic animal identity
+X	0f619195-74c9-4b03-8719-0552c0e7bc71	Passive	native wildlife or domestic animal identity
+X	10ae79dc-a6ed-4524-a40c-6e177b24928c	Noncombat	catalogued controller or linked child
+X	10f892be-2374-4d31-ae27-85e0a36f3853	Friendly	player, allied or survivor identity
+X	1113f561-247e-4af6-9b5e-2477e3e51c87	Passive	native wildlife or domestic animal identity
+X	13472018-9ec8-479c-a4b2-317c1c56c4c2	Friendly	player, allied or survivor identity
+X	153794b6-2472-41df-8bb4-e25059d01e21	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	15fc22dc-6c4e-4c03-9890-37f4b80be99f	Noncombat	no independent enemy AI
+X	161790a7-ac3b-4798-a586-80f00a3fb544	Noncombat	no independent enemy AI
+X	165a50e3-fbfe-4a42-9e5b-cee3a2bf16c5	Noncombat	no independent enemy AI
+X	16ecc751-cd14-4d7f-befe-48c9caf3a34c	Noncombat	no independent enemy AI
+X	17a721b8-d8cd-489f-b7f9-95693d629b06	Noncombat	no independent enemy AI
+X	18442037-bc55-42a4-b517-8623f725d750	Passive	native wildlife or domestic animal identity
+X	19c6c9e6-a9c8-45dd-8965-1223f42618c8	Friendly	player, allied or survivor identity
+X	1a2d46a7-cdc5-4592-829e-c13ebf0e14ae	Passive	native wildlife or domestic animal identity
+X	1b533365-f465-42e0-a51f-7d66e9cf3659	Friendly	player, allied or survivor identity
+X	1b8afedd-e02c-4746-88ff-c4367b53fa8e	Passive	native wildlife or domestic animal identity
+X	1c923c3d-3b65-4621-a616-57f67a5706db	Unsupported	no verified independent transient health and level state
+X	1ce5ac27-d8b1-4fa8-92db-f568994d080f	Passive	native wildlife or domestic animal identity
+X	1d7912b9-94c2-4c61-a9ac-e860014593e7	Noncombat	no independent enemy AI
+X	1d91a3ff-ab75-4004-8be0-2b80d8696894	Noncombat	no independent enemy AI
+X	1d9c5677-adad-497d-885d-8da808c9a510	Noncombat	no independent enemy AI
+X	1e547c26-c1f8-49e6-8dd3-da5338c19dab	Friendly	player, allied or survivor identity
+X	1eb7fdbc-4f44-41be-833c-7f299befb0c2	Friendly	player, allied or survivor identity
+X	1ef3edb9-6703-4f31-aff5-846e10be6c1b	Noncombat	no independent enemy AI
+X	1f0db5f7-7a4d-4849-8b0c-7949911c1168	Friendly	player, allied or survivor identity
+X	1fc7e870-2692-4250-8e43-05b0a2dad377	Passive	native wildlife or domestic animal identity
+X	1ff51e2c-c26f-4551-8b58-22570aa47d22	Noncombat	no independent enemy AI
+X	204a9d7b-53b4-4250-abd9-6324d58f965e	Noncombat	no independent enemy AI
+X	2166b13a-b6be-4418-8eb9-749a180eb0bd	Noncombat	no independent enemy AI
+X	22e8bb75-67f6-4eb9-af14-0f551d1ca8f0	Noncombat	no independent enemy AI
+X	2314bc51-5c33-43be-96eb-59e404758b4b	Passive	native wildlife or domestic animal identity
+X	234898d6-0e6a-45ae-8e6d-e0e66b7a9c9d	Noncombat	catalogued controller or linked child
+X	23956aa5-aed2-4085-a97b-f8f505648a12	Noncombat	no independent enemy AI
+X	23a61977-ae52-443d-ab6f-23826a2cda5a	Friendly	player, allied or survivor identity
+X	24c33627-12f0-4c5d-b92d-9309efebce19	Noncombat	no independent enemy AI
+X	2535e9fb-4f57-4b46-971c-d15ea5c2dc2a	Noncombat	no independent enemy AI
+X	25798d9c-618b-4f00-88e5-eea410093519	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	26204f3e-8104-4157-9d71-76ec0e334d62	Noncombat	no independent enemy AI
+X	27e2fb44-4975-4b61-988d-c7b4e16ed325	Friendly	player, allied or survivor identity
+X	27e94b46-7142-492c-88c2-a28cd7a9862f	Noncombat	no independent enemy AI
+X	28208b50-9d66-440a-86cd-5afe77498ad2	Passive	native wildlife or domestic animal identity
+X	282b609f-433e-48b8-a66d-551685a3ea31	Noncombat	no independent enemy AI
+X	28bff4d9-85c3-4bf9-8113-3ac9ef4acaa2	Noncombat	no independent enemy AI
+X	28cf5023-adaf-4903-93ec-b73fdee0d734	Noncombat	catalogued controller or linked child
+X	2908bb0f-28e1-42be-ba1e-9b9aa81b276f	Noncombat	no independent enemy AI
+X	2984166d-c173-44c5-9e74-dd20574ce405	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	2a1de535-c633-439c-abbb-78b31f4ca6c1	Friendly	player, allied or survivor identity
+X	2a8818f4-2a65-41de-9538-808a426110db	Friendly	player, allied or survivor identity
+X	2a931d54-81e9-4ee4-86c4-27271b0ea5a3	Friendly	player, allied or survivor identity
+X	2b4618df-e4fc-495f-90b7-ce7e917ac382	Noncombat	no independent enemy AI
+X	2b60bf77-fae6-48b4-b529-4ab23b09c5e5	Passive	native wildlife or domestic animal identity
+X	2b955f5e-9524-4e05-aa10-0a6f071b617c	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	2bdfeb57-9836-4ec2-b153-2cec2cf40caf	Noncombat	no independent enemy AI
+X	2ca005f6-5cbc-4ef4-b7a6-a0205ab93b0d	Noncombat	no independent enemy AI
+X	2ceb012c-5bc7-4cb8-9870-00e860aa3ea1	Noncombat	catalogued controller or linked child
+X	2dfa4006-a622-4a73-9209-e37fb5ffc7f4	Noncombat	catalogued controller or linked child
+X	2e9c5a73-5bd6-485a-ae05-989176e19870	Passive	native wildlife or domestic animal identity
+X	2f22282a-3eb0-4857-8a3d-aac1b1c8b8ee	Noncombat	catalogued controller or linked child
+X	2f3c3b59-e4bd-4949-bd64-433376e19abd	Noncombat	no verified hostile combat role
+X	312c2413-2e10-43fe-a886-872ae0bd115e	Noncombat	no independent enemy AI
+X	318dcda8-e9ae-4e51-9857-e28afb7cbd13	Noncombat	no independent enemy AI
+X	31ff0824-2c28-4934-a236-d3aa5c0306b9	Friendly	player, allied or survivor identity
+X	32872d95-758e-4e63-b561-329ab18c0e4d	Noncombat	native Combat disabled or no executable attack arsenal
+X	32f3fd17-0040-4069-8df0-a3f3e7c27128	Noncombat	no independent enemy AI
+X	33478d9f-2d86-43e8-9e18-b7d5ec1e6fd6	Noncombat	no independent enemy AI
+X	33491fbc-de62-4f7b-9fa6-e3bfb3fb811b	Friendly	player, allied or survivor identity
+X	33d43e9c-b99e-45c0-b9b7-2ed627f2c7ed	Noncombat	catalogued controller or linked child
+X	33da8500-e8bb-4ef4-ad5c-03c914a613c8	Noncombat	no independent enemy AI
+X	34adc097-bb28-415c-9c20-d20782528667	Passive	native wildlife or domestic animal identity
+X	34c245a6-519c-4a25-b5de-c38c48d01183	Friendly	player, allied or survivor identity
+X	34ee47bd-a836-4fe6-b83a-eb57a2123110	Noncombat	native Combat disabled or no executable attack arsenal
+X	3560a454-d9cf-4e6e-9883-4d66f3d8935e	Noncombat	no independent enemy AI
+X	358c0c90-9ed5-49e5-91f9-d4ab6b3f3584	Noncombat	no independent enemy AI
+X	35a92515-f04d-4daa-bd42-cb82e12764ce	Friendly	player, allied or survivor identity
+X	35afe333-75a0-45ec-90d4-5abddb08fdc5	Friendly	player, allied or survivor identity
+X	3640f980-e932-4e87-bd4d-5a95c6a8ac62	Friendly	player, allied or survivor identity
+X	365687eb-d915-4396-b375-128da9dc0d5b	Friendly	player, allied or survivor identity
+X	36bc0ee4-6cdb-4ed6-b1f0-b8449e0a2e90	Noncombat	no independent enemy AI
+X	38077a1c-1d14-465a-bdfd-ce94cff94850	Noncombat	no independent enemy AI
+X	39128716-8fed-4286-938f-bd2c557e4f4d	Passive	native wildlife or domestic animal identity
+X	39334196-5fae-4de5-b5dd-01ce606ef358	Passive	native wildlife or domestic animal identity
+X	393cea14-5002-480c-a729-563567edefe4	Passive	native wildlife or domestic animal identity
+X	397fe913-9307-4001-83ee-ae8a8074c0b7	Passive	native wildlife or domestic animal identity
+X	398cdee9-ddd8-4e8e-8be9-7b99d003614c	Noncombat	no independent enemy AI
+X	3a05f302-9cd0-4ebc-9a44-8ec9d4c69944	Friendly	player, allied or survivor identity
+X	3ab20e24-b9a5-4f64-96bf-f748bf66d6cb	Friendly	player, allied or survivor identity
+X	3ad50365-8e99-4832-91e6-7a04f61be799	Noncombat	catalogued controller or linked child
+X	3c974cf4-2211-4e4f-80ad-53200e6dc3d1	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	3ca43118-4a25-4533-9955-9c54fc65c077	Noncombat	no independent enemy AI
+X	3cc478d9-5b30-4f80-9315-343627b9fc1e	Noncombat	no independent enemy AI
+X	3dde8bde-78f3-4cb4-803f-080242d3d585	Noncombat	catalogued controller or linked child
+X	3e83b100-61e3-46d1-8899-ca300035ac54	Noncombat	catalogued controller or linked child
+X	3ee780ea-4dba-43f9-9e39-c0cb07754824	Noncombat	no independent enemy AI
+X	3f5ec240-272d-4d7a-88f7-d3ded6c383fb	Friendly	player, allied or survivor identity
+X	3f5fe59f-7f28-44ec-80e1-d946f6028d7d	Passive	native wildlife or domestic animal identity
+X	3f8a2a04-9710-412f-8281-cfb83cffc9b8	Noncombat	catalogued controller or linked child
+X	3fcbbfd9-56da-4acf-9592-0a1fc41ecef1	Friendly	player, allied or survivor identity
+X	3fce9d9b-fc72-4400-afbe-d966a062b27d	Friendly	player, allied or survivor identity
+X	3fd7f543-0eb3-481c-9e0d-498b7ea8eb23	Noncombat	no independent enemy AI
+X	406d4e1c-594b-4816-8b8d-77cfef1e83bc	Passive	native wildlife or domestic animal identity
+X	41345833-5321-4973-8122-6244461689cd	Noncombat	no independent enemy AI
+X	4227fee0-b8e6-4518-9dc6-358472b3957b	Friendly	player, allied or survivor identity
+X	4353b20b-6298-4cc8-924a-f854a87b9a31	Noncombat	no independent enemy AI
+X	43b6510a-d75e-450b-a341-a3ac688b57e7	Noncombat	catalogued controller or linked child
+X	44048529-8269-4a23-bc39-1f74cf89e2db	Noncombat	no independent enemy AI
+X	440c7ae5-172b-4b29-9dc9-b28405cbb278	Noncombat	no independent enemy AI
+X	442ac9a3-ea47-4129-878d-73659f94f9d4	Friendly	player, allied or survivor identity
+X	44303f33-6c71-47ba-9629-522567b46f60	Noncombat	no independent enemy AI
+X	44604a7b-946b-4727-bb72-8c0eb3c08fa1	Friendly	player, allied or survivor identity
+X	4496df7a-920a-40d8-a15c-1823d1b005fc	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	45027c6e-d9b1-49fb-810e-0be67323bd37	Noncombat	no independent enemy AI
+X	453ab0b9-c57e-44a9-a259-44325d8afb5e	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	454b15fd-5839-44d4-9dec-bd2e9156d9e8	Friendly	player, allied or survivor identity
+X	46ca649e-af35-4649-9d5a-1a5f5ca6982f	Noncombat	no independent enemy AI
+X	4757dca8-d76b-4d1c-8215-cb1e7ee533a2	Passive	native wildlife or domestic animal identity
+X	47811a5d-f21e-49fe-9311-dac81febafc2	Noncombat	no independent enemy AI
+X	48474840-56b4-41d2-ae71-ed1435ebb554	Noncombat	no independent enemy AI
+X	49818516-66aa-415b-8025-eb6d16cec7c9	Noncombat	no independent enemy AI
+X	49bd0efa-12e0-46b4-b214-7cece939bfdd	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	49c9c32a-8357-4b4f-8fe0-8853d0b321d8	Friendly	player, allied or survivor identity
+X	4a0f7185-4b00-4f55-9938-3af14ae30fe9	Noncombat	no independent enemy AI
+X	4c0994cf-da34-47e8-8442-3e8f9a5d9479	Noncombat	native Combat disabled or no executable attack arsenal
+X	4cbd184f-3236-481d-8862-f9dd264766d3	Passive	native wildlife or domestic animal identity
+X	4d0980c5-a753-4138-a226-f93057ed0bf6	Passive	native wildlife or domestic animal identity
+X	4d730e3f-c57c-4109-b3b5-0c0a54940a90	Noncombat	no independent enemy AI
+X	4d7be21b-7817-42d5-b957-8e5b455469aa	Friendly	player, allied or survivor identity
+X	4d81916a-b9fe-4cdd-ae96-519e20a9dad5	Noncombat	no independent enemy AI
+X	4d81f8c5-a230-406c-8bb1-df9f6e66cf2d	Passive	native wildlife or domestic animal identity
+X	4e0c8632-d21c-4a11-a4d2-e84c7f31528d	Friendly	player, allied or survivor identity
+X	51982c77-a101-47a2-8c97-81670311f5ef	Noncombat	no independent enemy AI
+X	51d37581-38fc-4741-9e4c-1dc85463ec67	Passive	native wildlife or domestic animal identity
+X	528b9e03-4bbe-49c1-8517-a035bc3dea63	Noncombat	no independent enemy AI
+X	52b5fdd0-bf11-473d-b935-10df558b7b5f	Passive	native wildlife or domestic animal identity
+X	53a7f005-9e2b-4ad3-b0cf-c3cd1bd7564a	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	53e2514d-670d-4af1-b521-d50a2d45d198	Noncombat	no independent enemy AI
+X	54ff073e-ff73-415c-a5bc-a93930c9c2c0	Noncombat	no independent enemy AI
+X	55114bf7-7f53-41a1-9842-be8762d50256	Noncombat	no independent enemy AI
+X	5520c5d7-7fa5-46b7-bedc-24b7704ea233	Noncombat	no independent enemy AI
+X	558b818b-296c-4394-9194-7a311aad7233	Noncombat	no independent enemy AI
+X	56085094-90a7-48f4-96bd-a8303ff6bd22	Noncombat	no independent enemy AI
+X	563011d3-9392-4b84-a0a4-b628fef33897	Passive	native wildlife or domestic animal identity
+X	568439fd-e4e0-4d65-8c80-81070c7dc87a	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	56dbebf6-64f1-4cee-b140-fa4644940c83	Noncombat	catalogued controller or linked child
+X	573af3e1-7d82-4798-baec-07bd6b80ccf9	Noncombat	no independent enemy AI
+X	5a6266dc-0339-445a-8f96-53b446a96533	Friendly	player, allied or survivor identity
+X	5b24e7d2-80f5-43b3-9401-bc9d8d0e1f90	Noncombat	no independent enemy AI
+X	5b609722-0dae-444b-b96c-283054a05495	Passive	native wildlife or domestic animal identity
+X	5bb35b8c-da6f-4eb5-851c-0ac0d8f97734	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	5bcf6d3e-6067-4e25-a0f9-dab49aed4ae3	Noncombat	no independent enemy AI
+X	5c23593b-6d51-4b53-9d5b-40dc8fa33e64	Friendly	player, allied or survivor identity
+X	5c3bf21c-80ac-46a5-a51b-a88c5f8899f8	Noncombat	native Combat disabled or no executable attack arsenal
+X	5d9c1829-69fc-4339-8bcc-5e62e63e9a31	Passive	native wildlife or domestic animal identity
+X	5e0f0b05-7c0a-4f0c-b094-7132237311a4	Noncombat	no independent enemy AI
+X	60065215-15ca-424c-9bc3-5665685fed60	Passive	native wildlife or domestic animal identity
+X	6051343d-b1c5-4808-b7f2-d289b372b253	Friendly	player, allied or survivor identity
+X	622d6f1c-a109-4f2e-ae75-a9851611a251	Noncombat	no independent enemy AI
+X	62510819-44b1-4e20-8d27-5ea41fbcb00a	Noncombat	no independent enemy AI
+X	62ea6d92-7651-4e84-88ff-db8c5356516a	Noncombat	no independent enemy AI
+X	630f3e7d-95a1-4e79-a577-d0e63da7af34	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	63321244-b408-4caf-87e6-97de0414e813	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	634f2242-8b75-495f-a9a7-486223edc4d0	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	635beff2-c4e8-4173-a08a-5ab7b1bfdc01	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	64fcdee1-c018-4686-8488-c49d85e59e69	Noncombat	no independent enemy AI
+X	652bd52c-2d7a-46bf-b024-14d382514fe1	Noncombat	catalogued controller or linked child
+X	65b59a27-1c1f-42f1-998b-b27c79ac281d	Friendly	player, allied or survivor identity
+X	6613a3f1-abca-4ac2-a640-7deb6189896f	Noncombat	no independent enemy AI
+X	673290a6-edd8-4607-b776-30266ad447fc	Noncombat	no independent enemy AI
+X	6748ef9f-eb59-49c9-b209-2ecc3c7f0d9f	Noncombat	no independent enemy AI
+X	68c37a11-69c9-476b-9117-ef85226a086e	Passive	native wildlife or domestic animal identity
+X	69c2f16a-470c-4983-a44e-6fe9761aa4e0	Passive	native wildlife or domestic animal identity
+X	6ab50375-54af-4c2f-94d5-2babbf207ab0	Noncombat	no independent enemy AI
+X	6af17047-5071-478a-bf65-21e09cc23eff	Noncombat	catalogued controller or linked child
+X	6b264270-bc49-447d-918a-89ffcb143a06	Friendly	player, allied or survivor identity
+X	6b64134c-c1c5-4192-8db6-d97c491cdd11	Noncombat	no independent enemy AI
+X	6ba1c073-58c8-404b-b91d-9634bb253552	Noncombat	no independent enemy AI
+X	6bc8882c-9dfe-423e-919b-eaffe219ec14	Passive	native wildlife or domestic animal identity
+X	6c2cb48c-c403-4e3f-91ca-68082672bbd5	Noncombat	no independent enemy AI
+X	6cef7530-dce7-47d0-8928-2cac889901c7	Noncombat	no independent enemy AI
+X	6d5ab84c-ae56-4939-a17d-cec857a2a182	Noncombat	catalogued controller or linked child
+X	6d886e00-ed98-4846-9bbb-1ed389ffcbe9	Noncombat	no independent enemy AI
+X	6f8a6586-c31c-4a26-8765-601ed4a7319a	Friendly	player, allied or survivor identity
+X	6fef89eb-0c0f-433c-976a-52fcb1e676c6	Noncombat	catalogued controller or linked child
+X	708d4046-47e3-495a-b6b1-8f3d78c9a438	Noncombat	no independent enemy AI
+X	708e90a2-93da-4dd6-8a3d-293e6f55558a	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	71b6e909-3bb5-4378-82b2-8a842f87299a	Noncombat	no independent enemy AI
+X	739c221c-4833-4193-a259-57c34bab9fd2	Noncombat	no independent enemy AI
+X	739ce872-4542-4ef6-8972-cfcd2bcc39f8	Friendly	player, allied or survivor identity
+X	73c36e93-b116-4779-bd08-04aecb4c93fd	Noncombat	no independent enemy AI
+X	742f48c4-df6f-4a8d-b020-cebe031673ca	Noncombat	no independent enemy AI
+X	7456862b-53fe-4b94-8a75-d3079afc9323	Friendly	player, allied or survivor identity
+X	74bda2f0-74ab-4bad-851e-2328c808daf0	Passive	native wildlife or domestic animal identity
+X	74cc446a-e899-431f-bd82-2260a7e9508b	Noncombat	no independent enemy AI
+X	74e3f7b7-8a66-49ed-9809-abfe584068d7	Noncombat	no independent enemy AI
+X	751cfca1-bf62-414b-a394-4fabde082de6	Passive	native wildlife or domestic animal identity
+X	7562c708-7b93-400a-a77c-6316f6c86e67	Passive	native wildlife or domestic animal identity
+X	759b95ef-c4ae-44b8-aeda-7157c9a83a10	Noncombat	no independent enemy AI
+X	75a265c9-4daa-44f1-bd2a-66b7a69cb1dd	Noncombat	catalogued controller or linked child
+X	76c1d254-6f8b-4412-ad02-ea58621c666c	Friendly	player, allied or survivor identity
+X	77d3491c-fed4-47b2-a95c-e7883e6d210e	Noncombat	no independent enemy AI
+X	783fc511-0fb1-4662-949e-f8a1d00ce5a6	Passive	native wildlife or domestic animal identity
+X	78f98067-06f0-447c-8fb2-c1e0361cb8db	Passive	native wildlife or domestic animal identity
+X	792ea545-64cf-470d-b2c5-7cbf987c172e	Noncombat	no independent enemy AI
+X	798a1bcc-6ffc-4ccd-8569-6c0d518a3449	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	7a5757d8-2bc0-403e-a556-92f6c39c50f7	Passive	native wildlife or domestic animal identity
+X	7aeb2d58-d7fc-4254-894b-ebda845e7e60	Friendly	player, allied or survivor identity
+X	7bd02e0d-d3cd-4b0c-ab8f-641ec920d8a0	Noncombat	no independent enemy AI
+X	7bd0bcc5-dcd8-4360-9350-df191bff852e	Friendly	player, allied or survivor identity
+X	7c3ce31a-41dc-47fa-97a4-16426cae45d3	Friendly	player, allied or survivor identity
+X	7c77512c-e3d2-4fc2-b9d4-04b91d5681ff	Passive	native wildlife or domestic animal identity
+X	7cba914e-756f-471f-804d-9c5b75e72250	Passive	native wildlife or domestic animal identity
+X	7cc14feb-4a7a-444c-9367-bc3c54bdac4d	Noncombat	no independent enemy AI
+X	7d20b001-de05-4822-a0d2-02e7fbbee4ab	Noncombat	no independent enemy AI
+X	7dd5f329-1271-47a1-9a1a-35e7991ca536	Noncombat	catalogued controller or linked child
+X	7e091552-9f91-4b22-b223-1fba9f297587	Noncombat	no independent enemy AI
+X	7e389a60-f74b-4133-a5aa-68e91623985c	Passive	native wildlife or domestic animal identity
+X	7e56bfa7-b507-4365-b62f-5f5bc1e9926d	Passive	native wildlife or domestic animal identity
+X	7ed17d56-012f-43d9-a3fb-e2b2954e8b98	Noncombat	no independent enemy AI
+X	8020036a-e058-4366-8160-e1eccbf13d67	Noncombat	no independent enemy AI
+X	802fd1a1-4a82-48a5-b5da-797e15912a33	Noncombat	no independent enemy AI
+X	8045836c-0647-4a0a-9a00-7d299b4599f8	Friendly	player, allied or survivor identity
+X	807d8c7a-fb5d-44dc-bc93-ada2cf9c2961	Noncombat	no independent enemy AI
+X	80b1dcc5-2314-48d8-af1e-16c6d8453a49	Passive	native wildlife or domestic animal identity
+X	80f76ac9-58f0-4e8d-aa73-d70ac412c2d9	Noncombat	native Combat disabled or no executable attack arsenal
+X	81081587-12d6-47af-885b-223c7cf3cd11	Noncombat	no verified hostile combat role
+X	83fa0d96-c6bc-4c0a-a9bc-88494938fa19	Friendly	player, allied or survivor identity
+X	8423c336-4087-44ed-b2cd-029efdf26196	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	8460baab-b766-4e85-8cb6-25a3e8986be7	Noncombat	native Combat disabled or no executable attack arsenal
+X	84dc60fd-2801-4a01-888a-6c99c8221512	Noncombat	no independent enemy AI
+X	85073bd4-2ef7-4f18-845b-1bb66582502e	Passive	native wildlife or domestic animal identity
+X	860aa35b-aa15-4f77-bc31-bf6675b922f9	Noncombat	no independent enemy AI
+X	861e21e9-e676-46f6-bab9-ae93b7ca1a1e	Noncombat	no independent enemy AI
+X	86a3dd81-52e1-4b72-9ef1-078b7a950745	Noncombat	no independent enemy AI
+X	86add079-eaa8-471c-8000-c38e33dacbbd	Friendly	player, allied or survivor identity
+X	871e9ea2-9733-4c6e-a2b7-5ceef9b03d4f	Noncombat	no independent enemy AI
+X	877ab652-90f8-45da-8865-70e4e0fedc57	Friendly	player, allied or survivor identity
+X	87f14592-3b53-4c9d-b8a1-b8017f240860	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	888fc224-a632-4c53-ac15-75a3bb4b2d3a	Passive	native wildlife or domestic animal identity
+X	8a030de8-160e-4bee-934a-158763f8cb4d	Noncombat	no independent enemy AI
+X	8ab5245a-7c4a-42ef-a780-a3f88fdfd4fb	Passive	native wildlife or domestic animal identity
+X	8b8e9e55-3408-4d70-a8ee-10dd5dd4f566	Noncombat	no independent enemy AI
+X	8bd1dac4-91a5-4287-93c1-7481a4211fce	Friendly	player, allied or survivor identity
+X	8c35be0f-8aec-4617-851f-8ed75d4f1fb2	Noncombat	no independent enemy AI
+X	8c3de347-78cf-4670-ac26-4fb8b427a55f	Noncombat	no independent enemy AI
+X	8cfe97cb-3f19-41e7-b051-805c8981f358	Noncombat	no independent enemy AI
+X	8d2e50d2-ed98-4231-9846-ca1b7fb69041	Passive	native wildlife or domestic animal identity
+X	8d4e0eba-4b65-4f40-abf5-083a2d8b00b1	Friendly	player, allied or survivor identity
+X	8e201660-618d-455a-af5c-5caf97e39109	Noncombat	native Combat disabled or no executable attack arsenal
+X	8e24c10f-2d19-4ed6-9875-68f87fa91580	Passive	native wildlife or domestic animal identity
+X	8e51cb48-6f2d-43c7-bb04-542ff79fee35	Noncombat	no independent enemy AI
+X	8e83e16f-1e02-4b91-8f8a-02aab715f8bb	Friendly	player, allied or survivor identity
+X	8ed3bc46-34cc-4bcc-99d5-b2a1ae37a754	Passive	native wildlife or domestic animal identity
+X	8edf3199-1b8f-4d84-9205-780259773393	Friendly	player, allied or survivor identity
+X	8f4257d6-da43-4f34-92a7-e849872d370a	Passive	native wildlife or domestic animal identity
+X	8f724aba-d71e-4748-b380-373d8d08765a	Noncombat	no independent enemy AI
+X	8f86c68d-363a-4c6f-91c9-91c35056bbeb	Friendly	player, allied or survivor identity
+X	91e83bc4-b275-4976-b3c0-098d3ca01ca3	Friendly	player, allied or survivor identity
+X	92fe5eaa-6b3a-47a4-b489-e936f276eb66	Noncombat	no independent enemy AI
+X	9369edb9-3546-4280-908a-067b6db04e56	Noncombat	native Combat disabled or no executable attack arsenal
+X	93a1a857-0e37-4469-bc8c-71c92f0f3983	Noncombat	no independent enemy AI
+X	944fc463-c3ef-4631-b49c-2703aa7671c3	Friendly	player, allied or survivor identity
+X	94b48e6d-923f-4c58-b365-a08c076c3dad	Noncombat	no verified hostile combat role
+X	9543cfb0-b4d7-408e-905c-ccb79a15136d	Friendly	player, allied or survivor identity
+X	9810fdf6-c143-472c-96ed-1506f4d73760	Noncombat	no independent enemy AI
+X	985ce153-4f97-47b9-98db-507dd3c0740f	Noncombat	no independent enemy AI
+X	9866d808-d62b-4727-9f14-7d8b525095d5	Passive	native wildlife or domestic animal identity
+X	98d99a5c-5d60-4a36-8b43-26cb87e1d37b	Noncombat	no independent enemy AI
+X	9923f264-1767-4d31-aec7-362e01e158b1	Noncombat	no independent enemy AI
+X	9b6a3a65-f16a-4afc-8172-981f12fc064e	Passive	native wildlife or domestic animal identity
+X	9cbf15bd-0948-42db-9988-d0ee8de944d8	Passive	native wildlife or domestic animal identity
+X	9d585f9e-6408-44e7-b206-80cf724b5704	Passive	native wildlife or domestic animal identity
+X	9e9a55a1-5912-4f00-90d5-235e54ea60a0	Noncombat	no verified hostile combat role
+X	9f24cbba-c9a4-4e1d-9648-d7cc2047eb42	Noncombat	no independent enemy AI
+X	9f67bfec-591a-41eb-946e-1e9965842dc2	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	9fcc1a72-ab1e-44dd-b2c9-02b2eadbe0bd	Noncombat	catalogued controller or linked child
+X	a05f33ec-1ec5-48f7-859e-3e7c69938b48	Noncombat	no independent enemy AI
+X	a10f39f0-c056-45f0-93c2-482113124ef7	Noncombat	no independent enemy AI
+X	a11f84bf-c0dd-447a-9bd2-d0bd910477a0	Noncombat	native Combat disabled or no executable attack arsenal
+X	a195e16f-58d6-48c5-a538-c2dd76ba3c0e	Noncombat	no independent enemy AI
+X	a2ee105d-d9d8-4a86-bffb-21a2cccd2756	Passive	native wildlife or domestic animal identity
+X	a400e721-710a-48a3-b25f-6cc703928dfe	Noncombat	no independent enemy AI
+X	a43040df-33b5-44a9-a8d9-55d91b1de66e	Unresolved	legacy armadillo body has no verified naturally hostile placement
+X	a5035522-fa03-4b5c-874a-24ea87a0e405	Friendly	player, allied or survivor identity
+X	a5174a22-d40d-4dc8-ac31-fc7908f35e60	Noncombat	no independent enemy AI
+X	a5a02b2b-73c0-4f4b-a905-654c205e1fc9	Noncombat	no independent enemy AI
+X	a62e95f8-c4f8-4291-9128-526a2b92b394	Noncombat	catalogued controller or linked child
+X	a64d8160-f19c-4854-a2f2-2c927dec978a	Passive	native wildlife or domestic animal identity
+X	a6bab01b-a848-4645-84fb-6ae22b532eb0	Friendly	player, allied or survivor identity
+X	a6db3870-a426-494e-a203-64789389e7d7	Friendly	player, allied or survivor identity
+X	a8b39fca-4dbc-4258-8307-27ad243e2dae	Noncombat	no independent enemy AI
+X	a9df901d-0484-436f-b623-925526e6926b	Noncombat	no independent enemy AI
+X	aa51d579-d35f-433e-be91-d4f7133d62c5	Friendly	player, allied or survivor identity
+X	aab02686-4ad7-4d29-ab54-6e3a7b63b0e0	Passive	native wildlife or domestic animal identity
+X	ab0518c7-2d6b-4133-ac6a-53d218016299	Noncombat	no independent enemy AI
+X	ab3710a3-5715-4464-92a8-36dd469df9cd	Noncombat	no independent enemy AI
+X	ac5e08e0-0bdb-4300-b7db-dad887c7f4c5	Friendly	player, allied or survivor identity
+X	ad93dcbc-c5fc-48bf-810a-8d24b194341a	Noncombat	no independent enemy AI
+X	ada12d9e-eeb5-4b28-ae88-1e34ac57c22b	Passive	native wildlife or domestic animal identity
+X	ae8c6943-f581-43ed-8e66-d1b07b2ea4f5	Passive	native wildlife or domestic animal identity
+X	b047f8b4-7970-4e49-bf8f-636bf13eb0d5	Passive	native wildlife or domestic animal identity
+X	b05263e4-92b9-45ed-b1c5-84023210803e	Passive	native wildlife or domestic animal identity
+X	b0d202b9-342d-41b2-9dc1-d3f0f3556fc3	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	b15aaf13-9b26-4e42-97f4-03cf7926a0fa	Noncombat	no independent enemy AI
+X	b1ae08bf-1b36-464a-ae7b-c15579b0cbc7	Noncombat	no independent enemy AI
+X	b20b2f54-85ba-4d69-a708-a1423c919d94	Friendly	player, allied or survivor identity
+X	b21d152a-68fb-4aa0-871e-f81946a278c9	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	b306bd83-afc8-4e5f-bfec-0a1e2e811581	Noncombat	no independent enemy AI
+X	b3247bc0-4d54-43a9-9f2c-39ab62dc5026	Noncombat	no independent enemy AI
+X	b3b83acf-878a-4c36-996e-32c0ec9fb10b	Noncombat	catalogued controller or linked child
+X	b4358481-2734-471a-9cdd-dcf24f2b44da	Noncombat	no independent enemy AI
+X	b562b0b2-6779-4172-ab01-06136a1b6693	Passive	native wildlife or domestic animal identity
+X	b61da3e5-b8f2-4933-84f8-48e7ecfcba39	Friendly	player, allied or survivor identity
+X	b72cbd06-1502-4fc3-8558-5d21cc16e604	Noncombat	no independent enemy AI
+X	b8a05fa1-3933-42f1-b015-b6048d076751	Noncombat	native Combat disabled or no executable attack arsenal
+X	b90353e4-cf55-4666-898a-63681a1a84a3	Noncombat	no independent enemy AI
+X	b949676a-c1b7-4231-842d-43ba3af5ce69	Passive	native wildlife or domestic animal identity
+X	b989ee5b-9d52-4793-9f91-3164c9476f9d	Passive	native wildlife or domestic animal identity
+X	b991d804-31c0-4ca8-afc8-e155265ed596	Friendly	player, allied or survivor identity
+X	babdb307-497b-49cb-82ed-e3e8e22c1679	Noncombat	no independent enemy AI
+X	bb0ed061-7081-4e2a-b42f-c39a64683c92	Passive	native wildlife or domestic animal identity
+X	bb1a4e10-c913-487b-9ebe-47b6fd32a8c0	Friendly	player, allied or survivor identity
+X	bbc78ca4-af35-4f06-8d92-4f4fe7dd9836	Noncombat	catalogued controller or linked child
+X	bc57fa1b-677e-4931-9e71-96a7361f9c41	Noncombat	no independent enemy AI
+X	bc65e603-d399-486c-80cc-46793530a3fe	Noncombat	catalogued controller or linked child
+X	bcbb0154-13bc-4fe0-a137-0e60483e7e51	Noncombat	no independent enemy AI
+X	bcc453e7-9df6-4677-9bfe-7ae3aefbe672	Friendly	player, allied or survivor identity
+X	bcdbe0d5-8d17-442b-9c45-9d0971923d7b	Friendly	player, allied or survivor identity
+X	bd5529f2-9ae2-4ccb-9de8-a0f008b14394	Noncombat	no independent enemy AI
+X	be7abc5e-f14e-40d0-9b05-73462ebdaed3	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	be88d793-955d-4bfd-99aa-eff77ece9787	Passive	native wildlife or domestic animal identity
+X	bf0d266b-a5f5-4266-8f84-fa98c5e9754c	Passive	native wildlife or domestic animal identity
+X	bfac95dd-ed74-4dc0-a252-c1c837f53fbb	Friendly	player, allied or survivor identity
+X	bfc1ec84-bac5-4bfc-ba80-5f6970d6da32	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	bfd698d1-9f56-4200-b6d8-6d92c337b848	Friendly	player, allied or survivor identity
+X	c07a9bae-55cb-40f7-9122-110af9ad5830	Friendly	player, allied or survivor identity
+X	c08981eb-9f1d-4e68-a8a8-10884ba8fb04	Noncombat	no independent enemy AI
+X	c0a63232-1bbc-4951-aa0d-2bbb62b1625b	Passive	native wildlife or domestic animal identity
+X	c0d3b6e7-0bd2-4a04-8699-f6d59f5d6f20	Noncombat	native Combat disabled or no executable attack arsenal
+X	c178d191-572a-4ced-868f-6cb219388ed4	Noncombat	no independent enemy AI
+X	c1d7710f-c077-4f83-a863-9354cb93323b	Noncombat	no independent enemy AI
+X	c2461337-d2ef-41ac-8b40-cdb572b374a4	Friendly	player, allied or survivor identity
+X	c27b03cc-07f6-405c-88d1-9cfb07e48297	Noncombat	no independent enemy AI
+X	c313f0a8-ed2e-444e-8384-a540f6bbd98e	Friendly	player, allied or survivor identity
+X	c33a6195-b234-484e-bbda-a843de76bc2f	Noncombat	no independent enemy AI
+X	c37ef86c-5eb5-427c-b725-6b1b2749dd6f	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	c3db66d6-89a5-4a6c-a8e3-d9a1f6009812	Friendly	player, allied or survivor identity
+X	c5c9718e-8ab0-412a-9fdb-b8b3d97c898f	Noncombat	no independent enemy AI
+X	c5fa23cf-4648-4d8d-a212-d2d7c1232836	Noncombat	no independent enemy AI
+X	c678726a-6e65-4ff0-9fcf-2f95096d5e48	Noncombat	no independent enemy AI
+X	c6bf8c9c-b60e-4ef8-b03c-949741c67480	Noncombat	no independent enemy AI
+X	c6f21f95-592e-4c44-bc7c-f79a0ccfded1	Friendly	player, allied or survivor identity
+X	c85e1b91-a5a2-498d-9373-f0addd0b3b6e	Noncombat	no independent enemy AI
+X	c8ef7628-b6e5-49d7-b2a7-ce2d1eedb42c	Passive	native wildlife or domestic animal identity
+X	c9357a8f-9efe-49c7-ac3a-d96d462b1bef	Noncombat	native Combat disabled or no executable attack arsenal
+X	c9823a3d-1525-4f71-9671-16aebc168e04	Friendly	player, allied or survivor identity
+X	c9c957ad-78bf-44fe-a891-b0771577a3b3	Friendly	player, allied or survivor identity
+X	ca745ddf-db76-4eeb-ab0d-ca67e5afa1d8	Noncombat	no independent enemy AI
+X	caffbb66-2b13-4fad-9788-c949a6951862	Noncombat	no independent enemy AI
+X	cb1151dd-1acb-48fa-bb31-65c052225dcd	Noncombat	no independent enemy AI
+X	cbd5d62a-6d98-4dd2-9191-9cf40d0439b7	Friendly	player, allied or survivor identity
+X	cc15eebc-372f-4c02-8179-2b79f425b83f	Friendly	player, allied or survivor identity
+X	cc2fc7d5-fe2a-4552-8f15-71ea071322d0	Noncombat	no independent enemy AI
+X	ce67c839-6d65-46ca-a099-1a0cfb534ce5	Noncombat	catalogued controller or linked child
+X	cf35302f-2c90-44f7-ad07-1032de0a513b	Friendly	player, allied or survivor identity
+X	cffcaf28-142b-47bb-b385-647fece4f984	Friendly	player, allied or survivor identity
+X	d01fed7c-927a-40ba-b493-93d072eb50e7	Noncombat	no independent enemy AI
+X	d13f2bf6-dd48-4664-b7fe-260a74a09480	Noncombat	no independent enemy AI
+X	d1702c7e-a50d-4a8f-9515-e11105d91418	Noncombat	no independent enemy AI
+X	d1709929-0b08-4687-b5ba-4bdbbb9cf272	Noncombat	catalogued controller or linked child
+X	d3052538-5ed1-46ef-80aa-194524d66540	Friendly	player, allied or survivor identity
+X	d314ccaa-9854-46de-b5ef-2579ee5c9f36	Passive	native wildlife or domestic animal identity
+X	d339deef-7730-4bd7-9160-2d90baf0169b	Noncombat	no independent enemy AI
+X	d39d7329-c9f5-43ee-b070-0de8b9223ea5	Friendly	player, allied or survivor identity
+X	d41da1b4-6259-4793-abd8-d0a6910182d6	Noncombat	no independent enemy AI
+X	d44864a8-a4d6-4403-a962-9d226f47c1cf	Noncombat	no independent enemy AI
+X	d4c0e5fe-3509-47e1-bfab-4d936915853e	Noncombat	catalogued controller or linked child
+X	d4e9c972-631f-41b1-804a-e843e5579d02	Passive	native wildlife or domestic animal identity
+X	d6d858ec-8df0-40e1-9aac-250558ff304e	Friendly	player, allied or survivor identity
+X	d6da302d-48b1-4282-ab73-ebe059ca6eb3	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	d6dd18ca-c65b-4e83-a5e2-d655bc9c1f39	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	d7105ff7-669f-4514-9101-c8b99a9f27fc	Noncombat	no independent enemy AI
+X	d99caf48-6f69-45f8-9113-d04a065b0389	Noncombat	no independent enemy AI
+X	d9b1cf5d-ae9d-4257-be47-e26b4a4de1be	Noncombat	no independent enemy AI
+X	dae3eeed-6b4e-4186-9424-8c213e760cdf	Noncombat	no independent enemy AI
+X	db02c41d-4c49-4029-a2d0-7d7dc092d49a	Noncombat	catalogued controller or linked child
+X	db72d7b9-d79a-4bc5-b7d6-5d6257145109	Noncombat	no independent enemy AI
+X	db9fbc73-dee1-4ab4-bc0e-ae5e3ad87b8b	Noncombat	no independent enemy AI
+X	dbf61cb6-68af-4f00-9de8-9be65edbfc8b	Friendly	player, allied or survivor identity
+X	dc6b800d-643c-4792-bb52-1e60886d74c5	Noncombat	no independent enemy AI
+X	dd6dc6db-7b30-4c42-8f22-c036283d529c	Noncombat	no independent enemy AI
+X	dd6f2ae8-1e03-46ea-b5d3-e8315ab95f65	Passive	native wildlife or domestic animal identity
+X	dd70b243-3823-49ab-b4ca-c2307187078a	Noncombat	no independent enemy AI
+X	ddb15690-e806-494d-ae32-2621dcab5587	Noncombat	no independent enemy AI
+X	ddd39ee9-6d9f-4568-a806-4f9696713dfc	Friendly	player, allied or survivor identity
+X	decd4dde-f899-4a55-80c4-1cb66cf15e14	Noncombat	no independent enemy AI
+X	dee26ad3-8ea9-40b9-8c84-40d792edf9c6	Noncombat	no independent enemy AI
+X	dee3a477-9d13-41e2-90a1-9551d4924fbe	Noncombat	no independent enemy AI
+X	df787789-d005-42e8-a18f-f4fe2e5d2e42	Passive	native wildlife or domestic animal identity
+X	dfabccf1-07ed-45f6-8470-fe1b3bf1cc87	Passive	native wildlife or domestic animal identity
+X	dfe93daa-d470-4023-91c2-5a2a527b3852	Noncombat	catalogued controller or linked child
+X	e04940c1-f65c-4fbc-a61a-71dab50bc3e5	Noncombat	no independent enemy AI
+X	e0912fc8-4c10-4aa0-ab85-65c3af0d7d4f	Noncombat	no independent enemy AI
+X	e0d1ca60-11ed-4a4e-9b42-18f028ae0fa4	Noncombat	no independent enemy AI
+X	e0fc98c6-4911-45a7-b6c4-178007dfafd9	Noncombat	no independent enemy AI
+X	e13cee1c-dcf9-420b-aaa1-a52f067edadd	Friendly	player, allied or survivor identity
+X	e260bb33-a245-471a-b094-1b64bd3b1484	Friendly	player, allied or survivor identity
+X	e3440ab7-c510-4345-a736-0ef78394bd11	Friendly	player, allied or survivor identity
+X	e3736dff-0ad2-47fc-903c-66c1775836e8	Friendly	player, allied or survivor identity
+X	e413c5e8-5555-45fe-a776-3075d7081cbd	Friendly	player, allied or survivor identity
+X	e4c740de-9d77-4fa2-b458-044a3864a3c5	Noncombat	native Combat disabled or no executable attack arsenal
+X	e6ca4eab-e6b9-4dc1-aa49-3d92263a081c	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	e7369fa7-1feb-42f8-b6df-d8886f80705d	Noncombat	no independent enemy AI
+X	e73ce171-9313-47c1-ab65-70e770b2ec59	Passive	native wildlife or domestic animal identity
+X	e7666cd3-e530-4f9d-9586-519e4ab969dc	Friendly	player, allied or survivor identity
+X	e812b11a-2f07-4bc2-bca5-3d0be9c6240a	Passive	native wildlife or domestic animal identity
+X	e857d114-0adb-4c7e-a5bc-e1c1eb1bd358	Friendly	player, allied or survivor identity
+X	e87869a8-c04d-4cdf-9783-f6288f6edb81	Friendly	player, allied or survivor identity
+X	e8b4ebb2-3dec-4a2a-b6ed-d6116cd53918	Passive	native wildlife or domestic animal identity
+X	e8fdaad7-155a-40a0-aed0-6d7fa5ff4b21	Noncombat	no independent enemy AI
+X	eb0facdd-46e6-4bbb-a30b-e61514794a34	Noncombat	no independent enemy AI
+X	eb201550-88a7-47d2-8a85-67705165b0fa	Noncombat	no independent enemy AI
+X	eb57711c-491c-47a5-b6e3-7d86d64e1267	Noncombat	no independent enemy AI
+X	ed0791d5-fdcc-4a39-a2c2-628d68cbcbdf	Noncombat	no independent enemy AI
+X	ed1ec4a1-24c5-492c-8c69-f8e0b5c156c4	Noncombat	no independent enemy AI
+X	ed3aba0e-fafd-4a93-9e73-337769e4eb2f	Friendly	player, allied or survivor identity
+X	ee44319b-1652-47b5-b35b-f820c55b004e	Noncombat	native Combat disabled or no executable attack arsenal
+X	ee8bb856-bafe-4266-9a94-23d47ad5f70e	Noncombat	no independent enemy AI
+X	ef0c170d-0653-4517-88a7-0c4c9aba8139	Friendly	player, allied or survivor identity
+X	ef977762-0692-402f-b215-798e669d645a	Noncombat	no independent enemy AI
+X	f105a553-de24-444b-b7e7-0abe250e0b2a	Passive	native wildlife or domestic animal identity
+X	f2358637-5ce7-4925-bda5-ca68fab94700	Noncombat	native Combat disabled or no executable attack arsenal
+X	f27172a9-1e9c-4c10-9f83-ba4ec276c60d	Noncombat	no independent enemy AI
+X	f2f3324b-4a53-4efa-bfec-5254d987eba8	Noncombat	no independent enemy AI
+X	f33adb10-9d78-4898-9ca1-dc10bf91d3ed	Noncombat	no independent enemy AI
+X	f3820f3d-9455-4f67-ac7d-771ad1f3ab83	Noncombat	no independent enemy AI
+X	f39b8c04-1cb5-4eee-af46-cb406a523d19	Noncombat	no independent enemy AI
+X	f3b1b68d-c96f-4f4a-a248-507524ee64ac	Noncombat	no independent enemy AI
+X	f3cc3b73-23b6-46a9-85bc-cabdfe509174	Friendly	player, allied or survivor identity
+X	f455d56f-e7f2-480c-b2d0-cc897b32d91c	Noncombat	no independent enemy AI
+X	f5a956cc-aa2b-439a-9b4d-5172ce614c87	Passive	native wildlife or domestic animal identity
+X	f5c3ad3e-7b58-49e5-9880-01bcda6ce815	Noncombat	no independent enemy AI
+X	f637117a-ad92-47fe-b803-7f84da5f085a	Passive	native wildlife or domestic animal identity
+X	f63dc05f-88ed-4f5a-9640-1d19d980bb37	Friendly	player, allied or survivor identity
+X	f6785012-13e7-4915-ab4b-a95a636fe9a8	Friendly	player, allied or survivor identity
+X	f6a8978d-6127-449b-86ed-a08369baecad	Noncombat	no independent enemy AI
+X	f6cac964-fc61-4e47-8afe-7335ae25276f	Unsupported	weak point, progression adapter, protected tutorial, or development actor
+X	f7533812-6b41-4fe0-9fff-449175a27dff	Noncombat	no independent enemy AI
+X	f8be3063-09c9-442e-ae3c-a007cba73d83	Friendly	player, allied or survivor identity
+X	f953071b-1136-4bbc-bfc3-44b095440ba2	Noncombat	no independent enemy AI
+X	fa56f249-2783-4388-af2b-71fb69714fc7	Noncombat	no independent enemy AI
+X	fbf10a21-1740-4d87-b55c-546836bf1157	Noncombat	catalogued controller or linked child
+X	fc546ff6-6117-46d6-b3c2-fdf97c47b7a0	Passive	native wildlife or domestic animal identity
+X	fcfb4622-979f-4384-949a-234272741ed9	Noncombat	no independent enemy AI
+X	fd4f51df-9a4a-4822-b762-c0344f03926f	Friendly	player, allied or survivor identity
+X	fd891f44-670d-468d-b900-e89183bd707e	Friendly	player, allied or survivor identity
+X	fe2ce3af-e771-4179-9450-f2dee8d21209	Friendly	player, allied or survivor identity
+X	fe4687f1-0f99-4403-bc69-4b1f957b77d9	Noncombat	no independent enemy AI
+X	ff6cd2cf-b566-482c-ba14-075d1a918b3d	Friendly	player, allied or survivor identity

@@ -128,14 +128,16 @@ class Transaction:
     def __init__(self, root, run):
         self.root, self.run = root, run
         self.record = run / "transaction.json"
-        self.prepared = self.restored = False
+        self.prepared = self.restored = self.baseline_verified = False
         self.parked = set()
 
-    def prepare(self, rels):
+    def prepare(self, rels, *, before_move=None):
         require(not self.prepared and not self.record.exists(), "Transaction already exists")
         rows = [{"path": rel, "baseline": fingerprint(scoped(self.root, rel), independent=True)}
                 for rel in rels]
         write(self.record, rows)
+        if before_move is not None:
+            before_move()
         for row in rows:
             orig = scoped(self.root, row["path"])
             saved = scoped(self.run / "baseline", row["path"])
@@ -145,7 +147,7 @@ class Transaction:
         self.prepared = True
 
     def restore(self, allowed=None):
-        self.restored = False
+        self.restored = self.baseline_verified = False
         if not self.record.exists():
             return
         rows = read(self.record)
@@ -168,6 +170,7 @@ class Transaction:
                     saved.rename(orig)
             require(fingerprint(orig, independent=True) == row["baseline"],
                     f"Baseline restoration differs at {orig}")
+        self.baseline_verified = True
         self.restored = self.prepared  # Reopened transactions are recovery-only.
 
 
@@ -223,7 +226,7 @@ def _checked_copy(path, digest, index=None):
     return path, current, before.st_size, before.st_mtime_ns, digest
 
 
-def _release_files(root, plan, summary):
+def _release_files(root, plan, summary, *, released=None):
     # Release only verified leaves. Empty parents and unknown siblings are outside the plan.
     summary["physical_released"] = 0
     for target, index, size, modified, digest in dict.fromkeys(plan):
@@ -239,6 +242,8 @@ def _release_files(root, plan, summary):
             summary["physical_released"] += allocated
             summary["removed"] += 1
             summary["bytes"] += size
+            if released is not None:
+                released[target] = allocated
         except (OSError, Blocked) as error:
             summary["held"].append(str(error))
 
@@ -408,6 +413,7 @@ class RunStorage:
         self.receipts = {}
         self.holds = []
         self.finished = False
+        self.lifecycle = None
         self.usage = accounting.Operation(owner or re.sub(r"-[a-f0-9]{8,}$", "", run.name),
                                           operation or run.name, [run], inputs=inputs)
         accounting.new_record(run / "storage-open.json", self.usage.data)
@@ -418,11 +424,14 @@ class RunStorage:
         require(status in ("interrupted", "manual pending", "failed or incomplete", "kept comparison"),
                 "Expected a retained-run status")
         self.finished = True
-        return terminal(self, {"removed": 0, "bytes": 0, "physical_released": 0,
+        summary = {"removed": 0, "bytes": 0, "physical_released": 0,
             "held": [*self.holds, reason], "registered_groups": len(self.groups),
             "review": review,
             "restored": all(tx.restored for tx in self.transactions) if self.transactions else None,
-            "test_status": test_status or status}, status)
+            "test_status": test_status or status}
+        if self.lifecycle is not None:
+            self.lifecycle.describe(summary, {})
+        return terminal(self, summary, status)
 
     def _check_coverage(self):
         # Discover unregistered installer receipts for review only.
@@ -505,7 +514,7 @@ class RunStorage:
             self.holds.append(str(error))
             print(f"Retaining unconfirmed deployment: {error}", file=sys.stderr)
 
-    def _verified(self, group):
+    def _verified(self, group, retained, verified_members):
         tx, base, source, files, bundle, tools, package = group
         require(tx.restored, "Restoration has not been verified")
         require(base.is_relative_to(self.root), "Output outside owned run")
@@ -513,13 +522,18 @@ class RunStorage:
         clean_path(source)
         require(not source.is_relative_to(self.root), "Recovery source inside run")
         if bundle:
-            require(sha(source) == bundle, "Runtime archive changed")
-            with zipfile.ZipFile(source) as z:
+            with zipfile.ZipFile(retained.open(source, bundle)) as z:
                 manifest = read(scoped(base, "kiln/.install.json"))
                 require(manifest["runtime"]["sha256"] == bundle, "Installation receipt changed")
                 members = {r["path"]: r["sha256"] for r in json.loads(z.read("kiln-runtime.json"))["files"]}
                 for name, (digest, _) in files.items():
                     require(name in z.NameToInfo and members.get(name) == digest, "Unmatched archive entry")
+                    key = source, name, digest
+                    if key not in verified_members:
+                        with z.open(name) as member:
+                            require(hashlib.file_digest(member, "sha256").hexdigest() == digest,
+                                    f"Runtime recovery member differs: {name}")
+                        verified_members.add(key)
         checked = []
         for name, (digest, index) in files.items():
             target = scoped(base, name)
@@ -532,8 +546,8 @@ class RunStorage:
                 if package:
                     original = source / Path(name).relative_to(package)
                 clean_path(original)
-                require(not original.is_relative_to(self.root) and sha(original) == digest,
-                        f"Recovery source changed: {name}")
+                require(not original.is_relative_to(self.root), f"Recovery source inside run: {name}")
+                retained.open(original, digest)
         return checked
 
     def finish(self, evidence, *, passed):
@@ -543,6 +557,9 @@ class RunStorage:
         if passed is not True:
             return self.retain("failed or incomplete", "Whole-operation success was not established")
         self.finished = True
+        released = {}
+        retained = accounting.RetainedInputs()
+        verified_members = set()
         summary = {"removed": 0, "bytes": 0, "held": self.holds, "inputs": [],
                    "registered_groups": len(self.groups), "test_status": "unverified", "restored": None}
         try:
@@ -580,7 +597,7 @@ class RunStorage:
             for group in self.groups:
                 tx, base, source, files, bundle, _, package = group
                 try:
-                    plan.extend(self._verified(group))
+                    plan.extend(self._verified(group, retained, verified_members))
                     item = {"under": base.relative_to(self.root).as_posix(),
                             "from": str(source), "environment": str(tx.root)}
                     if package:
@@ -598,10 +615,17 @@ class RunStorage:
                 json.dump(summary["inputs"], out, indent=2)
                 out.flush()
                 os.fsync(out.fileno())
-            _release_files(self.root, plan, summary)
+            if self.lifecycle is not None:
+                plan.extend(self.lifecycle.plan(summary, retained))
+                plan = self.lifecycle.filter_plan(plan)
+            _release_files(self.root, plan, summary, released=released)
             del summary["inputs"]
         except Exception as error:
             summary["held"].append(str(error))
+        finally:
+            retained.close()
+        if self.lifecycle is not None:
+            self.lifecycle.describe(summary, released)
         return terminal(self, summary, "partial" if summary["held"] else "complete")
 
 
@@ -1029,6 +1053,7 @@ def main():
         state = read(marker) if marker.exists() else {}
         if args.command == "recover":
             require(state.get("active"), "There is no interrupted run to restore")
+            require(not state.get("lifecycle"), "Use lifecycle.recover_roles with the original role pins")
             assert_targets_idle(workspace, config)
             role = state.get("target", "server")
             require(role in {"server", "cook"}, "Unexpected recovery target")

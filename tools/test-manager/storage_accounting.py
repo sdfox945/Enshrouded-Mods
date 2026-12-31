@@ -1,6 +1,6 @@
 """Bounded storage measurements and read-only receipt/reconstruction reports."""
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 import ctypes
 from datetime import datetime, timezone
 import hashlib
@@ -75,9 +75,10 @@ if os.name == "nt":
         return info
 
     @contextmanager
-    def held_output(path):
-        # GENERIC_READ | DELETE, share readers only, open the leaf without following redirects.
-        handle = _open(str(path), 0x80010000, 1, None, 3, 0x00200000, None)
+    def held_output(path, *, delete=True):
+        # Share readers only and open the leaf without following redirects.
+        access = 0x80000000 | (0x10000 if delete else 0)
+        handle = _open(str(path), access, 1, None, 3, 0x00200000, None)
         if handle == ctypes.c_void_p(-1).value:
             raise ctypes.WinError(ctypes.get_last_error())
         try:
@@ -97,6 +98,28 @@ if os.name == "nt":
             raise
         with os.fdopen(fd, "rb") as stream:
             yield stream, handle
+
+
+class RetainedInputs(ExitStack):
+    """Verify inputs once and keep their Windows handles open through release."""
+
+    def __init__(self):
+        super().__init__()
+        self._verified = {}
+
+    def open(self, path, expected):
+        path = plain(path)
+        if path not in self._verified:
+            if os.name == "nt":
+                stream, _ = self.enter_context(held_output(path, delete=False))
+            else:
+                stream = self.enter_context(path.open("rb"))
+            self._verified[path] = stream, hashlib.file_digest(stream, "sha256").hexdigest()
+        stream, actual = self._verified[path]
+        if actual != expected:
+            raise ValueError(f"Retained input differs: {path}")
+        stream.seek(0)
+        return stream
 
 
 def release_copy(path, index, size, modified, sha256):
@@ -214,6 +237,17 @@ class Operation:
                          inputs=inputs or {}, scopes=list(map(str, self.roots)), observed_peak=0,
                          measurement="Scoped file metadata at sample boundaries, excluding the final receipt")
         self.data["start"] = self.sample()
+
+    @classmethod
+    def resume(cls, opened, roots, *, thresholds=None):
+        """Continue a recorded operation without overwriting the starting sample."""
+        roots = tuple(plain(path) for path in roots)
+        if opened.get("scopes") != list(map(str, roots)) or "end" in opened or not opened.get("id"):
+            raise ValueError("Opening receipt does not describe these scopes")
+        op = cls.__new__(cls)
+        op.roots, op.borrowed, op.thresholds = roots, set(), thresholds or {}
+        op.data = dict(opened)
+        return op
 
     def sample(self):
         present = []
@@ -377,16 +411,30 @@ def summarize(roots):
                 if item["id"] in records and "end" not in item:
                     continue
                 restoration = row.get("restored")
+                lifecycle = row.get("lifecycle", {})
+                incomplete_closeout = False
+                if "end" not in item:
+                    progress = plain(path.with_name("lifecycle.json"))
+                    if progress.is_file():
+                        lifecycle = json.loads(progress.read_bytes())
+                        if lifecycle.get("id") != item["id"]:
+                            raise ValueError("Lifecycle progress belongs to another operation")
+                        incomplete_closeout = lifecycle.get("phase") == "closing"
                 if restoration is not True:
                     for marker in path.parent.glob("restoration-*.json"):
                         if json.loads(plain(marker).read_bytes()).get("restored") is True:
                             restoration = "verified by later recovery"
                             break
                 records[item["id"]] = dict(path=str(path), owner=item["owner"], operation=item["operation"],
-                    status=row.get("status", "closed" if "end" in item else "open or interrupted"),
+                    status=row.get("status", "closed" if "end" in item else
+                                   "interrupted closeout" if incomplete_closeout else "open or interrupted"),
                     retained_delta=item.get("net_independent", item.get("net_allocated")),
-                    scoped_delta=item.get("net_allocated"), released=item.get("physical_released", 0),
+                    scoped_delta=item.get("net_allocated"),
+                    released=None if incomplete_closeout else item.get("physical_released", 0),
                     restored=restoration, test_status=row.get("test_status"), reason=item.get("reason"),
+                    completed=item.get("completed"), roles={name: role.get("restoration")
+                        for name, role in lifecycle.get("roles", {}).items()},
+                    manual=lifecycle.get("manual"), dependencies=lifecycle.get("dependencies", []),
                     review=item.get("review"), indicators=item.get("indicators", []))
             except (ValueError, KeyError, OSError, TypeError, AttributeError) as error:
                 records[str(path)] = {"path": str(path), "status": "unreadable", "error": str(error)}

@@ -34,6 +34,8 @@ Keep `storage.json` with original inputs and installer receipts. Verify each arc
 
 ## Operation accounting
 
+For a runner that owns multiple stages or both sides of a test, use the [shared operation lifecycle](LIFECYCLE.md). It provides one outer verdict and receipt for Python and PowerShell callers alongside the existing manager entry points.
+
 Use Python 3.11+ with the tools directory on the import path. For packaging rehearsal use `BundleScratch`. For other temporary copies use `BuildStage(parent, owner, operation)`, its `stage_copy(source, relative, sha256)`, and `finish(proof_path, passed=True)` with a separate JSON verification record containing `"verified": true`. Only files created by that instance are eligible. Keep final packages, originals and incremental resources outside the stage. Call `check_space` before substantial work under the [storage standard](../../docs/standards/WORKSPACE_STORAGE_STANDARDS.md).
 
 For an incremental build use `with storage_accounting.incremental(parent, family, role, pins, sources=paths) as slot:` with matching dictionaries of SHA-256 pins and absolute paths. Reuse the verified slot under its writer lock. Declare only the generated subdirectories in `Operation(owner, milestone, roots, inputs=pins)`. Call `sample()` at major boundaries and save the result of `close(reason, review)` in the existing evidence. This measures changes and never deletes a build tree. A sampled peak is a lower bound. Measurements exclude the terminal receipt itself. Shared identities are charged once per sample, with independent allocation shown separately. Scope overlap between independent operations needs owner review.

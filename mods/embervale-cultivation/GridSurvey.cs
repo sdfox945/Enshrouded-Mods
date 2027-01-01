@@ -11,12 +11,15 @@ public sealed partial class EmbervaleCultivationMod
     private const int CellsPerTick = 8;
     private const double MaxSurveyDistance = 32;
     private const double MaxAnchorDistance = 32;
-    private const double SlopeSampleDistance = 0.22;
     private const double MaxSlopeRise = 0.16;
+    // Build_TerrainMaterial_T1_Dirt_Grassland and Build_TerrainMaterial_T1_Grassland_fertile_Highgrass.
+    private static readonly ItemId RegularSpringlandsDirt = new(1558115984);
+    private static readonly ItemId FertileSpringlandsDirt = new(2517406505);
 
     private sealed class Survey(EntityId player, SurveyRequest request, GridLayout layout, CropSite[]? crops,
-        bool estimatedSpacing, double? reach, double nearbyCropRadius, Action<SurveyReply> reply,
-        Action<PlacementFeedback>? placementFeedback)
+        bool estimatedSpacing, double? reach, double nearbyCropRadius, SpringlandsDirt? mixedDirt, Action<SurveyReply> reply,
+        Action<PlacementFeedback>? placementFeedback, bool reportReach, bool reportStock, int reachRevision,
+        bool itemDistanceCheckDisabled)
     {
         internal readonly EntityId Player = player;
         internal readonly SurveyRequest Request = request;
@@ -28,19 +31,24 @@ public sealed partial class EmbervaleCultivationMod
         internal readonly CropSite[]? Crops = crops;
         internal readonly bool EstimatedSpacing = estimatedSpacing;
         internal readonly double? Reach = reach;
+        internal readonly bool ReportReach = reportReach;
+        internal readonly bool ReportStock = reportStock;
+        internal readonly int ReachRevision = reachRevision;
+        internal readonly bool ItemDistanceCheckDisabled = itemDistanceCheckDisabled;
         internal readonly double NearbyCropRadius = nearbyCropRadius;
+        internal readonly SpringlandsDirt? MixedDirt = mixedDirt;
         internal readonly long Deadline = Environment.TickCount64 + 5000;
         internal byte? Material;
         internal int Next;
     }
 
-    private readonly Queue<Survey> _surveys = new();
+    private readonly List<Survey> _surveys = new(MaxSurveys);
     private sealed record CropSnapshot(WorldPosition Anchor, CropSite[] Points, long SampledAt);
     private CropSnapshot? _recentCrops;
-    private readonly record struct PlacementProfile(double Clearance, bool Estimated, double? Reach);
+    private readonly record struct PlacementProfile(double Clearance, bool Estimated, double? Reach, bool ItemDistanceCheckDisabled);
     private readonly Dictionary<uint, PlacementProfile> _footprints = [];
 
-    private void OnSurveyRequest(SurveyRequest request, NetContext context)
+    private void OnSurveyRequest(SurveyRequest request, NetContext context, NetChannel channel, bool reportReach, bool reportStock)
     {
         if (context.Player.IsNone)
             return;
@@ -48,22 +56,26 @@ public sealed partial class EmbervaleCultivationMod
         var peer = context.Sender;
         StartSurvey(context.Player, request, reply =>
         {
-            if (Network.Available && _channel is { } channel)
+            if (Network.Available)
                 channel.SendTo(peer, reply);
         }, request.Mode == SurveyMode.Confirm ? feedback =>
         {
-            if (Network.Available && _channel is { } channel)
+            if (Network.Available)
                 channel.SendTo(peer, feedback);
-        } : null);
+        } : null, reportReach, reportStock);
     }
 
     private void StartSurvey(EntityId playerId, SurveyRequest request, Action<SurveyReply> reply,
-        Action<PlacementFeedback>? placementFeedback)
+        Action<PlacementFeedback>? placementFeedback, bool reportReach, bool reportStock)
     {
         var status = ValidateSurvey(playerId, request, out _);
-        if (status == SurveyStatus.Ready &&
-            (_surveys.Count >= MaxSurveys || _surveys.Any(survey => survey.Player == playerId)))
-            status = SurveyStatus.Busy;
+        if (status == SurveyStatus.Ready)
+        {
+            if (request.Mode == SurveyMode.Confirm)
+                _surveys.RemoveAll(survey => survey.Player == playerId && survey.Request.Mode == SurveyMode.Preview);
+            if (_surveys.Count >= MaxSurveys || _surveys.Any(survey => survey.Player == playerId))
+                status = SurveyStatus.Busy;
+        }
 
         if (status != SurveyStatus.Ready)
         {
@@ -71,22 +83,32 @@ public sealed partial class EmbervaleCultivationMod
             return;
         }
 
+        // Re-arm only after the stock catalog can positively identify a selected seedling.
+        if (request.Mode != SurveyMode.CheckBatch)
+            RecheckReachForStockSelection(request.Item);
         var placement = ReadPlacement(request.Item, request.Layout.Anchor);
         var fitSpacing = request.Mode != SurveyMode.CheckBatch && request.Layout.Settings.AutoSpacing;
         var layout = fitSpacing
             ? request.Layout with { Settings = request.Layout.Settings.WithMinimumClearance(placement.Clearance) }
             : request.Layout;
-        var reach = placement.Reach;
-        if (reach.HasValue && Capabilities.Is("kiln.rules"))
-        {
-            var rules = Rules.Of(playerId);
-            if (rules.IgnoreTooFarAway || (rules.ActiveAltarPlacement & ActiveAltarPlacementRules.IgnoreTooFarAway) != 0)
-                reach = null;
-        }
+        var reach = AppliedItemReach(playerId, placement.Reach);
         var crops = ReadCrops(layout.Anchor, request.Mode != SurveyMode.Preview);
         var nearbyCropRadius = GridSoil.NearbyCropRadius(layout.Settings, placement.Clearance);
-        _surveys.Enqueue(new Survey(playerId, request, layout, crops, fitSpacing && placement.Estimated, reach, nearbyCropRadius,
-            reply, placementFeedback));
+        var mixedDirt = ReadSpringlandsDirt(request.Item);
+        _surveys.Add(new Survey(playerId, request, layout, crops, fitSpacing && placement.Estimated, reach, nearbyCropRadius,
+            mixedDirt, reply, placementFeedback, reportReach, reportStock, _plantingReachRevision, placement.ItemDistanceCheckDisabled));
+    }
+
+    private static SpringlandsDirt? ReadSpringlandsDirt(uint item)
+    {
+        if (!PlantableItem.IsTreeSeedling(new ItemId(item)) ||
+            !Capabilities.Is(Content.VoxelMaterialsCapability) ||
+            Content.TryGetVoxelMaterials() is not { Available: true } materials ||
+            materials.PlacedBy(RegularSpringlandsDirt) is not { CellId: > 0 and < 128 } regular ||
+            materials.PlacedBy(FertileSpringlandsDirt) is not { CellId: > 0 and < 128 } fertile)
+            return null;
+
+        return new SpringlandsDirt((byte)regular.CellId, (byte)fertile.CellId);
     }
 
     private SurveyStatus ValidateSurvey(EntityId playerId, SurveyRequest request, out PlacementOrigin origin)
@@ -114,15 +136,56 @@ public sealed partial class EmbervaleCultivationMod
                 return SurveyStatus.SeedlingChanged;
         }
 
-        origin = new PlacementOrigin(playerPosition);
+        origin = ReadPlacementOrigin(playerId, playerPosition);
+        return origin.WithinGridSurvey(layout.Anchor) ? SurveyStatus.Ready :
+            request.Mode == SurveyMode.CheckBatch ? SurveyStatus.OutsideRange : SurveyStatus.Invalid;
+    }
+
+    private PlacementOrigin ReadPlacementOrigin(EntityId playerId, WorldPosition playerPosition)
+    {
         if (Capabilities.Is("kiln.world"))
         {
             // Airborne Architect leaves the character behind and moves the player's own building Spark.
             var spark = _gameCursor.ServerSpark(playerId);
             if (!spark.IsNone && World.TryGetPosition(spark, out var sparkPosition) && ValidWorldPosition(sparkPosition))
-                origin = new PlacementOrigin(sparkPosition, UsesSpark: true);
+                return new PlacementOrigin(sparkPosition, UsesSpark: true);
         }
-        return origin.OutsideSurvey(layout.Anchor, MaxAnchorDistance) ? SurveyStatus.Invalid : SurveyStatus.Ready;
+        return new PlacementOrigin(playerPosition);
+    }
+
+    private static double? AppliedItemReach(EntityId player, double? reach)
+    {
+        if (reach.HasValue && Capabilities.Is("kiln.rules"))
+        {
+            var rules = Rules.Of(player);
+            if (rules.IgnoreTooFarAway || (rules.ActiveAltarPlacement & ActiveAltarPlacementRules.IgnoreTooFarAway) != 0)
+                return null;
+        }
+        return reach;
+    }
+
+    private GridOriginReply? ReadActiveReach(EntityId playerId, GridOriginRequest request)
+    {
+        if (!Players.Available ||
+            Players.Find(playerId) is not { IsDead: false, Position: { } position } player)
+            return null;
+        var selected = _gameCursor.ServerItem(playerId);
+        if ((selected.IsNone ? player.HeldItem.Id : selected.Value) != request.Item ||
+            !PlantableItem.IsSeedling(new ItemId(request.Item)))
+            return null;
+        var origin = ReadPlacementOrigin(playerId, position);
+        var profile = ReadPlacement(request.Item, origin.Position);
+        var limit = AppliedItemReach(playerId, profile.Reach);
+        var reading = new SurveyReach(origin, limit is double reach ? origin.PreviewReach(reach, request.Item) : null);
+        var aim = request.TraceAim && Capabilities.Is("players.aim") ? player.Aim?.Direction : null;
+        return new GridOriginReply(request.Batch, reading, request.TraceAim ? position : null, aim);
+    }
+
+    private void OnGridOriginRequest(GridOriginRequest request, NetContext context)
+    {
+        if (!context.Player.IsNone && ReadActiveReach(context.Player, request) is { } reply &&
+            Network.Available && _originChannel is { } channel)
+            channel.SendTo(context.Sender, reply);
     }
 
     private static bool ValidWorldPosition(WorldPosition point) =>
@@ -143,6 +206,7 @@ public sealed partial class EmbervaleCultivationMod
     private PlacementProfile ReadPlacementProfile(uint item, WorldPosition anchor)
     {
         double? maximumDistance = null;
+        bool itemDistanceCheckDisabled = false;
         if (Content.GameDataAvailable)
         {
             try
@@ -152,11 +216,15 @@ public sealed partial class EmbervaleCultivationMod
                 {
                     try
                     {
-                        if (entry.Get("equipment.restrictDistance") is { Type: ContentValueType.Bool, Bool: true })
+                        if (entry.Get(ReachRestrictionField) is { Type: ContentValueType.Bool } restriction)
                         {
-                            var distance = entry.Get("equipment.maxDistance").AsDouble;
-                            if (double.IsFinite(distance) && distance > 0)
-                                maximumDistance = distance;
+                            itemDistanceCheckDisabled = !restriction.Bool;
+                            if (restriction.Bool)
+                            {
+                                var distance = entry.Get("equipment.maxDistance").AsDouble;
+                                if (double.IsFinite(distance) && distance > 0)
+                                    maximumDistance = distance;
+                            }
                         }
                     }
                     catch (Exception failure) when (failure is ArgumentException or KeyNotFoundException)
@@ -174,7 +242,7 @@ public sealed partial class EmbervaleCultivationMod
                         // Some items have only a placement box.
                     }
                     if (collider > 0)
-                        return new(collider, false, maximumDistance + collider * 0.5);
+                        return new(collider, false, maximumDistance + collider * 0.5, itemDistanceCheckDisabled);
                 }
 
                 if (Build.PlacementAvailable)
@@ -187,7 +255,7 @@ public sealed partial class EmbervaleCultivationMod
                     if (hi.X > lo.X && hi.Z > lo.Z && double.IsFinite(x) && double.IsFinite(z))
                     {
                         var radius = Math.Sqrt(x * x + z * z);
-                        return new(2 * radius + 0.125, false, maximumDistance + radius);
+                        return new(2 * radius + 0.125, false, maximumDistance + radius, itemDistanceCheckDisabled);
                     }
                 }
             }
@@ -198,7 +266,8 @@ public sealed partial class EmbervaleCultivationMod
         }
 
         var info = Items.Get(new ItemId(item));
-        return new(PlantFootprint.EstimatedClearance($"{info?.Name} {info?.DisplayName}"), true, null);
+        return new(PlantFootprint.EstimatedClearance($"{info?.Name} {info?.DisplayName}"), true, null,
+            itemDistanceCheckDisabled);
     }
 
     private CropSite[]? ReadCrops(WorldPosition anchor, bool fresh)
@@ -225,12 +294,15 @@ public sealed partial class EmbervaleCultivationMod
 
     private void ProcessSurveys(in TickInfo _)
     {
-        if (!_surveys.TryDequeue(out var survey))
+        if (_surveys.Count == 0)
             return;
 
+        var survey = _surveys[0];
+        _surveys.RemoveAt(0);
         PlacementOrigin origin = default;
-        var status = Environment.TickCount64 < survey.Deadline ?
-            ValidateSurvey(survey.Player, survey.Request, out origin) : SurveyStatus.Unavailable;
+        var status = survey.ReachRevision != _plantingReachRevision ? SurveyStatus.Busy :
+            Environment.TickCount64 < survey.Deadline
+                ? ValidateSurvey(survey.Player, survey.Request, out origin) : SurveyStatus.Unavailable;
         if (status != SurveyStatus.Ready)
         {
             survey.Reply(new SurveyReply(survey.Request.Id, status, []));
@@ -242,35 +314,41 @@ public sealed partial class EmbervaleCultivationMod
             var anchor = survey.Request.Layout.Anchor;
             if (!ReadGround(anchor with { Y = anchor.Y + 1.75 }, 4.25, out var surface))
             {
-                _surveys.Enqueue(survey);
+                _surveys.Add(survey);
                 return;
             }
             survey.Material = GridSoil.ReferenceId(surface, survey.Request.Material);
         }
 
+        var limit = survey.Reach is double reach ? origin.PreviewReach(reach, survey.Request.Item) : (double?)null;
         for (int i = 0; i < CellsPerTick && survey.Next < survey.Positions.Length; i++)
         {
             if (!TrySurveyCell(survey.Positions[survey.Next], origin, survey.Material.Value, survey.Crops,
-                    survey.Reach, survey.NearbyCropRadius, out var cell))
+                    limit, survey.NearbyCropRadius, survey.MixedDirt, survey.Request.IncludeSlopes, out var cell))
                 break;
             survey.Cells[survey.Next++] = cell;
         }
 
         if (survey.Next != survey.Positions.Length)
         {
-            _surveys.Enqueue(survey);
+            _surveys.Add(survey);
             return;
         }
 
-        var seedlings = ReadSelectedSeedlings(survey.Player, survey.Request.Item);
-        var tracksPlacements = WatchPlacements(survey, seedlings);
+        var stock = ReadSelectedStock(survey.Player, survey.Request.Item);
+        var tracksPlacements = WatchPlacements(survey);
+        // Diagnostics report the origin sampled on the last tick of this survey, not the native placement verdict.
+        SurveyReach? reading = survey.ReportReach
+            ? new SurveyReach(origin, limit) : null;
         survey.Reply(new SurveyReply(survey.Request.Id, SurveyStatus.Ready, survey.Cells,
             (byte)survey.Spacing.PlantSpacing, (byte)survey.Spacing.RowSpacing, survey.Crops is not null,
-            survey.EstimatedSpacing, seedlings, tracksPlacements));
+            survey.EstimatedSpacing, stock?.Count, tracksPlacements, reading, survey.ReportStock ? stock?.Slot ?? 0 : 0,
+            IncludeSlopes: survey.ReportStock && survey.Request.IncludeSlopes,
+            ItemDistanceCheckDisabled: survey.ReportStock && survey.ItemDistanceCheckDisabled));
     }
 
     private static bool TrySurveyCell(WorldPosition point, PlacementOrigin origin, byte material, ReadOnlySpan<CropSite> crops,
-        double? reach, double nearbyCropRadius, out SurveyCell cell)
+        double? reach, double nearbyCropRadius, SpringlandsDirt? mixedDirt, bool inspectBeyondReach, out SurveyCell cell)
     {
         cell = new(point.Y, CellState.OutsideSurvey);
         if (origin.OutsideSurvey(point, MaxSurveyDistance))
@@ -283,16 +361,21 @@ public sealed partial class EmbervaleCultivationMod
             return true;
 
         var surfacePoint = point with { Y = surface.Position.Y };
-        var state = GridSoil.CropState(surfacePoint, crops, nearbyCropRadius) ?? GridSoil.Classify(surface, material);
-        if (state == CellState.MatchingGround && reach is double maximum && origin.OutsidePlantingReach(surfacePoint, maximum))
-            state = CellState.OutsideSurvey;
+        var state = GridSoil.CropState(surfacePoint, crops, nearbyCropRadius) ?? GridSoil.Classify(surface, material, mixedDirt);
         cell = new(surface.Position.Y, state);
         if (state != CellState.MatchingGround)
             return true;
 
+        bool outsideReach = reach is double maximum && origin.OutsidePlantingReach(surfacePoint, maximum);
+        if (outsideReach && !inspectBeyondReach)
+        {
+            cell = new(surface.Position.Y, CellState.OutsideSurvey);
+            return true;
+        }
+
         var start = surface.Position with { Y = surface.Position.Y + 0.4 };
-        if (!ReadGround(start with { X = start.X + SlopeSampleDistance }, 0.8, out var east) ||
-            !ReadGround(start with { Z = start.Z + SlopeSampleDistance }, 0.8, out var north))
+        if (!ReadGround(start with { X = start.X + SurfaceSlope.SampleDistance }, 0.8, out var east) ||
+            !ReadGround(start with { Z = start.Z + SurfaceSlope.SampleDistance }, 0.8, out var north))
             return false;
 
         if (east is null || north is null)
@@ -301,9 +384,11 @@ public sealed partial class EmbervaleCultivationMod
             return true;
         }
 
-        bool level = Math.Abs(east.Position.Y - surface.Position.Y) <= MaxSlopeRise &&
-            Math.Abs(north.Position.Y - surface.Position.Y) <= MaxSlopeRise;
-        cell = new(surface.Position.Y, level ? CellState.MatchingGround : CellState.SteepSlope);
+        double eastRise = east.Position.Y - surface.Position.Y, northRise = north.Position.Y - surface.Position.Y;
+        bool level = Math.Abs(eastRise) <= MaxSlopeRise && Math.Abs(northRise) <= MaxSlopeRise;
+        cell = new(surface.Position.Y, !level ? CellState.SteepSlope :
+            outsideReach ? CellState.OutsideSurvey : CellState.MatchingGround,
+            level ? SurfaceSlope.FromRise(eastRise, northRise) : null);
         return true;
     }
 

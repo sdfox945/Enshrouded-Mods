@@ -4,9 +4,11 @@ namespace EmbervaleCultivation;
 
 public sealed class GridPreferences
 {
-    internal const int DefaultPlantingInterval = 160;
-    internal const int MinPlantingInterval = 80;
+    internal const int DefaultPlantingInterval = 180;
+    internal const int MinPlantingInterval = 160;
     internal const int MaxPlantingInterval = 500;
+    internal const int PlantingIntervalStep = 20;
+    private int _plantingInterval = DefaultPlantingInterval;
 
     [Range(1, GridSettings.MaxSide)]
     [Comment("Number of rows.")]
@@ -27,9 +29,27 @@ public sealed class GridPreferences
     [Comment("Widen the configured spacing when the selected plant's placement box needs more room.")]
     public bool AutoSpacing { get; set; } = true;
 
-    [Range(MinPlantingInterval, MaxPlantingInterval, 20)]
-    [Comment("Starting time in milliseconds between planting requests. The batch can slow down when the server misses spots.")]
-    public int PlantingIntervalMs { get; set; } = DefaultPlantingInterval;
+    [Range(MinPlantingInterval, MaxPlantingInterval, PlantingIntervalStep)]
+    [Comment("Minimum pause between planting inputs. Try 160–180 ms in Spark mode and 180 ms or higher on foot. Shorter delays may need more retries.")]
+    public int PlantingIntervalMs
+    {
+        get => _plantingInterval;
+        set
+        {
+            int capped = Math.Clamp(value, MinPlantingInterval, MaxPlantingInterval);
+            _plantingInterval = MinPlantingInterval +
+                (capped - MinPlantingInterval + PlantingIntervalStep / 2) / PlantingIntervalStep * PlantingIntervalStep;
+        }
+    }
+
+    [Comment("Hold hotbar scrolling during planting where Kiln supports it. Selecting another item directly stops planting.")]
+    public bool LockHotbarDuringPlanting { get; set; } = true;
+
+    [Comment("Hold mapped jump and dodge during active on-foot planting when supported. Walking and camera look stay available. G + Backspace cancels.")]
+    public bool OnFootPlantingLock { get; set; }
+
+    [Comment("Log grid checks, placement requests and server feedback for each attempted spot to the local Kiln log.")]
+    public bool PlantingDiagnostics { get; set; }
 }
 
 public sealed partial class EmbervaleCultivationMod

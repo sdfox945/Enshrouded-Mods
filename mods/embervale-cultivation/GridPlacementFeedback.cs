@@ -6,7 +6,10 @@ namespace EmbervaleCultivation;
 public sealed partial class EmbervaleCultivationMod
 {
     private sealed record PlacementWatch(uint BatchId, uint Item, uint PlayerHandle, ulong JoinedStep,
-        PlacementTarget[] Targets, long ExpiresAt, Action<PlacementFeedback> Send);
+        PlacementTarget[] Targets, long ExpiresAt, Action<PlacementFeedback> Send, bool Trace)
+    {
+        internal int UnmatchedLogged;
+    }
 
     private readonly Dictionary<EntityId, PlacementWatch> _placementWatches = [];
     private IDisposable? _placementFeedbackSubscription;
@@ -31,21 +34,21 @@ public sealed partial class EmbervaleCultivationMod
         }
     }
 
-    private bool WatchPlacements(Survey survey, int? seedlings)
+    private bool WatchPlacements(Survey survey)
     {
-        if (survey.Request.Mode == SurveyMode.Preview)
-            _placementWatches.Remove(survey.Player);
-
         if (survey.Feedback is not { } send || !EnsurePlacementFeedback() ||
             !Players.Available || Players.Find(survey.Player) is not { } player)
             return false;
 
-        var targets = GridPlacement.Targets(survey.Positions, survey.Cells, survey.Request.Layout.Anchor, seedlings);
+        // Track only original grid coordinates with actual ground evidence, including those
+        // checked just outside item reach. The client ledger still accepts feedback only after submission.
+        var targets = GridPlacement.Targets(survey.Positions, survey.Cells, survey.Request.Layout.Anchor, seedlings: null)
+            .Concat(GridPlacement.SurveyedBeyondReach(survey.Positions, survey.Cells)).ToArray();
         if (targets.Length == 0)
             return false;
 
         _placementWatches[survey.Player] = new PlacementWatch(survey.Request.Id, survey.Request.Item, player.Handle,
-            player.JoinedStep, targets, Environment.TickCount64 + 120_000, send);
+            player.JoinedStep, targets, Environment.TickCount64 + 120_000, send, survey.Request.TraceReach);
         return true;
     }
 
@@ -74,11 +77,19 @@ public sealed partial class EmbervaleCultivationMod
                 continue;
 
             watch.Send(new PlacementFeedback(watch.BatchId, (byte)target.Index, outcome));
-            break;
+            return;
+        }
+        // An ordinary placement by this player can also occur during the observation window.
+        // Never credit an unmatched event to a requested grid spot.
+        if (watch.Trace && watch.UnmatchedLogged < 8)
+        {
+            watch.UnmatchedLogged++;
+            var nearest = watch.Targets.MinBy(target => target.Position.DistanceTo(evt.Position));
+            Log.Info(FormattableString.Invariant($"Grid diagnostics [{watch.BatchId}] unmatched native placement: item=0x{evt.ItemId:x8}, outcome={evt.Outcome}, observed=({evt.Position.X:0.###}, {evt.Position.Y:0.###}, {evt.Position.Z:0.###}), nearest grid index={nearest.Index}, distance={nearest.Position.DistanceTo(evt.Position):0.###} m."));
         }
     }
 
-    private static int? ReadSelectedSeedlings(EntityId player, uint item)
+    private static SelectedStack? ReadSelectedStock(EntityId player, uint item)
     {
         if (!GameTypes.Available || !Capabilities.Is("kiln.world") || !Items.Available)
             return null;
@@ -96,10 +107,12 @@ public sealed partial class EmbervaleCultivationMod
                 return null;
 
             var slotId = SlotId.Of(new EntityId(inventory), (int)(index & 7));
+            ulong slotKey = ((ulong)inventory << 4) | index;
             foreach (var slot in contents.Slots)
             {
                 if (slot.Slot == slotId)
-                    return slot.IsEmpty ? 0 : slot.Item.Value == item ? Math.Clamp(slot.Count, 0, ushort.MaxValue) : null;
+                    return slot.IsEmpty ? new SelectedStack(slotKey, 0) : slot.Item.Value == item
+                        ? new SelectedStack(slotKey, Math.Clamp(slot.Count, 0, ushort.MaxValue)) : null;
             }
         }
         catch (Exception failure) when (failure is ArgumentException or NotSupportedException or KilnUnavailableException)

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RestoreSources>$(MSBuildProjectDirectory)</RestoreSources>
+    <EnableSourceLink>false</EnableSourceLink>
+    <NuGetAudit>false</NuGetAudit>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../mods/embervale-cultivation/GridLayout.cs" Link="GridLayout.cs" />
+    <Compile Include="../../mods/embervale-cultivation/GridMessages.cs" Link="GridMessages.cs" />
+    <Compile Include="../../mods/embervale-cultivation/GridSoil.cs" Link="GridSoil.cs" />
+    <Compile Include="../../mods/embervale-cultivation/PlantingPace.cs" Link="PlantingPace.cs" />
+    <Compile Include="../../mods/embervale-cultivation/PlantingAim.cs" Link="PlantingAim.cs" />
+    <Compile Include="../../mods/embervale-cultivation/PlantingHotbarGuard.cs" Link="PlantingHotbarGuard.cs" />
+    <Compile Include="../../mods/embervale-cultivation/PlantableItem.cs" Link="PlantableItem.cs" />
+    <Compile Include="../../mods/embervale-cultivation/ReachInitialization.cs" Link="ReachInitialization.cs" />
+    <Compile Include="../../mods/embervale-cultivation/GridVerificationWait.cs" Link="GridVerificationWait.cs" />
+    <Compile Include="../../mods/embervale-cultivation/GroundActionPolicy.cs" Link="GroundActionPolicy.cs" />
+    <Compile Include="../../mods/embervale-cultivation/PlantingPanel.cs" Link="PlantingPanel.cs" />
+    <Compile Include="../../mods/embervale-cultivation/PlantingPanelDrawing.cs" Link="PlantingPanelDrawing.cs" />
+    <Reference Include="$(HostDir)/Kiln.Api.dll;$(HostDir)/Kiln.Build.dll;$(HostDir)/Kiln.Items.dll;$(HostDir)/Kiln.Network.dll;$(HostDir)/Kiln.Queries.dll;$(HostDir)/Kiln.World.dll;$(HostDir)/Kiln.Ui.dll" />
+  </ItemGroup>
+</Project>

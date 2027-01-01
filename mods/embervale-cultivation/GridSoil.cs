@@ -4,6 +4,12 @@ namespace EmbervaleCultivation;
 
 internal readonly record struct CropSite(WorldPosition? Root, WorldPosition? Stage = null);
 
+internal readonly record struct SpringlandsDirt(byte Regular, byte Fertile)
+{
+    internal bool Matches(byte first, byte second) =>
+        (first == Regular && second == Fertile) || (first == Fertile && second == Regular);
+}
+
 internal static class GridSoil
 {
     internal static byte TerrainId(VoxelRayHit? hit)
@@ -22,12 +28,13 @@ internal static class GridSoil
         return soil != 0 ? soil : cursorMaterial < 128 ? cursorMaterial : (byte)0;
     }
 
-    internal static CellState Classify(VoxelRayHit? surface, byte reference)
+    internal static CellState Classify(VoxelRayHit? surface, byte reference, SpringlandsDirt? mixedDirt = null)
     {
         var material = TerrainId(surface);
         if (material == 0 || reference == 0)
             return CellState.Unavailable;
-        return material == reference ? CellState.MatchingGround : CellState.DifferentGround;
+        return material == reference || mixedDirt?.Matches(reference, material) == true
+            ? CellState.MatchingGround : CellState.DifferentGround;
     }
 
     internal static bool ShouldRetry(string? reason) => reason is "BudgetExceeded" or "FrameBudget" or "WorldNotReady";

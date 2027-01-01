@@ -2,7 +2,7 @@
   <PropertyGroup>
     <KilnModId>embervale-cultivation</KilnModId>
     <KilnModName>Embervale Cultivation</KilnModName>
-    <Version>0.5.9</Version>
+    <Version>1.0.0</Version>
     <KilnApiVersion>0.2.56</KilnApiVersion>
     <Description>Plan with precision. Plant with confidence. Preview and plant a custom grid of seedlings with separate crop and aisle spacing.</Description>
     <Authors>Kelaren</Authors>
@@ -19,7 +19,7 @@
     <KilnDependency Include="kiln" Version="&gt;=0.2.0-dev.32.37" />
     <KilnIncompatible Include="planting-grid" Version="*" />
     <None Update="README.md" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="docs/nexus/CHANGELOG.md" TargetPath="CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../LICENSE" Link="SOFTWARE-LICENSE-MIT.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

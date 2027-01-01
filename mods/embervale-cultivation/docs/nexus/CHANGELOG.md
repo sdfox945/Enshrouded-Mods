@@ -1,8 +1,7 @@
-## Embervale Cultivation 0.5.8
+# Embervale Cultivation 1.0.0
 
-- Harvest Sweep adds three Alchemist-crafted staff spells. Cast through mature crops to gather produce and chop plants that require a harvesting hit. Each sweep can also pick up loose items along its path. Auto Loot is optional.
-- The host or server admin can set each tier's reach and total width in Kiln → Server → Embervale Cultivation. Defaults are 16 m × 1.5 m, 24 m × 4 m and 32 m × 7 m. Caps are 64 m forward and 15 m total width. The effect shows the configured sweep.
-- Planting starts at 160 ms by default and can slow down if recent placement requests miss. The preview shows how much of the ready grid your selected stack can fill.
-- Occupancy checks account for visible crop growth stages. Grid presets appear in the Kiln settings form alongside the layout controls.
-- The world-wide growth override supports up to 100×. Enter 0 to use the world's own rate.
-- Harvest Sweep has an original green scythe icon and uses Enshrouded's inventory tracking for the New indicator.
+- Redesigned the planting panel with grid dimensions, ready counts, a read-only planting delay, confirmed progress and active input holds.
+- Improved grid placement and gap recovery. Move closer to verify a distant batch, or use the pinned grid to fill verified gaps after returning from the system menu.
+- Added optional unrestricted placement reach for supported stock seedlings and optional jump and dodge protection while planting on foot.
+- Set the default planting interval to 180 ms and the minimum to 160 ms. Existing values below the minimum move up to 160 ms.
+- Update the host or dedicated server and joining clients together. Keep the same Kiln profile and world to retain settings.

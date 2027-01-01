@@ -11,6 +11,9 @@ public sealed class CultivationWorldSettings
     [Comment("Absolute plant growth rate for this world (0.25 to 100). Use 0 for the world's own rate.")]
     public double GrowthMultiplier { get; set; }
 
+    [Comment("Remove the native placement-distance check from verified stock seedlings. Terrain, collisions and base permissions still apply.")]
+    public bool UnrestrictedPlantingReach { get; set; }
+
     [Range(HarvestSweepDimensions.MinReach, HarvestSweepDimensions.MaxReach, 1)]
     [Comment("Harvest Sweep I forward reach in metres.")]
     public int HarvestSweepReachI { get; set; } = HarvestSweepDimensions.DefaultReachI;

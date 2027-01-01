@@ -20,6 +20,7 @@ public sealed partial class EmbervaleCultivationMod
     private void LoadGrowthSettings()
     {
         _worldSettings = Config.RegisterWorld<CultivationWorldSettings>();
+        LoadPlantingReach(_worldSettings);
         _worldSettings.Changed += OnGrowthConfigChanged;
         _growthPending = true;
         Context.Tick.Pre += ApplyPendingGrowth;
@@ -48,7 +49,10 @@ public sealed partial class EmbervaleCultivationMod
         _growthWindow?.Dispose();
         Context.Tick.Pre -= ApplyPendingGrowth;
         if (_worldSettings is not null)
+        {
             _worldSettings.Changed -= OnGrowthConfigChanged;
+            UnloadPlantingReach(_worldSettings);
+        }
         RestoreGrowthOnExit();
     }
 
@@ -84,6 +88,7 @@ public sealed partial class EmbervaleCultivationMod
             Text = $"{GrowthInputHint} Applies to all planted crops and saplings when a growth stage is scheduled."
         },
         new ServerButtonRow { Id = "save", Label = "Save growth speed", Sends = [GrowthMultiplierField] },
+        .. PlantingReachRows(),
         .. HarvestSweepSettingsRows()
     ]);
 
@@ -95,6 +100,7 @@ public sealed partial class EmbervaleCultivationMod
         return submit.Button switch
         {
             "save" => SaveGrowthMultiplier(submit.Text(GrowthMultiplierField)),
+            SavePlantingReachButton => SavePlantingReach(submit),
             SaveHarvestSweepButton => SaveHarvestSweepSettings(submit),
             _ => ServerUiReply.Refuse("Unknown setting.")
         };

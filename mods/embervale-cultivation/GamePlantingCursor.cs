@@ -15,7 +15,8 @@ internal sealed class GamePlantingCursor
 
     internal readonly record struct Transform(WorldPosition Position, Quaternion Rotation, byte Material);
 
-    internal readonly record struct ClientSample(uint Session, EntityId Player, long Timestamp, ItemId Item, Transform? Cursor)
+    internal readonly record struct ClientSample(uint Session, EntityId Player, long Timestamp, ItemId Item, Transform? Cursor,
+        PlantingAim Aim = PlantingAim.Unknown)
     {
         internal bool IsCurrent(uint session, EntityId player, long now) =>
             Session == session && Player == player && now >= Timestamp && now - Timestamp <= 150;
@@ -30,9 +31,10 @@ internal sealed class GamePlantingCursor
         var item = ClientItem(opened.Value);
         if (item.IsNone)
             item = held;
-        return PlantableItem.IsSeedling(item)
-            ? new ClientSample(session, player, now, item, ClientTransform(opened.Value))
-            : new ClientSample(session, player, now, default, null);
+        if (!PlantableItem.IsSeedling(item))
+            return new ClientSample(session, player, now, default, null);
+        var cursor = ClientTransform(opened.Value, out var aim);
+        return new ClientSample(session, player, now, item, cursor, aim);
     }
 
     private ItemId ClientItem(ConcurrentEntity entity)
@@ -59,8 +61,9 @@ internal sealed class GamePlantingCursor
         return new EntityId(ReadId(_serverSpark, entity.Value));
     }
 
-    private Transform? ClientTransform(ConcurrentEntity entity)
+    private Transform? ClientTransform(ConcurrentEntity entity, out PlantingAim aim)
     {
+        aim = PlantingAim.Unknown;
         _transform ??= Block.Resolve("ClientCursor",
             ("primaryTransform.position", 3 * sizeof(long)),
             ("primaryTransform.orientation", 4 * sizeof(float)),
@@ -70,9 +73,17 @@ internal sealed class GamePlantingCursor
             return null;
 
         Span<byte> bytes = stackalloc byte[layout.Size];
-        return WorldConcurrent.ReadBytes(entity, layout.Name, bytes).Status == ReadStatus.Ok
-            ? DecodeTransform(bytes, layout.Offsets, layout.InvalidTransform)
-            : null;
+        if (WorldConcurrent.ReadBytes(entity, layout.Name, bytes).Status != ReadStatus.Ok)
+            return null;
+        uint flags = ReadUInt(bytes, layout.Offsets[2]);
+        var cursor = DecodeTransform(bytes, layout.Offsets, layout.InvalidTransform);
+        if ((flags & layout.Unsuitable) != 0)
+            aim = PlantingAim.UnsuitableMaterial;
+        else if ((flags & layout.Occupied) != 0)
+            aim = PlantingAim.Occupied;
+        else if (cursor is { Material: > 0 })
+            aim = PlantingAim.Surface;
+        return cursor;
     }
 
     internal static Transform? DecodeTransform(ReadOnlySpan<byte> bytes, int[] offsets, uint invalid)
@@ -115,7 +126,7 @@ internal sealed class GamePlantingCursor
         BinaryPrimitives.ReadSingleLittleEndian(bytes[offset..]);
 
     // Read the current build's reflected fields through Kiln's component-copy API.
-    private sealed record Block(string Name, int Size, int[] Offsets, uint InvalidTransform)
+    private sealed record Block(string Name, int Size, int[] Offsets, uint InvalidTransform, uint Unsuitable, uint Occupied)
     {
         internal static Block? Resolve(string name, params (string Path, int Size)[] fields)
         {
@@ -141,6 +152,8 @@ internal sealed class GamePlantingCursor
             }
 
             uint invalid = 0;
+            uint unsuitable = 0;
+            uint occupied = 0;
             if (name == "ClientCursor")
             {
                 var flags = GameTypes.Find("keen::ecs::CursorFlag")?.EnumValues;
@@ -148,14 +161,20 @@ internal sealed class GamePlantingCursor
                     return null;
                 foreach (var (flag, bit) in flags)
                 {
-                    if (flag is ("InvalidCursorTransform" or "InvalidSurfaceNormal" or "DisableCursor") && bit is >= 0 and < 32)
+                    if (bit is < 0 or >= 32)
+                        continue;
+                    if (flag is "InvalidCursorTransform" or "InvalidSurfaceNormal" or "DisableCursor")
                         invalid |= 1u << (int)bit;
+                    else if (flag == "InvalidCursorVoxelMaterial")
+                        unsuitable |= 1u << (int)bit;
+                    else if (flag == "AreaOccupied")
+                        occupied |= 1u << (int)bit;
                 }
                 if (invalid == 0)
                     return null;
             }
 
-            return new Block(name, root.Size, offsets, invalid);
+            return new Block(name, root.Size, offsets, invalid, unsuitable, occupied);
         }
     }
 }

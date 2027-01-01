@@ -1,5 +1,76 @@
 # Changelog
 
+## 1.0.0
+
+- Increase the gap between preview and pinned-grid status lines and the shortcut keycaps.
+- See the stable player-facing changes in [the release changelog](docs/nexus/CHANGELOG.md).
+
+## 1.0.0-rc.1
+
+- Redesign the planting panel for previews, active planting, recovery, pinned grids and verification.
+- Show the configured planting delay, confirmed progress and active input holds in the panel.
+
+## 0.6.0-dev.7
+
+- Show each grid's total capacity and center-to-center dimensions.
+- Defer uncertain on-foot targets and pause new inputs during observed dodges. Add optional jump and dodge protection.
+- Explain seedling-count discrepancies and record unmatched placement coordinates when planting diagnostics are enabled.
+
+## 0.6.0-dev.6
+
+- Apply a world's saved seedling reach setting when stock item data becomes ready.
+- Return closer to verify a grid after planting beyond survey range. Keep unfinished grids pinned through the system menu.
+- Add recommended planting intervals for Spark mode and on foot, and clarify what the hotbar scroll hold protects.
+
+## 0.6.0-dev.5
+
+- Set the planting delay to 180 ms by default. The minimum is 160 ms to reduce missed placements.
+- Clarify what the hotbar hold protects and report when a seedling change interrupts planting.
+
+## 0.6.0-dev.4
+
+- Add an optional hotbar lock while planting grids.
+- Recheck original grid spots when moving closer and refresh the planting target when the cursor reports uncertain occupancy.
+- Add a world setting to remove the placement-distance check from supported stock crop and tree seedlings.
+
+## 0.6.0-dev.3
+
+- Prepare each grid placement through the stock building cursor where supported. Pause and resume when the live targeting fallback loses suitable ground.
+- Use three-dimensional Spark reach estimates and recheck unfilled positions after moving closer.
+- Plant across adjacent rows to reduce long jumps between placement targets.
+
+## 0.6.0-dev.2
+
+- Restore consistent planting cadence by processing placement feedback in the background.
+- Retry a busy end-of-pass ground check once without resending plants.
+
+## 0.6.0-dev.1
+
+- Pace planting by server feedback and verify open spots before retrying.
+- Remember confirmed plants throughout a batch and pinned follow-ups, including crops harvested during planting.
+- Hold unresolved spots when selected-stack changes make retries uncertain. Separate placements, crops still present and stack changes in the diagnostics.
+- Flag spots near the estimated planting reach.
+
+## 0.5.13
+
+- Keep incomplete planting grids pinned so players can move closer and fill the gaps without realigning the plot.
+- Remember confirmed plants across follow-up batches on the pinned grid.
+
+## 0.5.12
+
+- Add an optional Planting diagnostics setting to log ground checks, placement requests and server feedback.
+
+## 0.5.11
+
+- Start the final ground check when you click a ready grid during its background refresh.
+- Keep the checked grid visible after planting so you can retry the remaining open spots.
+
+## 0.5.10
+
+- Keep confirmed plants out of grid retries, even when a follow-up crop survey misses them.
+- Plant spots that are still ready when part of the grid changes after previewing it.
+- Plant trees across regular and fertile Springlands Dirt in the same grid.
+
 ## 0.5.9
 
 - Include Harvest Sweep recipe tracking at startup so hovering over the Alchemist recipes can clear their New marks on the first launch.

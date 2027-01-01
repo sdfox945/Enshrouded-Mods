@@ -4,7 +4,7 @@
 
 Embervale Cultivation previews and plants customizable grids of crops and saplings in Enshrouded. Lay out straight crop rows, space orchard trees with room for paths, or repeat an even layout across a landscaped area.
 
-[Release 0.5.9](https://github.com/sdfox945/Enshrouded-Mods/releases/tag/embervale-cultivation-v0.5.9) · [Download .kiln](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.5.9/embervale-cultivation-0.5.9.kiln) · [Download ZIP](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.5.9/embervale-cultivation-0.5.9.zip) · [SHA-256 checksums](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.5.9/SHA256SUMS.txt) · [Watch the gameplay GIF](https://github.com/sdfox945/Enshrouded-Mods/releases/download/embervale-cultivation-v0.3.2/embervale-cultivation-planting-demo.gif)
+[Nexus Mods](https://www.nexusmods.com/enshrouded/mods/526) · [GitHub releases](https://github.com/sdfox945/Enshrouded-Mods/releases)
 
 ## Features
 
@@ -14,7 +14,7 @@ Embervale Cultivation previews and plants customizable grids of crops and saplin
 - Resize with the mouse wheel and plant the batch with **G + left-click**. Layouts support up to 96 spots and up to 32 seedlings in a single row.
 - Plant single seedlings with plain left-click. After a batch, Cultivation reports how many attempted spots contain crops when Kiln can perform the check.
 - Set one world-wide growth speed of up to 100× for planted crops and saplings from the Kiln Server menu.
-- Use adaptive planting and see how many ready spots your selected stack can fill.
+- Choose a planting interval and see how many ready spots your selected stack can fill. Recover eligible gaps on the original grid.
 - Harvest mature crops and collect loose items along the path with three Alchemist-crafted Harvest Sweep tiers. Set the reach and width of each tier in the Kiln Server menu.
 
 ## Installation and multiplayer
@@ -24,8 +24,8 @@ Install [Kiln](https://www.nexusmods.com/enshrouded/mods/301) **0.2.0-dev.32.37*
 | World | Installation |
 | --- | --- |
 | Solo or local | Import and enable the package in the Kiln client profile used to launch Enshrouded. |
-| Player-hosted co-op | Use matching versions on the host's profile and on each client that wants the grid. |
-| Dedicated server | Import and enable it on the server and on each client that wants the grid. Dropping the file on a local server's Mods page offers to install it in the active client profile too. |
+| Player-hosted co-op | Enable matching versions in the host's profile and every joining player's profile. |
+| Dedicated server | In Kiln Launcher, select the dedicated server under **Servers**, open **Mods**, and import or drag in the `.kiln`. Enable the same version in every joining player's profile, then restart the server and clients. |
 
 The host or server checks each player's request and submits placement through the game's regular placement system. Joining players need Kiln and the matching Cultivation package to load the spell items, custom icon and spinning scythe effect. The package has no separately distributed server component.
 
@@ -41,11 +41,15 @@ Equip a seedling or sapling and aim at the soil. Switch to another item to hide 
 | **G + Shift + scroll** | Change the row count. |
 | **G + R** | Rotate the grid 90°. |
 | **G + left-click** | Plant the previewed grid. |
-| **G + Backspace** | Cancel the rest of an active batch. |
+| **G + Backspace** | Cancel the rest of an active batch or unlock a pinned grid. |
 | **Left-click** | Use the game's normal single-seedling placement. |
 | **Scroll** | Use the game's normal hotbar scrolling. |
 
-Green circles show matching soil, blue checkmarks show occupied spots, amber circles mean checking, pale dashes mean no soil reading, and red crosses show blocked spots, including those near an existing crop. If the preview changes during confirmation, review the new result and click again.
+Green circles show matching soil, blue checkmarks show occupied spots, amber circles mean checking or near the estimated reach limit, pale dashes mean the spot needs verification, and red crosses show blocked spots. If the preview changes during confirmation, review the new result and click again.
+
+Cultivation can prepare its planting targets through Kiln’s own building cursor on compatible stock versions. You can still move and turn the camera. If suitable targeting is lost, the grid can pause so you can aim back at soil. Moving closer can also bring deferred spots back into the active batch. If spots are still open after recovery, the grid stays pinned. Move closer, check the updated markers, then press **G + left-click** to fill only the gaps. Press **G + Backspace** to stop or unlock the grid. While the batch owns the planting cursor, an ordinary left-click stops the batch and hands the cursor back.
+
+If you move beyond survey range before a batch can be verified, return closer within about 30 seconds to let Cultivation verify the original spots and recover eligible gaps. The cursor and scroll hold are released while you wait. The system menu stops planting and preserves an unfinished grid in the same world and character. After returning, use **G + left-click** to check held spots, then click again to fill verified gaps. **G + Backspace** unlocks the grid.
 
 ## Configuration
 
@@ -60,7 +64,17 @@ In the game, open Kiln's **Mods** page, then **Embervale Cultivation → Config*
 
 For manual editing, close the game and edit `embervale-cultivation-client.json` in the active Kiln profile's config directory. Profileless installs use `kiln/config/embervale-cultivation-client.json`. Layout values include `rows`, `columns`, `plantSpacing`, `rowSpacing` and `autoSpacing`. Restart with the same profile. Layout preferences are per client.
 
-Use **Planting interval ms** on the same page to set the starting interval. The default is 160 ms, and existing saved intervals are kept. Choose 80–500 ms. When the server reports enough placements to measure a run and recent requests repeatedly miss, Cultivation increases the interval during the first pass, up to 300 ms. The HUD shows the current interval while planting. Any final retry of empty, suitable spots uses at least 300 ms. The manual key is `plantingIntervalMs`. Kiln sends one input request at a time.
+Use **Planting interval ms** to set the minimum pause after a planting input is sent. Try **160–180 ms in Spark mode** and **180 ms or higher on foot**. Large grids are easier to position from the Spark. Choose 160–500 ms in 20 ms steps, with 180 ms as the default. Saved values below 160 ms move up to 160 ms. Changes apply to the next confirmed batch. Cultivation checks for crops before retrying suitable spots at intervals of at least 300 ms. If an inventory change or missing verification makes a retry uncertain, the pinned grid holds those spots for review. The manual key is `plantingIntervalMs`.
+
+**Lock Hotbar During Planting** is on by default. On supported clients, it holds hotbar scrolling during a confirmed grid operation while you look and move freely. Direct slot keys can still change the selected seedling and stop a batch. Press **G + Backspace** to cancel and release the hold. The manual client key is `lockHotbarDuringPlanting`.
+
+**On Foot Planting Lock** is an optional client setting, off by default. When the game reports an active on-foot batch and readable character state, Cultivation can hold mapped jump and dodge inputs. The panel shows **Jump/dodge held** while protection is effective. Walking, running and native camera look remain available. Spark planting keeps its normal controls. Use **G + Backspace** to stop. A detected dodge temporarily pauses new placement inputs even with the optional lock off.
+
+The controls panel shows capacity, center-to-center grid dimensions, spacing and the configured planting delay. The delay is read-only. Active and recovery bars show confirmed placements, and the panel shows input holds while they are active. The pinned panel distinguishes verifying held spots from filling eligible gaps. Crop clearance extends beyond the outermost planting centers. If the selected stack decreases by more than the confirmed placements, unmatched spots stay held for verification.
+
+Turn on **Planting diagnostics** in the mod's client settings before reproducing a planting issue. The local client's `kiln/logs/kiln.log` records **Grid diagnostics** entries for the ground checks, each placement request, server feedback and retries. A matching host or server also reports whether the survey used the character or the Spark and the estimated distances for missed spots. The setting is off by default and applies to the next confirmed batch.
+
+The progress total remembers server-confirmed plants and crops observed at their intended spots. The final crop count describes what was still present when checked, so it can be lower if crops were harvested during planting. The selected-stack difference is a separate diagnostic. The reach indicators are estimates, and the game enforces placement reach.
 
 The preview shows how many ready spots can be filled using the selected hotbar stack. When the server can read that stack under normal planting costs, a batch uses at most that number of spots, starting nearest the grid anchor. Other stacks in the backpack do not count toward this number.
 
@@ -88,12 +102,13 @@ After chopping, Harvest Sweep tries to collect loose items along the spell's pat
 
 ## Compatibility and limitations
 
-The author tested 0.5.8 on Windows Enshrouded with Kiln dev.33 in a local hosted world and on a dedicated server. Logs confirm the world-specific Harvest Sweep settings saved and were used by all three tiers in both environments. The dedicated test also confirmed adaptive planting and recorded a 90-spot Aloe batch with two retry requests. Guest-specific gameplay in a player-hosted world and Linux or Steam Deck operation remain unverified for this build.
+The author qualified the current planting implementation with a Windows client and dedicated server. Earlier local-host testing covered Harvest Sweep settings and casting. Player-hosted guest gameplay, Linux and Steam Deck are unverified for 1.0.0.
 
-- The terrain survey compares soil around each point with the anchor and skips areas with different or unreadable ground, steep slopes and detected crops. The game still checks reach, available seedlings, clearance and permissions for every placement. A green marker means the survey passed.
+- The terrain survey compares soil around each point with the anchor and skips areas with different or unreadable ground, steep slopes and detected crops. Tree grids can span regular and fertile Springlands Dirt. The game still checks reach, available seedlings, clearance and permissions for every placement. A green marker means the survey passed.
 - Fitted spacing uses the seedling's placement dimensions and estimates clearance when the dimensions are unavailable. Allow extra space for mature tree canopies, paths and harvesting.
-- Large grids can extend beyond the usable bed or placement reach. When the seedling's reach can be read, the preview marks spots too far away. Stand near the middle of the bed to reach more spots. After planting, Cultivation makes one more pass over spots the server still reports as empty and suitable. Plants that are already there and unavailable spots are skipped.
-- In Airborne Architect mode, the reach estimate starts at the active Spark when the host or server can read it. The preview adds 5 m of horizontal planting leeway and checks height separately. The game still validates each planting input.
+- Large grids can extend beyond the usable bed or placement reach. When the seedling's reach can be read, the preview marks spots too far away. Stand near the middle of the bed to reach more spots. Cultivation plants spots that were ready when you clicked and are still suitable when the server checks them. It can retry empty spots once and skips successful placements reported by the server.
+- By default, planting uses native reach. The Airborne Architect estimate uses distance in three dimensions from the active Spark when the server can read it. Moving closer can bring original spots into the same batch after a fresh ground, crop and stock check.
+- A host or server admin can enable **Unrestricted Planting Reach** under **Kiln → Server → Embervale Cultivation → Planting**. The world setting is off by default. It removes the stock item distance check for supported crop and tree seedlings, including for ordinary manual placement. Native aiming, loaded terrain, tile surveys, collisions, permissions and seedling costs still apply. The world config key is `unrestrictedPlantingReach`.
 
 ## Updating and uninstalling
 
@@ -101,7 +116,7 @@ Stop active planting before replacing or disabling the mod. Update the host or s
 
 ## Support
 
-For a reproducible issue, use [GitHub Issues](https://github.com/sdfox945/Enshrouded-Mods/issues) or the Nexus Bugs tab once the listing is public. Include your Enshrouded build, Kiln and mod versions, world type, selected seedling, whether snapping is enabled, and steps to reproduce. A screenshot of the grid and any relevant Kiln log help.
+For a reproducible issue, use the [Nexus Bugs tab](https://www.nexusmods.com/enshrouded/mods/526?tab=bugs) or [GitHub Issues](https://github.com/sdfox945/Enshrouded-Mods/issues). Include your Enshrouded build, Kiln and mod versions, world type, selected seedling, whether snapping is enabled, and steps to reproduce. A screenshot of the grid and relevant Kiln logs help.
 
 ## Credits and license
 

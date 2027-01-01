@@ -81,8 +81,8 @@ public sealed partial class EmbervaleReforgedMod
                 ? before with { GemLevel=slot.Level } : null);
         }
         var row=session.Rows[request.Row];
-        if (!bag.Slots.Any(s=>!s.IsEmpty && s.Ref==row.State.Item) ||
-            Items.GearOf(row.State.Item) is not { } live) return false;
+        if (row.State is not { } expected || !bag.Slots.Any(s=>!s.IsEmpty && s.Ref==expected.Item) ||
+            Items.GearOf(expected.Item) is not { } live) return false;
         if (WorkshopQuote.IsGem(request.Action) && !Capabilities.Is("gems.read")) return false;
         var gemNow=Socket(live);
         var after=before with { Level=live.Level,Unlocked=live.Unlocked,Rarity=live.Rarity,Slots=live.Enhancements,

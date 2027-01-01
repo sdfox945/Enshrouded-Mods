@@ -1,6 +1,5 @@
 """Check the package, the native bundle, original identities and exact source parity."""
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 import hashlib
 import json
@@ -156,17 +155,14 @@ with ZipFile(root / (stem + "-windows-x64.zip")) as bundle:
     assert bundle.testzip() is None
     assert set(names) == {f"kiln/mods/{managed.name}", *(f"{native}/{name}" for name in
                        ("ember-crucible-native.dll", "native.json", "LICENSE"))}
-    # Extract only verified members into an independently owned test directory and compare bytes.
-    with TemporaryDirectory(prefix="verify-wrapper-", dir=root.parent) as stage:
-        tmp = Path(stage)
-        bundle.extractall(tmp)
-        assert digest(tmp / "kiln/mods" / managed.name) == digest(managed)
-        for path in (tmp / native).iterdir():
-            assert digest(path) == digest(root / native / path.name)
-        dll = tmp / native / "ember-crucible-native.dll"
-        assert b"ember_crucible_v4_enhance" in dll.read_bytes()
-        assert digest(dll) == digest(root / native / dll.name)
-        n = json.loads((tmp / native / "native.json").read_text())
-        assert n["id"] == "ember-crucible-native" and n["version"] == "0.4.0" and n["side"] == "both"
-        assert n["dlls"] == [dll.name]
-print(f"PASS manifest, 10 original item and template IDs, Blacksmith recipe, Ascendant, regional forge helpers, 48 model assets, extraction and native 0.4.0. SHA-256 {digest(managed)}")
+    packaged = {f"kiln/mods/{managed.name}": managed}
+    packaged.update({name: root / name for name in names if name.startswith(native + "/")})
+    for name, source in packaged.items():
+        with bundle.open(name) as stream:
+            assert hashlib.file_digest(stream, "sha256").hexdigest() == digest(source)
+    dll = "ember-crucible-native.dll"
+    assert b"ember_crucible_v4_enhance" in bundle.read(f"{native}/{dll}")
+    n = json.loads(bundle.read(f"{native}/native.json"))
+    assert n["id"] == "ember-crucible-native" and n["version"] == "0.4.0" and n["side"] == "both"
+    assert n["dlls"] == [dll]
+print(f"PASS manifest, 10 original item and template IDs, Blacksmith recipe, Ascendant, regional forge helpers, 48 model assets, ZIP parity and native 0.4.0. SHA-256 {digest(managed)}")

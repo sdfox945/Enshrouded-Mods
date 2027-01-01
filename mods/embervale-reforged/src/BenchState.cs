@@ -231,7 +231,7 @@ internal sealed partial class BenchState
             var item=View.Gear[i];
             if ((Group==GearGroup.All || Group==item.Group || item.Loose && GemPage) &&
                 (View.Eligible(item,_equipmentAction,OnlyAffordable,ShowIneligible,InventoryOnly) ||
-                 item.Key==_pinned && (_equipmentAction==ForgeAction.Enhance || item.Can(_equipmentAction))))
+                 item.Key==_pinned && _equipmentAction!=ForgeAction.Enhance && item.Can(_equipmentAction)))
                 Rows.Add(i);
         }
         if (Rows.Count==0) EmptyGuide=ExplainEmpty();

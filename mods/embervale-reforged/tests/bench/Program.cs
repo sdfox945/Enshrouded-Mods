@@ -342,6 +342,8 @@ var blade=sword with {Workshops=1,Unlocked=2,OpenMask=3,Level=19,Slots=5,Rarity=
     Perks=["Cutting Damage","Fire Damage","Critical Chance","Durability","Mana Leech"]};
 var socketed=blade with {Equipped=false,Key=new(154,94,1),Gem=1011,GemName=gem.Name,GemLevel=12,GemLimit=105,Name="Flame Sword"};
 var artisan=open with {Workshop=shop,Gear=[blade,socketed,helm with {Workshops=1},gem.Display(),stored.Display()]};
+NativeEnhancementChecks.Run(artisan,blade,shop);
+ReferralChecks.Run(artisan,blade,args.Length>0 ? args[0] : null);
 Dev3Checks.Run(shop,artisan,blade,socketed,gem,stored);
 Dev4Checks.Run(shop,artisan,blade,open,args.Length>0 ? args[0] : null);
 Check(WorkshopCatalog.Craftsmen.Count==1252 && WorkshopCatalog.Forges.Length==14,"verified game definitions");
@@ -446,12 +448,15 @@ string? SampleDescription(uint id) => id switch
 int layouts = 0;
 foreach (var (width,height) in new[] { (1920,1080), (2560,1440), (3840,2160), (3440,1440), (1280,720), (1440,900), (1280,1024) })
 foreach (int scale in Enumerable.Range(0,16).Select(n=>75+5*n))
-foreach (string scene in new[] { "upgrade", "reforge", "shortage", "unavailable", "confirmation", "long-name", "afford", "empty", "receipt", "details", "storage", "locked", "station", "station-confirm", "station-max", "cross", "bands", "common", "eight", "sunset", "direct", "many", "tier-link", "steel", "category", "price-hidden", "no-gear", "inventory", "station-eight", "fixed", "armor", "enhance","enhance-max","no-npc","gem-socket","gem-extract","gem-upgrade","gem-recycle","no-forge","rune-shortage","fusion","fusion-review","master","gem-free","gem-discount","gem-early","gem-flame","gem-recovery","fusion-locked","gem-personal","gem-seven","gem-return","gem-price-error","gem-progress","gem-long-effect" })
+foreach (string scene in new[] { "upgrade", "reforge", "shortage", "unavailable", "confirmation", "long-name", "afford", "empty", "receipt", "details", "storage", "locked", "station", "station-confirm", "station-max", "cross", "bands", "common", "eight", "sunset", "direct", "many", "tier-link", "steel", "category", "price-hidden", "no-gear", "inventory", "station-eight", "fixed", "armor", "enhance","enhance-max","no-npc","modded-inspect","modded-legacy","gem-socket","gem-extract","gem-upgrade","gem-recycle","no-forge","rune-shortage","fusion","fusion-review","master","gem-free","gem-discount","gem-early","gem-flame","gem-recovery","fusion-locked","gem-personal","gem-seven","gem-return","gem-price-error","gem-progress","gem-long-effect" })
 {
     var view = scene switch
     {
         "enhance" or "enhance-max" or "gem-socket" or "gem-extract" or "gem-upgrade" or "gem-recycle"=>artisan,
         "no-npc"=>artisan with {Workshop=shop with {Rescued=0}},
+        "modded-inspect" or "modded-legacy"=>artisan with {Gear=[blade with {Name="Guardian Lantern",Group=GearGroup.Other,
+            Equipped=false,Slots=4,Unlocked=0,OpenMask=0,Inspectable=false,Inspection=scene=="modded-inspect" ?
+                EnhancementInspection.UnqualifiedPayment : EnhancementInspection.MissingLevel}]},
         "no-forge"=>needsAlchemist,
         "fusion" or "fusion-review"=>fusionView,
         "fusion-locked"=>fusionView with {Flame=8,Progress=ten with {Fusion=master with {Recipe=false,Researcher=false}}},
@@ -491,7 +496,12 @@ foreach (string scene in new[] { "upgrade", "reforge", "shortage", "unavailable"
         _ => open,
     };
     state.Accept(view);
-    if (scene is "enhance" or "enhance-max" or "no-npc" or "rune-shortage") Click(BenchCommand.Enhance);
+    if (scene is "enhance" or "enhance-max" or "no-npc" or "rune-shortage" or "modded-inspect" or "modded-legacy") Click(BenchCommand.Enhance);
+    if (scene is "modded-inspect" or "modded-legacy")
+    {
+        Click(BenchCommand.Category,(int)GearGroup.Other);
+        if (scene=="modded-legacy") Click(BenchCommand.Show);
+    }
     if (scene=="enhance-max") {Click(BenchCommand.Last); Click(BenchCommand.Review);}
     if (scene=="no-npc") Click(BenchCommand.Show);
     if (scene.StartsWith("gem-") || scene=="no-forge") Click(BenchCommand.Gems);
@@ -604,6 +614,13 @@ foreach (string scene in new[] { "upgrade", "reforge", "shortage", "unavailable"
     if (scene is "confirmation" or "station-confirm" or "enhance-max" or "gem-recycle" or "fusion-review" or "gem-free") Check(buttons.Length==3 && buttons.Contains(BenchCommand.Cancel) && buttons.Contains(BenchCommand.Confirm),"modal isolates controls");
     if (scene=="reforge") Check(buttons.Contains(BenchCommand.First) && buttons.Contains(BenchCommand.Last) && buttons.Contains(BenchCommand.Review), "reforge controls");
     if (scene is "shortage" or "unavailable" or "no-forge" or "no-npc" or "rune-shortage") Check(!buttons.Contains(BenchCommand.Review),"disabled action");
+    if (scene is "modded-inspect" or "modded-legacy")
+    {
+        string expected=scene=="modded-inspect" ? "Available at the Blacksmith" : "missing its equipment level data";
+        Check(recorder.Commands.Any(c=>c[0].Equals("text") && ((string)c[2]).Contains(expected)) &&
+            recorder.Commands.Any(c=>c[0].Equals("text") && ((string)c[2]).Contains("Blacksmith · 0 / 4 unlocked")) &&
+            !buttons.Contains(BenchCommand.Review),"Modded equipment reason, craftsman and ranks fit without a purchase control");
+    }
     if (scene=="gem-personal") state.Preferences(PurchasePreferences.Default);
     if (scene=="gem-progress") state.Preferences(PurchasePreferences.Default);
     if (args.Length>0 && width==1920 && scale==100)

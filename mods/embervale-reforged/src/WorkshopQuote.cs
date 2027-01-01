@@ -44,20 +44,35 @@ internal sealed record WorkshopQuote(int Known,int Rescued,Rates? Rates,bool Can
 {
     public static bool IsGem(ForgeAction action) => action is ForgeAction.Socket or ForgeAction.Extract or ForgeAction.Improve or ForgeAction.Recycle;
     internal static int Round(float value) => checked((int)(value+.5f));
-    public static string Craftsmen(int mask) => string.Join(" or ",
-        new[]{"Blacksmith","Hunter","Alchemist"}.Where((_,i)=>(mask & (1<<i))!=0));
+    public static string Craftsmen(int mask) => EnhancementText.Craftsmen(mask);
+    public int ReferralCraftsmen(ForgeGear row) => row.Inspection==EnhancementInspection.UnqualifiedPayment &&
+        row.Slots is >=1 and <=5 && row.Unlocked>=0 && row.Unlocked<row.Slots && row.Base>=1 && row.Base+row.Slots<=255
+            ? Rescued & row.Workshops : 0;
 
     public string Reason(ForgeGear row, ForgeAction action)
     {
         if (action==ForgeAction.Enhance)
         {
+            string inspection=row.Inspection switch
+            {
+                EnhancementInspection.Existing or EnhancementInspection.UnqualifiedPayment => "",
+                EnhancementInspection.WrongLocation => EnhancementText.SlotLocation,
+                EnhancementInspection.MissingLevel => EnhancementText.MissingLevel,
+                EnhancementInspection.MissingTrack => EnhancementText.MissingTrack,
+                EnhancementInspection.UnclearDefinition => EnhancementText.UnclearDefinition,
+                EnhancementInspection.NoCraftsman => EnhancementText.NoCraftsman,
+                _ => EnhancementText.Refreshing,
+            };
+            if (inspection.Length>0) return inspection;
             if (row.Slots is <1 or >5 || row.Level<1 || row.Base<1 || row.Unlocked<0 || row.Base+row.Slots>255)
                 return "This equipment cannot be enhanced.";
-            if (row.Unlocked>=row.Slots) return "All enhancement slots are unlocked.";
-            if (row.Workshops==0) return "No matching craftsman for this equipment.";
+            if (row.Unlocked>=row.Slots) return EnhancementText.AllUnlocked;
+            if (row.Workshops==0) return EnhancementText.NoCraftsman;
             if ((Rescued & row.Workshops)==0)
                 return (Known & row.Workshops)!=row.Workshops ? "Waiting for survivor progress." :
-                    $"Rescue the {Craftsmen(row.Workshops)} to enhance this equipment.";
+                    EnhancementText.Rescue(row.Workshops);
+            if (row.Inspection==EnhancementInspection.UnqualifiedPayment)
+                return EnhancementText.Obtain(ReferralCraftsmen(row));
             if (!CanEnhance) return "Enhancements require companion 0.4.0 and the host upgrade service.";
             if (Rates==null) return EnhancementIssue.Length>0 ? EnhancementIssue : "The host’s enhancement prices are unavailable.";
             if (Enhance(row,row.Unlocked+1).Length==0) return "This enhancement has no supported Rune price.";
@@ -97,7 +112,7 @@ internal sealed record WorkshopQuote(int Known,int Rescued,Rates? Rates,bool Can
 
     public ForgeCost[] Enhance(ForgeGear row,int target)
     {
-        if (Rates==null || target<=row.Unlocked || target>row.Slots || row.Slots>5) return [];
+        if (row.Inspection!=EnhancementInspection.Existing || Rates==null || target<=row.Unlocked || target>row.Slots || row.Slots>5) return [];
         int normal=0,advanced=0;
         for(int i=row.Unlocked;i<target;i++)
         {

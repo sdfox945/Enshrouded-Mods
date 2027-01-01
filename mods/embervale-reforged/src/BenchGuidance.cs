@@ -25,6 +25,9 @@ internal sealed partial class BenchState
                 return new("Gem requirements",gems.InsertionIssue(0),"Show ineligible",BenchCommand.Show);
             if (OnlyAffordable)
                 return new("No affordable actions","Check your materials or clear the filter.","Clear Can afford",BenchCommand.Filter);
+            if (_equipmentAction==ForgeAction.Enhance && ShowIneligible)
+                return new("No matching equipment","Unequip modded gear into your backpack, or choose another category.",
+                    "All categories",BenchCommand.Category);
             return new(GemPage ? "No matching gems or gear" : "No matching equipment",
                 ShowIneligible ? "Choose another category or bring matching equipment." :
                 "Show ineligible equipment to see requirements.",ShowIneligible ? "All categories" : "Show ineligible",

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+
+- See earned and upcoming enhancement bonuses in the Gear Bench, including what the next rank adds.
+- Inspect compatible modded equipment from your backpack. When the bench names a craftsman, use that NPC’s **Item Upgrades** menu to buy the enhancement.
+- Fully enhanced equipment is hidden by default. Enable **Show ineligible** to inspect completed gear.
+- Update Embervale Reforged on the host and all playing clients. Keep native companion 0.4.0 if it is already installed.
+
 ## 1.0.2
 
 - Fixed Crucible animation on dedicated servers and when rejoining. Fixed animation cleanup errors on disconnect and world shutdown.

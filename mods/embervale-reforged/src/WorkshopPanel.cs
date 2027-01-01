@@ -177,14 +177,22 @@ internal sealed partial class BenchDrawing
         var shop=_state.View.Workshop!;
         var action=_state.Action;
         bool enhance=action==ForgeAction.Enhance;
-        string title=enhance ? "Enhancement" : GemLabels[(int)action-(int)ForgeAction.Socket]+" Gem";
+        string title=enhance ? EnhancementText.Heading : GemLabels[(int)action-(int)ForgeAction.Socket]+" Gem";
         float y=enhance ? 154 : 208;
         Text(x,y,width,42,_state.Reviewing ? "Confirm "+title : title,24,Ivory,true);
         y+=47;
         Line(x,y,width);
         y+=7;
         if (enhance)
-            Text(x,y,width,46,WorkshopQuote.Craftsmen(item.Workshops),19,Gold,true);
+        {
+            int referral=shop.ReferralCraftsmen(item);
+            Text(x,y,width,46,EnhancementText.RanksWithCraftsmen(referral!=0 ? referral : item.Workshops,item.Unlocked,item.Slots),19,Gold,true);
+            if (item.CompleteTrack || item.Inspection!=EnhancementInspection.Existing)
+            {
+                EnhancementReferralPanel(x,width,y+54,bottom,item,shop,referral);
+                return;
+            }
+        }
         else
         {
             var cap=shop.Progress;
@@ -213,8 +221,8 @@ internal sealed partial class BenchDrawing
                 Button(new(x+unit*4+18,y,unit*2,42),new(BenchCommand.Last),"Maximum",font:17);
                 y+=53;
             }
-            string next=item.Perks?.ElementAtOrDefault(item.Unlocked)??"";
-            Text(x,y,width,60,next.Length>0 ? $"Next · {next}" : "Inspect each diamond for enhancement details.",18,Muted);
+            var next=_state.View.Perk(item,item.Unlocked);
+            Text(x,y,width,60,next!=null ? $"{EnhancementText.Next} · {next.Summary}" : EnhancementText.SeeBonus,18,Muted);
             y+=67;
         }
         else if (action==ForgeAction.Socket)
@@ -269,5 +277,39 @@ internal sealed partial class BenchDrawing
             y+=78;
         }
         Payment(x,width,bottom,y,title,now);
+    }
+
+    private void EnhancementReferralPanel(float x,float width,float y,float bottom,ForgeGear item,WorkshopQuote shop,int referral)
+    {
+        if (item.CompleteTrack)
+        {
+            Text(x,y,width,43,EnhancementText.Complete,25,Good,true);
+            Text(x,y+47,width,65,EnhancementText.AllUnlocked,19,Muted);
+            return;
+        }
+        if (referral==0)
+        {
+            Text(x,y,width,104,shop.Reason(item,ForgeAction.Enhance),21,Bad);
+            return;
+        }
+
+        var bonus=_state.View.Perk(item,item.Unlocked);
+        Text(x,y,width,40,EnhancementText.Next,23,Ivory,true);
+        Text(x,y+40,width,37,EnhancementText.Level(item.Level+1),20,Gold,true);
+        Text(x,y+85,width,58,bonus?.Summary??EnhancementText.SeeBonus,22,Ivory,true);
+        float priceAt=y+160;
+        if (bonus?.Detail is { Length:>0 } detail)
+        {
+            Text(x,y+147,width,86,detail.Replace('\n',' '),17,Muted,false,3);
+            priceAt=y+245;
+        }
+        Line(x,priceAt,width);
+        Text(x,priceAt+7,width,41,EnhancementText.SeePrice,17,Muted);
+
+        var banner=new BenchBox(x,bottom-133,width,112);
+        _canvas.Panel(banner,0x252e3cff,5);
+        _canvas.Panel(new(x,banner.Y+5,3,banner.H-10),Gold,1);
+        Text(x+15,banner.Y+4,width-30,40,EnhancementText.AvailableAt(referral),22,Gold,true);
+        Text(x+15,banner.Y+44,width-30,61,EnhancementText.Obtain(referral),18,Ivory,false,3);
     }
 }

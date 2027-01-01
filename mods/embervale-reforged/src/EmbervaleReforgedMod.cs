@@ -145,6 +145,8 @@ public sealed partial class EmbervaleReforgedMod : Mod
         _sessions.Clear();
         _busy.Clear();
         _priceDiagnostics.Clear();
+        ResetNativeWorkshops();
+        _reportedNativeGear.Clear();
         _lastRejection.Clear();
         _reportedRates=null;
         _reportedSalvage=null;
@@ -263,10 +265,10 @@ public sealed partial class EmbervaleReforgedMod : Mod
                 return;
             }
             var row=session.Rows[request.Row];
-            if (!ForgeRules.Quoted(row.View,request) ||
-                !inventory.Slots.Any(slot => slot.Ref==row.State.Item && slot.Slot==row.Slot &&
+            if (row.State is not { } expectedGear || !ForgeRules.Quoted(row.View,request) ||
+                !inventory.Slots.Any(slot => slot.Ref==expectedGear.Item && slot.Slot==row.Slot &&
                     slot.MoveMark==row.MoveMark && slot.Category is InventoryCategory.Generic or InventoryCategory.Equipment) ||
-                Items.GearOf(row.State.Item) is not { } current || !ForgeRules.SameGear(row.State,current) ||
+                Items.GearOf(expectedGear.Item) is not { } current || !ForgeRules.SameGear(expectedGear,current) ||
                 Socket(current)!=row.Socket)
             {
                 Reject(player,session,request,"The equipment or its socket changed. Select it again.");
@@ -403,24 +405,43 @@ public sealed partial class EmbervaleReforgedMod : Mod
         var rows = new List<GearRow>();
         foreach (var slot in inventory.Slots)
         {
-            if (slot.IsEmpty || !slot.IsGear || slot.Category is not (InventoryCategory.Generic or InventoryCategory.Equipment) ||
-                Items.GearOf(slot.Ref) is not { } state) continue;
+            if (slot.IsEmpty || slot.ItemEntity.IsNone ||
+                slot.Category is not (InventoryCategory.Generic or InventoryCategory.Equipment)) continue;
+            var info=Items.Get(slot.Item);
+            if (info?.Category==ItemCategory.WeaponGem) continue;
+            int craftsmen=WorkshopCatalog.Craftsmen.GetValueOrDefault(slot.Item.Value);
+            bool inspect=craftsmen==0 && slot.Count==1;
+            if (!slot.IsGear && !inspect) continue;
+            var state=Items.GearOf(slot.Ref);
+            var cached=stable && rows.Count<refresh!.Rows.Length ? refresh.Rows[rows.Count] : null;
+            if (inspect && InspectNativeEquipment(slot,info,state) is { } inspection)
+            {
+                ReportNativeInspection(inspection.View);
+                if (cached!=null && cached.Slot==slot.Slot && cached.MoveMark==slot.MoveMark &&
+                    cached.View.Perks is { } previousPerks && inspection.View.Perks is { } currentPerks &&
+                    previousPerks.SequenceEqual(currentPerks) && cached.View.PerkRefs is { } previousRefs &&
+                    previousRefs.SequenceEqual(inspection.View.PerkRefs!) &&
+                    cached.View==inspection.View with {Perks=previousPerks,PerkRefs=previousRefs})
+                    inspection=inspection with {View=cached.View};
+                rows.Add(inspection);
+                if (rows.Count>=MaxRows) break;
+                continue;
+            }
+            if (!slot.IsGear || state==null) continue;
 
-            if (Items.Get(state.Type)?.Category==ItemCategory.WeaponGem) continue;
             var gem = Socket(state);
             bool read = state.HasSocket && Capabilities.Is("gems.read");
             bool equipped = slot.IsEquipped || state.IsEquipped;
-            if (stable && rows.Count < refresh!.Rows.Length && refresh.Rows[rows.Count] is { } cached &&
+            if (cached?.State is { } previousState && cached.View.Inspection==EnhancementInspection.Existing &&
                 cached.Slot == slot.Slot && cached.MoveMark == slot.MoveMark && cached.Socket == gem &&
                 cached.View.SocketRead == read && cached.View.Equipped == equipped && cached.View.Name == slot.DisplayName &&
-                cached.State.Durability == state.Durability && cached.State.DurabilityMax == state.DurabilityMax &&
-                cached.Service == canUpgrade && ForgeRules.SameGear(cached.State,state))
+                previousState.Durability == state.Durability && previousState.DurabilityMax == state.DurabilityMax &&
+                cached.Service == canUpgrade && ForgeRules.SameGear(previousState,state))
             {
                 rows.Add(cached);
                 if (rows.Count >= MaxRows) break;
                 continue;
             }
-            var info = Items.Get(state.Type);
             string name = SlotName(info);
             var (group,kind)=ForgeRules.Category(name);
             bool supports=info!=null && SupportsReforge(name,info.Name);
@@ -432,14 +453,7 @@ public sealed partial class EmbervaleReforgedMod : Mod
             if (!targets.TryGetValue(range,out var span))
                 targets.Add(range,span=progress.Targets(range.BaseLevel,range.Cap,stock));
             var gemName = gem is { } known ? Items.Get(known.Gem)?.DisplayName ?? "Socketed gem" : null;
-            var names = new string[5];
-            int mask = 0;
-            foreach (var perk in state.Perks)
-            {
-                if (perk.Unlocked) mask |= 1 << perk.Index;
-                if (perk.Index is >=0 and <5 && perk.Perk is { } actual && !string.Equals(actual.Value,"none",StringComparison.OrdinalIgnoreCase))
-                    names[perk.Index] = actual.DisplayName;
-            }
+            var (names,refs,mask)=ReadEnhancementTrack(state);
             var key = new GearKey(state.Item.Entity.Id.Value,state.Item.Entity.Serial,state.Type.Value);
             var gear = new ForgeGear(key,slot.DisplayName,kind,group,equipped,state.Rarity,state.Level,
                 state.Enhancements,state.Unlocked,mask,state.Durability,state.DurabilityMax,state.HasSocket,
@@ -448,18 +462,20 @@ public sealed partial class EmbervaleReforgedMod : Mod
                 state.TypeLevelMax,span.Affordable+state.Unlocked,span.Safe+state.Unlocked,
                 supports || group==GearGroup.Armor || state.HasEnhancementSlots && state.MaxRarity>state.Rarity,
                 limits.RarityBlock,limits.LevelBlock,canUpgrade,
-                state.HasEnhancementSlots ? WorkshopCatalog.Craftsmen.GetValueOrDefault(state.Type.Value) : 0,
-                GemLimit:gem is { } socket ? Items.Get(socket.Gem)?.LevelMax ?? 0 : 0);
+                state.HasEnhancementSlots ? craftsmen : 0,
+                GemLimit:gem is { } socket ? Items.Get(socket.Gem)?.LevelMax ?? 0 : 0,PerkRefs:refs);
             rows.Add(new(state,slot.Slot,slot.MoveMark,gem,gear,canUpgrade));
             if (rows.Count >= MaxRows) break;
         }
         string issue = "";
         float? gemCreep=ReadGemCreep();
+        var notes=EnhancementNotes(rows);
         if (stable && refresh!.View.GemCreep==gemCreep && workshop.Same(refresh.Workshop) && refresh.Rows.Length == rows.Count && refresh.View.Issue == issue &&
-            rows.Zip(refresh.Rows).All(p => ReferenceEquals(p.First,p.Second))) return;
+            rows.Zip(refresh.Rows).All(p => ReferenceEquals(p.First.View,p.Second.View)) &&
+            (refresh.View.Perks is { } previousNotes ? previousNotes.SequenceEqual(notes) : notes.Count==0)) return;
         var view = new ForgeView(token,previous,opening,status,character,flame,rows.Select(r=>r.View).Concat(
             workshop.Quote.Gems.Select(g=>g.Display())).ToArray(),
-            progress,stock.Notice,bridge,success,visit,issue,workshop.Quote,Refresh:refresh!=null,GemCreep:gemCreep);
+            progress,stock.Notice,bridge,success,visit,issue,workshop.Quote,Refresh:refresh!=null,GemCreep:gemCreep,Perks:notes);
         _sessions[player] = new(token,actor.Handle,stationRef,rows.ToArray(),view,lease,stock,rules,workshop,
             refresh is null ? null : refresh with { PreviousQuote=null });
         SendView(player,view);
@@ -484,7 +500,8 @@ public sealed partial class EmbervaleReforgedMod : Mod
         {
             var a=old.Rows[prior.Row];
             var b=next.Rows[updated.Row];
-            if (a.Slot!=b.Slot || a.MoveMark!=b.MoveMark || a.Socket!=b.Socket || !ForgeRules.SameGear(a.State,b.State))
+            if (a.Slot!=b.Slot || a.MoveMark!=b.MoveMark || a.Socket!=b.Socket ||
+                a.State is not { } before || b.State is not { } after || !ForgeRules.SameGear(before,after))
                 return false;
         }
         else
@@ -509,7 +526,7 @@ public sealed partial class EmbervaleReforgedMod : Mod
         else
             _channel?.SendTo(player,progress);
     }
-    private sealed record GearRow(GearState State,SlotId Slot,ulong MoveMark,SocketedGem? Socket,ForgeGear View,bool Service);
+    private sealed record GearRow(GearState? State,SlotId Slot,ulong MoveMark,SocketedGem? Socket,ForgeGear View,bool Service);
 }
 
 

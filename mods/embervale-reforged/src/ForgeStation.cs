@@ -173,7 +173,7 @@ public sealed partial class EmbervaleReforgedMod
         try
         {
             var work=Pending(station);
-            var anchor=session.Rows.FirstOrDefault(row=>row.State.HasEnhancementSlots && row.State.Level>0);
+            var anchor=session.Rows.Select(row=>row.State).FirstOrDefault(state=>state is { HasEnhancementSlots:true,Level:>0 });
             var issue=StationAccess(actor,station,PaidReforge.Available,anchor!=null,work);
             if (issue.Length!=0 || progress.Paid!=(work?.Paid==true) || progress.StationReason(request.Target,session.View.Flame)!="" ||
                 tier>=Crucibles.LastTier || request.Target!=tier+1 || work!=null && work.From!=tier ||
@@ -200,8 +200,8 @@ public sealed partial class EmbervaleReforgedMod
                 }
                 costs=costs.Select(c=>stock.Cost(c.Item,c.Name,c.Needed) with {Standard=c.Standard}).ToArray();
                 var payers=stock.Plan(costs);
-                if (anchor==null || payers.Length==0 || !inventory.Slots.Any(s=>s.Ref==anchor.State.Item) ||
-                    Items.GearOf(anchor.State.Item) is not { } current || !ForgeRules.SameGear(anchor.State,current))
+                if (anchor==null || payers.Length==0 || !inventory.Slots.Any(s=>s.Ref==anchor.Item) ||
+                    Items.GearOf(anchor.Item) is not { } current || !ForgeRules.SameGear(anchor,current))
                 {
                     await Report("Your gear or materials changed. Review again.");
                     return;

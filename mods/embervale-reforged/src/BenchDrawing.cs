@@ -185,6 +185,8 @@ internal sealed partial class BenchDrawing
     {
         string[] lines=tip.Split('\n');
         float w=Math.Min(470,col-28);
+        if (_state.Action==ForgeAction.Enhance)
+            lines=lines.SelectMany(text=>EnhancementText.Wrap(text,Math.Clamp((int)((w-28)/(10*_port.Text)),28,52))).ToArray();
         float line=32*_port.Text;
         float h=line*lines.Length+32;
         float x=_showFocus ? col*1.5f-w/2 : _x>col*2 ? _x-w-24 : _x+24;
@@ -314,7 +316,11 @@ internal sealed partial class BenchDrawing
             _canvas.Icon(tile.Inset(4),gear.Key.Type);
             float left = tile.Right + 16;
             float room = b.Right-left-11;
-            bool locked=_state.WorkshopPage ? _state.View.Workshop?.Reason(gear,_state.Action)!="" : !gear.Can(_state.Action);
+            bool enhancing=_state.Action==ForgeAction.Enhance;
+            bool complete=enhancing && gear.CompleteTrack;
+            int referral=enhancing ? _state.View.Workshop?.ReferralCraftsmen(gear)??0 : 0;
+            bool locked=!complete && referral==0 && (_state.WorkshopPage
+                ? _state.View.Workshop?.Reason(gear,_state.Action)!="" : !gear.Can(_state.Action));
             if (locked)
             {
                 Padlock(tile);
@@ -325,6 +331,9 @@ internal sealed partial class BenchDrawing
                 ? $"{level}  ·  Copy {copy}" : $"{level}  ·  {gear.Rarity}";
             Text(left,y+b.H*.61f,room*.64f,b.H*.31f,detail,18,Tint(gear.Rarity));
             if (gear.Loose && !locked) Text(left+room*.64f,y+b.H*.61f,room*.36f,b.H*.31f,$"#{index-(_state.View.Gear.Length-_state.View.Workshop!.Gems.Length)+1}",17,Gold,true,2);
+            else if (complete) Text(left+room*.64f,y+b.H*.61f,room*.36f,b.H*.31f,EnhancementText.Complete,16,Good,true,2);
+            else if (referral!=0) Text(left+room*.64f,y+b.H*.61f,room*.36f,b.H*.31f,
+                EnhancementText.Single(referral) ? EnhancementText.Craftsmen(referral) : EnhancementText.VisitArtisan,17,Gold,true,2);
             else if (locked) Text(left+room*.64f,y+b.H*.61f,room*.36f,b.H*.31f,"Locked",17,Muted,true,2);
             else if (gear.Equipped) Text(left+room*.64f,y+b.H*.61f,room*.36f,b.H*.31f,"Equipped",18,Gold,true,2);
             if (Hover==control && gear.Loose)
@@ -342,7 +351,13 @@ internal sealed partial class BenchDrawing
         Text(x, 150,w,60,item.Name,31,Tint(item.Rarity),true);
         string level = item.Level>0 ? $"Level {item.Level}  ·  " : "";
         Text(x,212,w,32,$"{item.Rarity}  ·  {level}{item.Kind}",22,Ivory,true);
-        if (!item.Loose) Text(x,246,w,29,$"Base level {item.Base}  +  {item.Unlocked} enhancement levels",17,Muted);
+        if (!item.Loose && item.Base>0 && item.Inspection!=EnhancementInspection.MissingLevel)
+            Text(x,246,w,29,EnhancementText.BaseAndRanks(item.Base,item.Unlocked),17,Muted);
+        if (_state.Action==ForgeAction.Enhance && !item.Loose)
+        {
+            SelectedEnhancements(x,w,bottom,item);
+            return;
+        }
         float lower = bottom-(item.HasSocket ? 242 : 151);
         float icon = Math.Min(w*.83f, lower-282);
         float cx = x+w/2, cy = 278+(lower-278)/2;
@@ -407,6 +422,50 @@ internal sealed partial class BenchDrawing
             Text(x+66,lower+190,w-66,52,$"{item.GemName} · Lv. {item.GemLevel}",20);
         }
         else Text(x,lower+190,w,46,item.SocketRead ? "Empty socket" : "Gem information unavailable",20,Muted);
+    }
+
+    private void SelectedEnhancements(float x,float w,float bottom,ForgeGear item)
+    {
+        int slots=Math.Clamp(item.Slots,0,5);
+        const float step=38;
+        float lower=bottom-84-step*Math.Max(1,slots);
+        float icon=Math.Min(w*.76f,lower-282);
+        float cx=x+w/2, cy=(lower+278)/2;
+        for (int i=9;i>0;i--)
+        {
+            float radius=icon*.58f*i/9;
+            _canvas.Panel(new(cx-radius,cy-radius,radius*2,radius*2),Tint(item.Rarity)&0xffffff00|0x04,radius);
+        }
+        _canvas.Icon(new(cx-icon/2,cy-icon/2,icon,icon),item.Key.Type);
+        Line(x,lower,w);
+        string identity=_state.Copies.TryGetValue(_state.Row,out int copy) ? $"Copy {copy}" : item.Kind;
+        Text(x,lower+4,w*.64f,29,identity,17,Muted);
+        Text(x+w*.64f,lower+4,w*.36f,29,item.Equipped ? "Equipped" : "Backpack",17,Gold,true,2);
+        Text(x,lower+35,w*.53f,34,EnhancementText.Track,22,Ivory,true);
+        Text(x+w*.53f,lower+35,w*.47f,34,EnhancementText.Ranks(item.Unlocked,item.Slots),17,Muted,false,2);
+        if (slots==0) Text(x,lower+69,w,39,EnhancementText.NoRanks,17,Muted);
+        for (int i=0;i<slots;i++)
+        {
+            float y=lower+72+i*step;
+            bool earned=(item.OpenMask & (1<<i))!=0;
+            bool next=!earned && i==item.Unlocked;
+            var rect=new BenchBox(x,y,w,step-2);
+            bool focus=PointAt(rect,BenchCommand.Detail,i);
+            _canvas.Panel(rect,focus ? 0x383648ff : next ? 0x403425ff : Soft,3);
+            if (next) Line(x+3,y+step-3,w-6,Gold);
+            Diamond(x+14,y+17,8,earned);
+            if (next) _canvas.Panel(new(x+11,y+14,6,6),Gold,1);
+            var bonus=_state.View.Perk(item,i);
+            uint color=next ? Gold : earned ? Ivory : Muted;
+            float nameAt=w*.25f+23;
+            Text(x+28,y,w*.25f-5,step-2,item.Base>0 ? EnhancementText.Level(item.Base+i+1) : $"#{i+1}",16,color,earned||next);
+            Text(x+nameAt,y,w-nameAt-8,step-2,bonus?.Summary??EnhancementText.SeeBonus,17,color,earned||next);
+            if (focus)
+            {
+                var detail=bonus?.Detail is { Length:>0 } longer ? $"{bonus.Summary}\n{longer}" : bonus?.Summary??EnhancementText.SeeBonus;
+                Tip=EnhancementText.RankDetail(item.Base+i+1,earned ? EnhancementText.Earned : next ? EnhancementText.Next : EnhancementText.Later,detail);
+            }
+        }
     }
 
     private void StationPage(float col,float bottom,ForgeProgress p,long now)

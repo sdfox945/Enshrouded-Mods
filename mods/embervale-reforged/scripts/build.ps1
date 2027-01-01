@@ -5,6 +5,7 @@ param(
     [string]$SdkAssetDirectory,
     [string]$TestHostDirectory,
     [string]$ArtifactsDirectory,
+    [string]$CompilationDirectory,
     [switch]$ManagedOnly,
     [switch]$KeepGenerated
 )
@@ -20,6 +21,12 @@ $artifacts = if ($ArtifactsDirectory) {
 }
 $artifacts = [IO.Path]::GetFullPath($artifacts)
 Assert-ReforgedOutputPath $artifacts
+$compilation = @()
+if ($CompilationDirectory) {
+    $CompilationDirectory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($CompilationDirectory)
+    Assert-ReforgedOutputPath $CompilationDirectory
+    $compilation = @('--artifacts-path', $CompilationDirectory)
+}
 $job = [Guid]::NewGuid().ToString('N')
 $staging = Join-Path $artifacts "staging-$job"
 $version = ([xml](Get-Content -LiteralPath "$src/EmbervaleReforged.csproj" -Raw)).Project.PropertyGroup.Version
@@ -67,7 +74,7 @@ try {
     try {
         # The pinned SDK's KilnDeploy copies exactly these items. Stream the same
         # files from the incremental output, without a second model/texture tree.
-        $query = & $DotNet build $project -c Release '-t:Build;_KilnModFiles' '-getItem:_KilnModFile' '-getProperty:TargetDir' --nologo
+        $query = & $DotNet build $project -c Release '-t:Build;_KilnModFiles' '-getItem:_KilnModFile' '-getProperty:TargetDir' --nologo @compilation
         # A new .NET CLI home can prepend first-run PATH notices to MSBuild's JSON.
         $output = $query -join [Environment]::NewLine
         $start = [regex]::Match($output,'(?m)^\{\s*"(?:Properties|Items)"\s*:')

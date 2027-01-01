@@ -20,12 +20,15 @@ internal sealed record ForgeGear(GearKey Key, string Name, string Kind, GearGrou
     bool HasSocket, uint Gem, string? GemName, int GemLevel, string UpgradeReason, ForgeCost[] Costs,
     int LevelCap, string ReforgeReason, string Limit, bool PaymentBlocked = false, int FullLevel = 0, string[]? Perks = null, bool SocketRead = true,
     int NativeMax = 0, int AffordableCap = 0, int SafeCap = 0, bool Inspectable=true,
-    string? RarityBlock=null, string? LevelBlock=null, bool Service=true, int Workshops=0, bool Loose=false, int GemLimit=0)
+    string? RarityBlock=null, string? LevelBlock=null, bool Service=true, int Workshops=0, bool Loose=false, int GemLimit=0,
+    EnhancementInspection Inspection=EnhancementInspection.Existing,string?[]? PerkRefs=null)
 {
     public int Base => Level-Unlocked;
     public bool CanUpgrade => UpgradeReason.Length == 0 && Costs.Length > 0;
     public bool CanReforge => LevelCap > Level && ReforgeReason.Length == 0;
     public bool Can(ForgeAction action) => action==ForgeAction.Rarity ? CanUpgrade : action==ForgeAction.Reforge && CanReforge;
+    public bool CompleteTrack => Slots is >=1 and <=5 && Unlocked==Slots &&
+        Inspection is EnhancementInspection.Existing or EnhancementInspection.UnqualifiedPayment;
     public int? UpgradedFullLevel => Costs.Length>0 && FullLevel > 0 && FullLevel < 255 &&
         Slots is > 0 and < 5 && Level > Unlocked && FullLevel == Level - Unlocked + Slots
         ? Level - Unlocked + Slots + 1 : null;
@@ -33,8 +36,12 @@ internal sealed record ForgeGear(GearKey Key, string Name, string Kind, GearGrou
 
 internal sealed record ForgeView(Guid Token, Guid Previous, bool Open, string Status, int Character, int Flame,
     ForgeGear[] Gear, ForgeProgress? Progress, string Storage = "", bool Bridge = true,
-    ForgeAction? Success = null, Guid Visit = default, string Issue = "", WorkshopQuote? Workshop=null, bool Refresh=false,float? GemCreep=null)
+    ForgeAction? Success = null, Guid Visit = default, string Issue = "", WorkshopQuote? Workshop=null, bool Refresh=false,float? GemCreep=null,
+    Dictionary<string,EnhancementPerkText>? Perks=null)
 {
+    public EnhancementPerkText? Perk(ForgeGear item,int index) =>
+        item.PerkRefs?.ElementAtOrDefault(index) is { } key && Perks?.GetValueOrDefault(key) is { } note ? note :
+        EnhancementText.Clean(item.Perks?.ElementAtOrDefault(index)) is { } name ? new(name,null) : null;
     public static ForgeView Closed(Guid previous, string status) =>
         new(Guid.Empty, previous, false, status, 0, 0, [],null);
 
@@ -87,6 +94,9 @@ internal sealed record ForgeView(Guid Token, Guid Previous, bool Open, string St
 
     public bool Eligible(ForgeGear item, ForgeAction action, bool affordableOnly, bool show=false, bool inventoryOnly=false)
     {
+        if (item.Inspection!=EnhancementInspection.Existing)
+            return action==ForgeAction.Enhance && Workshop!=null && !affordableOnly &&
+                (show || Workshop.ReferralCraftsmen(item)!=0);
         if (item.Loose && (action is not (ForgeAction.Improve or ForgeAction.Recycle) ||
             inventoryOnly && Workshop?.Gems.Any(g=>g.Key==item.Key && g.Stored)==true)) return false;
         if (action==ForgeAction.Enhance || WorkshopQuote.IsGem(action))

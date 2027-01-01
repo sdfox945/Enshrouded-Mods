@@ -215,6 +215,9 @@ public sealed partial class EmbervaleReforgedMod
             return (false,"The purchase quote expired.");
         var row=session.View.Gear[request.Row];
         var action=request.Action;
+        if (row.Inspection!=EnhancementInspection.Existing)
+            return (false,action==ForgeAction.Enhance ? now.Quote.Reason(row,action) :
+                "This equipment is available for enhancement inspection only.");
         int target=request.Target;
         int oldTarget=target;
         var q=now.Quote;
@@ -254,11 +257,12 @@ public sealed partial class EmbervaleReforgedMod
         else
         {
             var gear=session.Rows[request.Row];
-            item=gear.State.Item;
+            if (gear.State is not { } expectedGear) return (false,"The equipment changed. Select it again.");
+            item=expectedGear.Item;
             if (!inventory.Slots.Any(s=>s.Ref==item && s.Slot==gear.Slot && s.MoveMark==gear.MoveMark &&
                 s.Category is InventoryCategory.Generic or InventoryCategory.Equipment))
                 return (false,"The equipment moved. Select it again.");
-            if (Items.GearOf(item) is not { } current || !ForgeRules.SameGear(gear.State,current))
+            if (Items.GearOf(item) is not { } current || !ForgeRules.SameGear(expectedGear,current))
                 return (false,"The equipment's level, rarity or enhancements changed.");
             if (Socket(current)!=gear.Socket) return (false,"The equipment's socket changed.");
             if (action==ForgeAction.Enhance)
@@ -459,8 +463,8 @@ public sealed partial class EmbervaleReforgedMod
                 else
                 {
                     var slot=gear==null ? null : bag.Slots.FirstOrDefault(s=>s.Ref==item && s.Slot==gear.Slot);
-                    if (gear==null || slot==null ||
-                    Items.GearOf(item) is not { } equipment || !ForgeRules.SameGear(gear.State,equipment) ||
+                    if (gear?.State is not { } expectedGear || slot==null ||
+                    Items.GearOf(item) is not { } equipment || !ForgeRules.SameGear(expectedGear,equipment) ||
                         Socket(equipment) is not { } socket || socket.Gem.Value!=row.Gem)
                     {
                         stop="The socket or its equipment changed.";

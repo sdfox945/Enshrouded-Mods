@@ -1,5 +1,6 @@
 """Bounded storage measurements and read-only receipt/reconstruction reports."""
 import argparse
+from collections import Counter
 from contextlib import contextmanager, ExitStack
 import ctypes
 from datetime import datetime, timezone
@@ -106,6 +107,8 @@ class RetainedInputs(ExitStack):
     def __init__(self):
         super().__init__()
         self._verified = {}
+        self._archives = {}
+        self._members = {}
 
     def open(self, path, expected):
         path = plain(path)
@@ -120,6 +123,25 @@ class RetainedInputs(ExitStack):
             raise ValueError(f"Retained input differs: {path}")
         stream.seek(0)
         return stream
+
+    def member_digest(self, path, expected, name):
+        """Hash an unambiguous ordinary member of a verified held archive."""
+        stream = self.open(path, expected)
+        if path not in self._archives:
+            bundle = self.enter_context(zipfile.ZipFile(stream))
+            self._archives[path] = bundle, Counter(bundle.namelist())
+        bundle, names = self._archives[path]
+        key = path, name
+        if key not in self._members:
+            if names[name] != 1:
+                raise ValueError(f"Missing or ambiguous recovery archive member: {name}")
+            info = bundle.getinfo(name)
+            mode = stat.S_IFMT(info.external_attr >> 16)
+            if info.is_dir() or mode not in (0, stat.S_IFREG):
+                raise ValueError(f"Recovery archive member is not an ordinary file: {name}")
+            with bundle.open(info) as entry:
+                self._members[key] = hashlib.file_digest(entry, "sha256").hexdigest()
+        return self._members[key]
 
 
 def release_copy(path, index, size, modified, sha256):

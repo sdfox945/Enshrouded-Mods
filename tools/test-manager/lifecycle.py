@@ -15,8 +15,10 @@ import zipfile
 
 import storage_accounting as accounting
 import test_manager as manager
+from generated_outputs import GeneratedOutputs
 
 API_VERSION = 1
+FEATURES = frozenset({"generated-output-v1"})
 STATE = "lifecycle.json"
 RECIPE = "housekeeping.json"
 KINDS = {"shared", "incremental", "deliverable", "diagnostic", "historical", "manual"}
@@ -64,6 +66,7 @@ class Lifecycle:
         self.state, self.usage, self.storage, self.guard = state, usage, storage, guard
         self.transactions = {}
         self.receipt = None
+        self.generated = GeneratedOutputs(root, state, self._protected)
         if storage is not None:
             storage.lifecycle = self
 
@@ -151,6 +154,20 @@ class Lifecycle:
         """Stage explicit ZIP member-to-relative-path mappings from a pinned archive."""
         manager.require(members and len(set(members.values())) == len(members), "Use unique extraction destinations")
         return self._stage(group, archive, sha256, {dest: name for name, dest in members.items()}, space_approved)
+
+    def plan_generated(self, group, producer, paths):
+        """Create a fresh output scope and persist exact file intents before running a producer."""
+        self._active()
+        scope = self.generated.reserve(_label(group), producer, paths)
+        self._save()
+        return scope
+
+    def register_generated(self, group, outputs):
+        """Observe planned files and verify independent recovery bytes or record a hold."""
+        self._active()
+        observed = self.generated.observe(group, outputs)
+        self._save()
+        return observed
 
     def _stage(self, group, source, sha256, files, space_approved, *, writer=None):
         self._active()
@@ -344,12 +361,13 @@ class Lifecycle:
                         plan.append(leaf)
                 except (OSError, manager.Blocked) as error:
                     summary["held"].append(f"{row['path']}: {error}")
+        plan.extend(self.generated.release_plan(summary, retained))
         return plan
 
     def filter_plan(self, plan):
         return [leaf for leaf in plan if not self._protected(leaf[0])]
 
-    def describe(self, summary, released):
+    def describe(self, summary, released, release_holds=None):
         groups = defaultdict(set)
         dependencies = set()
         for stage in self.state["stages"]:
@@ -371,6 +389,10 @@ class Lifecycle:
                     for name, paths in groups.items()},
             roles=roles, retained=self.state["protected"], manual=self.state["manual"],
             dependencies=sorted(dependencies), evidence="outcome recorded")
+        if self.generated.groups:
+            generated, donors = self.generated.describe(released, release_holds or {})
+            summary["lifecycle"]["generated_outputs"] = generated
+            summary["lifecycle"]["dependencies"] = sorted(dependencies | donors)
 
     def closeout_receipt(self):
         self._check()
@@ -438,13 +460,15 @@ class Lifecycle:
             summary = dict(removed=0, bytes=0, physical_released=0, held=[reason] if reason else [],
                            restored=None, test_status=test_status, review=review)
             released = {}
+            release_holds = {}
             if status == "complete":
                 self.usage.sample()
                 with accounting.RetainedInputs() as retained:
-                    manager._release_files(self.root, self.plan(summary, retained), summary, released=released)
+                    manager._release_files(self.root, self.plan(summary, retained), summary,
+                                           released=released, release_holds=release_holds)
                 if summary["held"]:
                     status = "partial"
-            self.describe(summary, released)
+            self.describe(summary, released, release_holds)
             self.receipt = manager.terminal(self, summary, status)
         return self.receipt
 
@@ -589,7 +613,8 @@ def recover_roles(lease, workspace, root, *, targets, guard):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api", required=True, type=int)
-    parser.add_argument("command", choices=("capabilities", "begin", "copy", "extract", "protect", "phase", "sample",
+    parser.add_argument("command", choices=("capabilities", "begin", "copy", "extract", "plan-generated",
+                                             "register-generated", "protect", "phase", "sample",
                                              "outcome", "hold", "finish", "status"))
     parser.add_argument("--job", type=Path)
     parser.add_argument("--json", type=Path, help="UTF-8 JSON argument object")
@@ -597,7 +622,7 @@ def main():
     manager.require(args.api == API_VERSION, f"Lifecycle API {args.api} unavailable. Use canonical API {API_VERSION}")
     data = manager.read(_path(args.json)) if args.json else {}
     if args.command == "capabilities":
-        result = dict(api=API_VERSION, manager=str(Path(manager.__file__)), paired_python=True)
+        result = dict(api=API_VERSION, manager=str(Path(manager.__file__)), paired_python=True, features=sorted(FEATURES))
     elif args.command == "begin":
         root = begin(**data)
         result = dict(job=str(root), id=manager.read(root / STATE)["id"])
@@ -608,7 +633,7 @@ def main():
                 result = (op.closeout_receipt() or dict(id=op.operation_id, phase=op.state["phase"], step=op.state["step"],
                                     outcome=op.state["outcome"], manual=op.state["manual"]))
             else:
-                result = getattr(op, args.command)(**data)
+                result = getattr(op, args.command.replace("-", "_"))(**data)
             if result is None:
                 result = dict(id=op.operation_id, step=op.state["step"])
     print(json.dumps(result, default=str))

@@ -226,7 +226,7 @@ def _checked_copy(path, digest, index=None):
     return path, current, before.st_size, before.st_mtime_ns, digest
 
 
-def _release_files(root, plan, summary, *, released=None):
+def _release_files(root, plan, summary, *, released=None, release_holds=None):
     # Release only verified leaves. Empty parents and unknown siblings are outside the plan.
     summary["physical_released"] = 0
     for target, index, size, modified, digest in dict.fromkeys(plan):
@@ -246,6 +246,8 @@ def _release_files(root, plan, summary, *, released=None):
                 released[target] = allocated
         except (OSError, Blocked) as error:
             summary["held"].append(str(error))
+            if release_holds is not None:
+                release_holds[target] = str(error)
 
 
 class BuildStage:
@@ -558,6 +560,7 @@ class RunStorage:
             return self.retain("failed or incomplete", "Whole-operation success was not established")
         self.finished = True
         released = {}
+        release_holds = {}
         retained = accounting.RetainedInputs()
         verified_members = set()
         summary = {"removed": 0, "bytes": 0, "held": self.holds, "inputs": [],
@@ -618,14 +621,15 @@ class RunStorage:
             if self.lifecycle is not None:
                 plan.extend(self.lifecycle.plan(summary, retained))
                 plan = self.lifecycle.filter_plan(plan)
-            _release_files(self.root, plan, summary, released=released)
+            _release_files(self.root, plan, summary, released=released,
+                           release_holds=release_holds if self.lifecycle is not None else None)
             del summary["inputs"]
         except Exception as error:
             summary["held"].append(str(error))
         finally:
             retained.close()
         if self.lifecycle is not None:
-            self.lifecycle.describe(summary, released)
+            self.lifecycle.describe(summary, released, release_holds)
         return terminal(self, summary, "partial" if summary["held"] else "complete")
 
 

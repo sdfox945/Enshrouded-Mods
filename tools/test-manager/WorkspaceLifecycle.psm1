@@ -6,7 +6,8 @@ function Invoke-WorkspaceLifecycle {
     [CmdletBinding()]
     param(
         [Parameter(Mandatory)]
-        [ValidateSet('Capabilities', 'Begin', 'Copy', 'Extract', 'Protect', 'Phase', 'Sample', 'Outcome', 'Hold', 'Finish', 'Status')]
+        [ValidateSet('Capabilities', 'Begin', 'Copy', 'Extract', 'PlanGenerated', 'RegisterGenerated',
+                     'Protect', 'Phase', 'Sample', 'Outcome', 'Hold', 'Finish', 'Status')]
         [string] $Command,
         [string] $Job,
         [hashtable] $Data,
@@ -31,7 +32,12 @@ function Invoke-WorkspaceLifecycle {
                 Select-Object -First 1).Source
         }
     }
-    $Arguments += @('-B', $EntryPoint, '--api', '1', $Command.ToLowerInvariant())
+    $Subcommand = switch ($Command) {
+        'PlanGenerated' { 'plan-generated' }
+        'RegisterGenerated' { 'register-generated' }
+        default { $Command.ToLowerInvariant() }
+    }
+    $Arguments += @('-B', $EntryPoint, '--api', '1', $Subcommand)
     if ($Job) {
         $Arguments += @('--job', $Job)
     }

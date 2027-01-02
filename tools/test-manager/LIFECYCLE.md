@@ -77,6 +77,45 @@ Register `op.installed(role, archive)` immediately after the pinned installer wi
 
 The outer coordinator restores started roles in reverse order, records each outcome and clears its marker only after baseline verification. Record supervised or diagnostic holds with `op.hold(reason, review=condition)`. A hold retains payloads. When a role cannot safely be restored, retain its recovery marker and evidence. With the original lease and the independently verified role pins, call `recover_roles(lease, workspace, job, targets={role: (root, paths)}, guard=guard)`. This recovery verifies and restores only the recorded borrowed paths. It adds separate evidence and gives no retirement credit. Archive any separate project test result under a different filename from the coordinator's `result.json`.
 
+## Externally generated output
+
+Lifecycle API 1 optionally exposes `generated-output-v1`. Check `"generated-output-v1" in lifecycle.FEATURES` using `getattr(lifecycle, "FEATURES", ())` for older checkouts. CLI and PowerShell callers can check the returned `features` from `Capabilities`. If the feature is absent, retain externally created files and record the hold.
+
+Create a fresh scope before the producer runs with `op.plan_generated(group, producer, paths)`. Pass the returned directory as the tool's output root. Declare exact relative file names. Each group has one fresh scope, separate from other groups and any borrowed environment. Wait for the producer to exit and verify its result before observing output. Join related steps in the existing outer operation. Installed, warm and historical paths remain under their original ownership.
+
+```python
+# Runs inside an existing 'with lifecycle.operation(...) as op' block.
+import subprocess
+
+scope = op.plan_generated("import", "fixture installer", ["library/addon.kiln", "profile.json"])
+op.phase("execution")
+subprocess.run([installer, "--output", str(scope), str(retained_package)], check=True)
+op.phase("verification")
+observed = op.register_generated("import", {
+    "library/addon.kiln": {"source": str(retained_package), "sha256": package_pin},
+    "profile.json": {"reason": "Generated profile has no independently retained exact copy"},
+})
+verify_install_result(scope)
+op.outcome(executed=True, verified=True)
+```
+
+For an external archive extractor, declare its exact destination and verify both the archive and named member:
+
+```python
+scope = op.plan_generated("references", "fixture extractor", ["host/api.dll"])
+# The producer writes 'host/api.dll' under scope and passes its normal checks.
+op.register_generated("references", {
+    "host/api.dll": {"source": str(retained_zip), "sha256": zip_pin,
+                     "member": "reference/api.dll", "member_sha256": api_pin},
+})
+```
+
+Observe each planned file once. Use a single observation batch for members of the same archive so the held input and member checks can be reused. An observation returns `verified` or `held` with the reason. Verification records the exact file identity, logical length, allocation and recovery pin in `lifecycle.json`. At closeout, the coordinator checks the scope and file metadata, then re-verifies the donor and releases the exact leaf through the existing Windows handle protection. Leave the recorded donor in an independent retained location outside managed job scopes and borrowed roots. The exact recording facility currently requires Windows creation and stable filesystem identity metadata.
+
+Missing, unobserved, modified, shared and insufficiently pinned outputs remain held. A pre-existing file moved into the scope is refused if it predates the reservation. Creation time is an additional check on a fresh, exclusively assigned output root. Other tools and concurrent writers must keep their output outside that root. A tool that cannot target a fresh scope can keep its existing hold or use a supported verified-copy path. A recipe alone cannot authorize generated-file release.
+
+Terminal `lifecycle.generated_outputs` entries record producer, scope and per-path disposition. The original registry and logical bytes remain in `lifecycle.json`. Physical release still comes from confirmed removal in the shared manager. A failed execution, manual hold, incomplete restoration or unreadable closeout receipt follows the existing retention and recovery rules.
+
 ## PowerShell operation
 
 The thin module works with Windows PowerShell 5.1 and PowerShell 7. Parameters use UTF-8 JSON, including paths with spaces and Unicode. Resolve any project-relative path before changing directories. The CLI job directory is the continuation token. Each command locks that job. Keep borrowed-role operations in the Python coordinator under one live lease.
@@ -148,6 +187,36 @@ if (-not $receipt -or $receipt.ExitCode -ne 0) { throw "Review lifecycle evidenc
 ```
 
 Use `Extract` with a pinned archive and explicit member map where needed. Wrap native commands with explicit exit-code and artifact checks. For a failed native command or early exit, keep the original logs and failure, then finalize a held result. CLI exit 0 reports success, exit 2 reports a held or incomplete closeout with JSON, and exit 1 reports an invocation or compatibility error. The PowerShell function returns the JSON object and code for 0 and 2, and throws for failed invocations. Path-length limits follow the Windows installation and the invoked tools.
+
+For a tool that writes files itself, use the same job token before and after it runs:
+
+```powershell
+$caps = (Invoke-WorkspaceLifecycle -Python $Python -Command Capabilities).Result
+if ($caps.features -notcontains 'generated-output-v1') { throw 'Use the canonical generated-output adapter' }
+$job = (Invoke-WorkspaceLifecycle -Python $Python -Command Begin -Data @{
+    parent = $ResultsDirectory; project = 'example'; milestone = 'import'; kind = 'offline'; caller = 'Import.ps1'
+}).Result.job
+$receipt = $null
+try {
+    $scope = (Invoke-WorkspaceLifecycle -Python $Python -Command PlanGenerated -Job $job -Data @{
+        group = 'library'; producer = 'fixture copy'; paths = @('addon.kiln')
+    }).Result
+    # Substitute the existing producer and direct it to $scope.
+    Copy-Item -LiteralPath $InputPath -Destination (Join-Path $scope 'addon.kiln') -ErrorAction Stop
+    $result = (Invoke-WorkspaceLifecycle -Python $Python -Command RegisterGenerated -Job $job -Data @{
+        group = 'library'; outputs = @{ 'addon.kiln' = @{ source = $InputPath; sha256 = $ExpectedSha256 } }
+    }).Result
+    $verified = $result.'addon.kiln'.status -eq 'verified'
+    $null = Invoke-WorkspaceLifecycle -Python $Python -Command Outcome -Job $job -Data @{
+        executed = $true; verified = $verified; reason = 'Fixture import validation'
+    }
+}
+finally {
+    try { $receipt = Invoke-WorkspaceLifecycle -Python $Python -Command Finish -Job $job }
+    catch { Write-Warning "Closeout error for ${job}: $_" }
+}
+if (-not $receipt -or $receipt.ExitCode -ne 0) { throw "Review $job" }
+```
 
 ## Receipts and recovery
 
